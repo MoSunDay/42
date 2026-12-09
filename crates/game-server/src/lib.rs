@@ -1,5 +1,7 @@
 //! Authoritative game server library entry point for 《仙盟问道》.
 
+pub mod db;
+
 pub fn server_banner() -> &'static str {
     "xianmeng-game-server v0.1.0"
 }
