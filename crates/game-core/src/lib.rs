@@ -1,5 +1,6 @@
 //! Deterministic zero-IO core domain engine for 《仙盟问道》 (`wasm32` compatible).
 
+pub mod battle;
 pub mod enlightenment;
 pub mod equipment;
 pub mod error;
@@ -9,6 +10,11 @@ pub mod pets;
 pub mod potential_settlement;
 pub mod rng;
 pub mod stats;
+
+pub use battle::{
+    BattleEngine, BattleInitState, BattlePhase, BattleUnit, BattleUnitInit, StatusEffect,
+    TurnResolutionResult,
+};
 
 pub use enlightenment::{
     assert_enlightenment_stone_tradable, compute_active_resonances, resolve_enlightenment_preview,
