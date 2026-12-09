@@ -3,6 +3,7 @@
 pub mod auth;
 pub mod db;
 pub mod net;
+pub mod world;
 
 pub fn server_banner() -> &'static str {
     "xianmeng-game-server v0.1.0"

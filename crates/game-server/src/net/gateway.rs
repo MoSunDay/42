@@ -20,6 +20,7 @@ use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
 };
 use crate::net::session::{OutboundCommand, SessionManager, TokenBucket};
+use crate::world::WorldManager;
 
 #[derive(Debug, Clone)]
 pub struct GatewayConfig {
@@ -48,10 +49,11 @@ impl Default for GatewayConfig {
     }
 }
 
-/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + live sessions).
+/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + 10-Map AOI World + live sessions).
 pub struct GatewayState {
     pub db: Database,
     pub data: Arc<GameData>,
+    pub world: WorldManager,
     pub sessions: SessionManager,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
@@ -70,9 +72,12 @@ impl GatewayState {
         .map_err(|e| std::io::Error::other(format!("failed to open database: {e}")))?;
         let data = GameData::load_embedded()
             .map_err(|e| std::io::Error::other(format!("failed to load game data: {e}")))?;
+        let world = WorldManager::new(&data, &db)
+            .map_err(|e| std::io::Error::other(format!("failed to initialize world scenes: {e}")))?;
         Ok(Self {
             db,
             data: Arc::new(data),
+            world,
             sessions: SessionManager::new(cfg.reconnect_grace),
             web_root: cfg.web_root.clone(),
             assets_root: cfg.assets_root.clone(),
@@ -519,6 +524,96 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                             }
                         }
                     }
+                    ClientMsg::EnterMap { map_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match WorldManager::load_entity_summary(&state.db, &state.data, cid) {
+                            Ok(summary) => {
+                                let persisted_map = state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.map_id);
+                                let spawn_pos = if persisted_map.as_deref() == Some(map_id.as_str())
+                                {
+                                    Some((summary.pos_x, summary.pos_y))
+                                } else {
+                                    None
+                                };
+                                match state.world.enter_map(
+                                    summary,
+                                    &map_id,
+                                    spawn_pos,
+                                    out_tx.clone(),
+                                ) {
+                                    Ok((entered_msg, px, py)) => {
+                                        let _ = WorldManager::persist_location(
+                                            &state.db, cid, &map_id, px, py,
+                                        );
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(entered_msg))
+                                            .await;
+                                    }
+                                    Err(code) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code,
+                                                message: format!("无法进入地图 '{map_id}'"),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::MoveTo { x, y } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match state.world.move_entity(cid, x, y) {
+                            Ok((map_id, self_sync)) => {
+                                let _ =
+                                    WorldManager::persist_location(&state.db, cid, &map_id, x, y);
+                                let _ = out_tx.send(OutboundCommand::Send(self_sync)).await;
+                            }
+                            Err(code) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code,
+                                        message: format!("非法移动坐标 ({x}, {y})"),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
                     ClientMsg::EquipItem { item_id } => {
                         let Some(cid) = active_session_id
                             .and_then(|sid| state.sessions.get_session_identity(sid))
@@ -623,6 +718,7 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                             epoch,
                         ) {
                             Ok(snap) => {
+                                state.world.update_entity_flags(cid, Some(true), None, None);
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                                         snap,
@@ -697,6 +793,9 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
     }
 
     if let Some(sid) = active_session_id {
+        if let Some((_, Some(cid))) = state.sessions.get_session_identity(sid) {
+            state.world.leave_world(cid);
+        }
         state.sessions.detach_session(sid);
     }
     drop(out_tx);
