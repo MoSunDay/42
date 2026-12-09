@@ -15,9 +15,11 @@ pub mod stats;
 pub use artifacts::{ArtifactInstance, ArtifactLoadout, MAX_ARTIFACT_SLOTS};
 pub use battle::{
     build_pet_battle_unit, compute_seal_hit_chance, owner_for_pet, pet_slot_for_owner,
-    unlocked_class_skills, unlocked_skills_for_build, BattleEngine, BattleInitState,
-    BattlePetEntry, BattlePhase, BattleUnit, BattleUnitInit, SkillBuild, StatusEffect,
-    TurnResolutionResult, SEAL_HIT_MAX_PCT, SEAL_HIT_MIN_PCT,
+    replay_and_verify, sha256, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
+    BattleInitState, BattlePetEntry, BattlePhase, BattleRecorder, BattleReplay, BattleSummary,
+    BattleTurnCommands, BattleUnit, BattleUnitInit, InMemoryReplayStore, ReplayHighlightMeta,
+    ReplayStore, SkillBuild, StatusEffect, TurnResolutionResult, MAX_REPLAY_BYTES,
+    SEAL_HIT_MAX_PCT, SEAL_HIT_MIN_PCT,
 };
 
 pub use enlightenment::{

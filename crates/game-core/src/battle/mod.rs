@@ -2,6 +2,7 @@
 
 pub mod artifacts;
 pub mod engine;
+pub mod replay;
 pub mod skills;
 pub mod status;
 pub mod summons;
@@ -11,6 +12,10 @@ pub mod unit;
 pub use engine::{
     opposite_side, unit_key, BattleEngine, BattleInitState, BattlePhase, OrderedAction,
     TurnResolutionResult, DEFAULT_MAX_TURNS,
+};
+pub use replay::{
+    replay_and_verify, sha256, BattleRecorder, BattleReplay, BattleSummary, BattleTurnCommands,
+    InMemoryReplayStore, ReplayHighlightMeta, ReplayStore, MAX_REPLAY_BYTES,
 };
 pub use skills::{
     compute_seal_hit_chance, unlocked_class_skills, unlocked_skills_for_build, SEAL_BASE_HIT_PCT,
