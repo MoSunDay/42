@@ -3,6 +3,7 @@
 pub mod equipment;
 pub mod error;
 pub mod gems;
+pub mod potential_settlement;
 pub mod rng;
 pub mod stats;
 
@@ -13,6 +14,10 @@ pub use equipment::{
 pub use error::CoreError;
 pub use gems::{
     activate_potential, assert_gem_tradable, is_gem_tradable, socket_gem, strip_gem, GemInventory,
+};
+pub use potential_settlement::{
+    apply_spirit_anchor_jade, ItemLocation, OwnedEquipmentRecord, SettlementAction,
+    SettlementAuditEntry, WarSettlementEngine, WarSettlementOutcome,
 };
 pub use rng::DeterministicRng;
 pub use stats::{
