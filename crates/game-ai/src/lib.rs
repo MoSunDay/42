@@ -2,6 +2,7 @@
 //! for auto-combat and high-challenge NPCs (`wasm32-unknown-unknown` compatible).
 
 pub mod blackboard;
+pub mod boss_script;
 pub mod budget;
 pub mod class_ai;
 pub mod features;
@@ -10,6 +11,10 @@ pub mod npc_smart;
 pub mod utility;
 
 pub use blackboard::{ActionIntent, TeamBlackboard};
+pub use boss_script::{
+    build_five_peaks_encounter, build_tower_guardian_encounter, BossActionDirective, BossRule,
+    BossScript, BossScriptRuntime, BossTargetPolicy, BossTrigger, TOWER_GUARDIAN_FLOORS,
+};
 pub use budget::{ArtifactBudgetPolicy, CombatProfile, NpcAiTier};
 pub use class_ai::StrategyConfig;
 pub use features::{BattleFeatures, SideSummary, UnitFeature};
