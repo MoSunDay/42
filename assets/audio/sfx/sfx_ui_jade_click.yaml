@@ -1,0 +1,23 @@
+id: sfx_ui_jade_click
+name: 玉石 UI 按钮轻触
+category: audio
+tags: [sfx, ui, click]
+audio:
+  kind: sfx
+  duration: 0.16
+  reverb: 0.08
+  master_gain: 0.84
+  variants: 3
+  seed: 218
+  layers:
+    - type: bell_modal
+      base_hz: 1480
+      duration: 0.13
+      brightness: 0.88
+      gain: 0.76
+    - type: pluck
+      instrument: pipa
+      base_hz: 1174.66
+      duration: 0.10
+      brightness: 0.92
+      gain: 0.54

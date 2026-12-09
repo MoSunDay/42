@@ -1,0 +1,23 @@
+id: scene_lantern_post
+name: 长安灯笼石柱
+category: scene
+description: 2.5D 城市场景灯光物件 — 朱红木柱、汉白玉座与微风轻晃红灯笼
+tags:
+- scene
+- prop
+- lighting
+palette:
+  primary: '#A83232'
+  accent: '#EBB94B'
+  stone: '#CBD5E1'
+  glow: '#FF6A3D'
+scene:
+  type: lantern_post
+animations:
+- idle
+render:
+  frame_size: 160
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2
+  outline_px: 1.15

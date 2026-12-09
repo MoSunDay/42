@@ -1,0 +1,11 @@
+[package]
+name = "game-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic Utility AI, Team Blackboard, per-class auto-combat, and smart Boss NPC AI"
+
+[dependencies]
+game-core.workspace = true
+game-data.workspace = true
+serde.workspace = true

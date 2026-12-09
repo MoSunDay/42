@@ -1,0 +1,7 @@
+id: vfx_buff_burn
+name: 状态环绕 · 业火灼烧持续焰
+category: vfx
+description: 5v5 战斗持续灼烧 Debuff 特效 · 脚底炽焰环绕火舌
+palette: { primary: "#F97316", secondary: "#FDE047", core: "#FFF7ED", accent: "#EF4444" }
+vfx: { type: buff_burn, frames: 8, fps: 10 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

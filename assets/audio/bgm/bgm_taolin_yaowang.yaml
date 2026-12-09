@@ -1,0 +1,59 @@
+id: bgm_taolin_yaowang
+name: 青丘桃林与药王谷 · 烟雨芳华
+category: audio
+tags:
+  - bgm
+  - safe_zone
+  - taolin
+  - yaowang
+maps:
+  - 青丘桃林
+  - 药王谷
+audio:
+  kind: bgm
+  bpm: 80
+  beats_per_bar: 4
+  bars: 8
+  root_midi: 64
+  scale: pentatonic_zhi
+  loop: true
+  reverb: 0.38
+  reverb_room: 0.80
+  master_gain: 0.88
+  seed: 1002
+  tracks:
+    - name: 芳林古筝流泉
+      instrument: guzheng
+      volume: 0.82
+      pan: -0.22
+      octave: 0
+      brightness: 0.72
+      pattern: "1 3 5 6 5 3 2 1 | 2 3 5 - 3 2 1 0 | 5 6 +1 +2 +1 6 5 3 | 5 - 3 2 1 - 0 0 | 6 +1 +2 +1 6 5 3 5 | 2 3 5 6 5 3 2 1 | 3 5 6 5 3 2 1 2 | 1 - - 0 5~ 3~ 2~ 0"
+    - name: 洞箫烟雨
+      instrument: xiao
+      volume: 0.62
+      pan: 0.26
+      octave: 1
+      brightness: 0.60
+      vibrato: 0.62
+      pattern: "5 - 6 5 | 3 - 2 1 | 5 - +1 6 | 5 - - 0 | 6 - 5 3 | 2 - 3 5 | 3 - 2 1 | 1 - - 0"
+    - name: 琵琶落花点缀
+      instrument: pipa
+      volume: 0.44
+      pan: 0.38
+      octave: 0
+      brightness: 0.76
+      pattern: "0 5~ 0 6~ | 0 3~ 0 2~ | 0 +1~ 0 6~ | 0 5~ 3~ 2~ | 0 6~ 0 5~ | 0 3~ 0 5~ | 0 2~ 0 3~ | 1~ 0 5~ 0"
+    - name: 仙谷灵气垫音
+      instrument: pad
+      volume: 0.36
+      pan: 0.0
+      octave: -1
+      brightness: 0.55
+      pattern: "1 - - - | 2 - - - | 5 - - - | 1 - - - | 6 - - - | 2 - - - | 3 - 5 - | 1 - - -"
+    - name: 桃林微风
+      instrument: wind
+      volume: 0.16
+      pan: -0.35
+      brightness: 0.45
+      pattern: ""

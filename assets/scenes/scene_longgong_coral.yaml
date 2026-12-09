@@ -1,0 +1,8 @@
+id: scene_longgong_coral
+name: 碧波龙宫 · 沧海明珠珊瑚柱
+category: scene
+description: 碧波龙宫安全区核心地标 · 东海夜明珠珊瑚玉柱
+palette: { primary: "#EC4899", secondary: "#0284C7", accent: "#F5C242", stone: "#BAE6FD", glow: "#67E8F9" }
+scene: { type: coral_pillar }
+animations: [idle]
+render: { frame_size: 192, directions: 1, ssaa: 2 }

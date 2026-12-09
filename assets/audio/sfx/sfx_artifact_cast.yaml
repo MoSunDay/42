@@ -1,0 +1,31 @@
+id: sfx_artifact_cast
+name: 十二法器 · 灵力祭出
+category: audio
+tags: [sfx, artifact, combat]
+audio:
+  kind: sfx
+  duration: 0.98
+  reverb: 0.34
+  master_gain: 0.92
+  variants: 3
+  seed: 211
+  layers:
+    - type: bell_modal
+      base_hz: 659.25
+      duration: 0.85
+      brightness: 0.88
+      gain: 0.84
+      pan: -0.20
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_gong
+      notes: 5
+      instrument: guzheng
+      delay: 0.04
+      duration: 0.52
+      gain: 0.72
+      pan: 0.22
+    - type: wind_whoosh
+      cutoff_hz: 3100
+      duration: 0.45
+      gain: 0.54

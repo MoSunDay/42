@@ -1,0 +1,67 @@
+id: bgm_kunlun_huoshan
+name: 昆仑冰原与赤焰幽冥 · 绝域长风
+category: audio
+tags:
+  - bgm
+  - pvp_zone
+  - kunlun
+  - huoshan
+  - youming
+maps:
+  - 昆仑冰原
+  - 赤焰火山
+  - 幽冥裂谷
+audio:
+  kind: bgm
+  bpm: 104
+  beats_per_bar: 4
+  bars: 8
+  root_midi: 55
+  scale: pentatonic_jue
+  loop: true
+  reverb: 0.38
+  reverb_room: 0.84
+  master_gain: 0.90
+  seed: 1006
+  tracks:
+    - name: 绝域古琴重弦
+      instrument: guqin
+      volume: 0.80
+      pan: -0.20
+      octave: 0
+      brightness: 0.72
+      pattern: "1! - 2 3 | 5! - 3 2 | 6! - 5 3 | 2! - 1 - | 5! - 6 +1 | 6! - 5 3 | 3! - 2 1 | 1! - - 0"
+    - name: 霜雪洞箫悲歌
+      instrument: xiao
+      volume: 0.64
+      pan: 0.24
+      octave: 1
+      brightness: 0.66
+      vibrato: 0.65
+      pattern: "5 - - 6 | 5 - 3 2 | 1 - - 3 | 2 - - 0 | +1 - - 6 | 5 - 3 5 | 3 - 2 1 | 1 - - 0"
+    - name: 暗域大鼓
+      instrument: tanggu
+      volume: 0.78
+      pan: 0.0
+      octave: -1
+      brightness: 0.74
+      pattern: "1! 0 0 5~ | 1! 0 5~ 0 | 1! 0 0 5~ | 1! 5~ 1! 0"
+    - name: 苍茫铜锣
+      instrument: gong
+      volume: 0.42
+      pan: 0.45
+      octave: -1
+      pattern: "1! 0 0 0 | 0 0 0 0 | 0 0 0 0 | 5~ 0 0 0 | 1! 0 0 0 | 0 0 0 0 | 0 0 0 0 | 1! 0 0 0"
+    - name: 幽冥寒渊垫音
+      instrument: pad
+      volume: 0.46
+      pan: -0.10
+      octave: -1
+      brightness: 0.52
+      pattern: "1 - - - | 5 - - - | 6 - - - | 2 - - - | 5 - - - | 3 - - - | 2 - 5 - | 1 - - -"
+    - name: 昆仑朔风
+      instrument: wind
+      volume: 0.26
+      pan: -0.35
+      brightness: 0.58
+      pattern: ""

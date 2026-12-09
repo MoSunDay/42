@@ -1,0 +1,24 @@
+id: scene_changan_pavilion
+name: 长安飞檐凉亭
+category: scene
+description: 2.5D 国风主城建筑 — 双层琉璃青瓦飞檐、朱红六柱、汉白玉台基与红宫灯
+tags:
+- scene
+- architecture
+- changan
+palette:
+  primary: '#B83535'
+  secondary: '#2A5E7A'
+  accent: '#EAB949'
+  stone: '#DCE3EC'
+  glow: '#FF7842'
+scene:
+  type: pavilion
+animations:
+- idle
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2
+  outline_px: 1.15

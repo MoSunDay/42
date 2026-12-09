@@ -1,0 +1,30 @@
+id: sfx_sword_slash
+name: 天剑阁 · 剑气挥斩
+category: audio
+tags: [sfx, combat, physical, tianjiange]
+audio:
+  kind: sfx
+  duration: 0.42
+  reverb: 0.16
+  master_gain: 0.94
+  variants: 3
+  seed: 201
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 3600
+      duration: 0.24
+      gain: 0.85
+      pan: -0.15
+    - type: sweep
+      start_hz: 1950
+      end_hz: 420
+      waveform: saw
+      duration: 0.20
+      gain: 0.42
+      pan: 0.15
+    - type: bell_modal
+      base_hz: 1680
+      delay: 0.04
+      duration: 0.34
+      brightness: 0.92
+      gain: 0.55

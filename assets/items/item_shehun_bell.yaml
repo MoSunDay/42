@@ -1,0 +1,8 @@
+id: item_shehun_bell
+name: 摄魂夺魄铃
+category: item
+description: 十二战术法器之一 · 惊魂慑魄降低敌方封印抗性
+palette: { primary: "#5B21B6", secondary: "#EDE9FE", accent: "#EAB308", weapon_glow: "#C084FC" }
+item: { type: bell_spirit, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -1,0 +1,210 @@
+# 6 Equipment Slots with strictly separated C < B < A < S deterministic stat ranges (zero grade inversion)
+
+[grade_affix_counts]
+c = 1
+b = 2
+a = 3
+s = 4
+
+[[slots]]
+slot = "weapon"
+name = "武器"
+asset_id = "item_qingfeng_sword"
+primary_stat = "patk"
+secondary_stat = "matk"
+[slots.primary_ranges]
+c = { min = 260, max = 290 }
+b = { min = 310, max = 345 }
+a = { min = 365, max = 410 }
+s = { min = 435, max = 490 }
+[slots.secondary_ranges]
+c = { min = 220, max = 250 }
+b = { min = 270, max = 305 }
+a = { min = 325, max = 365 }
+s = { min = 390, max = 440 }
+
+[[slots]]
+slot = "helmet"
+name = "头盔"
+asset_id = "equip_xuanjia_helmet"
+primary_stat = "pdef"
+secondary_stat = "hp"
+[slots.primary_ranges]
+c = { min = 110, max = 128 }
+b = { min = 138, max = 158 }
+a = { min = 170, max = 195 }
+s = { min = 210, max = 240 }
+[slots.secondary_ranges]
+c = { min = 260, max = 300 }
+b = { min = 330, max = 375 }
+a = { min = 405, max = 460 }
+s = { min = 495, max = 560 }
+
+[[slots]]
+slot = "armor"
+name = "铠甲"
+asset_id = "equip_tianxuan_armor"
+primary_stat = "pdef"
+secondary_stat = "hp"
+[slots.primary_ranges]
+c = { min = 160, max = 185 }
+b = { min = 200, max = 230 }
+a = { min = 248, max = 285 }
+s = { min = 305, max = 350 }
+[slots.secondary_ranges]
+c = { min = 420, max = 480 }
+b = { min = 520, max = 590 }
+a = { min = 630, max = 720 }
+s = { min = 770, max = 880 }
+
+[[slots]]
+slot = "necklace"
+name = "项链"
+asset_id = "equip_lingzhu_necklace"
+primary_stat = "matk"
+secondary_stat = "mdef"
+[slots.primary_ranges]
+c = { min = 150, max = 172 }
+b = { min = 186, max = 212 }
+a = { min = 228, max = 260 }
+s = { min = 280, max = 320 }
+[slots.secondary_ranges]
+c = { min = 130, max = 150 }
+b = { min = 162, max = 186 }
+a = { min = 200, max = 230 }
+s = { min = 248, max = 285 }
+
+[[slots]]
+slot = "belt"
+name = "腰带"
+asset_id = "equip_liujin_belt"
+primary_stat = "hp"
+secondary_stat = "spd"
+[slots.primary_ranges]
+c = { min = 500, max = 570 }
+b = { min = 620, max = 700 }
+a = { min = 760, max = 860 }
+s = { min = 920, max = 1050 }
+[slots.secondary_ranges]
+c = { min = 35, max = 42 }
+b = { min = 46, max = 54 }
+a = { min = 58, max = 68 }
+s = { min = 74, max = 86 }
+
+[[slots]]
+slot = "boots"
+name = "靴子"
+asset_id = "equip_liuyun_boots"
+primary_stat = "spd"
+secondary_stat = "mdef"
+[slots.primary_ranges]
+c = { min = 68, max = 78 }
+b = { min = 85, max = 98 }
+a = { min = 106, max = 122 }
+s = { min = 132, max = 152 }
+[slots.secondary_ranges]
+c = { min = 100, max = 115 }
+b = { min = 125, max = 144 }
+a = { min = 156, max = 180 }
+s = { min = 195, max = 225 }
+
+# Random sub-affix pool (rolled per grade count: C=1, B=2, A=3, S=4)
+[[affix_pool]]
+id = "affix_hp"
+name = "气血加成"
+stat = "hp"
+[affix_pool.ranges]
+c = { min = 80, max = 110 }
+b = { min = 125, max = 165 }
+a = { min = 185, max = 240 }
+s = { min = 265, max = 340 }
+
+[[affix_pool]]
+id = "affix_mp"
+name = "灵力上限"
+stat = "mp"
+[affix_pool.ranges]
+c = { min = 60, max = 85 }
+b = { min = 95, max = 130 }
+a = { min = 145, max = 190 }
+s = { min = 210, max = 270 }
+
+[[affix_pool]]
+id = "affix_patk"
+name = "锋锐物攻"
+stat = "patk"
+[affix_pool.ranges]
+c = { min = 18, max = 26 }
+b = { min = 30, max = 42 }
+a = { min = 48, max = 64 }
+s = { min = 72, max = 94 }
+
+[[affix_pool]]
+id = "affix_matk"
+name = "玄灵法攻"
+stat = "matk"
+[affix_pool.ranges]
+c = { min = 18, max = 26 }
+b = { min = 30, max = 42 }
+a = { min = 48, max = 64 }
+s = { min = 72, max = 94 }
+
+[[affix_pool]]
+id = "affix_pdef"
+name = "铁壁物防"
+stat = "pdef"
+[affix_pool.ranges]
+c = { min = 14, max = 20 }
+b = { min = 24, max = 33 }
+a = { min = 38, max = 50 }
+s = { min = 56, max = 72 }
+
+[[affix_pool]]
+id = "affix_mdef"
+name = "御法灵抗"
+stat = "mdef"
+[affix_pool.ranges]
+c = { min = 14, max = 20 }
+b = { min = 24, max = 33 }
+a = { min = 38, max = 50 }
+s = { min = 56, max = 72 }
+
+[[affix_pool]]
+id = "affix_spd"
+name = "迅捷身法"
+stat = "spd"
+[affix_pool.ranges]
+c = { min = 6, max = 10 }
+b = { min = 12, max = 17 }
+a = { min = 20, max = 27 }
+s = { min = 31, max = 42 }
+
+[[affix_pool]]
+id = "affix_crit"
+name = "会心暴击"
+stat = "crit_pct"
+[affix_pool.ranges]
+c = { min = 1, max = 2 }
+b = { min = 3, max = 4 }
+a = { min = 5, max = 7 }
+s = { min = 8, max = 11 }
+
+[[affix_pool]]
+id = "affix_seal_hit"
+name = "封印命中"
+stat = "seal_hit_pct"
+[affix_pool.ranges]
+c = { min = 1, max = 2 }
+b = { min = 3, max = 4 }
+a = { min = 5, max = 7 }
+s = { min = 8, max = 10 }
+
+[[affix_pool]]
+id = "affix_seal_resist"
+name = "抗封定心"
+stat = "seal_resist_pct"
+[affix_pool.ranges]
+c = { min = 1, max = 2 }
+b = { min = 3, max = 4 }
+a = { min = 5, max = 7 }
+s = { min = 8, max = 11 }

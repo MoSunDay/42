@@ -1,0 +1,48 @@
+id: hero_jianxiake
+name: 剑侠客
+category: character
+description: 经典国风人族剑侠主角 — 高马尾抹额、青白侠客劲装、背负灵气飘带与青锋仙剑
+tags:
+- hero
+- human
+- sword
+- starter
+dye_preset: qingyun
+palette:
+  skin: '#FBD6B9'
+  blush: '#F29999'
+  hair: '#252130'
+  eye: '#2A568C'
+  metal: '#E2ECF5'
+proportions:
+  scale: 1.0
+  head_scale: 1.02
+  torso_width: 1.0
+appearance:
+  hair_style: high_ponytail
+  eye_style: heroic
+  brow_style: heroic
+  mouth_style: smile
+  beard: none
+outfit:
+  style: warrior
+  pauldrons: true
+  wide_sleeves: false
+  back_accessory: ribbons
+weapon:
+  type: sword
+  scale: 1.05
+  glow: 0.65
+animations:
+- idle
+- walk
+- attack
+- cast
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -1,0 +1,24 @@
+id: vfx_heal_aura
+name: 仙灵治愈光柱
+category: vfx
+description: 辅助门派加血复苏特效 — 翠玉光柱与螺旋盘升金绿灵带
+tags:
+- vfx
+- heal
+- support
+palette:
+  primary: '#34D399'
+  secondary: '#FDE047'
+  core: '#ECFDF5'
+  accent: '#10B981'
+vfx:
+  type: heal_aura
+  frames: 8
+  fps: 10
+render:
+  frame_size: 160
+  directions: 1
+  pitch_deg: 28
+  ssaa: 2
+  outline_px: 0.0
+  shadow: false

@@ -1,0 +1,33 @@
+id: sfx_crit_burst
+name: 会心暴击震响
+category: audio
+tags: [sfx, combat, crit]
+audio:
+  kind: sfx
+  duration: 0.56
+  reverb: 0.22
+  master_gain: 0.94
+  variants: 3
+  seed: 210
+  layers:
+    - type: impact
+      base_hz: 120
+      duration: 0.42
+      gain: 0.98
+    - type: bell_modal
+      base_hz: 1320
+      duration: 0.48
+      brightness: 0.95
+      gain: 0.78
+      pan: 0.16
+    - type: sweep
+      start_hz: 1400
+      end_hz: 190
+      waveform: saw
+      duration: 0.25
+      gain: 0.54
+      pan: -0.16
+    - type: noise_burst
+      cutoff_hz: 4800
+      duration: 0.22
+      gain: 0.66

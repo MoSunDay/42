@@ -1,0 +1,7 @@
+id: vfx_triple_slash
+name: 天剑阁 · 横扫千军三连斩
+category: vfx
+description: 天剑阁核心爆发物理技能特效 · 三重青金剑弧交叉连斩
+palette: { primary: "#38BDF8", secondary: "#FDE047", core: "#FFFFFF", accent: "#0284C7" }
+vfx: { type: triple_slash, frames: 8, fps: 12 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

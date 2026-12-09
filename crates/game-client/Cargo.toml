@@ -1,0 +1,13 @@
+[package]
+name = "game-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native + WASM pure Rust game client with zero-huge-image procedural xianforge-core rendering & audio"
+
+[dependencies]
+xianforge-core.workspace = true
+shared-proto.workspace = true
+game-data.workspace = true
+game-core.workspace = true
+game-ai.workspace = true

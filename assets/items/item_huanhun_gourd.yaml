@@ -1,0 +1,28 @@
+id: item_huanhun_gourd
+name: 九转还魂葫芦
+category: item
+description: 传说级战斗急救丹药葫芦 — 暖金宝葫芦、朱红丝绦与鎏金丹印
+tags:
+- item
+- consumable
+- potion
+palette:
+  primary: '#D9751E'
+  secondary: '#FBD988'
+  accent: '#F5C445'
+  ribbon: '#D9363E'
+  weapon_glow: '#FDE68A'
+item:
+  type: gourd
+  rarity: legendary
+animations:
+- idle
+render:
+  frame_size: 128
+  directions: 1
+  pitch_deg: 20
+  ssaa: 2
+  outline_px: 1.1
+  icon_sizes:
+  - 64
+  - 128

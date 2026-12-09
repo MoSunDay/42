@@ -1,0 +1,119 @@
+# 5 Original Strategic Summon Pet Archetypes (pure aptitude, ZERO growth rate, NO equipment, STRICTLY < geared human <= 82%)
+
+max_loadout_slots = 5
+max_battle_summons = 5
+max_ratio_vs_geared_human = 0.82
+
+[stat_constants]
+hp_per_aptitude = 26.0
+mp_per_aptitude = 10.0
+patk_per_aptitude = 6.5
+pdef_per_aptitude = 5.0
+matk_per_aptitude = 6.5
+mdef_per_aptitude = 5.0
+spd_per_aptitude = 4.2
+
+# 1. 云灵团 — 配速卡速灵兽（先手喂解封/血/蓝药）
+[[archetypes]]
+id = "pet_yunling"
+name = "云灵团"
+role = "speed_support"
+asset_id = "pet_paopao"
+traits = ["swift_feed", "blessed_revive_low", "stealth_opening"]
+[archetypes.aptitude_ranges]
+c = { min = 70, max = 82 }
+b = { min = 86, max = 98 }
+a = { min = 102, max = 114 }
+s = { min = 118, max = 130 }
+[archetypes.role_multipliers]
+hp = 1.05
+mp = 0.85
+patk = 0.55
+pdef = 0.90
+matk = 0.55
+mdef = 0.95
+spd = 1.24
+
+# 2. 玄甲灵龟 — 龟速血耐灵兽（末速拉人喂大血防守尸）
+[[archetypes]]
+id = "pet_xuanjia_turtle"
+name = "玄甲灵龟"
+role = "turtle_tank"
+asset_id = "pet_dahaigui"
+traits = ["iron_shell", "blessed_revive_med", "anti_crit"]
+[archetypes.aptitude_ranges]
+c = { min = 70, max = 82 }
+b = { min = 86, max = 98 }
+a = { min = 102, max = 114 }
+s = { min = 118, max = 130 }
+[archetypes.role_multipliers]
+hp = 1.18
+mp = 0.70
+patk = 0.45
+pdef = 1.15
+matk = 0.40
+mdef = 1.12
+spd = 0.30
+
+# 3. 九尾仙狐 — 高速法攻守尸灵兽
+[[archetypes]]
+id = "pet_jiuwei_fox"
+name = "九尾仙狐"
+role = "magic_finisher"
+asset_id = "pet_linghu"
+traits = ["magic_burst", "magic_crit", "perception"]
+[archetypes.aptitude_ranges]
+c = { min = 70, max = 82 }
+b = { min = 86, max = 98 }
+a = { min = 102, max = 114 }
+s = { min = 118, max = 130 }
+[archetypes.role_multipliers]
+hp = 0.82
+mp = 1.15
+patk = 0.45
+pdef = 0.72
+matk = 1.18
+mdef = 0.92
+spd = 0.88
+
+# 4. 苍渊幼螭 — 单点爆发攻宠（清宠 + 补齐斩杀线）
+[[archetypes]]
+id = "pet_cangyuan_chi"
+name = "苍渊幼螭"
+role = "physical_burst"
+asset_id = "pet_xiaoshenlong"
+traits = ["double_strike", "phys_crit", "vampiric"]
+[archetypes.aptitude_ranges]
+c = { min = 70, max = 82 }
+b = { min = 86, max = 98 }
+a = { min = 102, max = 114 }
+s = { min = 118, max = 130 }
+[archetypes.role_multipliers]
+hp = 0.86
+mp = 0.65
+patk = 1.20
+pdef = 0.78
+matk = 0.40
+mdef = 0.72
+spd = 0.96
+
+# 5. 墨玉玄傀 — 护盾保护肉盾灵兽（吸收点杀伤害 + 反震）
+[[archetypes]]
+id = "pet_moyu_golem"
+name = "墨玉玄傀"
+role = "shield_guard"
+asset_id = "mob_rune_golem"
+traits = ["guardian_shield", "thorns_counter", "seal_resist"]
+[archetypes.aptitude_ranges]
+c = { min = 70, max = 82 }
+b = { min = 86, max = 98 }
+a = { min = 102, max = 114 }
+s = { min = 118, max = 130 }
+[archetypes.role_multipliers]
+hp = 1.15
+mp = 0.70
+patk = 0.65
+pdef = 1.12
+matk = 0.40
+mdef = 1.05
+spd = 0.72

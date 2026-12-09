@@ -1,0 +1,8 @@
+id: scene_yaowang_furnace
+name: 药王谷 · 八卦炼丹炉
+category: scene
+description: 药王谷安全区核心地标 · 青铜三足八卦炼丹炉
+palette: { primary: "#7A5230", secondary: "#2D7864", accent: "#E8B94E", stone: "#CBD5E1", glow: "#34D399" }
+scene: { type: alchemy_furnace }
+animations: [idle]
+render: { frame_size: 192, directions: 1, ssaa: 2 }

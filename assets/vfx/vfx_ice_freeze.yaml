@@ -1,0 +1,7 @@
+id: vfx_ice_freeze
+name: 玄雷殿 · 玄冰禁锢牢笼
+category: vfx
+description: 玄雷殿与凝滞寒冰印技能特效 · 六棱极寒冰晶法阵牢笼
+palette: { primary: "#38BDF8", secondary: "#BAE6FD", core: "#F0F9FF", accent: "#0284C7" }
+vfx: { type: ice_freeze, frames: 8, fps: 10 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -1,0 +1,112 @@
+# 10 World Maps: Strictly 5 Safe (non-PVP) + 5 Conquerable PVP = exact 50% PVP ratio
+
+[[maps]]
+id = "M01"
+name = "天京仙城"
+is_pvp = false
+conquerable = false
+is_main_city = true
+bgm_asset_id = "bgm_changan_city"
+map_grid_id = "map_changan_city"
+landmark_asset_ids = ["scene_changan_pavilion", "scene_market_stall", "scene_guild_statue", "scene_portal"]
+featured_drops = []
+
+[[maps]]
+id = "M02"
+name = "青丘灵林"
+is_pvp = false
+conquerable = false
+is_main_city = false
+bgm_asset_id = "bgm_taolin_yaowang"
+map_grid_id = "map_qingqiu_taolin"
+landmark_asset_ids = ["scene_peach_tree", "scene_lantern_post", "scene_tile_grass_jade"]
+featured_drops = ["art_hanyu_pendant", "enlighten_jifeng", "med_cleanse_seal_c"]
+
+[[maps]]
+id = "M03"
+name = "百草灵谷"
+is_pvp = false
+conquerable = false
+is_main_city = false
+bgm_asset_id = "bgm_taolin_yaowang"
+map_grid_id = "map_baicao_valley"
+landmark_asset_ids = ["scene_yaowang_furnace", "scene_tile_grass_jade"]
+featured_drops = ["gem_changsheng", "art_zhenyue_seal", "med_heal_a", "med_mp_a", "med_cleanse_debuff_a"]
+
+[[maps]]
+id = "M04"
+name = "墨竹山庄"
+is_pvp = false
+conquerable = false
+is_main_city = false
+bgm_asset_id = "bgm_mozhu_manor"
+map_grid_id = "map_mozhu_manor"
+landmark_asset_ids = ["scene_mozhu_bamboo", "scene_tile_flagstone"]
+featured_drops = ["gem_xuantie", "art_cangqiong_drum", "art_xuanjia_shield"]
+
+[[maps]]
+id = "M05"
+name = "沧澜水府"
+is_pvp = false
+conquerable = false
+is_main_city = false
+bgm_asset_id = "bgm_longgong_palace"
+map_grid_id = "map_canglan_palace"
+landmark_asset_ids = ["scene_longgong_coral", "scene_tile_longgong_sea"]
+featured_drops = ["gem_biyu", "art_ganlin_chalice", "enlighten_qinglian"]
+
+# ==================== 5 Open-PVP Conquerable Maps (50%) ====================
+[[maps]]
+id = "M06"
+name = "苍莽剑冢"
+is_pvp = true
+conquerable = true
+is_main_city = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_jianzhong_pvp"
+landmark_asset_ids = ["scene_jianzhong_stele", "scene_guild_banner", "scene_tile_volcanic_obsidian"]
+featured_drops = ["gem_chiyang", "art_pojun_sword", "art_guanri_cone", "enlighten_yanyang"]
+
+[[maps]]
+id = "M07"
+name = "雷泽古墟"
+is_pvp = true
+conquerable = true
+is_main_city = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_leize_pvp"
+landmark_asset_ids = ["scene_leize_thunder_pillar", "scene_guild_banner", "scene_tile_flagstone"]
+featured_drops = ["gem_xuanling", "art_liangyi_mirror", "art_lihuo_lamp", "enlighten_youming"]
+
+[[maps]]
+id = "M08"
+name = "昆仑冰原"
+is_pvp = true
+conquerable = true
+is_main_city = false
+bgm_asset_id = "bgm_kunlun_huoshan"
+map_grid_id = "map_kunlun_pvp"
+landmark_asset_ids = ["scene_kunlun_ice_altar", "scene_guild_banner", "scene_tile_kunlun_frost"]
+featured_drops = ["gem_liufeng", "art_taiqing_vase", "art_suxue_cup", "art_xuanshuang_seal"]
+
+[[maps]]
+id = "M09"
+name = "赤焰火山"
+is_pvp = true
+conquerable = true
+is_main_city = false
+bgm_asset_id = "bgm_kunlun_huoshan"
+map_grid_id = "map_huoshan_pvp"
+landmark_asset_ids = ["scene_huoshan_lava_altar", "scene_guild_banner", "scene_tile_volcanic_obsidian"]
+featured_drops = ["art_xuanhuang_bell", "art_chixiao_banner", "enlighten_yanyang"]
+
+[[maps]]
+id = "M10"
+name = "幽冥裂谷"
+is_pvp = true
+conquerable = true
+is_main_city = false
+bgm_asset_id = "bgm_guild_war_battle"
+map_grid_id = "map_youming_pvp"
+landmark_asset_ids = ["scene_youming_rift_altar", "scene_guild_banner", "scene_tile_volcanic_obsidian"]
+featured_drops = ["art_suohun_bell", "art_guixu_gourd", "taixu_spirit_anchor_jade", "enlighten_youming"]

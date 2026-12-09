@@ -1,0 +1,37 @@
+id: sfx_potential_ignite
+name: 装备潜能引燃 · 金焰鸣响
+category: audio
+tags: [sfx, economy, potential, ignite]
+audio:
+  kind: sfx
+  duration: 1.05
+  reverb: 0.30
+  master_gain: 0.94
+  variants: 3
+  seed: 213
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 2400
+      duration: 0.52
+      gain: 0.82
+    - type: impact
+      base_hz: 130
+      delay: 0.12
+      duration: 0.48
+      gain: 0.84
+    - type: bell_modal
+      base_hz: 880
+      delay: 0.14
+      duration: 0.84
+      brightness: 0.94
+      gain: 0.82
+      pan: -0.18
+    - type: chime_arp
+      root_midi: 79
+      scale: pentatonic_gong
+      notes: 5
+      instrument: bianzhong
+      delay: 0.18
+      duration: 0.62
+      gain: 0.68
+      pan: 0.20

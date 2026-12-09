@@ -1,0 +1,32 @@
+id: sfx_revive_dew
+name: 济世谷 · 九转还魂起死回生
+category: audio
+tags: [sfx, combat, revive, jishigu]
+audio:
+  kind: sfx
+  duration: 1.25
+  reverb: 0.40
+  master_gain: 0.92
+  variants: 3
+  seed: 207
+  layers:
+    - type: chime_arp
+      root_midi: 69
+      scale: pentatonic_gong
+      notes: 8
+      descending: false
+      instrument: guzheng
+      duration: 0.85
+      gain: 0.76
+      pan: -0.22
+    - type: bell_modal
+      base_hz: 1046.5
+      delay: 0.38
+      duration: 0.82
+      brightness: 0.90
+      gain: 0.74
+      pan: 0.22
+    - type: wind_whoosh
+      cutoff_hz: 2600
+      duration: 0.65
+      gain: 0.44

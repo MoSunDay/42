@@ -1,0 +1,8 @@
+id: gem_biyu
+name: 碧玉髓
+category: item
+description: 六大镶嵌宝石 · 法术防御翠玉灵髓
+palette: { primary: "#059669", secondary: "#A7F3D0", accent: "#E2B969", weapon_glow: "#34D399" }
+item: { type: gem, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

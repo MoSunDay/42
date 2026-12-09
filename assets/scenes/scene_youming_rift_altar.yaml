@@ -1,0 +1,8 @@
+id: scene_youming_rift_altar
+name: 幽冥裂谷 · 幽火魂坛
+category: scene
+description: 幽冥裂谷 PVP 区域核心地标 · 幽绿冥火祭坛
+palette: { primary: "#1E1B4B", secondary: "#312E81", accent: "#A78BFA", stone: "#1E293B", glow: "#2DD4BF" }
+scene: { type: lava_altar }
+animations: [idle]
+render: { frame_size: 192, directions: 1, ssaa: 2 }

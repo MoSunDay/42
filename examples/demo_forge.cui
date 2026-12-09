@@ -1,0 +1,8 @@
+# XianForge Pure Rust CUI 脚本示例 — 通过 `./target/release/xianforge run examples/demo_forge.cui` 一键重放
+# 基于剑侠客蓝图快速定制「烈焰刀客」角色并输出统计与预览
+use hero_jianxiake
+set name=烈焰刀客 weapon.type=saber outfit.back_accessory=cape proportions.torso_width=1.06
+dye zhuque
+add-part shoulder_flame crystal torso #FF8C42
+info
+preview --yaw 28 --cols 36

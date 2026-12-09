@@ -1,0 +1,7 @@
+id: vfx_buff_antiheal
+name: 状态环绕 · 断疗禁愈血印
+category: vfx
+description: 5v5 战斗禁疗 Debuff 特效 · 猩红交叉禁断印记与暗紫裂环
+palette: { primary: "#9333EA", secondary: "#F87171", core: "#FEE2E2", accent: "#DC2626" }
+vfx: { type: buff_antiheal, frames: 8, fps: 10 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

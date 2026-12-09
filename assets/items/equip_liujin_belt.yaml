@@ -1,0 +1,15 @@
+id: equip_liujin_belt
+name: 鎏金潜能玉带
+category: item
+description: 仙盟问道六大装备槽之一（腰带 · 潜能引燃灼焰红金框）
+palette:
+  primary: "#8F2D28"
+  secondary: "#FCE3A6"
+  accent: "#F5C242"
+  ribbon: "#FF6B35"
+  weapon_glow: "#FF9F43"
+item:
+  type: belt
+  rarity: potential_ignited
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

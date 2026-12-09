@@ -1,0 +1,45 @@
+# Quantitative Economy & Guild-War Consumption Cycle Parameters (`crates/sim-bench` & `game-server` baseline)
+
+war_epoch_days = 7
+market_tax_pct = 5
+war_auction_tax_pct = 8
+guild_owner_daily_bonus_pct = 15
+
+[gem_economy]
+expected_active_weekly_lv1_gems_min = 196
+expected_active_weekly_lv1_gems_max = 252
+target_safe_set_lv1_cost = 192 # 6 slots * 2^(6-1) = 192 Lv1 gems -> 1 active week = full safe Lv6 set!
+target_lv7_upgrade_extra_lv1_cost = 32
+target_lv8_upgrade_extra_lv1_cost = 96
+
+[spirit_anchor_jade_budget]
+target_max_per_active_guild_per_epoch = 0.85
+hexagram_drop_rate_pct = 0.35
+war_auction_spawn_chance_pct = 50.0
+convoy_m10_drop_rate_pct = 0.08
+target_min_potential_destruction_rate_pct = 85.0
+
+[artifact_charge_budget]
+expected_pvp_casts_per_match_min = 3
+expected_pvp_casts_per_match_max = 6
+expected_war_matches_per_epoch = 3
+weekly_minor_artifact_recharge_supply = 16
+
+[salvage_and_craft]
+salvage_c_dust = 10
+salvage_b_dust = 28
+craft_cost_dust = 100
+craft_cost_silver = 15000
+craft_grade_weight_c = 55
+craft_grade_weight_b = 30
+craft_grade_weight_a = 13
+craft_grade_weight_s = 2
+
+[silver_faucets_per_clear]
+star_mansions = 18000
+hexagram_trials = 35000
+five_peaks_purge = 42000
+taixu_labyrinth = 26000
+nine_heavens_tower_per_floor = 2200
+spirit_convoy_pvp = 48000
+dao_sparring = 8000

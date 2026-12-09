@@ -1,0 +1,8 @@
+id: item_yuqing_pendant
+name: 玉清冰心佩
+category: item
+description: 十二战术法器之一 · 解除全体封印与负面状态
+palette: { primary: "#0EA5E9", secondary: "#E0F2FE", accent: "#E2B969", ribbon: "#38BDF8", weapon_glow: "#7DD3FC" }
+item: { type: pendant, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

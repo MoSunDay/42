@@ -1,0 +1,183 @@
+pack_name: starter_pack
+defaults:
+  ssaa: 2
+  export_3d: true
+assets:
+  # 1. 主角人物 (4)
+  - asset: hero_jianxiake
+    frame_size: 160
+    directions: 8
+  - asset: hero_jianxiake_xuanwu
+    frame_size: 160
+    directions: 4
+    animations: [idle, attack, cast]
+  - asset: hero_xuancaie
+    frame_size: 160
+    directions: 8
+  - asset: hero_longtaizi
+    frame_size: 160
+    directions: 8
+  - asset: hero_lingxugong
+    frame_size: 160
+    directions: 8
+
+  # 2. 城镇功能 NPC (3)
+  - asset: npc_elder_taishang
+    frame_size: 160
+    directions: 4
+  - asset: npc_blacksmith
+    frame_size: 160
+    directions: 4
+  - asset: npc_merchant
+    frame_size: 160
+    directions: 4
+
+  # 3. 召唤兽 / 怪物 (5)
+  - asset: pet_paopao
+    frame_size: 160
+    directions: 8
+  - asset: pet_linghu
+    frame_size: 160
+    directions: 8
+  - asset: pet_dahaigui
+    frame_size: 160
+    directions: 8
+  - asset: pet_xiaoshenlong
+    frame_size: 160
+    directions: 8
+  - asset: mob_rune_golem
+    frame_size: 160
+    directions: 4
+
+  # 4. 物品 / 法宝 / 装备图标 (7 — 含传说级洪荒法宝东皇钟!)
+  - asset: item_qingfeng_sword
+    frame_size: 128
+  - asset: item_huanhun_gourd
+    frame_size: 128
+  - asset: item_treasure_chest
+    frame_size: 128
+  - asset: item_gold_ingot
+    frame_size: 128
+  - asset: item_spirit_crystal
+    frame_size: 128
+  - asset: item_jade_pendant
+    frame_size: 128
+  - asset: item_donghuang_bell
+    frame_size: 128
+  # 《仙盟问道》6大装备槽(C/B/A/S+潜能火焰框) + 6宝石 + 点化石 + 太虚定灵玉 + 10法器 (23)
+  - asset: equip_xuanjia_helmet
+    frame_size: 128
+  - asset: equip_tianxuan_armor
+    frame_size: 128
+  - asset: equip_lingzhu_necklace
+    frame_size: 128
+  - asset: equip_liujin_belt
+    frame_size: 128
+  - asset: equip_liuyun_boots
+    frame_size: 128
+  - asset: gem_chiyang
+    frame_size: 128
+  - asset: gem_xuanling
+    frame_size: 128
+  - asset: gem_xuantie
+    frame_size: 128
+  - asset: gem_biyu
+    frame_size: 128
+  - asset: gem_liufeng
+    frame_size: 128
+  - asset: gem_changsheng
+    frame_size: 128
+  - asset: item_enlightenment_stone
+    frame_size: 128
+  - asset: item_taixu_spirit_anchor_jade
+    frame_size: 128
+  - asset: item_qingxu_vase
+    frame_size: 128
+  - asset: item_taiji_mirror
+    frame_size: 128
+  - asset: item_pojun_sword
+    frame_size: 128
+  - asset: item_shehun_bell
+    frame_size: 128
+  - asset: item_yuqing_pendant
+    frame_size: 128
+  - asset: item_sihai_chalice
+    frame_size: 128
+  - asset: item_liuyun_boots_seal
+    frame_size: 128
+  - asset: item_ningzhi_ice_seal
+    frame_size: 128
+  - asset: item_manhuang_drum
+    frame_size: 128
+  - asset: item_zhenyue_seal
+    frame_size: 128
+
+  # 5. 2.5D 地图场景建筑 / 树木 / 摆摊 / 传送阵 / 地表块 (20 — 覆盖全部10地图+帮战主城)
+  - asset: scene_changan_pavilion
+    frame_size: 192
+  - asset: scene_peach_tree
+    frame_size: 192
+  - asset: scene_lantern_post
+    frame_size: 160
+  - asset: scene_portal
+    frame_size: 192
+  - asset: scene_market_stall
+    frame_size: 192
+  - asset: scene_tile_flagstone
+    frame_size: 160
+  - asset: scene_yaowang_furnace
+    frame_size: 192
+  - asset: scene_mozhu_bamboo
+    frame_size: 192
+  - asset: scene_longgong_coral
+    frame_size: 192
+  - asset: scene_jianzhong_stele
+    frame_size: 192
+  - asset: scene_leize_thunder_pillar
+    frame_size: 192
+  - asset: scene_kunlun_ice_altar
+    frame_size: 192
+  - asset: scene_huoshan_lava_altar
+    frame_size: 192
+  - asset: scene_youming_rift_altar
+    frame_size: 192
+  - asset: scene_tile_grass_jade
+    frame_size: 160
+  - asset: scene_tile_longgong_sea
+    frame_size: 160
+  - asset: scene_tile_kunlun_frost
+    frame_size: 160
+  - asset: scene_tile_volcanic_obsidian
+    frame_size: 160
+  - asset: scene_guild_statue
+    frame_size: 192
+  - asset: scene_guild_banner
+    frame_size: 192
+
+  # 6. 独立回合制战斗技能特效 & 战斗状态 Buff (13)
+  - asset: vfx_fire_lotus
+    frame_size: 160
+  - asset: vfx_sword_rain
+    frame_size: 160
+  - asset: vfx_heal_aura
+    frame_size: 160
+  - asset: vfx_seal_talisman
+    frame_size: 160
+  - asset: vfx_lightning_strike
+    frame_size: 160
+  - asset: vfx_triple_slash
+    frame_size: 160
+  - asset: vfx_soul_maze
+    frame_size: 160
+  - asset: vfx_ice_freeze
+    frame_size: 160
+  - asset: vfx_revive_lotus
+    frame_size: 160
+  - asset: vfx_buff_shield
+    frame_size: 144
+  - asset: vfx_buff_burn
+    frame_size: 144
+  - asset: vfx_buff_antiheal
+    frame_size: 144
+  - asset: vfx_buff_atk_def
+    frame_size: 144

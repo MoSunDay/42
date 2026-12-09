@@ -1,0 +1,35 @@
+id: sfx_seal_talisman
+name: 灵虚宫 · 太极镇魂封
+category: audio
+tags: [sfx, combat, seal, lingxugong]
+audio:
+  kind: sfx
+  duration: 0.88
+  reverb: 0.30
+  master_gain: 0.92
+  variants: 3
+  seed: 205
+  layers:
+    - type: sweep
+      start_hz: 520
+      end_hz: 1180
+      waveform: sine
+      duration: 0.28
+      gain: 0.55
+    - type: bell_modal
+      base_hz: 740
+      delay: 0.08
+      duration: 0.72
+      brightness: 0.82
+      gain: 0.78
+      pan: -0.16
+    - type: chime_arp
+      root_midi: 72
+      scale: pentatonic_yu
+      notes: 4
+      descending: true
+      instrument: guzheng
+      delay: 0.10
+      duration: 0.45
+      gain: 0.64
+      pan: 0.20

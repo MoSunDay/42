@@ -1,0 +1,8 @@
+id: scene_tile_longgong_sea
+name: 碧波龙宫 · 沧海玉晶地砖
+category: scene
+description: 碧波龙宫 2.5D 等距无缝海底琉璃玉砖
+palette: { primary: "#0EA5E9", secondary: "#0369A1", accent: "#F5C242", stone: "#BAE6FD" }
+scene: { type: tile_ground }
+animations: [idle]
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

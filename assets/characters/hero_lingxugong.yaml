@@ -1,0 +1,52 @@
+id: hero_lingxugong
+name: 灵虚道君（封系主角）
+category: character
+description: 仙盟问道四大职业 · 灵虚宫封系独立主角 — 玄紫鎏金八卦道袍、太极仙冠、浮空法环与镇魂拂尘
+tags:
+- hero
+- lingxugong
+- seal
+- daoist
+dye_preset: xuanwu
+palette:
+  skin: '#FCE2CC'
+  blush: '#EEA0A6'
+  hair: '#1E1B2B'
+  eye: '#5B3F9E'
+  primary: '#2A2852'
+  secondary: '#EDE8F7'
+  accent: '#E8BC58'
+  ribbon: '#9E82F0'
+  weapon_glow: '#C4B5FD'
+proportions:
+  scale: 1.02
+  head_scale: 1.0
+  torso_width: 0.96
+appearance:
+  hair_style: taoist_bun
+  eye_style: wise
+  brow_style: gentle
+  mouth_style: calm
+  beard: none
+outfit:
+  style: robe
+  pauldrons: true
+  wide_sleeves: true
+  back_accessory: halo
+weapon:
+  type: whisk
+  scale: 1.12
+  glow: 0.80
+animations:
+- idle
+- walk
+- attack
+- cast
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

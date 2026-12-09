@@ -1,0 +1,15 @@
+id: equip_xuanjia_helmet
+name: 玄甲凤冠
+category: item
+description: 仙盟问道六大装备槽之一（头盔 · C品绑定翠青框）
+palette:
+  primary: "#3D5A73"
+  secondary: "#C4D6E8"
+  accent: "#D8A954"
+  ribbon: "#45B787"
+  weapon_glow: "#6EE7B7"
+item:
+  type: helmet
+  rarity: grade_c
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

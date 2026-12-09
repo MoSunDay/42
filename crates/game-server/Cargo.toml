@@ -1,0 +1,15 @@
+[package]
+name = "game-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Authoritative pure Rust MMO server (WebSocket binary gateway, ACID persistence, 50% PVP, guild wars)"
+
+[dependencies]
+shared-proto.workspace = true
+game-data.workspace = true
+game-core.workspace = true
+game-ai.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,0 +1,47 @@
+id: hero_xuancaie
+name: 灵羽仙子
+category: character
+description: 仙族女主 — 双鬟髻步摇、广袖桃花仙裙、飞天披帛与灵光折扇
+tags:
+- hero
+- fairy
+- fan
+- starter
+dye_preset: taohua
+palette:
+  skin: '#FDE0C8'
+  blush: '#F598B0'
+  hair: '#362338'
+  eye: '#C84B84'
+proportions:
+  scale: 0.96
+  head_scale: 1.04
+  torso_width: 0.92
+appearance:
+  hair_style: twin_buns
+  eye_style: cute
+  brow_style: gentle
+  mouth_style: smile
+  beard: none
+outfit:
+  style: fairy
+  pauldrons: true
+  wide_sleeves: true
+  back_accessory: ribbons
+weapon:
+  type: fan
+  scale: 1.05
+  glow: 0.6
+animations:
+- idle
+- walk
+- attack
+- cast
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

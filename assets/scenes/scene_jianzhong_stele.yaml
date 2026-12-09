@@ -1,0 +1,8 @@
+id: scene_jianzhong_stele
+name: 苍莽剑冢 · 残剑古碑
+category: scene
+description: 苍莽剑冢 PVP 区域核心地标 · 剑气符文古碑
+palette: { primary: "#334155", secondary: "#94A3B8", accent: "#E2B969", stone: "#64748B", glow: "#38BDF8" }
+scene: { type: sword_stele }
+animations: [idle]
+render: { frame_size: 192, directions: 1, ssaa: 2 }

@@ -1,0 +1,22 @@
+id: scene_peach_tree
+name: 桃花古树
+category: scene
+description: 2.5D 仙侠场景植被 — 盘曲古干与层叠粉霞桃花树冠（带微风轻摆动画）
+tags:
+- scene
+- tree
+- nature
+palette:
+  secondary: '#5C3C2E'
+  foliage: '#F594B8'
+  accent: '#F2C14E'
+scene:
+  type: peach_tree
+animations:
+- idle
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2
+  outline_px: 1.15

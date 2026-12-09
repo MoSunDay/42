@@ -1,0 +1,16 @@
+[package]
+name = "xianforge-studio"
+version = "0.2.0"
+edition.workspace = true
+license.workspace = true
+description = "Pure Rust CUI + Web Console Management Platform for Parametric 3D-to-2.5D Xianxia RPG Assets"
+
+[[bin]]
+name = "xianforge"
+path = "src/main.rs"
+
+[dependencies]
+xianforge-core = { path = "../xianforge-core", features = ["png-io"] }
+gif.workspace = true
+png.workspace = true
+rayon.workspace = true

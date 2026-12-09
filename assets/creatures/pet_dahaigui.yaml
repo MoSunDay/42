@@ -1,0 +1,29 @@
+id: pet_dahaigui
+name: 大海龟
+category: creature
+description: 经典新手守护召唤兽大海龟 — 翡翠龟甲、鎏金甲缘与呆萌圆润大眼
+tags:
+- pet
+- turtle
+- starter
+palette:
+  primary: '#2F8F6B'
+  secondary: '#F5E8C7'
+  accent: '#E8B94E'
+  eye: '#1F2438'
+  blush: '#F598A8'
+  glow: '#6EE7B7'
+creature:
+  archetype: turtle
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

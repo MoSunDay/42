@@ -1,0 +1,15 @@
+id: equip_tianxuan_armor
+name: 天玄战甲
+category: item
+description: 仙盟问道六大装备槽之一（铠甲 · B品绑定玄蓝框）
+palette:
+  primary: "#2C4F82"
+  secondary: "#D7E6F8"
+  accent: "#E2B969"
+  ribbon: "#4D8EE6"
+  weapon_glow: "#7CC0FF"
+item:
+  type: armor
+  rarity: grade_b
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -1,0 +1,43 @@
+id: npc_blacksmith
+name: 锻造铁匠
+category: npc
+description: 长安城打造师 NPC — 粗布头巾、护身皮围裙、络腮胡与重型锻造铁锤
+tags:
+- npc
+- craft
+- shop
+dye_preset: mojia
+palette:
+  skin: '#E6AD87'
+  blush: '#D87C68'
+  hair: '#2D221E'
+  eye: '#3A261E'
+  metal: '#94A3B8'
+proportions:
+  scale: 1.04
+  head_scale: 0.98
+  torso_width: 1.16
+appearance:
+  hair_style: warrior_knot
+  eye_style: heroic
+  brow_style: stern
+  mouth_style: determined
+  beard: short_beard
+outfit:
+  style: apron
+  pauldrons: false
+  wide_sleeves: false
+  back_accessory: none
+weapon:
+  type: hammer
+  scale: 1.12
+  glow: 0.0
+animations:
+- idle
+- talk
+render:
+  frame_size: 160
+  directions: 4
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -1,0 +1,59 @@
+id: bgm_jianzhong_leize
+name: 苍莽剑冢与雷泽古墟 · 寒锋惊雷
+category: audio
+tags:
+  - bgm
+  - pvp_zone
+  - jianzhong
+  - leize
+maps:
+  - 苍莽剑冢
+  - 雷泽古墟
+audio:
+  kind: bgm
+  bpm: 112
+  beats_per_bar: 4
+  bars: 8
+  root_midi: 57
+  scale: pentatonic_yu
+  loop: true
+  reverb: 0.28
+  reverb_room: 0.72
+  master_gain: 0.92
+  seed: 1005
+  tracks:
+    - name: 急促琵琶剑阵
+      instrument: pipa
+      volume: 0.84
+      pan: -0.26
+      octave: 0
+      brightness: 0.86
+      pattern: "1! 1 3 5 6! 5 3 2 | 1! 3 5 6 +1! 6 5 3 | 5! 5 6 +1 +2! +1 6 5 | 3! 2 1 2 3! 5 3 2 | 6! 6 +1 +2 +1! 6 5 3 | 5! 3 2 1 2! 3 5 6 | +1! 6 5 3 5! 3 2 1 | 1! 5 3 2 1! - 0 0"
+    - name: 古筝断弦切分
+      instrument: guzheng
+      volume: 0.68
+      pan: 0.30
+      octave: 0
+      brightness: 0.82
+      pattern: "1 0 5 0 6 0 3 0 | 1 0 5 6 +1 0 5 0 | 5 0 +1 0 +2 0 6 0 | 3 0 5 0 2 0 1 0"
+    - name: 寒锋竹笛高啸
+      instrument: dizi
+      volume: 0.60
+      pan: 0.16
+      octave: 1
+      brightness: 0.82
+      vibrato: 0.50
+      pattern: "1! - 3 5 | 6! - 5 3 | +1! - +2 +1 | 6! - 5 - | +2! - +1 6 | 5! - 3 2 | 3! - 5 3 | 1! - - 0"
+    - name: 雷泽战鼓
+      instrument: tanggu
+      volume: 0.82
+      pan: 0.0
+      octave: -1
+      brightness: 0.82
+      pattern: "1! 0 1~ 5 | 1! 0 5 1~ | 1! 0 1~ 5 | 1! 5 1! 5"
+    - name: 惊雷铜锣
+      instrument: gong
+      volume: 0.44
+      pan: -0.45
+      octave: -1
+      pattern: "1! 0 0 0 | 0 0 0 0 | 5! 0 0 0 | 0 0 0 0 | 6! 0 0 0 | 0 0 0 0 | 5! 0 0 0 | 1! 0 0 0"

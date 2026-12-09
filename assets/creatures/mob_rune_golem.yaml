@@ -1,0 +1,27 @@
+id: mob_rune_golem
+name: 墨玉机关灵兽
+category: creature
+description: 仙侠秘境守卫灵兽 — 玄墨鎏金六棱护甲、悬浮八卦仙环、流光晶刃与青玉灵核
+tags:
+- monster
+- boss
+- dungeon
+palette:
+  primary: '#5B6478'
+  secondary: '#3F4759'
+  accent: '#E5B44B'
+  glow: '#38BDF8'
+creature:
+  archetype: golem
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 4
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -1,0 +1,24 @@
+id: vfx_sword_rain
+name: 万剑归宗
+category: vfx
+description: 物理/剑修大招特效 — 灵气飞剑从天贯落与青光震荡波
+tags:
+- vfx
+- sword
+- ultimate
+palette:
+  primary: '#38BDF8'
+  secondary: '#F5C445'
+  core: '#E0F7FF'
+  accent: '#0284C7'
+vfx:
+  type: sword_rain
+  frames: 8
+  fps: 12
+render:
+  frame_size: 160
+  directions: 1
+  pitch_deg: 28
+  ssaa: 2
+  outline_px: 0.0
+  shadow: false

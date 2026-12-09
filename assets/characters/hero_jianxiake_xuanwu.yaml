@@ -1,0 +1,13 @@
+id: hero_jianxiake_xuanwu
+name: 剑侠客·玄武墨金染
+category: character
+extends: hero_jianxiake
+description: 通过 extends 继承与国风果子染色方案生成的玄黑紫金进阶外观
+tags:
+- hero
+- dye_variant
+- xuanwu
+dye_preset: xuanwu
+palette:
+  hair: '#E8E6F2'
+  eye: '#8B5CF6'

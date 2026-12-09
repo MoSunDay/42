@@ -1,0 +1,34 @@
+id: sfx_fire_lotus
+name: 玄雷殿 · 红莲业火
+category: audio
+tags: [sfx, combat, magic, fire]
+audio:
+  kind: sfx
+  duration: 0.95
+  reverb: 0.24
+  master_gain: 0.94
+  variants: 3
+  seed: 203
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 1650
+      duration: 0.60
+      gain: 0.92
+    - type: impact
+      base_hz: 115
+      delay: 0.14
+      duration: 0.55
+      gain: 0.85
+    - type: noise_burst
+      cutoff_hz: 3200
+      delay: 0.16
+      duration: 0.62
+      gain: 0.68
+      pan: 0.18
+    - type: sweep
+      start_hz: 280
+      end_hz: 960
+      waveform: triangle
+      duration: 0.36
+      gain: 0.38
+      pan: -0.18

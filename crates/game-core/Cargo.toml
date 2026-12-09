@@ -1,0 +1,12 @@
+[package]
+name = "game-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic, zero-IO core domain engine (10v10 turn combat, equipment/gems/potential/jade, 5 pets, medicine resistance)"
+
+[dependencies]
+game-data.workspace = true
+shared-proto.workspace = true
+serde.workspace = true
+thiserror.workspace = true

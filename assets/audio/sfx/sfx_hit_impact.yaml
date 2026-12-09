@@ -1,0 +1,26 @@
+id: sfx_hit_impact
+name: 物理受击闷响
+category: audio
+tags: [sfx, combat, hit]
+audio:
+  kind: sfx
+  duration: 0.32
+  reverb: 0.12
+  master_gain: 0.94
+  variants: 3
+  seed: 209
+  layers:
+    - type: impact
+      base_hz: 145
+      duration: 0.26
+      gain: 0.96
+    - type: noise_burst
+      cutoff_hz: 1950
+      duration: 0.14
+      gain: 0.72
+    - type: sweep
+      start_hz: 380
+      end_hz: 78
+      waveform: sine
+      duration: 0.18
+      gain: 0.52

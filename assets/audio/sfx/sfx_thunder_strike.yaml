@@ -1,0 +1,33 @@
+id: sfx_thunder_strike
+name: 玄雷殿 · 九霄神雷
+category: audio
+tags: [sfx, combat, magic, thunder]
+audio:
+  kind: sfx
+  duration: 1.05
+  reverb: 0.32
+  master_gain: 0.94
+  variants: 3
+  seed: 204
+  layers:
+    - type: noise_burst
+      cutoff_hz: 6800
+      duration: 0.22
+      gain: 0.95
+    - type: sweep
+      start_hz: 2600
+      end_hz: 95
+      waveform: saw
+      duration: 0.34
+      gain: 0.62
+    - type: impact
+      base_hz: 82
+      delay: 0.04
+      duration: 0.72
+      gain: 0.98
+    - type: noise_burst
+      cutoff_hz: 1200
+      delay: 0.18
+      duration: 0.78
+      gain: 0.58
+      pan: -0.25

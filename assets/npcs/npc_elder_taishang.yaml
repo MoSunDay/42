@@ -1,0 +1,41 @@
+id: npc_elder_taishang
+name: 太上师尊
+category: npc
+description: 门派导师 NPC — 紫金莲花道冠、飘逸长白须、鎏金道袍、仙环与拂尘
+tags:
+- npc
+- master
+- quest
+dye_preset: liujin
+palette:
+  skin: '#F6CEB2'
+  hair: '#EFF3F8'
+  eye: '#3B4A62'
+proportions:
+  scale: 1.02
+  head_scale: 1.0
+  torso_width: 1.05
+appearance:
+  hair_style: taoist_bun
+  eye_style: wise
+  brow_style: elder
+  mouth_style: hidden
+  beard: long_beard
+outfit:
+  style: elder
+  pauldrons: false
+  wide_sleeves: true
+  back_accessory: halo
+weapon:
+  type: whisk
+  scale: 1.08
+  glow: 0.25
+animations:
+- idle
+- talk
+render:
+  frame_size: 160
+  directions: 4
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

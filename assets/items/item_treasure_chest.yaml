@@ -1,0 +1,27 @@
+id: item_treasure_chest
+name: 紫金宝箱
+category: item
+description: 秘境奖励紫金宝箱 — 玄紫檀木箱身、鎏金包边与灵光锁扣
+tags:
+- item
+- chest
+- reward
+palette:
+  primary: '#5B2C6F'
+  secondary: '#8E44AD'
+  accent: '#F4C44E'
+  weapon_glow: '#FDE047'
+item:
+  type: chest
+  rarity: legendary
+animations:
+- idle
+render:
+  frame_size: 128
+  directions: 1
+  pitch_deg: 24
+  ssaa: 2
+  outline_px: 1.1
+  icon_sizes:
+  - 64
+  - 128

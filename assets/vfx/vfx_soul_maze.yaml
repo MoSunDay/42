@@ -1,0 +1,7 @@
+id: vfx_soul_maze
+name: 灵虚宫 · 摄魂八卦迷阵
+category: vfx
+description: 灵虚宫封系群体控制技能特效 · 紫金双层八卦封魂漩涡
+palette: { primary: "#8B5CF6", secondary: "#EAB308", core: "#F5F3FF", accent: "#6D28D9" }
+vfx: { type: soul_maze, frames: 8, fps: 10 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

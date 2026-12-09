@@ -1,0 +1,35 @@
+id: sfx_heal_aura
+name: 济世谷 · 春风甘露愈
+category: audio
+tags: [sfx, combat, heal, jishigu]
+audio:
+  kind: sfx
+  duration: 0.92
+  reverb: 0.34
+  master_gain: 0.90
+  variants: 3
+  seed: 206
+  layers:
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 6
+      descending: false
+      instrument: bianzhong
+      duration: 0.68
+      gain: 0.74
+      pan: -0.18
+    - type: pluck
+      instrument: guzheng
+      base_hz: 587.33
+      delay: 0.06
+      duration: 0.75
+      brightness: 0.78
+      gain: 0.62
+      pan: 0.22
+    - type: sweep
+      start_hz: 440
+      end_hz: 880
+      waveform: sine
+      duration: 0.50
+      gain: 0.32

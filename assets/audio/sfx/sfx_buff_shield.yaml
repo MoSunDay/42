@@ -1,0 +1,31 @@
+id: sfx_buff_shield
+name: 金钟护体 · 灵盾加持
+category: audio
+tags: [sfx, combat, buff, shield]
+audio:
+  kind: sfx
+  duration: 0.76
+  reverb: 0.28
+  master_gain: 0.92
+  variants: 3
+  seed: 208
+  layers:
+    - type: bell_modal
+      base_hz: 523.25
+      duration: 0.68
+      brightness: 0.74
+      gain: 0.86
+    - type: sweep
+      start_hz: 320
+      end_hz: 784
+      waveform: triangle
+      duration: 0.32
+      gain: 0.45
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_gong
+      notes: 3
+      instrument: bell
+      delay: 0.08
+      duration: 0.36
+      gain: 0.56

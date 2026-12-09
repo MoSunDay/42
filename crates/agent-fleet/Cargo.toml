@@ -1,0 +1,13 @@
+[package]
+name = "agent-fleet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "1,000+ online headless pure-Rust client pool & OpenCoder wakeup scheduler"
+
+[dependencies]
+shared-proto.workspace = true
+game-core.workspace = true
+game-ai.workspace = true
+tokio.workspace = true
+tracing.workspace = true

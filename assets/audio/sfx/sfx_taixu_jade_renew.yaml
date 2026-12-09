@@ -1,0 +1,35 @@
+id: sfx_taixu_jade_renew
+name: 太虚定灵玉 · 续契定灵清音
+category: audio
+tags: [sfx, economy, potential, taixu_jade]
+audio:
+  kind: sfx
+  duration: 1.12
+  reverb: 0.38
+  master_gain: 0.90
+  variants: 3
+  seed: 214
+  layers:
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 7
+      descending: false
+      instrument: bell
+      duration: 0.82
+      gain: 0.78
+      pan: -0.24
+    - type: pluck
+      instrument: guqin
+      base_hz: 587.33
+      delay: 0.10
+      duration: 0.92
+      brightness: 0.86
+      gain: 0.66
+      pan: 0.24
+    - type: bell_modal
+      base_hz: 1174.66
+      delay: 0.36
+      duration: 0.72
+      brightness: 0.92
+      gain: 0.70

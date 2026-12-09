@@ -1,0 +1,11 @@
+[package]
+name = "game-data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Strongly-typed static game data tables and startup invariant validators for 《仙盟问道》"
+
+[dependencies]
+serde.workspace = true
+toml.workspace = true
+thiserror.workspace = true

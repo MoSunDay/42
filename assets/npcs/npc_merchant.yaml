@@ -1,0 +1,42 @@
+id: npc_merchant
+name: 钱庄掌柜
+category: npc
+description: 钱庄与商会掌柜 NPC — 镶玉瓜皮帽、朱红锦袍、八字胡与手托大金元宝
+tags:
+- npc
+- merchant
+- bank
+dye_preset: zhuque
+palette:
+  skin: '#F7CEAE'
+  blush: '#EC8E8E'
+  hair: '#2C2428'
+  eye: '#382824'
+proportions:
+  scale: 0.98
+  head_scale: 1.03
+  torso_width: 1.14
+appearance:
+  hair_style: merchant_cap
+  eye_style: wise
+  brow_style: gentle
+  mouth_style: smile
+  beard: mustache
+outfit:
+  style: merchant
+  pauldrons: false
+  wide_sleeves: true
+  back_accessory: none
+weapon:
+  type: ingot_prop
+  scale: 1.15
+  glow: 0.2
+animations:
+- idle
+- talk
+render:
+  frame_size: 160
+  directions: 4
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

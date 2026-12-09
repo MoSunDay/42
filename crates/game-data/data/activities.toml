@@ -1,0 +1,99 @@
+# 7 Original Daily-Capped Gameplay Modes (grounded in classic Chinese astronomy/I-Ching/Daoism; zero level-grinding XP)
+
+[[activities]]
+id = "star_mansions"
+name = "二十八宿"
+daily_limit = 3
+max_banked_charges = 3
+failure_consumes_quota = false
+min_party_size = 1
+max_party_size = 5
+pvp_maps_only = false
+npc_ai_tier = "elite"
+allowed_maps = ["M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"]
+reward_pool = ["high_gems", "artifacts_a_s", "enlightenment_stones", "equipment_b_s"]
+description = "整点/半点四象二十八星宿降临多张地图，自带专属星象词缀与精英协同 AI，每日最多 3 次奖励"
+
+[[activities]]
+id = "hexagram_trials"
+name = "六十四卦"
+daily_limit = 2
+max_banked_charges = 2
+failure_consumes_quota = false
+min_party_size = 3
+max_party_size = 5
+pvp_maps_only = true
+npc_ai_tier = "hexagram_sovereign"
+allowed_maps = ["M06", "M07", "M08", "M09", "M10"]
+reward_pool = ["equipment_a_s", "major_artifacts_a_s", "taixu_spirit_anchor_jade"]
+description = "仅在 5 张 PVP 地图降临的顶级易经六十四卦阵挑战！卦主 5 人队满配 10 法器反制 AI，占领帮派享单向宣战清场优势，极低概率产出 S 级太虚定灵玉"
+
+[[activities]]
+id = "five_peaks_purge"
+name = "五岳诛邪"
+daily_limit = 1
+max_banked_charges = 1
+failure_consumes_quota = false
+min_party_size = 3
+max_party_size = 5
+pvp_maps_only = false
+npc_ai_tier = "elite"
+allowed_maps = ["M01"]
+reward_pool = ["enlightenment_stones", "equipment_blueprints", "artifacts_b_s"]
+description = "五岳 5 关递进式机制解谜团队副本（吞灵控血/阴阳双生同杀/奇偶反伤/玄坛控战意/五岳魔尊转阶段），主产 4 大流派点化灵石"
+
+[[activities]]
+id = "taixu_labyrinth"
+name = "太虚秘境"
+daily_limit = 1
+max_banked_charges = 2
+failure_consumes_quota = true
+min_party_size = 1
+max_party_size = 3
+pvp_maps_only = false
+npc_ai_tier = "standard"
+allowed_maps = ["M01", "M02"]
+reward_pool = ["minor_artifacts_recharge", "gem_pouches", "enlightenment_stones", "pet_wash_pills"]
+description = "25 步 Roguelike 迷雾探索，随机奇遇/祝福/宝箱/伏兵/秘境守卫，主产中/小战术法器充能本体（每日 1 次、可存 2 次）"
+
+[[activities]]
+id = "nine_heavens_tower"
+name = "九重问道塔"
+daily_limit = 10
+max_banked_charges = 10
+failure_consumes_quota = false
+min_party_size = 1
+max_party_size = 5
+pvp_maps_only = false
+npc_ai_tier = "standard"
+allowed_maps = ["M01"]
+reward_pool = ["base_gems_1_3", "equipment_cb_salvage", "minor_artifacts_c_a", "medicines_cb"]
+description = "1~50 层递进问道试炼塔（每 5 层守关剑灵/卦将）+ 每日 10 层快速试炼收益上限，稳定产出基础宝石与小法器"
+
+[[activities]]
+id = "spirit_convoy"
+name = "灵舟护航"
+daily_limit = 3
+max_banked_charges = 3
+failure_consumes_quota = true
+min_party_size = 1
+max_party_size = 5
+pvp_maps_only = true
+npc_ai_tier = "none"
+allowed_maps = ["M06", "M07", "M08", "M09", "M10"]
+reward_pool = ["map_exclusive_gems", "silver_currency", "medicines_a_s"]
+description = "穿越 5 张开放 PVP 地图的高收益灵舟护送与灵脉采集，占领帮派享单向宣战护航免疫劫舟，每日 3 次"
+
+[[activities]]
+id = "dao_sparring"
+name = "论道演武"
+daily_limit = 2
+max_banked_charges = 2
+failure_consumes_quota = false
+min_party_size = 1
+max_party_size = 5
+pvp_maps_only = false
+npc_ai_tier = "elite"
+allowed_maps = ["M01"]
+reward_pool = ["guild_contrib", "minor_artifact_box", "medicines_cb"]
+description = "天京仙城免扣法器充能实弹演练场，切磋镜像高智 AI 测试自动作战预设与法器配装，每日 2 次奖励"

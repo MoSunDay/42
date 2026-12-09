@@ -1,0 +1,8 @@
+id: item_enlightenment_stone
+name: 仙灵点化石
+category: item
+description: 潜能系统核心材料 · 激发装备隐藏仙灵词条
+palette: { primary: "#EA580C", secondary: "#FED7AA", accent: "#FACC15", weapon_glow: "#FB923C" }
+item: { type: crystal, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

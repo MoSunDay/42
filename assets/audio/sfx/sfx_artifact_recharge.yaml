@@ -1,0 +1,32 @@
+id: sfx_artifact_recharge
+name: 法器充能 · 回灵蓄满
+category: audio
+tags: [sfx, artifact, recharge]
+audio:
+  kind: sfx
+  duration: 0.78
+  reverb: 0.28
+  master_gain: 0.90
+  variants: 3
+  seed: 212
+  layers:
+    - type: sweep
+      start_hz: 392
+      end_hz: 1174.66
+      waveform: sine
+      duration: 0.46
+      gain: 0.52
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_zhi
+      notes: 4
+      instrument: bell
+      delay: 0.14
+      duration: 0.54
+      gain: 0.76
+    - type: pluck
+      instrument: guzheng
+      base_hz: 880
+      delay: 0.30
+      duration: 0.42
+      gain: 0.56

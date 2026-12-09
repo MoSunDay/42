@@ -1,0 +1,49 @@
+id: hero_longtaizi
+name: 龙太子
+category: character
+description: 龙族枪侠主角 — 玉龙双角发冠、寒冰银蓝战袍、披风与龙渊长枪
+tags:
+- hero
+- dragon
+- spear
+- starter
+dye_preset: hanbing
+palette:
+  skin: '#FBD8BE'
+  blush: '#EE9A9A'
+  hair: '#1E2B45'
+  eye: '#1D8FD8'
+  metal: '#E6F4FF'
+proportions:
+  scale: 1.02
+  head_scale: 1.0
+  torso_width: 1.02
+appearance:
+  hair_style: dragon_crown
+  eye_style: heroic
+  brow_style: stern
+  mouth_style: determined
+  beard: none
+outfit:
+  style: dragon
+  pauldrons: true
+  wide_sleeves: false
+  back_accessory: cape
+weapon:
+  type: spear
+  scale: 1.0
+  tassel_color: '#E03E42'
+  glow: 0.65
+animations:
+- idle
+- walk
+- attack
+- cast
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

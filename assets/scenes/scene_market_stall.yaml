@@ -1,0 +1,23 @@
+id: scene_market_stall
+name: 长安摆摊摊位
+category: scene
+description: 经典长安城玩家摆摊物件 — 青布顶棚、朱红桌布、金字招牌与陈列宝物
+tags:
+- scene
+- market
+- changan
+palette:
+  primary: '#B8383C'
+  secondary: '#2E6A7E'
+  accent: '#F0C04E'
+  glow: '#5CE1E6'
+scene:
+  type: stall
+animations:
+- idle
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2
+  outline_px: 1.15

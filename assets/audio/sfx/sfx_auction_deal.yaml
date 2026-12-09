@@ -1,0 +1,31 @@
+id: sfx_auction_deal
+name: A+ 交易行 · 玉槌落定成交
+category: audio
+tags: [sfx, economy, auction, trade]
+audio:
+  kind: sfx
+  duration: 0.86
+  reverb: 0.26
+  master_gain: 0.92
+  variants: 3
+  seed: 216
+  layers:
+    - type: impact
+      base_hz: 240
+      duration: 0.16
+      gain: 0.84
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_gong
+      notes: 5
+      descending: false
+      instrument: bianzhong
+      delay: 0.08
+      duration: 0.58
+      gain: 0.82
+    - type: bell_modal
+      base_hz: 1318.5
+      delay: 0.32
+      duration: 0.50
+      brightness: 0.90
+      gain: 0.66

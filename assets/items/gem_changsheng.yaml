@@ -1,0 +1,8 @@
+id: gem_changsheng
+name: 长生琥珀
+category: item
+description: 六大镶嵌宝石 · 气血上限长生琥珀
+palette: { primary: "#D97706", secondary: "#FDE68A", accent: "#F5C242", weapon_glow: "#FBBF24" }
+item: { type: gem, rarity: grade_s }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

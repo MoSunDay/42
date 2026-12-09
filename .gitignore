@@ -1,0 +1,13 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Pre-baked offline studio outputs (regenerable from assets/ via xianforge)
+/dist/
+
+# Local runtime DB / logs / temp
+*.db
+*.db-shm
+*.db-wal
+*.log
+.DS_Store

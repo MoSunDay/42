@@ -1,0 +1,8 @@
+id: item_zhenyue_seal
+name: 镇岳压山印
+category: item
+description: 十二战术法器之一 · 镇压敌阵大幅削弱防御
+palette: { primary: "#78350F", secondary: "#FDE68A", accent: "#EAB308", weapon_glow: "#F59E0B" }
+item: { type: seal, rarity: grade_s }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -1,0 +1,22 @@
+id: scene_portal
+name: 八卦传送阵
+category: scene
+description: 场景切换传送点 — 旋转流光八卦法阵、四方灵石柱与悬浮传送灵晶
+tags:
+- scene
+- portal
+- interactive
+palette:
+  stone: '#B8C4D4'
+  accent: '#F0C14B'
+  glow: '#38BDF8'
+scene:
+  type: portal
+animations:
+- idle
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2
+  outline_px: 1.15

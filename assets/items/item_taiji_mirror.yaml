@@ -1,0 +1,8 @@
+id: item_taiji_mirror
+name: 太极玄镜
+category: item
+description: 十二战术法器之一 · 法术反弹与阴阳照妖
+palette: { primary: "#1E293B", secondary: "#F8FAFC", accent: "#E8B94E", weapon_glow: "#93C5FD" }
+item: { type: mirror, rarity: grade_s }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

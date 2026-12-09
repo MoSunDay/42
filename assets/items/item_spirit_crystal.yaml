@@ -1,0 +1,27 @@
+id: item_spirit_crystal
+name: 强化灵晶
+category: item
+description: 装备锻造与强化晶石 — 簇状六棱青蓝灵晶与环绕金环
+tags:
+- item
+- material
+- craft
+palette:
+  primary: '#2563EB'
+  secondary: '#93C5FD'
+  accent: '#F0C14B'
+  weapon_glow: '#38BDF8'
+item:
+  type: crystal
+  rarity: rare
+animations:
+- idle
+render:
+  frame_size: 128
+  directions: 1
+  pitch_deg: 22
+  ssaa: 2
+  outline_px: 1.1
+  icon_sizes:
+  - 64
+  - 128

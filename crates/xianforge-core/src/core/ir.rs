@@ -1,0 +1,566 @@
+//! Canonical 3D Intermediate Representation (IR) for meshes, skeletons, materials, and animations.
+
+use std::collections::BTreeMap;
+
+use super::data::Value;
+use super::math3d::{compute_vertex_normals, transform_normal_mat3, Mat4, Vec3};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum ShaderType {
+    Cloth = 0,
+    Skin = 1,
+    Hair = 2,
+    Metal = 3,
+    Jade = 4,
+    Vfx = 5,
+}
+
+impl ShaderType {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ShaderType::Cloth => "cloth",
+            ShaderType::Skin => "skin",
+            ShaderType::Hair => "hair",
+            ShaderType::Metal => "metal",
+            ShaderType::Jade => "jade",
+            ShaderType::Vfx => "vfx",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Self {
+        match s.to_lowercase().as_str() {
+            "skin" => ShaderType::Skin,
+            "hair" => ShaderType::Hair,
+            "metal" => ShaderType::Metal,
+            "jade" => ShaderType::Jade,
+            "vfx" | "unlit" => ShaderType::Vfx,
+            _ => ShaderType::Cloth,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct MaterialSpec {
+    pub name: String,
+    pub shader: ShaderType,
+    pub metallic: f32,
+    pub roughness: f32,
+    pub emissive: f32,
+    pub opacity: f32,
+    pub unlit: bool,
+    pub outline: bool,
+    pub double_sided: bool,
+}
+
+impl Default for MaterialSpec {
+    fn default() -> Self {
+        Self {
+            name: "default".into(),
+            shader: ShaderType::Cloth,
+            metallic: 0.0,
+            roughness: 0.60,
+            emissive: 0.0,
+            opacity: 1.0,
+            unlit: false,
+            outline: true,
+            double_sided: false,
+        }
+    }
+}
+
+impl MaterialSpec {
+    pub fn cloth(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Cloth, roughness: 0.66, ..Default::default() }
+    }
+    pub fn silk(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Cloth, roughness: 0.42, double_sided: true, ..Default::default() }
+    }
+    pub fn skin(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Skin, roughness: 0.52, ..Default::default() }
+    }
+    pub fn hair(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Hair, metallic: 0.05, roughness: 0.36, ..Default::default() }
+    }
+    pub fn gold(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Metal, metallic: 0.84, roughness: 0.20, ..Default::default() }
+    }
+    pub fn metal(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Metal, metallic: 0.68, roughness: 0.26, ..Default::default() }
+    }
+    pub fn jade(name: &str, emissive: f32) -> Self {
+        Self { name: name.into(), shader: ShaderType::Jade, metallic: 0.20, roughness: 0.20, emissive, ..Default::default() }
+    }
+    pub fn face_unlit(name: &str) -> Self {
+        Self { name: name.into(), shader: ShaderType::Vfx, unlit: true, outline: false, ..Default::default() }
+    }
+    pub fn glow(name: &str, emissive: f32, opacity: f32, double_sided: bool) -> Self {
+        Self { name: name.into(), shader: ShaderType::Vfx, emissive, opacity, unlit: true, outline: false, double_sided, ..Default::default() }
+    }
+
+    pub fn to_value(&self) -> Value {
+        let mut m = Value::empty_map();
+        m.insert("name", Value::Str(self.name.clone()));
+        m.insert("shader", Value::Str(self.shader.as_str().into()));
+        m.insert("metallic", Value::Float(round4(self.metallic)));
+        m.insert("roughness", Value::Float(round4(self.roughness)));
+        m.insert("emissive", Value::Float(round4(self.emissive)));
+        m.insert("opacity", Value::Float(round4(self.opacity)));
+        m.insert("unlit", Value::Bool(self.unlit));
+        m.insert("outline", Value::Bool(self.outline));
+        m.insert("double_sided", Value::Bool(self.double_sided));
+        m
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct MeshPart {
+    pub name: String,
+    pub bone: String,
+    pub vertices: Vec<Vec3>,
+    pub faces: Vec<[u32; 3]>,
+    pub normals: Vec<Vec3>,
+    pub colors: Vec<Vec3>,
+    pub material: MaterialSpec,
+    pub visible_anims: Option<Vec<String>>,
+    pub visible_phase: Option<(f32, f32)>,
+}
+
+impl MeshPart {
+    pub fn transformed(&self, mat: &Mat4) -> Self {
+        let nm = mat.normal_matrix();
+        let vertices = self.vertices.iter().map(|&v| mat.transform_point(v)).collect();
+        let normals = self.normals.iter().map(|&n| transform_normal_mat3(n, &nm)).collect();
+        Self {
+            name: self.name.clone(),
+            bone: self.bone.clone(),
+            vertices,
+            faces: self.faces.clone(),
+            normals,
+            colors: self.colors.clone(),
+            material: self.material.clone(),
+            visible_anims: self.visible_anims.clone(),
+            visible_phase: self.visible_phase,
+        }
+    }
+
+    pub fn to_json_value(&self) -> Value {
+        let mut m = Value::empty_map();
+        m.insert("name", Value::Str(self.name.clone()));
+        m.insert("bone", Value::Str(self.bone.clone()));
+        let mut verts = Vec::with_capacity(self.vertices.len() * 3);
+        for v in &self.vertices {
+            verts.push(Value::Float(round4(v.x)));
+            verts.push(Value::Float(round4(v.y)));
+            verts.push(Value::Float(round4(v.z)));
+        }
+        let mut norms = Vec::with_capacity(self.normals.len() * 3);
+        for n in &self.normals {
+            norms.push(Value::Float(round4(n.x)));
+            norms.push(Value::Float(round4(n.y)));
+            norms.push(Value::Float(round4(n.z)));
+        }
+        let mut cols = Vec::with_capacity(self.colors.len() * 3);
+        for c in &self.colors {
+            cols.push(Value::Float(round4(c.x)));
+            cols.push(Value::Float(round4(c.y)));
+            cols.push(Value::Float(round4(c.z)));
+        }
+        let mut faces = Vec::with_capacity(self.faces.len() * 3);
+        for &[a, b, c] in &self.faces {
+            faces.push(Value::Int(a as i64));
+            faces.push(Value::Int(b as i64));
+            faces.push(Value::Int(c as i64));
+        }
+        m.insert("vertices", Value::Seq(verts));
+        m.insert("normals", Value::Seq(norms));
+        m.insert("colors", Value::Seq(cols));
+        m.insert("faces", Value::Seq(faces));
+        m.insert("material", self.material.to_value());
+        m.insert(
+            "visible_anims",
+            match &self.visible_anims {
+                Some(v) => Value::Seq(v.iter().map(|s| Value::Str(s.clone())).collect()),
+                None => Value::Null,
+            },
+        );
+        m.insert(
+            "visible_phase",
+            match self.visible_phase {
+                Some((a, b)) => Value::Seq(vec![Value::Float(a as f64), Value::Float(b as f64)]),
+                None => Value::Null,
+            },
+        );
+        m
+    }
+}
+
+pub fn make_mesh_part(
+    name: impl Into<String>,
+    bone: impl Into<String>,
+    raw_verts: Vec<Vec3>,
+    raw_faces: Vec<[u32; 3]>,
+    color: Vec3,
+    material: MaterialSpec,
+    ao_vertical: f32,
+    top_tint: Option<Vec3>,
+    flat_normals: bool,
+) -> MeshPart {
+    let (vertices, faces, normals) = if flat_normals && !raw_faces.is_empty() {
+        let mut fv = Vec::with_capacity(raw_faces.len() * 3);
+        let mut ff = Vec::with_capacity(raw_faces.len());
+        let mut fnrms = Vec::with_capacity(raw_faces.len() * 3);
+        for (i, &[a, b, c]) in raw_faces.iter().enumerate() {
+            let v0 = raw_verts[a as usize];
+            let v1 = raw_verts[b as usize];
+            let v2 = raw_verts[c as usize];
+            let n = (v1 - v0).cross(v2 - v0).normalized();
+            let base = (i * 3) as u32;
+            fv.push(v0);
+            fv.push(v1);
+            fv.push(v2);
+            fnrms.push(n);
+            fnrms.push(n);
+            fnrms.push(n);
+            ff.push([base, base + 1, base + 2]);
+        }
+        (fv, ff, fnrms)
+    } else {
+        let n = compute_vertex_normals(&raw_verts, &raw_faces);
+        (raw_verts, raw_faces, n)
+    };
+
+    let mut colors = vec![color; vertices.len()];
+    if !vertices.is_empty() && (ao_vertical > 0.0 || top_tint.is_some()) {
+        let mut ymin = f32::INFINITY;
+        let mut ymax = f32::NEG_INFINITY;
+        for v in &vertices {
+            ymin = ymin.min(v.y);
+            ymax = ymax.max(v.y);
+        }
+        let span = (ymax - ymin).max(1e-5);
+        for (v, c) in vertices.iter().zip(colors.iter_mut()) {
+            let t = ((v.y - ymin) / span).clamp(0.0, 1.0);
+            let mut col = if let Some(top) = top_tint {
+                color.lerp(top, t)
+            } else {
+                color
+            };
+            if ao_vertical > 0.0 {
+                let ao = 1.0 - ao_vertical * (1.0 - t);
+                col = col * ao;
+            }
+            *c = col.clamp01();
+        }
+    }
+
+    MeshPart {
+        name: name.into(),
+        bone: bone.into(),
+        vertices,
+        faces,
+        normals,
+        colors,
+        material,
+        visible_anims: None,
+        visible_phase: None,
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct Bone {
+    pub name: String,
+    pub parent: Option<String>,
+    pub pivot: [f32; 3],
+    pub rest_rot: [f32; 3],
+    pub rest_scale: [f32; 3],
+}
+
+impl Bone {
+    pub fn to_value(&self) -> Value {
+        let mut m = Value::empty_map();
+        m.insert("name", Value::Str(self.name.clone()));
+        m.insert("parent", self.parent.as_ref().map(|s| Value::Str(s.clone())).unwrap_or(Value::Null));
+        m.insert("pivot", Value::Seq(self.pivot.iter().map(|&x| Value::Float(round4(x))).collect()));
+        m.insert("rest_rot", Value::Seq(self.rest_rot.iter().map(|&x| Value::Float(round4(x))).collect()));
+        m.insert("rest_scale", Value::Seq(self.rest_scale.iter().map(|&x| Value::Float(round4(x))).collect()));
+        m
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct BonePose {
+    pub pos: [f32; 3],
+    pub rot: [f32; 3],
+    pub scale: [f32; 3],
+}
+
+impl Default for BonePose {
+    fn default() -> Self {
+        Self { pos: [0.0; 3], rot: [0.0; 3], scale: [1.0; 3] }
+    }
+}
+
+impl BonePose {
+    pub fn pos(x: f32, y: f32, z: f32) -> Self {
+        Self { pos: [x, y, z], ..Default::default() }
+    }
+    pub fn rot(rx: f32, ry: f32, rz: f32) -> Self {
+        Self { rot: [rx, ry, rz], ..Default::default() }
+    }
+    pub fn to_value(&self) -> Value {
+        let mut m = Value::empty_map();
+        m.insert("pos", Value::Seq(self.pos.iter().map(|&x| Value::Float(round4(x))).collect()));
+        m.insert("rot", Value::Seq(self.rot.iter().map(|&x| Value::Float(round4(x))).collect()));
+        m.insert("scale", Value::Seq(self.scale.iter().map(|&x| Value::Float(round4(x))).collect()));
+        m
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct AnimationClip {
+    pub name: String,
+    pub frames: usize,
+    pub fps: u32,
+    pub loop_anim: bool,
+    pub frame_poses: Vec<BTreeMap<String, BonePose>>,
+}
+
+impl AnimationClip {
+    pub fn to_value(&self) -> Value {
+        let mut m = Value::empty_map();
+        m.insert("name", Value::Str(self.name.clone()));
+        m.insert("frames", Value::Int(self.frames as i64));
+        m.insert("fps", Value::Int(self.fps as i64));
+        m.insert("loop", Value::Bool(self.loop_anim));
+        let fps_seq = self
+            .frame_poses
+            .iter()
+            .map(|pm| {
+                let mut om = Value::empty_map();
+                for (b, p) in pm {
+                    om.insert(b.clone(), p.to_value());
+                }
+                om
+            })
+            .collect();
+        m.insert("frame_poses", Value::Seq(fps_seq));
+        m
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct AssetModel {
+    pub asset_id: String,
+    pub name: String,
+    pub category: String,
+    pub description: String,
+    pub rarity: String,
+    pub scene_type: String,
+    pub parts: Vec<MeshPart>,
+    pub hidden_parts: Vec<(String, String)>, // (part_name, bone_name) preserved for UI unhide
+    pub bones: BTreeMap<String, Bone>,
+    pub bone_order: Vec<String>,
+    pub animations: BTreeMap<String, AnimationClip>,
+    pub palette: BTreeMap<String, String>,
+    pub render_meta: Value,
+}
+
+impl AssetModel {
+    pub fn new(asset_id: impl Into<String>, name: impl Into<String>, category: impl Into<String>) -> Self {
+        Self {
+            asset_id: asset_id.into(),
+            name: name.into(),
+            category: category.into(),
+            description: String::new(),
+            rarity: "rare".into(),
+            scene_type: String::new(),
+            parts: Vec::new(),
+            hidden_parts: Vec::new(),
+            bones: BTreeMap::new(),
+            bone_order: Vec::new(),
+            animations: BTreeMap::new(),
+            palette: BTreeMap::new(),
+            render_meta: Value::empty_map(),
+        }
+    }
+
+    pub fn add_bone(&mut self, name: &str, parent: Option<&str>, pivot: [f32; 3], rest_rot: [f32; 3]) {
+        self.bones.insert(
+            name.to_string(),
+            Bone {
+                name: name.to_string(),
+                parent: parent.map(|s| s.to_string()),
+                pivot,
+                rest_rot,
+                rest_scale: [1.0; 3],
+            },
+        );
+        if !self.bone_order.iter().any(|b| b == name) {
+            self.bone_order.push(name.to_string());
+        }
+    }
+
+    pub fn add_part(&mut self, part: MeshPart) {
+        if !self.bones.contains_key(&part.bone) {
+            self.add_bone(&part.bone, None, [0.0; 3], [0.0; 3]);
+        }
+        self.parts.push(part);
+    }
+
+    pub fn evaluate_bone_matrices(&self, pose: Option<&BTreeMap<String, BonePose>>) -> BTreeMap<String, Mat4> {
+        let mut world: BTreeMap<String, Mat4> = BTreeMap::new();
+        for bname in &self.bone_order {
+            self.resolve_bone(bname, pose, &mut world);
+        }
+        world
+    }
+
+    fn resolve_bone(&self, name: &str, pose: Option<&BTreeMap<String, BonePose>>, world: &mut BTreeMap<String, Mat4>) -> Mat4 {
+        if let Some(&m) = world.get(name) {
+            return m;
+        }
+        let Some(bone) = self.bones.get(name) else {
+            return Mat4::identity();
+        };
+        let dp = pose.and_then(|p| p.get(name)).copied().unwrap_or_default();
+        let pos = [bone.pivot[0] + dp.pos[0], bone.pivot[1] + dp.pos[1], bone.pivot[2] + dp.pos[2]];
+        let rot = [bone.rest_rot[0] + dp.rot[0], bone.rest_rot[1] + dp.rot[1], bone.rest_rot[2] + dp.rot[2]];
+        let scl = [bone.rest_scale[0] * dp.scale[0], bone.rest_scale[1] * dp.scale[1], bone.rest_scale[2] * dp.scale[2]];
+        let local = Mat4::trs(pos, rot, scl);
+        let m = if let Some(parent) = &bone.parent {
+            let pm = self.resolve_bone(parent, pose, world);
+            pm.mul(&local)
+        } else {
+            local
+        };
+        world.insert(name.to_string(), m);
+        m
+    }
+
+    pub fn posed_parts(&self, anim_name: Option<&str>, frame_idx: usize) -> Vec<MeshPart> {
+        let mut pose_ref: Option<&BTreeMap<String, BonePose>> = None;
+        let mut phase = 0.0f32;
+        if let Some(an) = anim_name {
+            if let Some(clip) = self.animations.get(an) {
+                if !clip.frame_poses.is_empty() {
+                    let idx = frame_idx % clip.frame_poses.len();
+                    pose_ref = Some(&clip.frame_poses[idx]);
+                    phase = idx as f32 / clip.frame_poses.len().max(1) as f32;
+                }
+            }
+        }
+        let mats = self.evaluate_bone_matrices(pose_ref);
+        let mut out = Vec::with_capacity(self.parts.len());
+        for p in &self.parts {
+            if let Some(anims) = &p.visible_anims {
+                match anim_name {
+                    Some(an) if anims.iter().any(|x| x == an) => {}
+                    _ => continue,
+                }
+            }
+            if let Some((t0, t1)) = p.visible_phase {
+                if anim_name.is_some() && !(phase >= t0 && phase <= t1) {
+                    continue;
+                }
+            }
+            let mat = mats.get(&p.bone).copied().unwrap_or_else(Mat4::identity);
+            out.push(p.transformed(&mat));
+        }
+        out
+    }
+
+    pub fn rest_bounds(&self) -> (Vec3, Vec3) {
+        let posed = self.posed_parts(None, 0);
+        let mut bmin = Vec3::new(f32::INFINITY, f32::INFINITY, f32::INFINITY);
+        let mut bmax = Vec3::new(f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
+        let mut any = false;
+        for p in &posed {
+            for &v in &p.vertices {
+                any = true;
+                bmin.x = bmin.x.min(v.x);
+                bmin.y = bmin.y.min(v.y);
+                bmin.z = bmin.z.min(v.z);
+                bmax.x = bmax.x.max(v.x);
+                bmax.y = bmax.y.max(v.y);
+                bmax.z = bmax.z.max(v.z);
+            }
+        }
+        if !any {
+            (Vec3::ZERO, Vec3::ONE)
+        } else {
+            (bmin, bmax)
+        }
+    }
+
+    pub fn vertex_count(&self) -> usize {
+        self.parts.iter().map(|p| p.vertices.len()).sum()
+    }
+
+    pub fn triangle_count(&self) -> usize {
+        self.parts.iter().map(|p| p.faces.len()).sum()
+    }
+
+    pub fn stats_value(&self) -> Value {
+        let (bmin, bmax) = self.rest_bounds();
+        let mut m = Value::empty_map();
+        m.insert("asset_id", Value::Str(self.asset_id.clone()));
+        m.insert("name", Value::Str(self.name.clone()));
+        m.insert("category", Value::Str(self.category.clone()));
+        m.insert("parts", Value::Int(self.parts.len() as i64));
+        m.insert("bones", Value::Int(self.bones.len() as i64));
+        m.insert("vertices", Value::Int(self.vertex_count() as i64));
+        m.insert("triangles", Value::Int(self.triangle_count() as i64));
+        let mut anims = Value::empty_map();
+        for (k, v) in &self.animations {
+            let mut am = Value::empty_map();
+            am.insert("frames", Value::Int(v.frames as i64));
+            am.insert("fps", Value::Int(v.fps as i64));
+            am.insert("loop", Value::Bool(v.loop_anim));
+            anims.insert(k.clone(), am);
+        }
+        m.insert("animations", anims);
+        m.insert("bounds_min", Value::Seq(vec![Value::Float(round4(bmin.x)), Value::Float(round4(bmin.y)), Value::Float(round4(bmin.z))]));
+        m.insert("bounds_max", Value::Seq(vec![Value::Float(round4(bmax.x)), Value::Float(round4(bmax.y)), Value::Float(round4(bmax.z))]));
+        m.insert("height", Value::Float(round4(bmax.y - bmin.y)));
+        m
+    }
+
+    pub fn to_ir_value(&self) -> Value {
+        let mut m = Value::empty_map();
+        m.insert("schema_version", Value::Str("2.0-rust".into()));
+        m.insert("asset_id", Value::Str(self.asset_id.clone()));
+        m.insert("name", Value::Str(self.name.clone()));
+        m.insert("category", Value::Str(self.category.clone()));
+        m.insert("stats", self.stats_value());
+        m.insert("bone_order", Value::Seq(self.bone_order.iter().map(|s| Value::Str(s.clone())).collect()));
+        let mut bm = Value::empty_map();
+        for (k, v) in &self.bones {
+            bm.insert(k.clone(), v.to_value());
+        }
+        m.insert("bones", bm);
+        m.insert("parts", Value::Seq(self.parts.iter().map(|p| p.to_json_value()).collect()));
+        let hidden_seq = self
+            .hidden_parts
+            .iter()
+            .map(|(n, b)| {
+                let mut hm = Value::empty_map();
+                hm.insert("name", Value::Str(n.clone()));
+                hm.insert("bone", Value::Str(b.clone()));
+                hm
+            })
+            .collect();
+        m.insert("hidden_parts", Value::Seq(hidden_seq));
+        let mut am = Value::empty_map();
+        for (k, v) in &self.animations {
+            am.insert(k.clone(), v.to_value());
+        }
+        m.insert("animations", am);
+        m
+    }
+}
+
+#[inline]
+fn round4(x: f32) -> f64 {
+    ((x as f64) * 10000.0).round() / 10000.0
+}

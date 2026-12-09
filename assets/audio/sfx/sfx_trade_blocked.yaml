@@ -1,0 +1,30 @@
+id: sfx_trade_blocked
+name: C/B 绑定禁交易提示音
+category: audio
+tags: [sfx, economy, ui, error]
+audio:
+  kind: sfx
+  duration: 0.38
+  reverb: 0.10
+  master_gain: 0.88
+  variants: 2
+  seed: 217
+  layers:
+    - type: sweep
+      start_hz: 420
+      end_hz: 260
+      waveform: triangle
+      duration: 0.14
+      gain: 0.72
+    - type: sweep
+      start_hz: 310
+      end_hz: 195
+      waveform: triangle
+      delay: 0.14
+      duration: 0.20
+      gain: 0.76
+    - type: impact
+      base_hz: 175
+      delay: 0.14
+      duration: 0.18
+      gain: 0.45

@@ -1,0 +1,15 @@
+id: equip_liuyun_boots
+name: 凌霄踏云靴
+category: item
+description: 仙盟问道六大装备槽之一（靴子 · S品神装鎏金框）
+palette:
+  primary: "#1E3A5F"
+  secondary: "#F5E9CE"
+  accent: "#F2C14E"
+  ribbon: "#38BDF8"
+  weapon_glow: "#7DD3FC"
+item:
+  type: boots
+  rarity: grade_s
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

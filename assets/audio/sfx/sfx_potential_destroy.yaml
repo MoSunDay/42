@@ -1,0 +1,35 @@
+id: sfx_potential_destroy
+name: 潜能燃尽 · 化灵碎裂
+category: audio
+tags: [sfx, economy, potential, destroy]
+audio:
+  kind: sfx
+  duration: 0.96
+  reverb: 0.26
+  master_gain: 0.92
+  variants: 3
+  seed: 215
+  layers:
+    - type: noise_burst
+      cutoff_hz: 5200
+      duration: 0.34
+      gain: 0.88
+    - type: sweep
+      start_hz: 1120
+      end_hz: 165
+      waveform: saw
+      duration: 0.48
+      gain: 0.56
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_yu
+      notes: 6
+      descending: true
+      instrument: bell
+      delay: 0.06
+      duration: 0.62
+      gain: 0.72
+    - type: impact
+      base_hz: 105
+      duration: 0.42
+      gain: 0.76

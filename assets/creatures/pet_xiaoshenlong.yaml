@@ -1,0 +1,29 @@
+id: pet_xiaoshenlong
+name: 灵渊小神龙
+category: creature
+description: 仙族神兽小神龙 — 玉青盘身、鎏金龙角、流光龙须与悬浮龙珠
+tags:
+- pet
+- dragon
+- divine
+palette:
+  primary: '#3898B8'
+  secondary: '#E6F7FF'
+  accent: '#F4C244'
+  eye: '#1D2A4A'
+  blush: '#F598B0'
+  glow: '#7CEEFF'
+creature:
+  archetype: dragon_baby
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

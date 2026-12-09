@@ -1,0 +1,29 @@
+id: pet_paopao
+name: 仙灵泡泡
+category: creature
+description: 经典 Q 版仙侠萌宠泡泡 — 弹润粉团、星光大眼、小羽翼与金环灵晶冠
+tags:
+- pet
+- mascot
+- starter
+palette:
+  primary: '#FF9EC4'
+  secondary: '#FFF5FA'
+  accent: '#F7C948'
+  eye: '#2A1F42'
+  blush: '#FF6B93'
+  glow: '#67E8F9'
+creature:
+  archetype: paopao
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

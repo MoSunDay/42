@@ -1,0 +1,15 @@
+//! Authoritative game server library entry point for 《仙盟问道》.
+
+pub fn server_banner() -> &'static str {
+    "xianmeng-game-server v0.1.0"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn server_banner_non_empty() {
+        assert!(server_banner().contains("xianmeng-game-server"));
+    }
+}

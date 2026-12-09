@@ -1,0 +1,58 @@
+id: bgm_longgong_palace
+name: 碧波龙宫 · 沧海明珠
+category: audio
+tags:
+  - bgm
+  - safe_zone
+  - longgong
+maps:
+  - 碧波龙宫
+audio:
+  kind: bgm
+  bpm: 84
+  beats_per_bar: 4
+  bars: 8
+  root_midi: 62
+  scale: pentatonic_shang
+  loop: true
+  reverb: 0.46
+  reverb_room: 0.86
+  master_gain: 0.88
+  seed: 1004
+  tracks:
+    - name: 碧波古筝琶音
+      instrument: guzheng
+      volume: 0.80
+      pan: -0.28
+      octave: 0
+      brightness: 0.78
+      pattern: "1 2 5 6 +1 6 5 2 | 1 5 6 +1 +2 +1 6 5 | 3 5 6 +1 6 5 3 2 | 1 2 5 3 2 1 - 0 | 5 6 +1 +2 +3 +2 +1 6 | 5 3 2 5 6 5 3 2 | 1 3 5 6 +1 6 5 3 | 2 1 5~ 2~ 1 - 0 0"
+    - name: 龙笛沧溟
+      instrument: dizi
+      volume: 0.58
+      pan: 0.28
+      octave: 1
+      brightness: 0.74
+      vibrato: 0.55
+      pattern: "1 - 5 6 | +1 - - 6 | 5 - 3 2 | 1 - - 0 | +2 - +1 6 | 5 - 3 5 | 6 - 5 3 | 1 - - 0"
+    - name: 水晶珊瑚铃
+      instrument: bell
+      volume: 0.36
+      pan: 0.44
+      octave: 1
+      brightness: 0.86
+      pattern: "+1~ 0 6~ 0 | 5~ 0 +2~ 0 | 6~ 0 5~ 0 | 3~ 0 1~ 0"
+    - name: 沧海龙钟
+      instrument: bianzhong
+      volume: 0.38
+      pan: -0.42
+      octave: -1
+      brightness: 0.60
+      pattern: "1 - - - | 5 - - - | 6 - - - | 2 - 5 - | 5 - - - | 3 - - - | 6 - 5 - | 1 - - -"
+    - name: 深海灵韵和声
+      instrument: pad
+      volume: 0.44
+      pan: 0.0
+      octave: -1
+      brightness: 0.62
+      pattern: "1 - - - | 1 - - - | 6 - - - | 5 - - - | 5 - - - | 3 - - - | 2 - 5 - | 1 - - -"

@@ -1,0 +1,57 @@
+id: bgm_changan_city
+name: 长安仙都 · 盛唐晨钟
+category: audio
+tags:
+  - bgm
+  - safe_zone
+  - changan
+maps:
+  - 长安仙都
+audio:
+  kind: bgm
+  bpm: 88
+  beats_per_bar: 4
+  bars: 8
+  root_midi: 62
+  scale: pentatonic_gong
+  loop: true
+  reverb: 0.34
+  reverb_room: 0.78
+  master_gain: 0.90
+  seed: 1001
+  tracks:
+    - name: 盛唐古筝主奏
+      instrument: guzheng
+      volume: 0.84
+      pan: -0.25
+      octave: 0
+      brightness: 0.76
+      pattern: "1 2 3 5 6 5 3 2 | 1 - 5 3 2 1 - 0 | 3 5 6 +1 +2 +1 6 5 | 3 - 5 3 2 - 0 0 | 5 6 +1 +2 +1 6 5 3 | 2 3 5 6 5 - 3 2 | 1 2 3 5 6 5 3 2 | 1 - 5 - 1 - 0 0"
+    - name: 玉笛清韵
+      instrument: dizi
+      volume: 0.56
+      pan: 0.30
+      octave: 1
+      brightness: 0.72
+      vibrato: 0.58
+      pattern: "5 - - 3 | 1 - - 0 | 6 - +1 6 | 5 - - 0 | +2 - +1 6 | 5 - 3 2 | 3 - 2 1 | 1 - - 0"
+    - name: 礼乐编钟
+      instrument: bianzhong
+      volume: 0.42
+      pan: -0.45
+      octave: 0
+      brightness: 0.65
+      pattern: "1 0 0 0 | 5 0 0 0 | 6 0 0 0 | 3 0 2 0 | 5 0 0 0 | 2 0 0 0 | 3 0 5 0 | 1 0 0 0"
+    - name: 古琴低音托底
+      instrument: guqin
+      volume: 0.58
+      pan: 0.05
+      octave: -1
+      brightness: 0.55
+      pattern: "1 - - - | 5 - - - | 6 - - - | 3 - 2 - | 5 - - - | 2 - - - | 3 - 5 - | 1 - - -"
+    - name: 寺院木鱼轻拍
+      instrument: muyu
+      volume: 0.28
+      pan: 0.42
+      octave: 1
+      pattern: "1 0 5 0 | 1 0 5 1~ | 1 0 5 0 | 1 0 5 0"

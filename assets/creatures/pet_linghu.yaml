@@ -1,0 +1,30 @@
+id: pet_linghu
+name: 九尾灵狐
+category: creature
+description: Q 版四足仙兽召唤兽 — 雪白绒毛、灵光耳尖、额间金纹与三尾蓬松仙尾
+tags:
+- pet
+- spirit_beast
+- fox
+palette:
+  primary: '#F5EFEA'
+  secondary: '#FFE4EE'
+  accent: '#F2B84B'
+  eye: '#C0396B'
+  blush: '#FF94B2'
+  glow: '#F9A8D4'
+creature:
+  archetype: linghu
+  tail_count: 5
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

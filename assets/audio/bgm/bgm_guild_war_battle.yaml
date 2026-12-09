@@ -1,0 +1,65 @@
+id: bgm_guild_war_battle
+name: 帮战主城夺魁 · 铁马金戈
+category: audio
+tags:
+  - bgm
+  - battle
+  - guild_war
+  - pvp
+maps:
+  - 帮战5v5战场
+audio:
+  kind: bgm
+  bpm: 132
+  beats_per_bar: 4
+  bars: 8
+  root_midi: 57
+  scale: pentatonic_yu
+  loop: true
+  reverb: 0.24
+  reverb_room: 0.68
+  master_gain: 0.94
+  seed: 1007
+  tracks:
+    - name: 铁骑琵琶轮指
+      instrument: pipa
+      volume: 0.88
+      pan: -0.25
+      octave: 0
+      brightness: 0.90
+      pattern: "1! 1 3 5 6! 5 6 +1 | +2! +1 6 5 6! 5 3 2 | 1! 3 5 6 +1! +2 +3 +2 | +1! 6 5 3 5! 6 5 3 | 6! 6 +1 +2 +3! +2 +1 6 | 5! 5 6 +1 +2! +1 6 5 | 3! 5 6 +1 6! 5 3 2 | 1! 3 5 3 1! 5 1! 0"
+    - name: 冲锋古筝齐奏
+      instrument: guzheng
+      volume: 0.76
+      pan: 0.28
+      octave: 0
+      brightness: 0.88
+      pattern: "1! 5 1! 5 6! 3 6! 5 | 5! 2 5! 6 +1! 5 3 2 | 1! 5 6 +1 +2! +1 6 5 | 3! 5 6 5 3! 2 1 2 | 6! +1 +2 +1 6! 5 3 5 | 5! 6 +1 6 5! 3 2 1 | 3! 5 6 +1 6! 5 3 2 | 1! 5 3 2 1! 5 1! 0"
+    - name: 破阵高笛号角
+      instrument: dizi
+      volume: 0.66
+      pan: 0.10
+      octave: 1
+      brightness: 0.88
+      vibrato: 0.45
+      pattern: "+1! - 6 5 | +2! - +1 6 | +3! - +2 +1 | 6! - 5 - | +3! - +2 +1 | +2! - +1 6 | +1! - 6 5 | +1! - - 0"
+    - name: 帮战雷鸣堂鼓
+      instrument: tanggu
+      volume: 0.94
+      pan: 0.0
+      octave: -1
+      brightness: 0.90
+      pattern: "1! 1~ 5 1~ 1! 5 1! 5 | 1! 1~ 5 1! 1! 5 5 1!"
+    - name: 金戈战锣
+      instrument: gong
+      volume: 0.54
+      pan: -0.45
+      octave: -1
+      pattern: "1! 0 0 0 | 0 0 0 0 | 5! 0 0 0 | 0 0 0 0 | 6! 0 0 0 | 0 0 0 0 | 5! 0 5! 0 | 1! 0 0 0"
+    - name: 盟主战钟
+      instrument: bianzhong
+      volume: 0.46
+      pan: 0.42
+      octave: 0
+      brightness: 0.82
+      pattern: "1! 0 5! 0 | 6! 0 5! 0 | +1! 0 6! 0 | 5! 0 3! 0"

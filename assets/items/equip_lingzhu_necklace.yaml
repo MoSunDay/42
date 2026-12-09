@@ -1,0 +1,15 @@
+id: equip_lingzhu_necklace
+name: 紫府灵珠链
+category: item
+description: 仙盟问道六大装备槽之一（项链 · A品可交易绛紫框）
+palette:
+  primary: "#7B44B8"
+  secondary: "#E9D8FF"
+  accent: "#EAB308"
+  ribbon: "#C084FC"
+  weapon_glow: "#D8B4FE"
+item:
+  type: necklace
+  rarity: grade_a
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }
