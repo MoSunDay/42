@@ -50,6 +50,7 @@ pub enum ClientMsg {
     Login { username: String, password: String },
     ResumeSession { token: String },
     CreateChar { name: String, class_id: ClassId },
+    AllocateTalents { allocations: Vec<TalentAllocation> },
 
     // World & 50% PVP
     EnterMap { map_id: String },

@@ -96,7 +96,10 @@ pub enum TargetScope {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClassesConfig {
     pub character_base_aptitude: u16,
-    pub skill_points_enabled: bool,
+    /// All core class skills start unlocked at this rank (always 1; no level-grinding).
+    pub default_skill_rank: u8,
+    /// Fixed tactical build points granted equally to every character for route specialization.
+    pub bonus_skill_points: u8,
     pub base_stat_constants: BaseStatConstants,
     pub classes: Vec<ClassSpec>,
 }
@@ -151,7 +154,23 @@ pub struct SkillSpec {
     pub ignore_def_pct: f32,
     pub status_effect: Option<String>,
     pub status_turns: u8,
+    /// `None` = core skill learned immediately at Rank 1; `Some(talent_id)` = branch-unlocked skill.
+    #[serde(default)]
+    pub required_talent: Option<String>,
     pub vfx_asset_id: String,
+    pub description: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClassTalentSpec {
+    pub id: String,
+    pub name: String,
+    pub branch: String,
+    pub max_rank: u8,
+    #[serde(default)]
+    pub exclusive_with: Vec<String>,
+    #[serde(default)]
+    pub unlocks_skill: Option<String>,
     pub description: String,
 }
 
@@ -164,6 +183,7 @@ pub struct ClassSpec {
     pub stat_weights: ClassStatWeights,
     pub passive: PassiveSpec,
     pub skills: Vec<SkillSpec>,
+    pub talents: Vec<ClassTalentSpec>,
 }
 
 // ============================================================================

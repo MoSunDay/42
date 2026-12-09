@@ -6,6 +6,13 @@ fn all_core_client_and_server_messages_roundtrip() {
     let client_msgs = vec![
         ClientMsg::Ping { client_time_ms: 1700000000 },
         ClientMsg::CreateChar { name: "灵虚子".into(), class_id: ClassId::Lingxu },
+        ClientMsg::AllocateTalents {
+            allocations: vec![
+                TalentAllocation { talent_id: "lx_seal_medicine".into(), rank: 2 },
+                TalentAllocation { talent_id: "lx_speed_mastery".into(), rank: 3 },
+                TalentAllocation { talent_id: "lx_thunder_focus".into(), rank: 1 },
+            ],
+        },
         ClientMsg::EnterMap { map_id: "M06".into() },
         ClientMsg::InitiatePvp { target_char_id: 99 },
         ClientMsg::Activity(ActivityCommand::StartHexagramTrial { map_id: "M10".into(), spawn_id: 7 }),
@@ -59,6 +66,8 @@ fn all_core_client_and_server_messages_roundtrip() {
             class_id: ClassId::Tianjian,
             hero_asset_id: "hero_jianxiake".into(),
             unlocked_skills: vec!["tianjian_triple_slash".into()],
+            skill_points_total: 6,
+            talents: vec![TalentAllocation { talent_id: "tj_single_focus".into(), rank: 3 }],
             stats: CombatStats { hp: 5200, mp: 1800, patk: 1350, pdef: 920, matk: 600, mdef: 760, spd: 640, crit_pct: 12, seal_hit_pct: 0, seal_resist_pct: 5, heal_pct: 0 },
             map_id: "M01".into(),
             pos_x: 10,

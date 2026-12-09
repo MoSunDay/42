@@ -16,9 +16,10 @@ fn hero(data: &GameData, side: BattleSide, slot: u8, cid: ClassId, name: &str) -
 }
 
 #[test]
-fn all_four_classes_unlock_all_six_skills_immediately_with_zero_skill_points() {
+fn all_four_classes_unlock_all_six_core_skills_at_rank_1_with_bonus_points() {
     let data = GameData::load_embedded().unwrap();
-    assert!(!data.classes.skill_points_enabled);
+    assert_eq!(data.classes.default_skill_rank, 1);
+    assert_eq!(data.classes.bonus_skill_points, 6);
 
     let mut total = 0usize;
     for cid in [
@@ -147,8 +148,8 @@ fn lingxu_all_six_skills_passive_seal_bounds_and_diminishing_returns() {
         e.submit_command(a0, TurnCommand::UseSkill { skill_id: "lingxu_fengshen_seal".into(), target: b0 }).unwrap();
         e.submit_command(b0, TurnCommand::UseSkill { skill_id: "xuanlei_sky_thunder".into(), target: a0 }).unwrap();
         let res = e.resolve_turn(&data).unwrap();
-        if res.events.iter().any(|ev| matches!(ev, BattleEvent::StatusApplied { status_key, resisted: false, .. } if status_key == "seal_magic_artifact_and_shred")) {
-            assert!(res.events.iter().any(|ev| matches!(ev, BattleEvent::ActionSkipped { actor, reason } if *actor == b0 && reason == "sealed_magic_artifact")));
+        if res.events.iter().any(|ev| matches!(ev, BattleEvent::StatusApplied { status_key, resisted: false, .. } if status_key == "seal_magic_and_shred")) {
+            assert!(res.events.iter().any(|ev| matches!(ev, BattleEvent::ActionSkipped { actor, reason } if *actor == b0 && reason == "sealed_magic")));
             landed_fengshen = true;
             break;
         }

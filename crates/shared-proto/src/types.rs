@@ -101,12 +101,20 @@ pub struct DailyQuotaEntry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TalentAllocation {
+    pub talent_id: String,
+    pub rank: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CharSnapshot {
     pub char_id: u64,
     pub name: String,
     pub class_id: ClassId,
     pub hero_asset_id: String,
     pub unlocked_skills: Vec<String>,
+    pub skill_points_total: u8,
+    pub talents: Vec<TalentAllocation>,
     pub stats: CombatStats,
     pub map_id: String,
     pub pos_x: u16,

@@ -67,6 +67,21 @@ pub fn is_sealed_all(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "seal_both")
 }
 
+pub fn is_sealed_magic(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "seal_magic_and_shred")
+        || has_status(statuses, "seal_magic_artifact_and_shred")
+}
+
+pub fn is_sealed_artifact(statuses: &[StatusEffect]) -> bool {
+    is_sealed_all(statuses)
+        || has_status(statuses, "seal_artifact")
+        || has_status(statuses, "seal_magic_artifact_and_shred")
+}
+
+pub fn is_sealed_medicine(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "seal_medicine")
+}
+
 pub fn is_sealed_magic_and_artifact(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "seal_magic_artifact_and_shred")
 }
@@ -76,7 +91,19 @@ pub fn is_confused(statuses: &[StatusEffect]) -> bool {
 }
 
 pub fn is_any_sealed(statuses: &[StatusEffect]) -> bool {
-    is_sealed_all(statuses) || is_sealed_magic_and_artifact(statuses) || is_confused(statuses)
+    is_sealed_all(statuses)
+        || is_sealed_magic(statuses)
+        || is_confused(statuses)
+        || has_status(statuses, "seal_artifact")
+        || has_status(statuses, "seal_medicine")
+}
+
+pub fn is_phys_immune(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "phys_immune")
+}
+
+pub fn is_magic_immune(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "magic_immune")
 }
 
 pub fn magic_crit_bonus_pct(statuses: &[StatusEffect]) -> f32 {
@@ -139,7 +166,7 @@ pub fn pdef_modifier_pct(statuses: &[StatusEffect]) -> f32 {
             "patk_pdef_up" | "ally_pdef_up" | "ally_all_pdef_up" => mod_pct += s.value as f32,
             "delayed_strike" => mod_pct += 35.0,
             "def_down_major" => mod_pct -= if s.value > 0 { s.value as f32 } else { 25.0 },
-            "seal_magic_artifact_and_shred" => mod_pct -= 15.0,
+            "seal_magic_and_shred" | "seal_magic_artifact_and_shred" => mod_pct -= 15.0,
             "enemy_pdef_down" | "pdef_down" => mod_pct -= s.value as f32,
             _ => {}
         }
@@ -167,7 +194,7 @@ pub fn mdef_modifier_pct(statuses: &[StatusEffect]) -> f32 {
         match s.key.as_str() {
             "matk_mdef_up" => mod_pct += s.value as f32,
             "def_down_major" => mod_pct -= if s.value > 0 { s.value as f32 } else { 25.0 },
-            "seal_magic_artifact_and_shred" => mod_pct -= 15.0,
+            "seal_magic_and_shred" | "seal_magic_artifact_and_shred" => mod_pct -= 15.0,
             "mdef_down" => mod_pct -= if s.value > 0 { s.value as f32 } else { 18.0 },
             _ => {}
         }

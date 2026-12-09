@@ -8,6 +8,7 @@ use crate::battle::status::{
     matk_modifier_pct, mdef_modifier_pct, patk_modifier_pct, pdef_modifier_pct,
     speed_modifier_pct, StatusEffect,
 };
+use crate::battle::talents::SkillBuild;
 use crate::medicines::{BattleMedicineTracker, MedicineTargetState};
 
 pub const DEFAULT_MAX_RAGE: u16 = 150;
@@ -26,6 +27,7 @@ pub struct BattleUnitInit {
     pub initial_rage: u16,
     pub initial_shield: u32,
     pub initial_statuses: Vec<StatusEffect>,
+    pub skill_build: Option<SkillBuild>,
 }
 
 impl BattleUnitInit {
@@ -48,7 +50,13 @@ impl BattleUnitInit {
             initial_rage: 30,
             initial_shield: 0,
             initial_statuses: Vec::new(),
+            skill_build: Some(SkillBuild::base_only(class_id)),
         }
+    }
+
+    pub fn with_build(mut self, build: SkillBuild) -> Self {
+        self.skill_build = Some(build);
+        self
     }
 
     pub fn pet(
@@ -69,6 +77,7 @@ impl BattleUnitInit {
             initial_rage: 0,
             initial_shield: 0,
             initial_statuses: Vec::new(),
+            skill_build: None,
         }
     }
 }
@@ -104,6 +113,7 @@ pub struct BattleUnit {
     pub summons_used: u8,
     pub seal_dr_stacks: u8,
     pub pending_delayed_strike: Option<UnitRef>,
+    pub skill_build: Option<SkillBuild>,
     pub medicine_tracker: BattleMedicineTracker,
     pub statuses: Vec<StatusEffect>,
 }
@@ -116,14 +126,28 @@ impl BattleUnit {
             .map(|c| c.passive.survive_fatal_once)
             .unwrap_or(false);
 
-        let hp = init
-            .initial_hp
-            .unwrap_or(init.stats.hp)
-            .min(init.stats.hp);
-        let mp = init
-            .initial_mp
-            .unwrap_or(init.stats.mp)
-            .min(init.stats.mp);
+        let mut stats = init.stats;
+        let skill_build = init
+            .skill_build
+            .or_else(|| init.class_id.map(SkillBuild::base_only));
+
+        // Apply passive stat talents (e.g., 灵虚「御风先机」: +3%/rank SPD, +2%/rank seal hit)
+        if let Some(build) = &skill_build {
+            let spd_rank = build.rank("lx_speed_mastery");
+            if spd_rank > 0 {
+                stats.spd =
+                    (stats.spd as f32 * (1.0 + 0.03 * spd_rank as f32)).round() as u32;
+                stats.seal_hit_pct = stats
+                    .seal_hit_pct
+                    .saturating_add((spd_rank as u16) * 2);
+            }
+            if build.rank("lx_seal_artifact") >= 2 || build.rank("lx_seal_medicine") >= 2 {
+                stats.seal_hit_pct = stats.seal_hit_pct.saturating_add(5);
+            }
+        }
+
+        let hp = init.initial_hp.unwrap_or(stats.hp).min(stats.hp);
+        let mp = init.initial_mp.unwrap_or(stats.mp).min(stats.mp);
 
         Self {
             unit_ref: init.unit_ref,
@@ -131,7 +155,7 @@ impl BattleUnit {
             name: init.name,
             class_id: init.class_id,
             asset_id: init.asset_id,
-            stats: init.stats,
+            stats,
             hp,
             mp,
             rage: init.initial_rage.min(DEFAULT_MAX_RAGE),
@@ -144,9 +168,17 @@ impl BattleUnit {
             summons_used: 0,
             seal_dr_stacks: 0,
             pending_delayed_strike: None,
+            skill_build,
             medicine_tracker: BattleMedicineTracker::new(),
             statuses: init.initial_statuses,
         }
+    }
+
+    pub fn talent_rank(&self, talent_id: &str) -> u8 {
+        self.skill_build
+            .as_ref()
+            .map(|b| b.rank(talent_id))
+            .unwrap_or(0)
     }
 
     pub fn effective_magic_crit_pct(&self) -> f32 {

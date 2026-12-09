@@ -13,8 +13,9 @@ use shared_proto::{
 };
 
 use crate::battle::status::{
-    end_of_turn_dot_damage, has_counter_stance, is_any_sealed, is_confused, is_resting,
-    is_sealed_all, is_sealed_magic_and_artifact, phys_dmg_reduce_pct, tick_end_of_turn_statuses,
+    end_of_turn_dot_damage, has_counter_stance, is_any_sealed, is_confused, is_phys_immune,
+    is_resting, is_sealed_all, is_sealed_artifact, is_sealed_magic, is_sealed_medicine,
+    phys_dmg_reduce_pct, tick_end_of_turn_statuses,
 };
 use crate::battle::unit::{BattleUnit, BattleUnitInit};
 use crate::medicines::apply_medicine;
@@ -456,7 +457,7 @@ impl BattleEngine {
             command
         };
 
-        // Seal restrictions
+        // Seal restrictions (granular: double seal / magic seal / artifact seal)
         if let Some(u) = self.units.get(&unit_key(actor)) {
             if is_sealed_all(&u.statuses)
                 && matches!(
@@ -472,15 +473,18 @@ impl BattleEngine {
                 });
                 return;
             }
-            if is_sealed_magic_and_artifact(&u.statuses)
-                && matches!(
-                    command,
-                    TurnCommand::UseSkill { .. } | TurnCommand::UseArtifact { .. }
-                )
+            if is_sealed_magic(&u.statuses) && matches!(command, TurnCommand::UseSkill { .. }) {
+                events.push(BattleEvent::ActionSkipped {
+                    actor,
+                    reason: "sealed_magic".into(),
+                });
+                return;
+            }
+            if is_sealed_artifact(&u.statuses) && matches!(command, TurnCommand::UseArtifact { .. })
             {
                 events.push(BattleEvent::ActionSkipped {
                     actor,
-                    reason: "sealed_magic_artifact".into(),
+                    reason: "sealed_artifact".into(),
                 });
                 return;
             }
@@ -567,25 +571,32 @@ impl BattleEngine {
             Some(u) => (u.effective_patk(), u.stats.crit_pct, u.is_pet),
             None => return,
         };
-        let (pdef, defending, phys_red, target_counter) = match self.units.get(&unit_key(target)) {
-            Some(u) => (
-                u.effective_pdef(),
-                u.defending,
-                phys_dmg_reduce_pct(&u.statuses),
-                has_counter_stance(&u.statuses),
-            ),
-            None => return,
-        };
+        let (pdef, defending, phys_red, target_counter, target_phys_immune, target_guard_rank) =
+            match self.units.get(&unit_key(target)) {
+                Some(u) => (
+                    u.effective_pdef(),
+                    u.defending,
+                    phys_dmg_reduce_pct(&u.statuses),
+                    has_counter_stance(&u.statuses),
+                    is_phys_immune(&u.statuses),
+                    u.talent_rank("tj_guard_mastery"),
+                ),
+                None => return,
+            };
 
-        let is_crit = self.rng.gen_pct() < crit_pct as f32;
+        let is_crit = !target_phys_immune && self.rng.gen_pct() < crit_pct as f32;
         let variance = 0.95 + self.rng.gen_f32() * 0.10;
         let base_raw = (patk * 1.15 - pdef * 0.55).max(patk * 0.18).max(1.0);
         let crit_mult = if is_crit { 1.50 } else { 1.00 };
         let defend_mult = if defending { 0.50 } else { 1.00 };
         let red_mult = (1.0 - phys_red / 100.0).max(0.25);
-        let total_dmg = (base_raw * crit_mult * defend_mult * red_mult * variance)
-            .round()
-            .max(1.0) as u32;
+        let total_dmg = if target_phys_immune {
+            0
+        } else {
+            (base_raw * crit_mult * defend_mult * red_mult * variance)
+                .round()
+                .max(1.0) as u32
+        };
 
         // Check if an alive ally is protecting `target`
         let protector = self
@@ -685,9 +696,11 @@ impl BattleEngine {
                 .get(&unit_key(actor))
                 .map(|u| u.effective_pdef())
                 .unwrap_or(1.0);
-            let counter_raw = ((counter_atk * 0.85 - actor_def * 0.45).max(counter_atk * 0.15))
-                .round()
-                .max(1.0) as u32;
+            let counter_bonus = 1.0 + 0.25 * target_guard_rank as f32;
+            let counter_raw =
+                (((counter_atk * 0.85 - actor_def * 0.45).max(counter_atk * 0.15)) * counter_bonus)
+                    .round()
+                    .max(1.0) as u32;
             if let Some(atk_u) = self.units.get_mut(&unit_key(actor)) {
                 let res = atk_u.apply_damage(counter_raw, true);
                 events.push(BattleEvent::DamageDealt {
@@ -717,17 +730,21 @@ impl BattleEngine {
         medicine_id: &str,
         events: &mut Vec<BattleEvent>,
     ) {
-        let Some(mut med_state) = self
-            .units
-            .get(&unit_key(target))
-            .map(BattleUnit::to_medicine_target)
-        else {
+        let Some(target_unit) = self.units.get(&unit_key(target)) else {
             events.push(BattleEvent::ActionSkipped {
                 actor,
                 reason: "medicine_target_not_found".into(),
             });
             return;
         };
+        if is_sealed_medicine(&target_unit.statuses) {
+            events.push(BattleEvent::ActionSkipped {
+                actor,
+                reason: "sealed_medicine".into(),
+            });
+            return;
+        }
+        let mut med_state = target_unit.to_medicine_target();
 
         match apply_medicine(data, actor, &mut med_state, medicine_id, &mut self.rng) {
             Ok(outcome) => {

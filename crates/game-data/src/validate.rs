@@ -125,7 +125,7 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     }
 
     // ------------------------------------------------------------------------
-    // 3. Classes & 24 active skills (zero skill points, fixed aptitude 100)
+    // 3. Classes, 24 base-1 core skills + branching talent routes (fixed aptitude 100)
     // ------------------------------------------------------------------------
     if data.classes.character_base_aptitude != 100 {
         errors.push(DataValidationError::new(
@@ -136,10 +136,19 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
             ),
         ));
     }
-    if data.classes.skill_points_enabled {
+    if data.classes.default_skill_rank != 1 {
         errors.push(DataValidationError::new(
             "classes.toml",
-            "skill_points_enabled must be false (all skills unlocked by class)",
+            format!(
+                "default_skill_rank must be 1 (all core skills start at rank 1), got {}",
+                data.classes.default_skill_rank
+            ),
+        ));
+    }
+    if data.classes.bonus_skill_points == 0 {
+        errors.push(DataValidationError::new(
+            "classes.toml",
+            "bonus_skill_points must be > 0 for tactical route specialization",
         ));
     }
     if data.classes.classes.len() != 4 {
@@ -148,17 +157,87 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
             format!("Expected 4 classes, got {}", data.classes.classes.len()),
         ));
     }
-    let mut total_skills = 0usize;
+    let mut total_core_skills = 0usize;
     let mut seen_skills = HashSet::new();
+    let mut seen_talents = HashSet::new();
     for cls in &data.classes.classes {
-        if cls.skills.len() != 6 {
+        let core_count = cls
+            .skills
+            .iter()
+            .filter(|s| s.required_talent.is_none())
+            .count();
+        if core_count != 6 {
             errors.push(DataValidationError::new(
                 "classes.toml",
-                format!("Class {:?} expected 6 active skills, got {}", cls.id, cls.skills.len()),
+                format!(
+                    "Class {:?} expected 6 base-1 core skills, got {core_count}",
+                    cls.id
+                ),
             ));
         }
+        let class_talent_ids: HashSet<&str> = cls.talents.iter().map(|t| t.id.as_str()).collect();
+        let class_skill_ids: HashSet<&str> = cls.skills.iter().map(|s| s.id.as_str()).collect();
+        if cls.talents.len() < 4 {
+            errors.push(DataValidationError::new(
+                "classes.toml",
+                format!(
+                    "Class {:?} must define >= 4 specialization talents, got {}",
+                    cls.id,
+                    cls.talents.len()
+                ),
+            ));
+        }
+        let max_rank_sum: u32 = cls.talents.iter().map(|t| t.max_rank as u32).sum();
+        if max_rank_sum <= data.classes.bonus_skill_points as u32 {
+            errors.push(DataValidationError::new(
+                "classes.toml",
+                format!(
+                    "Class {:?} talent max_rank sum ({max_rank_sum}) must exceed bonus_skill_points ({}) so choices are meaningful",
+                    cls.id, data.classes.bonus_skill_points
+                ),
+            ));
+        }
+        for t in &cls.talents {
+            if !seen_talents.insert(t.id.as_str()) {
+                errors.push(DataValidationError::new(
+                    "classes.toml",
+                    format!("Duplicate talent id {}", t.id),
+                ));
+            }
+            if t.max_rank == 0 {
+                errors.push(DataValidationError::new(
+                    "classes.toml",
+                    format!("Talent {} must have max_rank >= 1", t.id),
+                ));
+            }
+            for ex in &t.exclusive_with {
+                if !class_talent_ids.contains(ex.as_str()) {
+                    errors.push(DataValidationError::new(
+                        "classes.toml",
+                        format!("Talent {} references unknown exclusive talent {}", t.id, ex),
+                    ));
+                }
+            }
+            if let Some(unlock) = &t.unlocks_skill {
+                if !class_skill_ids.contains(unlock.as_str()) {
+                    errors.push(DataValidationError::new(
+                        "classes.toml",
+                        format!("Talent {} unlocks unknown skill {}", t.id, unlock),
+                    ));
+                }
+            }
+        }
         for s in &cls.skills {
-            total_skills += 1;
+            if s.required_talent.is_none() {
+                total_core_skills += 1;
+            } else if let Some(req) = &s.required_talent {
+                if !class_talent_ids.contains(req.as_str()) {
+                    errors.push(DataValidationError::new(
+                        "classes.toml",
+                        format!("Skill {} requires unknown talent {}", s.id, req),
+                    ));
+                }
+            }
             if !seen_skills.insert(s.id.as_str()) {
                 errors.push(DataValidationError::new(
                     "classes.toml",
@@ -173,10 +252,10 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
             }
         }
     }
-    if total_skills != 24 {
+    if total_core_skills != 24 {
         errors.push(DataValidationError::new(
             "classes.toml",
-            format!("Expected 24 total active skills, got {total_skills}"),
+            format!("Expected 24 total base-1 core active skills, got {total_core_skills}"),
         ));
     }
 

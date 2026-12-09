@@ -10,6 +10,7 @@ pub enum GameErrorCode {
     DuplicateLogin,
     CharacterAlreadyExists,
     CharacterNotFound,
+    InvalidTalentAllocation,
 
     // Map & 50% PVP + territory owner one-way challenge privilege
     MapNotFound,

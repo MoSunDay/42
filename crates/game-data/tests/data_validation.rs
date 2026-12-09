@@ -6,13 +6,16 @@ use game_data::{
 fn embedded_game_data_loads_and_passes_all_redlines() {
     let data = GameData::load_embedded().expect("embedded TOML data must pass all redlines");
 
-    // 1. 4 classes, 24 active skills, zero skill points, fixed aptitude 100
+    // 1. 4 classes, 24 base-1 core skills + fixed bonus build points for branching routes, fixed aptitude 100
     assert_eq!(data.classes.character_base_aptitude, 100);
-    assert!(!data.classes.skill_points_enabled);
+    assert_eq!(data.classes.default_skill_rank, 1);
+    assert_eq!(data.classes.bonus_skill_points, 6);
     assert_eq!(data.classes.classes.len(), 4);
     for cid in [ClassId::Lingxu, ClassId::Tianjian, ClassId::Xuanlei, ClassId::Jishi] {
         let cls = data.class(cid).expect("class must exist");
-        assert_eq!(cls.skills.len(), 6);
+        let core_skills = cls.skills.iter().filter(|s| s.required_talent.is_none()).count();
+        assert_eq!(core_skills, 6);
+        assert!(cls.talents.len() >= 4);
     }
 
     // 2. 10 maps strictly 50% PVP
@@ -171,13 +174,15 @@ fn rejects_invalid_medicine_decay_or_cap() {
 }
 
 #[test]
-fn rejects_skill_points_or_zero_daily_limit_or_non_s_jade() {
+fn rejects_invalid_skill_rank_or_zero_daily_limit_or_non_s_jade() {
     let mut data = GameData::parse_unchecked(TomlBundle::embedded()).unwrap();
-    data.classes.skill_points_enabled = true;
+    data.classes.default_skill_rank = 0;
+    data.classes.bonus_skill_points = 0;
     data.activities.activities[0].daily_limit = 0;
     data.gems.spirit_anchor_jade.grade = Grade::A;
     let errs = validate_game_data(&data).unwrap_err();
-    assert!(errs.iter().any(|e| e.table == "classes.toml" && e.message.contains("skill_points")));
+    assert!(errs.iter().any(|e| e.table == "classes.toml" && e.message.contains("default_skill_rank")));
+    assert!(errs.iter().any(|e| e.table == "classes.toml" && e.message.contains("bonus_skill_points")));
     assert!(errs.iter().any(|e| e.table == "activities.toml" && e.message.contains("daily_limit")));
     assert!(errs.iter().any(|e| e.table == "gems.toml" && e.message.contains("Grade::S")));
 }

@@ -12,9 +12,9 @@ pub mod rng;
 pub mod stats;
 
 pub use battle::{
-    compute_seal_hit_chance, unlocked_class_skills, BattleEngine, BattleInitState, BattlePhase,
-    BattleUnit, BattleUnitInit, StatusEffect, TurnResolutionResult, SEAL_HIT_MAX_PCT,
-    SEAL_HIT_MIN_PCT,
+    compute_seal_hit_chance, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
+    BattleInitState, BattlePhase, BattleUnit, BattleUnitInit, SkillBuild, StatusEffect,
+    TurnResolutionResult, SEAL_HIT_MAX_PCT, SEAL_HIT_MIN_PCT,
 };
 
 pub use enlightenment::{
