@@ -1,11 +1,18 @@
 //! Deterministic zero-IO core domain engine for 《仙盟问道》 (`wasm32` compatible).
 
+pub mod enlightenment;
 pub mod equipment;
 pub mod error;
 pub mod gems;
 pub mod potential_settlement;
 pub mod rng;
 pub mod stats;
+
+pub use enlightenment::{
+    assert_enlightenment_stone_tradable, compute_active_resonances, resolve_enlightenment_preview,
+    roll_enlightenment_preview, ActiveResonance, EnlightenmentStoneInventory,
+    PendingEnlightenmentRoll,
+};
 
 pub use equipment::{
     equip_item, generate_equipment, generate_equipment_weighted, EquipmentInstance, GradeWeights,
