@@ -1,20 +1,17 @@
-//! Deterministic Utility AI & Team Blackboard for auto-combat and high-challenge NPCs (`wasm32` compatible).
+//! Deterministic Utility AI, Team Blackboard, 1-Ply Lethal Estimator, and Artifact Budget Policy
+//! for auto-combat and high-challenge NPCs (`wasm32-unknown-unknown` compatible).
 
-use serde::{Deserialize, Serialize};
+pub mod blackboard;
+pub mod budget;
+pub mod features;
+pub mod lethal;
+pub mod utility;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CombatProfile {
-    Conservative,
-    Balanced,
-    GuildWarAllIn,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum NpcAiTier {
-    Standard,
-    Elite,
-    HexagramSovereign,
-}
+pub use blackboard::{ActionIntent, TeamBlackboard};
+pub use budget::{ArtifactBudgetPolicy, CombatProfile, NpcAiTier};
+pub use features::{BattleFeatures, SideSummary, UnitFeature};
+pub use lethal::{LethalEstimate, LethalEstimator};
+pub use utility::{ScoredAction, TeamDecisionPlanner, TeamTurnPlan};
 
 #[cfg(test)]
 mod tests {

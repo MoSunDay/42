@@ -8,4 +8,5 @@ description = "Deterministic Utility AI, Team Blackboard, per-class auto-combat,
 [dependencies]
 game-core.workspace = true
 game-data.workspace = true
+shared-proto.workspace = true
 serde.workspace = true
