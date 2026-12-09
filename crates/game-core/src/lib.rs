@@ -4,6 +4,7 @@ pub mod enlightenment;
 pub mod equipment;
 pub mod error;
 pub mod gems;
+pub mod pets;
 pub mod potential_settlement;
 pub mod rng;
 pub mod stats;
@@ -21,6 +22,10 @@ pub use equipment::{
 pub use error::CoreError;
 pub use gems::{
     activate_potential, assert_gem_tradable, is_gem_tradable, socket_gem, strip_gem, GemInventory,
+};
+pub use pets::{
+    generate_pet, generate_pet_weighted, release_pet_for_pills, wash_pet_aptitude, PetInstance,
+    PetLoadout, MAX_PET_LOADOUT_SLOTS,
 };
 pub use potential_settlement::{
     apply_spirit_anchor_jade, ItemLocation, OwnedEquipmentRecord, SettlementAction,
