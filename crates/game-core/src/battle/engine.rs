@@ -317,6 +317,12 @@ impl BattleEngine {
             }
             None => {
                 self.turn = self.turn.saturating_add(1);
+                // Passive natural rage growth (+5) for alive heroes on ongoing turn transitions
+                for u in self.units.values_mut() {
+                    if u.alive && !u.is_pet {
+                        let _ = u.change_rage(5);
+                    }
+                }
                 self.pending_commands.clear();
                 self.phase = BattlePhase::CommandCollection;
                 (false, None)
@@ -365,6 +371,8 @@ impl BattleEngine {
                 data.skill("tianjian_cangfeng_strike")
                     .map(|s| s.speed_factor)
                     .unwrap_or(1.60)
+            } else if let TurnCommand::UseArtifact { artifact_slot, .. } = &cmd {
+                self.artifact_speed_factor(data, unit.unit_ref, *artifact_slot)
             } else {
                 command_speed_factor(data, &cmd)
             };
@@ -530,12 +538,8 @@ impl BattleEngine {
             TurnCommand::UseSkill { skill_id, target } => {
                 self.resolve_skill(data, actor, &skill_id, target, events);
             }
-            TurnCommand::UseArtifact { artifact_slot, .. } => {
-                // Extended with 10-slot 24-artifact & PVP charge system in TODO #14.
-                events.push(BattleEvent::ActionSkipped {
-                    actor,
-                    reason: format!("artifact_not_yet_bound:{artifact_slot}"),
-                });
+            TurnCommand::UseArtifact { artifact_slot, target } => {
+                self.resolve_artifact(data, actor, artifact_slot, target, events);
             }
             TurnCommand::SummonPet { loadout_slot } => {
                 // Extended with 5-pet in-battle summon/replacement in TODO #15.
@@ -641,8 +645,10 @@ impl BattleEngine {
         }
 
         // Apply primary target share
+        let mut dealt_hp = 0u32;
         let target_survived_and_alive = if let Some(tgt) = self.units.get_mut(&unit_key(target)) {
             let res = tgt.apply_damage(target_dmg, true);
+            dealt_hp = res.hp_lost;
             events.push(BattleEvent::DamageDealt {
                 actor,
                 target,
@@ -668,6 +674,28 @@ impl BattleEngine {
         } else {
             false
         };
+
+        // Lifesteal from 赤霄饮灵幡 (`lifesteal_chase_buff`)
+        let lifesteal_pct = self.has_lifesteal_chase(actor);
+        if lifesteal_pct > 0 && dealt_hp > 0 {
+            if let Some(a) = self.units.get_mut(&unit_key(actor)) {
+                if a.alive {
+                    let heal = ((dealt_hp as f32) * (lifesteal_pct as f32 / 100.0))
+                        .round()
+                        .max(1.0) as u32;
+                    let before = a.hp;
+                    a.hp = a.hp.saturating_add(heal).min(a.stats.hp);
+                    let actual = a.hp.saturating_sub(before);
+                    if actual > 0 {
+                        events.push(BattleEvent::Healed {
+                            actor,
+                            target: actor,
+                            amount: actual,
+                        });
+                    }
+                }
+            }
+        }
 
         // Attacker rage gain (+8 for characters)
         if !actor_is_pet {

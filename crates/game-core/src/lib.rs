@@ -1,5 +1,6 @@
 //! Deterministic zero-IO core domain engine for 《仙盟问道》 (`wasm32` compatible).
 
+pub mod artifacts;
 pub mod battle;
 pub mod enlightenment;
 pub mod equipment;
@@ -11,6 +12,7 @@ pub mod potential_settlement;
 pub mod rng;
 pub mod stats;
 
+pub use artifacts::{ArtifactInstance, ArtifactLoadout, MAX_ARTIFACT_SLOTS};
 pub use battle::{
     compute_seal_hit_chance, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
     BattleInitState, BattlePhase, BattleUnit, BattleUnitInit, SkillBuild, StatusEffect,

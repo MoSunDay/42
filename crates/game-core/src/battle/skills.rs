@@ -511,7 +511,7 @@ impl BattleEngine {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn apply_physical_hit(
+    pub(super) fn apply_physical_hit(
         &mut self,
         _data: &GameData,
         actor: UnitRef,
@@ -593,9 +593,11 @@ impl BattleEngine {
 
         let mut target_defeated = false;
         let mut target_alive_after = false;
+        let mut dealt_hp = 0u32;
 
         if let Some(tgt) = self.units.get_mut(&unit_key(target)) {
             let res = tgt.apply_damage(total_dmg, true);
+            dealt_hp = res.hp_lost;
             target_defeated = res.defeated;
             target_alive_after = tgt.alive;
             events.push(BattleEvent::DamageDealt {
@@ -629,6 +631,28 @@ impl BattleEngine {
                         turns: status_turns,
                         resisted: false,
                     });
+                }
+            }
+        }
+
+        // Lifesteal from 赤霄饮灵幡 (`lifesteal_chase_buff`)
+        let lifesteal_pct = self.has_lifesteal_chase(actor);
+        if lifesteal_pct > 0 && dealt_hp > 0 {
+            if let Some(a) = self.units.get_mut(&unit_key(actor)) {
+                if a.alive {
+                    let heal = ((dealt_hp as f32) * (lifesteal_pct as f32 / 100.0))
+                        .round()
+                        .max(1.0) as u32;
+                    let before = a.hp;
+                    a.hp = a.hp.saturating_add(heal).min(a.stats.hp);
+                    let actual = a.hp.saturating_sub(before);
+                    if actual > 0 {
+                        events.push(BattleEvent::Healed {
+                            actor,
+                            target: actor,
+                            amount: actual,
+                        });
+                    }
                 }
             }
         }
@@ -792,7 +816,7 @@ impl BattleEngine {
         }
     }
 
-    fn apply_magic_hit(
+    pub(super) fn apply_magic_hit(
         &mut self,
         actor: UnitRef,
         target: UnitRef,
@@ -1250,7 +1274,7 @@ impl BattleEngine {
 
     // ---- Deterministic target selectors ----
 
-    fn resolve_alive_enemy_target(&self, my_side: BattleSide, requested: UnitRef) -> Option<UnitRef> {
+    pub(super) fn resolve_alive_enemy_target(&self, my_side: BattleSide, requested: UnitRef) -> Option<UnitRef> {
         let enemy_side = opposite_side(my_side);
         if requested.side == enemy_side
             && self.units.get(&unit_key(requested)).is_some_and(|u| u.alive)
@@ -1261,7 +1285,7 @@ impl BattleEngine {
         }
     }
 
-    fn resolve_alive_ally_target(&self, my_side: BattleSide, requested: UnitRef) -> Option<UnitRef> {
+    pub(super) fn resolve_alive_ally_target(&self, my_side: BattleSide, requested: UnitRef) -> Option<UnitRef> {
         if requested.side == my_side
             && self.units.get(&unit_key(requested)).is_some_and(|u| u.alive)
         {

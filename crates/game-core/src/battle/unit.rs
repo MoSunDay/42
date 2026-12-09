@@ -4,6 +4,7 @@ use game_data::{ClassId, GameData};
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleUnitSnapshot, CombatStats, UnitRef};
 
+use crate::artifacts::ArtifactLoadout;
 use crate::battle::status::{
     matk_modifier_pct, mdef_modifier_pct, patk_modifier_pct, pdef_modifier_pct,
     speed_modifier_pct, StatusEffect,
@@ -28,6 +29,7 @@ pub struct BattleUnitInit {
     pub initial_shield: u32,
     pub initial_statuses: Vec<StatusEffect>,
     pub skill_build: Option<SkillBuild>,
+    pub artifacts: ArtifactLoadout,
 }
 
 impl BattleUnitInit {
@@ -51,11 +53,17 @@ impl BattleUnitInit {
             initial_shield: 0,
             initial_statuses: Vec::new(),
             skill_build: Some(SkillBuild::base_only(class_id)),
+            artifacts: ArtifactLoadout::new(),
         }
     }
 
     pub fn with_build(mut self, build: SkillBuild) -> Self {
         self.skill_build = Some(build);
+        self
+    }
+
+    pub fn with_artifacts(mut self, artifacts: ArtifactLoadout) -> Self {
+        self.artifacts = artifacts;
         self
     }
 
@@ -78,6 +86,7 @@ impl BattleUnitInit {
             initial_shield: 0,
             initial_statuses: Vec::new(),
             skill_build: None,
+            artifacts: ArtifactLoadout::new(),
         }
     }
 }
@@ -114,6 +123,7 @@ pub struct BattleUnit {
     pub seal_dr_stacks: u8,
     pub pending_delayed_strike: Option<UnitRef>,
     pub skill_build: Option<SkillBuild>,
+    pub artifacts: ArtifactLoadout,
     pub medicine_tracker: BattleMedicineTracker,
     pub statuses: Vec<StatusEffect>,
 }
@@ -169,6 +179,7 @@ impl BattleUnit {
             seal_dr_stacks: 0,
             pending_delayed_strike: None,
             skill_build,
+            artifacts: init.artifacts,
             medicine_tracker: BattleMedicineTracker::new(),
             statuses: init.initial_statuses,
         }

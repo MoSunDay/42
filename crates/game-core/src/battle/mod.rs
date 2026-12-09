@@ -1,5 +1,6 @@
 //! Deterministic zero-IO turn-based battle core (`5v5` / `10v10`).
 
+pub mod artifacts;
 pub mod engine;
 pub mod skills;
 pub mod status;
