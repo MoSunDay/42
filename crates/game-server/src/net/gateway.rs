@@ -4,15 +4,18 @@
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::{Component, Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use game_data::GameData;
 use shared_proto::{decode_frame, encode_frame, ClientMsg, GameErrorCode, ServerMsg};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, oneshot};
 
+use crate::auth::AuthCharService;
+use crate::db::Database;
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
 };
@@ -23,6 +26,8 @@ pub struct GatewayConfig {
     pub bind_addr: SocketAddr,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
+    pub db_path: Option<PathBuf>,
+    pub allow_auto_register_on_login: bool,
     pub reconnect_grace: Duration,
     pub rate_limit_burst: f64,
     pub rate_limit_per_sec: f64,
@@ -34,6 +39,8 @@ impl Default for GatewayConfig {
             bind_addr: "127.0.0.1:0".parse().unwrap(),
             web_root: None,
             assets_root: None,
+            db_path: None,
+            allow_auto_register_on_login: true,
             reconnect_grace: Duration::from_secs(120),
             rate_limit_burst: 60.0,
             rate_limit_per_sec: 40.0,
@@ -41,54 +48,39 @@ impl Default for GatewayConfig {
     }
 }
 
-/// Shared runtime state held by the gateway (expanded in TODO #23/#24 with DB auth & AOI world).
+/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + live sessions).
 pub struct GatewayState {
+    pub db: Database,
+    pub data: Arc<GameData>,
     pub sessions: SessionManager,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
+    pub allow_auto_register_on_login: bool,
+    pub current_war_epoch: AtomicU32,
     pub rate_limit_burst: f64,
     pub rate_limit_per_sec: f64,
-    next_account_id: AtomicU64,
-    accounts: Mutex<HashMap<String, (u64, String)>>, // username -> (account_id, password)
 }
 
 impl GatewayState {
-    pub fn new(cfg: &GatewayConfig) -> Self {
-        Self {
+    pub fn new(cfg: &GatewayConfig) -> Result<Self, std::io::Error> {
+        let db = match &cfg.db_path {
+            Some(path) => Database::open(path),
+            None => Database::open_in_memory(),
+        }
+        .map_err(|e| std::io::Error::other(format!("failed to open database: {e}")))?;
+        let data = GameData::load_embedded()
+            .map_err(|e| std::io::Error::other(format!("failed to load game data: {e}")))?;
+        Ok(Self {
+            db,
+            data: Arc::new(data),
             sessions: SessionManager::new(cfg.reconnect_grace),
             web_root: cfg.web_root.clone(),
             assets_root: cfg.assets_root.clone(),
+            allow_auto_register_on_login: cfg.allow_auto_register_on_login,
+            current_war_epoch: AtomicU32::new(1),
             rate_limit_burst: cfg.rate_limit_burst,
             rate_limit_per_sec: cfg.rate_limit_per_sec,
-            next_account_id: AtomicU64::new(1),
-            accounts: Mutex::new(HashMap::new()),
-        }
-    }
-
-    fn register_or_login(&self, username: &str, password: &str, register: bool) -> Result<u64, GameErrorCode> {
-        let mut map = self.accounts.lock().unwrap();
-        if register {
-            if map.contains_key(username) {
-                return Err(GameErrorCode::CharacterAlreadyExists);
-            }
-            let id = self.next_account_id.fetch_add(1, Ordering::Relaxed);
-            map.insert(username.to_string(), (id, password.to_string()));
-            Ok(id)
-        } else if let Some((id, saved_pw)) = map.get(username) {
-            if saved_pw == password {
-                Ok(*id)
-            } else {
-                Err(GameErrorCode::AuthFailed)
-            }
-        } else {
-            // Auto-provision in dev/gateway-only mode when password non-empty (hardened by DB in TODO #23)
-            if username.is_empty() || password.is_empty() {
-                return Err(GameErrorCode::AuthFailed);
-            }
-            let id = self.next_account_id.fetch_add(1, Ordering::Relaxed);
-            map.insert(username.to_string(), (id, password.to_string()));
-            Ok(id)
-        }
+        })
     }
 }
 
@@ -103,7 +95,7 @@ impl RunningGateway {
     pub async fn start(cfg: GatewayConfig) -> std::io::Result<Self> {
         let listener = TcpListener::bind(cfg.bind_addr).await?;
         let local_addr = listener.local_addr()?;
-        let state = Arc::new(GatewayState::new(&cfg));
+        let state = Arc::new(GatewayState::new(&cfg)?);
         let (shutdown_tx, mut shutdown_rx) = oneshot::channel();
 
         let accept_state = state.clone();
@@ -331,7 +323,7 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                             .await;
                     }
                     ClientMsg::Register { username, password } => {
-                        match state.register_or_login(&username, &password, true) {
+                        match AuthCharService::register(&state.db, &username, &password) {
                             Ok(acc_id) => {
                                 let (sid, token, battle) = state.sessions.bind_login(
                                     acc_id,
@@ -352,43 +344,59 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         .await;
                                 }
                             }
-                            Err(code) => {
+                            Err(e) => {
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::Error {
-                                        code,
-                                        message: "注册失败".into(),
+                                        code: e.error_code(),
+                                        message: e.to_string(),
                                     }))
                                     .await;
                             }
                         }
                     }
                     ClientMsg::Login { username, password } => {
-                        match state.register_or_login(&username, &password, false) {
-                            Ok(acc_id) => {
+                        match AuthCharService::login(
+                            &state.db,
+                            &username,
+                            &password,
+                            state.allow_auto_register_on_login,
+                        ) {
+                            Ok((acc_id, char_id)) => {
                                 let (sid, token, battle) = state.sessions.bind_login(
                                     acc_id,
                                     username,
-                                    None,
+                                    char_id,
                                     out_tx.clone(),
                                 );
                                 active_session_id = Some(sid);
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::LoginOk {
                                         session_token: token,
-                                        has_char: false,
+                                        has_char: char_id.is_some(),
                                     }))
                                     .await;
+                                if let Some(cid) = char_id {
+                                    if let Ok(snap) =
+                                        AuthCharService::build_char_snapshot(&state.db, &state.data, cid)
+                                    {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                                Box::new(snap),
+                                            )))
+                                            .await;
+                                    }
+                                }
                                 if let Some(b) = battle {
                                     let _ = out_tx
                                         .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
                                         .await;
                                 }
                             }
-                            Err(code) => {
+                            Err(e) => {
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::Error {
-                                        code,
-                                        message: "账号或密码错误".into(),
+                                        code: e.error_code(),
+                                        message: e.to_string(),
                                     }))
                                     .await;
                             }
@@ -404,6 +412,17 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         has_char: char_id.is_some(),
                                     }))
                                     .await;
+                                if let Some(cid) = char_id {
+                                    if let Ok(snap) =
+                                        AuthCharService::build_char_snapshot(&state.db, &state.data, cid)
+                                    {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                                Box::new(snap),
+                                            )))
+                                            .await;
+                                    }
+                                }
                                 if let Some(b) = battle {
                                     let _ = out_tx
                                         .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
@@ -415,6 +434,242 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     .send(OutboundCommand::Send(ServerMsg::Error {
                                         code,
                                         message: "无效或已过期的重连会话令牌".into(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::CreateChar { name, class_id } => {
+                        let Some(sid) = active_session_id else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::AuthFailed,
+                                    message: "请先登录账号".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let Some((acc_id, _)) = state.sessions.get_session_identity(sid) else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::InvalidToken,
+                                    message: "会话无效".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::create_character(
+                            &state.db,
+                            &state.data,
+                            acc_id,
+                            &name,
+                            class_id,
+                        ) {
+                            Ok((char_id, snap)) => {
+                                state.sessions.set_char_id(sid, char_id);
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::AllocateTalents { allocations } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::allocate_talents(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            &allocations,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::EquipItem { item_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::equip_item_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            item_id,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::SocketGem {
+                        equip_id,
+                        gem_kind,
+                        target_level,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::socket_gem_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            equip_id,
+                            gem_kind,
+                            target_level,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::ActivatePotential {
+                        equip_id,
+                        confirmed,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let epoch = state.current_war_epoch.load(Ordering::Relaxed);
+                        match AuthCharService::activate_potential_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            equip_id,
+                            confirmed,
+                            epoch,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::ApplySpiritAnchorJade { equip_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match state
+                            .db
+                            .tx_apply_spirit_anchor_jade(cid as i64, equip_id as i64)
+                            .and_then(|_| {
+                                AuthCharService::build_char_snapshot(&state.db, &state.data, cid)
+                            }) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
                                     }))
                                     .await;
                             }

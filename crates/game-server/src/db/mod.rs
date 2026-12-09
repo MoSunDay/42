@@ -12,7 +12,8 @@ use shared_proto::GameErrorCode;
 use thiserror::Error;
 
 pub use tx::{
-    ArtifactRow, CharacterRow, EquipmentRow, MarketListingRow, WarPotentialSettlementSummary,
+    grade_str, parse_grade, ArtifactRow, CharacterRow, EquipmentRow, MarketListingRow,
+    WarPotentialSettlementSummary,
 };
 
 const MIGRATION_0001: &str = include_str!("../../migrations/0001_initial_schema.sql");

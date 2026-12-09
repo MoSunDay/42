@@ -198,6 +198,22 @@ impl SessionManager {
         }
     }
 
+    /// Bind a newly created `char_id` to an active session so reconnects and in-session commands see it.
+    pub fn set_char_id(&self, session_id: u64, char_id: u64) {
+        let mut st = self.inner.lock().unwrap();
+        if let Some(rec) = st.by_session.get_mut(&session_id) {
+            rec.char_id = Some(char_id);
+        }
+    }
+
+    /// Query `(account_id, char_id)` for an authenticated session.
+    pub fn get_session_identity(&self, session_id: u64) -> Option<(u64, Option<u64>)> {
+        let st = self.inner.lock().unwrap();
+        st.by_session
+            .get(&session_id)
+            .map(|rec| (rec.account_id, rec.char_id))
+    }
+
     pub fn touch_heartbeat(&self, session_id: u64) {
         let mut st = self.inner.lock().unwrap();
         if let Some(rec) = st.by_session.get_mut(&session_id) {
