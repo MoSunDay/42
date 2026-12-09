@@ -6,6 +6,7 @@ pub mod budget;
 pub mod class_ai;
 pub mod features;
 pub mod lethal;
+pub mod npc_smart;
 pub mod utility;
 
 pub use blackboard::{ActionIntent, TeamBlackboard};
@@ -13,6 +14,10 @@ pub use budget::{ArtifactBudgetPolicy, CombatProfile, NpcAiTier};
 pub use class_ai::StrategyConfig;
 pub use features::{BattleFeatures, SideSummary, UnitFeature};
 pub use lethal::{LethalEstimate, LethalEstimator};
+pub use npc_smart::{
+    build_hexagram_sovereign_squad, build_star_mansion_squad, decide_hexagram_sovereign_turn,
+    decide_star_mansion_turn, HexagramEncounterKind, PlayerTelemetryTracker, StarMansionFormation,
+};
 pub use utility::{ScoredAction, TeamDecisionPlanner, TeamTurnPlan};
 
 #[cfg(test)]
