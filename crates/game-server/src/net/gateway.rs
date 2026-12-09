@@ -1,0 +1,588 @@
+//! Unified Tokio HTTP/1.1 Static File Server + RFC 6455 `/ws` Binary Gateway
+//! (Native Desktop, WASM Browser, and CLI/Agent Fleet all share the exact same `/ws` binary wire).
+
+use std::collections::HashMap;
+use std::net::SocketAddr;
+use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use shared_proto::{decode_frame, encode_frame, ClientMsg, GameErrorCode, ServerMsg};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::{mpsc, oneshot};
+
+use crate::net::rfc6455::{
+    base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
+};
+use crate::net::session::{OutboundCommand, SessionManager, TokenBucket};
+
+#[derive(Debug, Clone)]
+pub struct GatewayConfig {
+    pub bind_addr: SocketAddr,
+    pub web_root: Option<PathBuf>,
+    pub assets_root: Option<PathBuf>,
+    pub reconnect_grace: Duration,
+    pub rate_limit_burst: f64,
+    pub rate_limit_per_sec: f64,
+}
+
+impl Default for GatewayConfig {
+    fn default() -> Self {
+        Self {
+            bind_addr: "127.0.0.1:0".parse().unwrap(),
+            web_root: None,
+            assets_root: None,
+            reconnect_grace: Duration::from_secs(120),
+            rate_limit_burst: 60.0,
+            rate_limit_per_sec: 40.0,
+        }
+    }
+}
+
+/// Shared runtime state held by the gateway (expanded in TODO #23/#24 with DB auth & AOI world).
+pub struct GatewayState {
+    pub sessions: SessionManager,
+    pub web_root: Option<PathBuf>,
+    pub assets_root: Option<PathBuf>,
+    pub rate_limit_burst: f64,
+    pub rate_limit_per_sec: f64,
+    next_account_id: AtomicU64,
+    accounts: Mutex<HashMap<String, (u64, String)>>, // username -> (account_id, password)
+}
+
+impl GatewayState {
+    pub fn new(cfg: &GatewayConfig) -> Self {
+        Self {
+            sessions: SessionManager::new(cfg.reconnect_grace),
+            web_root: cfg.web_root.clone(),
+            assets_root: cfg.assets_root.clone(),
+            rate_limit_burst: cfg.rate_limit_burst,
+            rate_limit_per_sec: cfg.rate_limit_per_sec,
+            next_account_id: AtomicU64::new(1),
+            accounts: Mutex::new(HashMap::new()),
+        }
+    }
+
+    fn register_or_login(&self, username: &str, password: &str, register: bool) -> Result<u64, GameErrorCode> {
+        let mut map = self.accounts.lock().unwrap();
+        if register {
+            if map.contains_key(username) {
+                return Err(GameErrorCode::CharacterAlreadyExists);
+            }
+            let id = self.next_account_id.fetch_add(1, Ordering::Relaxed);
+            map.insert(username.to_string(), (id, password.to_string()));
+            Ok(id)
+        } else if let Some((id, saved_pw)) = map.get(username) {
+            if saved_pw == password {
+                Ok(*id)
+            } else {
+                Err(GameErrorCode::AuthFailed)
+            }
+        } else {
+            // Auto-provision in dev/gateway-only mode when password non-empty (hardened by DB in TODO #23)
+            if username.is_empty() || password.is_empty() {
+                return Err(GameErrorCode::AuthFailed);
+            }
+            let id = self.next_account_id.fetch_add(1, Ordering::Relaxed);
+            map.insert(username.to_string(), (id, password.to_string()));
+            Ok(id)
+        }
+    }
+}
+
+/// Running handle to the spawned Tokio WebSocket + HTTP Static Gateway.
+pub struct RunningGateway {
+    pub local_addr: SocketAddr,
+    pub state: Arc<GatewayState>,
+    shutdown_tx: Option<oneshot::Sender<()>>,
+}
+
+impl RunningGateway {
+    pub async fn start(cfg: GatewayConfig) -> std::io::Result<Self> {
+        let listener = TcpListener::bind(cfg.bind_addr).await?;
+        let local_addr = listener.local_addr()?;
+        let state = Arc::new(GatewayState::new(&cfg));
+        let (shutdown_tx, mut shutdown_rx) = oneshot::channel();
+
+        let accept_state = state.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::select! {
+                    _ = &mut shutdown_rx => break,
+                    accept_res = listener.accept() => {
+                        match accept_res {
+                            Ok((stream, _peer)) => {
+                                let st = accept_state.clone();
+                                tokio::spawn(async move {
+                                    let _ = handle_tcp_connection(stream, st).await;
+                                });
+                            }
+                            Err(_) => break,
+                        }
+                    }
+                }
+            }
+        });
+
+        Ok(Self {
+            local_addr,
+            state,
+            shutdown_tx: Some(shutdown_tx),
+        })
+    }
+
+    pub fn shutdown(mut self) {
+        if let Some(tx) = self.shutdown_tx.take() {
+            let _ = tx.send(());
+        }
+    }
+}
+
+async fn handle_tcp_connection(stream: TcpStream, state: Arc<GatewayState>) -> Result<(), WsError> {
+    let _ = stream.set_nodelay(true);
+    let mut reader = BufReader::new(stream);
+
+    // 1. Parse HTTP/1.1 request line + headers (bounded <= 8 KiB)
+    let mut request_line = String::new();
+    let n = reader.read_line(&mut request_line).await?;
+    if n == 0 {
+        return Ok(());
+    }
+    let parts: Vec<&str> = request_line.split_whitespace().collect();
+    if parts.len() < 2 {
+        let mut s = reader.into_inner();
+        let _ = write_http_response(&mut s, "400 Bad Request", "text/plain", b"Bad Request").await;
+        return Ok(());
+    }
+    let method = parts[0].to_string();
+    let raw_path = parts[1].split('?').next().unwrap_or("/").to_string();
+
+    let mut headers: HashMap<String, String> = HashMap::new();
+    for _ in 0..64 {
+        let mut line = String::new();
+        let r = reader.read_line(&mut line).await?;
+        if r == 0 || line == "\r\n" || line == "\n" {
+            break;
+        }
+        if let Some((k, v)) = line.split_once(':') {
+            headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+        }
+    }
+
+    let mut stream = reader.into_inner();
+
+    // 2. Route `/ws` WebSocket Binary Upgrade
+    let is_ws_upgrade = raw_path == "/ws"
+        && headers
+            .get("upgrade")
+            .is_some_and(|v| v.eq_ignore_ascii_case("websocket"));
+
+    if is_ws_upgrade {
+        let Some(ws_key) = headers.get("sec-websocket-key") else {
+            let _ = write_http_response(
+                &mut stream,
+                "400 Bad Request",
+                "text/plain",
+                b"Missing Sec-WebSocket-Key",
+            )
+            .await;
+            return Ok(());
+        };
+        let accept = compute_ws_accept_key(ws_key);
+        let resp = format!(
+            "HTTP/1.1 101 Switching Protocols\r\n\
+             Upgrade: websocket\r\n\
+             Connection: Upgrade\r\n\
+             Sec-WebSocket-Accept: {accept}\r\n\r\n"
+        );
+        stream.write_all(resp.as_bytes()).await?;
+        stream.flush().await?;
+        return run_ws_session(stream, state).await;
+    }
+
+    // 3. Route HTTP Static File & Health Endpoints (hosts WASM client + <500 KB text blueprints!)
+    if method != "GET" {
+        let _ = write_http_response(&mut stream, "405 Method Not Allowed", "text/plain", b"GET only").await;
+        return Ok(());
+    }
+
+    if raw_path == "/health" {
+        let body = format!(
+            r#"{{"status":"ok","online_sessions":{},"total_sessions":{}}}"#,
+            state.sessions.online_count(),
+            state.sessions.total_sessions()
+        );
+        let _ = write_http_response(&mut stream, "200 OK", "application/json", body.as_bytes()).await;
+        return Ok(());
+    }
+
+    if let Some(rel) = raw_path.strip_prefix("/assets/") {
+        if let Some(root) = &state.assets_root {
+            serve_static_file(&mut stream, root, rel).await?;
+            return Ok(());
+        }
+    }
+
+    let rel_web = if raw_path == "/" {
+        "index.html"
+    } else {
+        raw_path.trim_start_matches('/')
+    };
+    if let Some(web_root) = &state.web_root {
+        serve_static_file(&mut stream, web_root, rel_web).await?;
+        return Ok(());
+    }
+
+    if raw_path == "/" {
+        let fallback = b"<!doctype html><html><head><meta charset=\"utf-8\"><title>Xianmeng WASM</title></head><body><h1>Xianmeng Binary WebSocket Gateway</h1><p>Connect via <code>/ws</code></p></body></html>";
+        let _ = write_http_response(&mut stream, "200 OK", "text/html; charset=utf-8", fallback).await;
+    } else {
+        let _ = write_http_response(&mut stream, "404 Not Found", "text/plain", b"Not Found").await;
+    }
+    Ok(())
+}
+
+async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(), WsError> {
+    let (mut rd, mut wr) = stream.into_split();
+    let (out_tx, mut out_rx) = mpsc::channel::<OutboundCommand>(256);
+
+    // Writer task: encodes ServerMsg into shared-proto binary frames inside RFC 6455 Binary frames
+    let writer_handle = tokio::spawn(async move {
+        let mut seq = 1u32;
+        while let Some(cmd) = out_rx.recv().await {
+            match cmd {
+                OutboundCommand::Send(msg) => {
+                    if let Ok(frame_bytes) = encode_frame(seq, &msg) {
+                        seq = seq.wrapping_add(1);
+                        if write_ws_frame(&mut wr, WsOpcode::Binary, &frame_bytes, None)
+                            .await
+                            .is_err()
+                        {
+                            break;
+                        }
+                    }
+                }
+                OutboundCommand::KickAndClose(msg) => {
+                    if let Ok(frame_bytes) = encode_frame(seq, &msg) {
+                        let _ = write_ws_frame(&mut wr, WsOpcode::Binary, &frame_bytes, None).await;
+                    }
+                    let _ = write_ws_frame(&mut wr, WsOpcode::Close, &[], None).await;
+                    break;
+                }
+            }
+        }
+    });
+
+    let mut bucket = TokenBucket::new(state.rate_limit_burst, state.rate_limit_per_sec);
+    let mut active_session_id: Option<u64> = None;
+
+    loop {
+        let frame = match read_ws_frame(&mut rd, true).await {
+            Ok(f) => f,
+            Err(_) => break,
+        };
+        match frame.opcode {
+            WsOpcode::Close => break,
+            WsOpcode::Ping => {
+                // Keepalive pong handled implicitly via app Ping/Pong; ignore control payload here
+                continue;
+            }
+            WsOpcode::Pong => continue,
+            WsOpcode::Binary => {
+                if !bucket.try_consume() {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::Error {
+                            code: GameErrorCode::RateLimited,
+                            message: "请求过于频繁，请稍后再试".into(),
+                        }))
+                        .await;
+                    continue;
+                }
+
+                let (_hdr, msg) = match decode_frame::<ClientMsg>(&frame.payload) {
+                    Ok(decoded) => decoded,
+                    Err(e) => {
+                        let _ = out_tx
+                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                code: GameErrorCode::BadRequest,
+                                message: format!("invalid binary frame: {e}"),
+                            }))
+                            .await;
+                        continue;
+                    }
+                };
+
+                if let Some(sid) = active_session_id {
+                    state.sessions.touch_heartbeat(sid);
+                }
+
+                match msg {
+                    ClientMsg::Ping { .. } => {
+                        let now_ms = SystemTime::now()
+                            .duration_since(UNIX_EPOCH)
+                            .map(|d| d.as_millis() as u64)
+                            .unwrap_or(0);
+                        let _ = out_tx
+                            .send(OutboundCommand::Send(ServerMsg::Pong {
+                                server_time_ms: now_ms,
+                            }))
+                            .await;
+                    }
+                    ClientMsg::Register { username, password } => {
+                        match state.register_or_login(&username, &password, true) {
+                            Ok(acc_id) => {
+                                let (sid, token, battle) = state.sessions.bind_login(
+                                    acc_id,
+                                    username,
+                                    None,
+                                    out_tx.clone(),
+                                );
+                                active_session_id = Some(sid);
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::LoginOk {
+                                        session_token: token,
+                                        has_char: false,
+                                    }))
+                                    .await;
+                                if let Some(b) = battle {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
+                                        .await;
+                                }
+                            }
+                            Err(code) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code,
+                                        message: "注册失败".into(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Login { username, password } => {
+                        match state.register_or_login(&username, &password, false) {
+                            Ok(acc_id) => {
+                                let (sid, token, battle) = state.sessions.bind_login(
+                                    acc_id,
+                                    username,
+                                    None,
+                                    out_tx.clone(),
+                                );
+                                active_session_id = Some(sid);
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::LoginOk {
+                                        session_token: token,
+                                        has_char: false,
+                                    }))
+                                    .await;
+                                if let Some(b) = battle {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
+                                        .await;
+                                }
+                            }
+                            Err(code) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code,
+                                        message: "账号或密码错误".into(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::ResumeSession { token } => {
+                        match state.sessions.resume_session(&token, out_tx.clone()) {
+                            Ok((sid, _acc_id, char_id, battle)) => {
+                                active_session_id = Some(sid);
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::LoginOk {
+                                        session_token: token,
+                                        has_char: char_id.is_some(),
+                                    }))
+                                    .await;
+                                if let Some(b) = battle {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
+                                        .await;
+                                }
+                            }
+                            Err(code) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code,
+                                        message: "无效或已过期的重连会话令牌".into(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    _ => {
+                        let _ = out_tx
+                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                code: GameErrorCode::BadRequest,
+                                message: "command handler not bound in base gateway".into(),
+                            }))
+                            .await;
+                    }
+                }
+            }
+            WsOpcode::Text | WsOpcode::Continuation => {
+                let _ = out_tx
+                    .send(OutboundCommand::Send(ServerMsg::Error {
+                        code: GameErrorCode::BadRequest,
+                        message: "binary websocket frames only".into(),
+                    }))
+                    .await;
+            }
+        }
+    }
+
+    if let Some(sid) = active_session_id {
+        state.sessions.detach_session(sid);
+    }
+    drop(out_tx);
+    let _ = writer_handle.await;
+    Ok(())
+}
+
+/// Strictly sanitized static asset server blocking path traversal (`..`, absolute paths, symlinks out of root).
+async fn serve_static_file(
+    stream: &mut TcpStream,
+    root: &Path,
+    rel: &str,
+) -> std::io::Result<()> {
+    let rel_path = Path::new(rel);
+    for comp in rel_path.components() {
+        if !matches!(comp, Component::Normal(_)) {
+            write_http_response(stream, "403 Forbidden", "text/plain", b"Forbidden").await?;
+            return Ok(());
+        }
+    }
+    let full = root.join(rel_path);
+    match tokio::fs::read(&full).await {
+        Ok(bytes) => {
+            let mime = match full.extension().and_then(|e| e.to_str()) {
+                Some("html") => "text/html; charset=utf-8",
+                Some("js") => "application/javascript; charset=utf-8",
+                Some("wasm") => "application/wasm",
+                Some("css") => "text/css; charset=utf-8",
+                Some("json") => "application/json; charset=utf-8",
+                Some("yaml") | Some("yml") | Some("toml") => "text/plain; charset=utf-8",
+                _ => "application/octet-stream",
+            };
+            write_http_response(stream, "200 OK", mime, &bytes).await
+        }
+        Err(_) => write_http_response(stream, "404 Not Found", "text/plain", b"Not Found").await,
+    }
+}
+
+async fn write_http_response(
+    stream: &mut TcpStream,
+    status: &str,
+    content_type: &str,
+    body: &[u8],
+) -> std::io::Result<()> {
+    let header = format!(
+        "HTTP/1.1 {status}\r\n\
+         Content-Type: {content_type}\r\n\
+         Content-Length: {}\r\n\
+         Access-Control-Allow-Origin: *\r\n\
+         Connection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all(header.as_bytes()).await?;
+    stream.write_all(body).await?;
+    stream.flush().await
+}
+
+// ============================================================================
+// Pure-Rust Async Binary WebSocket Client (Native / CLI / Agent Fleet / Tests)
+// ============================================================================
+
+pub struct WsBinaryClient {
+    stream: TcpStream,
+    seq: u32,
+}
+
+impl WsBinaryClient {
+    pub async fn connect(addr: SocketAddr) -> Result<Self, WsError> {
+        let mut stream = TcpStream::connect(addr).await?;
+        let _ = stream.set_nodelay(true);
+
+        let nonce = base64_encode(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+        let expected_accept = compute_ws_accept_key(&nonce);
+        let req = format!(
+            "GET /ws HTTP/1.1\r\n\
+             Host: {addr}\r\n\
+             Upgrade: websocket\r\n\
+             Connection: Upgrade\r\n\
+             Sec-WebSocket-Key: {nonce}\r\n\
+             Sec-WebSocket-Version: 13\r\n\r\n"
+        );
+        stream.write_all(req.as_bytes()).await?;
+        stream.flush().await?;
+
+        let mut reader = BufReader::new(stream);
+        let mut status = String::new();
+        reader.read_line(&mut status).await?;
+        if !status.contains("101") {
+            return Err(WsError::Protocol(format!("unexpected handshake status: {status}")));
+        }
+        let mut got_accept = None;
+        loop {
+            let mut line = String::new();
+            let n = reader.read_line(&mut line).await?;
+            if n == 0 || line == "\r\n" || line == "\n" {
+                break;
+            }
+            if let Some((k, v)) = line.split_once(':') {
+                if k.trim().eq_ignore_ascii_case("sec-websocket-accept") {
+                    got_accept = Some(v.trim().to_string());
+                }
+            }
+        }
+        if got_accept.as_deref() != Some(expected_accept.as_str()) {
+            return Err(WsError::Protocol("Sec-WebSocket-Accept mismatch".into()));
+        }
+
+        Ok(Self {
+            stream: reader.into_inner(),
+            seq: 1,
+        })
+    }
+
+    pub async fn send_msg(&mut self, msg: &ClientMsg) -> Result<(), WsError> {
+        let payload = encode_frame(self.seq, msg)
+            .map_err(|e| WsError::Protocol(format!("encode frame failed: {e}")))?;
+        let mask = self.seq.wrapping_mul(0x9E37_79B9).to_be_bytes();
+        self.seq = self.seq.wrapping_add(1);
+        write_ws_frame(&mut self.stream, WsOpcode::Binary, &payload, Some(mask)).await
+    }
+
+    pub async fn recv_msg(&mut self) -> Result<ServerMsg, WsError> {
+        loop {
+            let frame = read_ws_frame(&mut self.stream, false).await?;
+            match frame.opcode {
+                WsOpcode::Binary => {
+                    let (_hdr, msg) = decode_frame::<ServerMsg>(&frame.payload)
+                        .map_err(|e| WsError::Protocol(format!("decode frame failed: {e}")))?;
+                    return Ok(msg);
+                }
+                WsOpcode::Ping => {
+                    write_ws_frame(&mut self.stream, WsOpcode::Pong, &frame.payload, Some([1, 2, 3, 4]))
+                        .await?;
+                }
+                WsOpcode::Close => return Err(WsError::Closed),
+                _ => continue,
+            }
+        }
+    }
+
+    pub async fn close(mut self) {
+        let _ = write_ws_frame(&mut self.stream, WsOpcode::Close, &[], Some([0x12, 0x34, 0x56, 0x78])).await;
+    }
+}

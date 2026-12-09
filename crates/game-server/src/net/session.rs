@@ -1,0 +1,242 @@
+//! Authoritative `SessionManager`: duplicate-login kick, session-token reconnect with
+//! full active battle snapshot replay, heartbeat tracking, and token-bucket rate limiting.
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use shared_proto::{BattleSnapshot, GameErrorCode, ServerMsg};
+use tokio::sync::mpsc;
+
+/// Commands routed to an active connection writer task.
+#[derive(Debug, Clone)]
+pub enum OutboundCommand {
+    Send(ServerMsg),
+    KickAndClose(ServerMsg),
+}
+
+/// Token-bucket per-connection rate limiter.
+#[derive(Debug, Clone)]
+pub struct TokenBucket {
+    capacity: f64,
+    tokens: f64,
+    refill_per_sec: f64,
+    last_refill: Instant,
+}
+
+impl TokenBucket {
+    pub fn new(capacity: f64, refill_per_sec: f64) -> Self {
+        Self {
+            capacity,
+            tokens: capacity,
+            refill_per_sec,
+            last_refill: Instant::now(),
+        }
+    }
+
+    pub fn try_consume(&mut self) -> bool {
+        let now = Instant::now();
+        let elapsed = now.duration_since(self.last_refill).as_secs_f64();
+        self.tokens = (self.tokens + elapsed * self.refill_per_sec).min(self.capacity);
+        self.last_refill = now;
+        if self.tokens >= 1.0 {
+            self.tokens -= 1.0;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct SessionRecord {
+    pub session_id: u64,
+    pub account_id: u64,
+    pub username: String,
+    pub token: String,
+    pub char_id: Option<u64>,
+    pub active_battle: Option<BattleSnapshot>,
+    pub outbound: Option<mpsc::Sender<OutboundCommand>>,
+    pub last_seen: Instant,
+    pub detached_at: Option<Instant>,
+}
+
+/// Thread-safe registry managing all online and detached-grace sessions.
+pub struct SessionManager {
+    next_session_id: AtomicU64,
+    reconnect_grace: Duration,
+    inner: Mutex<SessionState>,
+}
+
+#[derive(Default)]
+struct SessionState {
+    by_session: HashMap<u64, SessionRecord>,
+    by_token: HashMap<String, u64>,
+    by_account: HashMap<u64, u64>,
+}
+
+impl SessionManager {
+    pub fn new(reconnect_grace: Duration) -> Self {
+        Self {
+            next_session_id: AtomicU64::new(1),
+            reconnect_grace,
+            inner: Mutex::new(SessionState::default()),
+        }
+    }
+
+    /// Authenticate a connection for `account_id`:
+    /// - If `account_id` already has an active connection, sends `DuplicateLogin` kick to old socket!
+    /// - Preserves any detached `char_id` & `active_battle` if re-logging in cleanly.
+    /// - Issues a fresh unique session token for future `ResumeSession`.
+    pub fn bind_login(
+        &self,
+        account_id: u64,
+        username: String,
+        char_id: Option<u64>,
+        outbound: mpsc::Sender<OutboundCommand>,
+    ) -> (u64, String, Option<BattleSnapshot>) {
+        let new_id = self.next_session_id.fetch_add(1, Ordering::Relaxed);
+        let token = format!("tok_{account_id}_{new_id}_{:08x}", new_id.wrapping_mul(2654435761));
+        let now = Instant::now();
+
+        let mut old_sender_to_kick: Option<mpsc::Sender<OutboundCommand>> = None;
+        let mut preserved_battle: Option<BattleSnapshot> = None;
+
+        {
+            let mut st = self.inner.lock().unwrap();
+            if let Some(prev_sid) = st.by_account.remove(&account_id) {
+                if let Some(prev) = st.by_session.remove(&prev_sid) {
+                    st.by_token.remove(&prev.token);
+                    preserved_battle = prev.active_battle;
+                    old_sender_to_kick = prev.outbound;
+                }
+            }
+
+            let rec = SessionRecord {
+                session_id: new_id,
+                account_id,
+                username,
+                token: token.clone(),
+                char_id,
+                active_battle: preserved_battle.clone(),
+                outbound: Some(outbound),
+                last_seen: now,
+                detached_at: None,
+            };
+            st.by_session.insert(new_id, rec);
+            st.by_token.insert(token.clone(), new_id);
+            st.by_account.insert(account_id, new_id);
+        }
+
+        // Kick old connection outside mutex to avoid deadlock
+        if let Some(old_tx) = old_sender_to_kick {
+            let _ = old_tx.try_send(OutboundCommand::KickAndClose(ServerMsg::Error {
+                code: GameErrorCode::DuplicateLogin,
+                message: "账号已在别处登录，当前连接已下线".into(),
+            }));
+        }
+
+        (new_id, token, preserved_battle)
+    }
+
+    /// Re-attach a freshly opened connection using an existing session `token` within grace window.
+    /// Returns `(session_id, account_id, char_id, active_battle_snapshot)` for seamless replay!
+    pub fn resume_session(
+        &self,
+        token: &str,
+        new_outbound: mpsc::Sender<OutboundCommand>,
+    ) -> Result<(u64, u64, Option<u64>, Option<BattleSnapshot>), GameErrorCode> {
+        let old_sender_to_kick;
+        let result = {
+            let mut st = self.inner.lock().unwrap();
+            let Some(&sid) = st.by_token.get(token) else {
+                return Err(GameErrorCode::InvalidToken);
+            };
+            let Some(rec) = st.by_session.get_mut(&sid) else {
+                return Err(GameErrorCode::InvalidToken);
+            };
+            if let Some(detached) = rec.detached_at {
+                if detached.elapsed() > self.reconnect_grace {
+                    let tok = rec.token.clone();
+                    let acc = rec.account_id;
+                    st.by_token.remove(&tok);
+                    st.by_account.remove(&acc);
+                    st.by_session.remove(&sid);
+                    return Err(GameErrorCode::InvalidToken);
+                }
+            }
+            old_sender_to_kick = rec.outbound.replace(new_outbound);
+            rec.detached_at = None;
+            rec.last_seen = Instant::now();
+            (sid, rec.account_id, rec.char_id, rec.active_battle.clone())
+        };
+
+        if let Some(old_tx) = old_sender_to_kick {
+            let _ = old_tx.try_send(OutboundCommand::KickAndClose(ServerMsg::Error {
+                code: GameErrorCode::DuplicateLogin,
+                message: "会话已在其他连接恢复".into(),
+            }));
+        }
+        Ok(result)
+    }
+
+    /// Mark connection disconnected while preserving session token + active battle during grace period.
+    pub fn detach_session(&self, session_id: u64) {
+        let mut st = self.inner.lock().unwrap();
+        if let Some(rec) = st.by_session.get_mut(&session_id) {
+            rec.outbound = None;
+            rec.detached_at = Some(Instant::now());
+        }
+    }
+
+    /// Attach or update a player's active battle snapshot so disconnect-reconnect replays it immediately.
+    pub fn set_active_battle(&self, session_id: u64, snapshot: Option<BattleSnapshot>) {
+        let mut st = self.inner.lock().unwrap();
+        if let Some(rec) = st.by_session.get_mut(&session_id) {
+            rec.active_battle = snapshot;
+        }
+    }
+
+    pub fn touch_heartbeat(&self, session_id: u64) {
+        let mut st = self.inner.lock().unwrap();
+        if let Some(rec) = st.by_session.get_mut(&session_id) {
+            rec.last_seen = Instant::now();
+        }
+    }
+
+    pub fn online_count(&self) -> usize {
+        let st = self.inner.lock().unwrap();
+        st.by_session
+            .values()
+            .filter(|r| r.outbound.is_some())
+            .count()
+    }
+
+    pub fn total_sessions(&self) -> usize {
+        self.inner.lock().unwrap().by_session.len()
+    }
+
+    /// Purge detached sessions whose grace window has expired.
+    pub fn sweep_expired(&self) -> usize {
+        let mut st = self.inner.lock().unwrap();
+        let expired_ids: Vec<u64> = st
+            .by_session
+            .values()
+            .filter(|r| {
+                r.detached_at
+                    .is_some_and(|t| t.elapsed() > self.reconnect_grace)
+            })
+            .map(|r| r.session_id)
+            .collect();
+        for sid in &expired_ids {
+            if let Some(rec) = st.by_session.remove(sid) {
+                st.by_token.remove(&rec.token);
+                if st.by_account.get(&rec.account_id) == Some(sid) {
+                    st.by_account.remove(&rec.account_id);
+                }
+            }
+        }
+        expired_ids.len()
+    }
+}
