@@ -7,6 +7,7 @@ use shared_proto::{BattleSide, TurnCommand, UnitRef};
 
 use crate::blackboard::{ActionIntent, TeamBlackboard};
 use crate::budget::{ArtifactBudgetPolicy, CombatProfile};
+use crate::class_ai::{refine_candidates_for_class, StrategyConfig};
 use crate::features::{BattleFeatures, UnitFeature};
 use crate::lethal::LethalEstimator;
 
@@ -38,19 +39,33 @@ impl TeamDecisionPlanner {
         side: BattleSide,
         profile: CombatProfile,
     ) -> TeamTurnPlan {
+        Self::decide_team_turn_with_strategy(
+            engine,
+            data,
+            side,
+            &StrategyConfig::from_profile(profile),
+        )
+    }
+
+    pub fn decide_team_turn_with_strategy(
+        engine: &BattleEngine,
+        data: &GameData,
+        side: BattleSide,
+        strategy: &StrategyConfig,
+    ) -> TeamTurnPlan {
         let features = BattleFeatures::extract(engine, data, side);
-        let budget = ArtifactBudgetPolicy::for_context(&features.context, profile);
+        let budget = strategy.resolve_budget(&features);
         let mut blackboard = TeamBlackboard::new();
         let mut decisions = Vec::new();
 
         for actor in features.ally_decision_order() {
-            let best = Self::decide_single_unit(
+            let best = Self::decide_single_unit_with_strategy(
                 engine,
                 data,
                 &features,
                 &blackboard,
                 budget,
-                profile,
+                strategy,
                 actor,
             );
             blackboard.commit(&best.intent);
@@ -72,6 +87,27 @@ impl TeamDecisionPlanner {
         profile: CombatProfile,
         actor: UnitRef,
     ) -> ScoredAction {
+        Self::decide_single_unit_with_strategy(
+            engine,
+            data,
+            features,
+            blackboard,
+            budget,
+            &StrategyConfig::from_profile(profile),
+            actor,
+        )
+    }
+
+    pub fn decide_single_unit_with_strategy(
+        engine: &BattleEngine,
+        data: &GameData,
+        features: &BattleFeatures,
+        blackboard: &TeamBlackboard,
+        budget: ArtifactBudgetPolicy,
+        strategy: &StrategyConfig,
+        actor: UnitRef,
+    ) -> ScoredAction {
+        let profile = strategy.profile;
         let (Some(feat), Some(unit)) = (features.unit(actor), engine.unit(actor)) else {
             return fallback_defend();
         };
@@ -229,6 +265,17 @@ impl TeamDecisionPlanner {
                 }
             }
         }
+
+        // 6. Apply 4-class engineered tactical policies & StrategyConfig overrides
+        refine_candidates_for_class(
+            engine,
+            data,
+            features,
+            blackboard,
+            strategy,
+            actor,
+            &mut candidates,
+        );
 
         // Deterministic highest-score selection (stable tie-breaker by reason then command debug order)
         candidates
