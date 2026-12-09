@@ -584,6 +584,17 @@ impl AuthCharService {
         data: &GameData,
         char_id: u64,
     ) -> Result<CharSnapshot, DbError> {
+        let today = crate::daily::server_reset_day_from_unix_ms(now_unix_ms());
+        Self::build_char_snapshot_at_day(db, data, char_id, today)
+    }
+
+    /// Recompute `CharSnapshot` at an explicit logical server reset day (for deterministic rollover sync).
+    pub fn build_char_snapshot_at_day(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        today: i64,
+    ) -> Result<CharSnapshot, DbError> {
         let ch = db
             .get_character(char_id as i64)?
             .ok_or_else(|| DbError::rejected(GameErrorCode::CharacterNotFound, "character not found"))?;
@@ -770,28 +781,29 @@ impl AuthCharService {
                     None => None,
                 };
 
-                // 6. Daily quotas (default from GameData activities if no row yet)
+                // 6. Daily quotas (authoritative rollover computed against `today`)
                 let daily_quotas: Vec<DailyQuotaEntry> = data
                     .activities
                     .activities
                     .iter()
                     .map(|act| {
-                        let row: Option<(i64, i64)> = conn
+                        let row: Option<(i64, i64, i64)> = conn
                             .query_row(
-                                "SELECT used_today, banked_charges FROM character_daily_quotas
+                                "SELECT reset_day, used_today, banked_charges FROM character_daily_quotas
                                  WHERE char_id = ?1 AND activity_id = ?2",
                                 params![char_id as i64, act.id],
-                                |r| Ok((r.get(0)?, r.get(1)?)),
+                                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
                             )
                             .optional()
                             .ok()
                             .flatten();
-                        let (used, banked) = row.unwrap_or((0, act.max_banked_charges as i64));
+                        let (used_today, banked_charges) =
+                            crate::daily::compute_rolled_quota(act, row, today);
                         DailyQuotaEntry {
                             activity_id: act.id.clone(),
-                            used_today: used as u16,
+                            used_today,
                             daily_limit: act.daily_limit,
-                            banked_charges: banked as u16,
+                            banked_charges,
                         }
                     })
                     .collect();

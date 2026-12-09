@@ -9,12 +9,15 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use game_data::GameData;
-use shared_proto::{decode_frame, encode_frame, ClientMsg, GameErrorCode, ServerMsg};
+use shared_proto::{
+    decode_frame, encode_frame, ActivityCommand, ClientMsg, GameErrorCode, ServerMsg,
+};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::auth::AuthCharService;
+use crate::daily::DailyQuotaService;
 use crate::db::Database;
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
@@ -49,11 +52,12 @@ impl Default for GatewayConfig {
     }
 }
 
-/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + 10-Map AOI World + live sessions).
+/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + 10-Map AOI World + Daily Quotas + live sessions).
 pub struct GatewayState {
     pub db: Database,
     pub data: Arc<GameData>,
     pub world: WorldManager,
+    pub daily: DailyQuotaService,
     pub sessions: SessionManager,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
@@ -78,6 +82,7 @@ impl GatewayState {
             db,
             data: Arc::new(data),
             world,
+            daily: DailyQuotaService::new(),
             sessions: SessionManager::new(cfg.reconnect_grace),
             web_root: cfg.web_root.clone(),
             assets_root: cfg.assets_root.clone(),
@@ -609,6 +614,70 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     .send(OutboundCommand::Send(ServerMsg::Error {
                                         code,
                                         message: format!("非法移动坐标 ({x}, {y})"),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::StartDaoSparring) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let current_map = state
+                            .world
+                            .get_entity(cid)
+                            .map(|(m, _)| m)
+                            .or_else(|| {
+                                state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.map_id)
+                            })
+                            .unwrap_or_else(|| "M01".to_string());
+                        match state.daily.execute_dao_sparring(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            &current_map,
+                            true,
+                        ) {
+                            Ok(outcome) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: outcome.activity_id,
+                                        summary: outcome.summary,
+                                        rewards_summary: outcome.rewards_summary,
+                                    }))
+                                    .await;
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
                                     }))
                                     .await;
                             }
