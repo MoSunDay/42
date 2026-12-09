@@ -13,8 +13,8 @@ use shared_proto::{
 };
 
 use crate::battle::status::{
-    end_of_turn_dot_damage, has_counter_stance, is_confused, is_resting, is_sealed_all,
-    is_sealed_magic_and_artifact, phys_dmg_reduce_pct, tick_end_of_turn_statuses,
+    end_of_turn_dot_damage, has_counter_stance, is_any_sealed, is_confused, is_resting,
+    is_sealed_all, is_sealed_magic_and_artifact, phys_dmg_reduce_pct, tick_end_of_turn_statuses,
 };
 use crate::battle::unit::{BattleUnit, BattleUnitInit};
 use crate::medicines::apply_medicine;
@@ -100,12 +100,12 @@ pub struct BattleEngine {
     battle_id: u64,
     context: BattleContext,
     seed: u64,
-    turn: u16,
+    pub(super) turn: u16,
     turn_deadline_secs: u16,
     max_turns: u16,
     phase: BattlePhase,
-    rng: DeterministicRng,
-    units: BTreeMap<(u8, u8), BattleUnit>,
+    pub(super) rng: DeterministicRng,
+    pub(super) units: BTreeMap<(u8, u8), BattleUnit>,
     pending_commands: BTreeMap<(u8, u8), TurnCommand>,
     retreated_side: Option<BattleSide>,
 }
@@ -360,7 +360,13 @@ impl BattleEngine {
                 continue;
             }
             let base_spd = unit.effective_speed();
-            let factor = command_speed_factor(data, &cmd);
+            let factor = if unit.pending_delayed_strike.is_some() {
+                data.skill("tianjian_cangfeng_strike")
+                    .map(|s| s.speed_factor)
+                    .unwrap_or(1.60)
+            } else {
+                command_speed_factor(data, &cmd)
+            };
             // Mild speed jitter ("乱敏") in [0.95, 1.05]
             let jitter = 0.95 + self.rng.gen_f32() * 0.10;
             let final_spd = base_spd * factor * jitter;
@@ -402,6 +408,28 @@ impl BattleEngine {
                 actor,
                 reason: "resting".into(),
             });
+            return;
+        }
+
+        // Pending 藏锋蓄势 follow-up releases automatically unless resting or double-sealed
+        let queued_delayed = self
+            .units
+            .get(&unit_key(actor))
+            .and_then(|u| u.pending_delayed_strike);
+        if let Some(delayed_target) = queued_delayed {
+            if let Some(u) = self.units.get(&unit_key(actor)) {
+                if is_sealed_all(&u.statuses) {
+                    if let Some(um) = self.units.get_mut(&unit_key(actor)) {
+                        um.pending_delayed_strike = None;
+                    }
+                    events.push(BattleEvent::ActionSkipped {
+                        actor,
+                        reason: "sealed_both".into(),
+                    });
+                    return;
+                }
+            }
+            self.resolve_pending_delayed_strike(data, actor, delayed_target, events);
             return;
         }
 
@@ -495,12 +523,8 @@ impl BattleEngine {
                     self.retreated_side = Some(actor.side);
                 }
             }
-            TurnCommand::UseSkill { skill_id, .. } => {
-                // Extended with full 4-class 24-skill + 4-passive matrix in TODO #13.
-                events.push(BattleEvent::ActionSkipped {
-                    actor,
-                    reason: format!("skill_not_yet_bound:{skill_id}"),
-                });
+            TurnCommand::UseSkill { skill_id, target } => {
+                self.resolve_skill(data, actor, &skill_id, target, events);
             }
             TurnCommand::UseArtifact { artifact_slot, .. } => {
                 // Extended with 10-slot 24-artifact & PVP charge system in TODO #14.
@@ -749,7 +773,13 @@ impl BattleEngine {
                             });
                         }
                     }
-                    let _expired = tick_end_of_turn_statuses(&mut unit.statuses);
+                    let expired = tick_end_of_turn_statuses(&mut unit.statuses);
+                    if expired.iter().any(|k| k == "shield") {
+                        unit.shield = 0;
+                    }
+                    if !is_any_sealed(&unit.statuses) {
+                        unit.seal_dr_stacks = unit.seal_dr_stacks.saturating_sub(1);
+                    }
                 }
                 unit.defending = false;
                 unit.protecting = None;
@@ -758,7 +788,7 @@ impl BattleEngine {
         }
     }
 
-    fn first_alive_on_side(&self, side: BattleSide) -> Option<UnitRef> {
+    pub(super) fn first_alive_on_side(&self, side: BattleSide) -> Option<UnitRef> {
         self.units
             .values()
             .find(|u| u.unit_ref.side == side && u.alive)

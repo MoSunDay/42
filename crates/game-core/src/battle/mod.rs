@@ -1,12 +1,17 @@
 //! Deterministic zero-IO turn-based battle core (`5v5` / `10v10`).
 
 pub mod engine;
+pub mod skills;
 pub mod status;
 pub mod unit;
 
 pub use engine::{
     opposite_side, unit_key, BattleEngine, BattleInitState, BattlePhase, OrderedAction,
     TurnResolutionResult, DEFAULT_MAX_TURNS,
+};
+pub use skills::{
+    compute_seal_hit_chance, unlocked_class_skills, SEAL_BASE_HIT_PCT, SEAL_DR_MAX_STACKS,
+    SEAL_DR_STEP_PCT, SEAL_HIT_MAX_PCT, SEAL_HIT_MIN_PCT,
 };
 pub use status::{
     apply_or_refresh_status, end_of_turn_dot_damage, has_counter_stance, has_status, is_anti_heal,

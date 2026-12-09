@@ -75,6 +75,18 @@ pub fn is_confused(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "chaos")
 }
 
+pub fn is_any_sealed(statuses: &[StatusEffect]) -> bool {
+    is_sealed_all(statuses) || is_sealed_magic_and_artifact(statuses) || is_confused(statuses)
+}
+
+pub fn magic_crit_bonus_pct(statuses: &[StatusEffect]) -> f32 {
+    if has_status(statuses, "matk_crit_up") {
+        15.0
+    } else {
+        0.0
+    }
+}
+
 pub fn is_resting(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "rest")
 }

@@ -102,6 +102,8 @@ pub struct BattleUnit {
     pub defending: bool,
     pub protecting: Option<UnitRef>,
     pub summons_used: u8,
+    pub seal_dr_stacks: u8,
+    pub pending_delayed_strike: Option<UnitRef>,
     pub medicine_tracker: BattleMedicineTracker,
     pub statuses: Vec<StatusEffect>,
 }
@@ -140,9 +142,15 @@ impl BattleUnit {
             defending: false,
             protecting: None,
             summons_used: 0,
+            seal_dr_stacks: 0,
+            pending_delayed_strike: None,
             medicine_tracker: BattleMedicineTracker::new(),
             statuses: init.initial_statuses,
         }
+    }
+
+    pub fn effective_magic_crit_pct(&self) -> f32 {
+        self.stats.crit_pct as f32 + crate::battle::status::magic_crit_bonus_pct(&self.statuses)
     }
 
     pub fn effective_speed(&self) -> f32 {
