@@ -4,6 +4,7 @@ pub mod enlightenment;
 pub mod equipment;
 pub mod error;
 pub mod gems;
+pub mod medicines;
 pub mod pets;
 pub mod potential_settlement;
 pub mod rng;
@@ -22,6 +23,12 @@ pub use equipment::{
 pub use error::CoreError;
 pub use gems::{
     activate_potential, assert_gem_tradable, is_gem_tradable, socket_gem, strip_gem, GemInventory,
+};
+pub use medicines::{
+    apply_medicine, apply_medicine_from_inventory, assert_medicine_tradable,
+    effective_scaled_value, effectiveness_multiplier, is_debuff_status, is_medicine_tradable,
+    is_seal_status, reduction_pct_for_turn_use, BattleMedicineTracker, MedicineInventory,
+    MedicineOutcome, MedicineTargetState,
 };
 pub use pets::{
     generate_pet, generate_pet_weighted, release_pet_for_pills, wash_pet_aptitude, PetInstance,

@@ -158,6 +158,14 @@ pub enum BattleEvent {
         effective_value: u32,
         succeeded: bool,
     },
+    MedicineResisted {
+        actor: UnitRef,
+        target: UnitRef,
+        medicine_id: String,
+        turn_count: u8,
+        reduction_pct: u8,
+        fully_negated: bool,
+    },
     PetSummoned {
         owner: UnitRef,
         pet_unit: UnitRef,

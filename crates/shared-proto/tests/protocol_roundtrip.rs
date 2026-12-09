@@ -144,6 +144,14 @@ fn all_core_client_and_server_messages_roundtrip() {
                     effective_value: 1350,
                     succeeded: true,
                 },
+                BattleEvent::MedicineResisted {
+                    actor: UnitRef { side: BattleSide::TeamA, slot: 5 },
+                    target: UnitRef { side: BattleSide::TeamA, slot: 0 },
+                    medicine_id: "med_heal_a".into(),
+                    turn_count: 3,
+                    reduction_pct: 25,
+                    fully_negated: false,
+                },
             ],
             snapshot: BattleSnapshot {
                 battle_id: 77,
