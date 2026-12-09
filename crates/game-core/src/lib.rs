@@ -14,8 +14,9 @@ pub mod stats;
 
 pub use artifacts::{ArtifactInstance, ArtifactLoadout, MAX_ARTIFACT_SLOTS};
 pub use battle::{
-    compute_seal_hit_chance, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
-    BattleInitState, BattlePhase, BattleUnit, BattleUnitInit, SkillBuild, StatusEffect,
+    build_pet_battle_unit, compute_seal_hit_chance, owner_for_pet, pet_slot_for_owner,
+    unlocked_class_skills, unlocked_skills_for_build, BattleEngine, BattleInitState,
+    BattlePetEntry, BattlePhase, BattleUnit, BattleUnitInit, SkillBuild, StatusEffect,
     TurnResolutionResult, SEAL_HIT_MAX_PCT, SEAL_HIT_MIN_PCT,
 };
 

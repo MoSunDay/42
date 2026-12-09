@@ -4,6 +4,7 @@ pub mod artifacts;
 pub mod engine;
 pub mod skills;
 pub mod status;
+pub mod summons;
 pub mod talents;
 pub mod unit;
 
@@ -23,5 +24,6 @@ pub use status::{
     patk_modifier_pct, pdef_modifier_pct, phys_dmg_reduce_pct, speed_modifier_pct,
     tick_end_of_turn_statuses, StatusEffect,
 };
+pub use summons::{build_pet_battle_unit, owner_for_pet, pet_slot_for_owner, BattlePetEntry};
 pub use talents::SkillBuild;
 pub use unit::{BattleUnit, BattleUnitInit, DamageResolution, DEFAULT_MAX_RAGE};

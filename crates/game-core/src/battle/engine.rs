@@ -148,7 +148,7 @@ impl BattleEngine {
             ));
         }
 
-        Ok(Self {
+        let mut engine = Self {
             battle_id: init.battle_id,
             context: init.context,
             seed: init.seed,
@@ -160,7 +160,9 @@ impl BattleEngine {
             units,
             pending_commands: BTreeMap::new(),
             retreated_side: None,
-        })
+        };
+        engine.auto_deploy_starter_pets(data)?;
+        Ok(engine)
     }
 
     pub const fn battle_id(&self) -> u64 {
@@ -373,6 +375,10 @@ impl BattleEngine {
                     .unwrap_or(1.60)
             } else if let TurnCommand::UseArtifact { artifact_slot, .. } = &cmd {
                 self.artifact_speed_factor(data, unit.unit_ref, *artifact_slot)
+            } else if matches!(cmd, TurnCommand::UseMedicine { .. })
+                && unit.has_pet_trait("swift_feed")
+            {
+                1.20
             } else {
                 command_speed_factor(data, &cmd)
             };
@@ -408,6 +414,10 @@ impl BattleEngine {
             return;
         };
         if !actor_unit.alive {
+            return;
+        }
+        // A pet summoned/swapped onto the field earlier this same turn waits until next turn to act
+        if actor_unit.is_pet && actor_unit.summoned_on_turn == self.turn {
             return;
         }
 
@@ -542,11 +552,7 @@ impl BattleEngine {
                 self.resolve_artifact(data, actor, artifact_slot, target, events);
             }
             TurnCommand::SummonPet { loadout_slot } => {
-                // Extended with 5-pet in-battle summon/replacement in TODO #15.
-                events.push(BattleEvent::ActionSkipped {
-                    actor,
-                    reason: format!("summon_not_yet_bound:{loadout_slot}"),
-                });
+                self.resolve_summon_pet(data, actor, loadout_slot, events);
             }
         }
     }
@@ -571,30 +577,60 @@ impl BattleEngine {
             }
         };
 
-        let (patk, crit_pct, actor_is_pet) = match self.units.get(&unit_key(actor)) {
-            Some(u) => (u.effective_patk(), u.stats.crit_pct, u.is_pet),
-            None => return,
-        };
-        let (pdef, defending, phys_red, target_counter, target_phys_immune, target_guard_rank) =
-            match self.units.get(&unit_key(target)) {
+        let (patk, matk, crit_pct, actor_is_pet, actor_magic_pet, actor_vampiric) =
+            match self.units.get(&unit_key(actor)) {
                 Some(u) => (
-                    u.effective_pdef(),
-                    u.defending,
-                    phys_dmg_reduce_pct(&u.statuses),
-                    has_counter_stance(&u.statuses),
-                    is_phys_immune(&u.statuses),
-                    u.talent_rank("tj_guard_mastery"),
+                    u.effective_patk(),
+                    u.effective_matk(),
+                    u.stats.crit_pct,
+                    u.is_pet,
+                    u.has_pet_trait("magic_burst"),
+                    u.has_pet_trait("vampiric"),
                 ),
                 None => return,
             };
+        let (
+            pdef,
+            mdef,
+            defending,
+            phys_red,
+            target_counter,
+            target_phys_immune,
+            target_guard_rank,
+            target_anti_crit,
+            target_thorns,
+        ) = match self.units.get(&unit_key(target)) {
+            Some(u) => (
+                u.effective_pdef(),
+                u.effective_mdef(),
+                u.defending,
+                phys_dmg_reduce_pct(&u.statuses),
+                has_counter_stance(&u.statuses),
+                is_phys_immune(&u.statuses),
+                u.talent_rank("tj_guard_mastery"),
+                u.has_pet_trait("anti_crit"),
+                u.has_pet_trait("thorns_counter"),
+            ),
+            None => return,
+        };
 
-        let is_crit = !target_phys_immune && self.rng.gen_pct() < crit_pct as f32;
+        let is_crit = !target_phys_immune
+            && !target_anti_crit
+            && self.rng.gen_pct() < crit_pct as f32;
         let variance = 0.95 + self.rng.gen_f32() * 0.10;
-        let base_raw = (patk * 1.15 - pdef * 0.55).max(patk * 0.18).max(1.0);
+        let base_raw = if actor_magic_pet {
+            (matk * 1.15 - mdef * 0.55).max(matk * 0.22).max(1.0)
+        } else {
+            (patk * 1.15 - pdef * 0.55).max(patk * 0.18).max(1.0)
+        };
         let crit_mult = if is_crit { 1.50 } else { 1.00 };
-        let defend_mult = if defending { 0.50 } else { 1.00 };
-        let red_mult = (1.0 - phys_red / 100.0).max(0.25);
-        let total_dmg = if target_phys_immune {
+        let defend_mult = if defending && !actor_magic_pet { 0.50 } else { 1.00 };
+        let red_mult = if actor_magic_pet {
+            1.00
+        } else {
+            (1.0 - phys_red / 100.0).max(0.25)
+        };
+        let total_dmg = if target_phys_immune && !actor_magic_pet {
             0
         } else {
             (base_raw * crit_mult * defend_mult * red_mult * variance)
@@ -618,8 +654,10 @@ impl BattleEngine {
 
         // Apply protector share first if active
         if let Some(prot_ref) = protector {
+            let mut prot_defeated = false;
             if let Some(prot) = self.units.get_mut(&unit_key(prot_ref)) {
                 let res = prot.apply_damage(protector_dmg, true);
+                prot_defeated = res.defeated;
                 events.push(BattleEvent::DamageDealt {
                     actor,
                     target: prot_ref,
@@ -642,13 +680,18 @@ impl BattleEngine {
                     events.push(BattleEvent::UnitDefeated { unit: prot_ref });
                 }
             }
+            if prot_defeated {
+                self.on_unit_defeated(prot_ref);
+            }
         }
 
         // Apply primary target share
         let mut dealt_hp = 0u32;
+        let mut target_defeated = false;
         let target_survived_and_alive = if let Some(tgt) = self.units.get_mut(&unit_key(target)) {
             let res = tgt.apply_damage(target_dmg, true);
             dealt_hp = res.hp_lost;
+            target_defeated = res.defeated;
             events.push(BattleEvent::DamageDealt {
                 actor,
                 target,
@@ -674,9 +717,14 @@ impl BattleEngine {
         } else {
             false
         };
+        if target_defeated {
+            self.on_unit_defeated(target);
+        }
 
-        // Lifesteal from 赤霄饮灵幡 (`lifesteal_chase_buff`)
-        let lifesteal_pct = self.has_lifesteal_chase(actor);
+        // Lifesteal from 赤霄饮灵幡 (`lifesteal_chase_buff`) or 苍渊幼螭 (`vampiric`)
+        let lifesteal_pct = self
+            .has_lifesteal_chase(actor)
+            .saturating_add(if actor_vampiric { 20 } else { 0 });
         if lifesteal_pct > 0 && dealt_hp > 0 {
             if let Some(a) = self.units.get_mut(&unit_key(actor)) {
                 if a.alive {
@@ -694,6 +742,34 @@ impl BattleEngine {
                         });
                     }
                 }
+            }
+        }
+
+        // Thorns reflection from 墨玉玄傀 (`thorns_counter`) on melee basic attack
+        if target_thorns && target_survived_and_alive && !actor_magic_pet && dealt_hp > 0 && actor != target {
+            let reflect = ((dealt_hp as f32) * 0.20).round().max(1.0) as u32;
+            let mut atk_defeated = false;
+            if let Some(a) = self.units.get_mut(&unit_key(actor)) {
+                let res = a.apply_damage(reflect, false);
+                atk_defeated = res.defeated;
+                events.push(BattleEvent::DamageDealt {
+                    actor: target,
+                    target: actor,
+                    amount: res.hp_lost,
+                    shield_absorbed: res.shield_absorbed,
+                    is_crit: false,
+                    is_magic_combo: false,
+                    protected_by: None,
+                });
+                if res.survived_fatal_one_hp {
+                    events.push(BattleEvent::SurvivedFatalOneHp { unit: actor });
+                }
+                if res.defeated {
+                    events.push(BattleEvent::UnitDefeated { unit: actor });
+                }
+            }
+            if atk_defeated {
+                self.on_unit_defeated(actor);
             }
         }
 
@@ -729,8 +805,10 @@ impl BattleEngine {
                 (((counter_atk * 0.85 - actor_def * 0.45).max(counter_atk * 0.15)) * counter_bonus)
                     .round()
                     .max(1.0) as u32;
+            let mut atk_defeated = false;
             if let Some(atk_u) = self.units.get_mut(&unit_key(actor)) {
                 let res = atk_u.apply_damage(counter_raw, true);
+                atk_defeated = res.defeated;
                 events.push(BattleEvent::DamageDealt {
                     actor: target,
                     target: actor,
@@ -746,6 +824,9 @@ impl BattleEngine {
                 if res.defeated {
                     events.push(BattleEvent::UnitDefeated { unit: actor });
                 }
+            }
+            if atk_defeated {
+                self.on_unit_defeated(actor);
             }
         }
     }
@@ -792,6 +873,7 @@ impl BattleEngine {
 
     fn run_end_of_turn_tick(&mut self, events: &mut Vec<BattleEvent>) {
         let keys: Vec<(u8, u8)> = self.units.keys().copied().collect();
+        let mut defeated_units = Vec::new();
         for key in keys {
             if let Some(unit) = self.units.get_mut(&key) {
                 if unit.alive {
@@ -816,6 +898,7 @@ impl BattleEngine {
                             events.push(BattleEvent::UnitDefeated {
                                 unit: unit.unit_ref,
                             });
+                            defeated_units.push(unit.unit_ref);
                         }
                     }
                     let expired = tick_end_of_turn_statuses(&mut unit.statuses);
@@ -830,6 +913,9 @@ impl BattleEngine {
                 unit.protecting = None;
                 unit.medicine_tracker.on_turn_end();
             }
+        }
+        for u_ref in defeated_units {
+            self.on_unit_defeated(u_ref);
         }
     }
 

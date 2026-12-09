@@ -635,6 +635,10 @@ impl BattleEngine {
             }
         }
 
+        if target_defeated {
+            self.on_unit_defeated(target);
+        }
+
         // Lifesteal from 赤霄饮灵幡 (`lifesteal_chase_buff`)
         let lifesteal_pct = self.has_lifesteal_chase(actor);
         if lifesteal_pct > 0 && dealt_hp > 0 {
@@ -700,8 +704,10 @@ impl BattleEngine {
             * bonus)
             .round()
             .max(1.0) as u32;
+        let mut atk_defeated = false;
         if let Some(a) = self.units.get_mut(&unit_key(attacker)) {
             let res = a.apply_damage(counter_raw, true);
+            atk_defeated = res.defeated;
             events.push(BattleEvent::DamageDealt {
                 actor: defender,
                 target: attacker,
@@ -717,6 +723,9 @@ impl BattleEngine {
             if res.defeated {
                 events.push(BattleEvent::UnitDefeated { unit: attacker });
             }
+        }
+        if atk_defeated {
+            self.on_unit_defeated(attacker);
         }
     }
 
@@ -893,8 +902,10 @@ impl BattleEngine {
                 .round()
                 .max(1.0) as u32;
 
+        let mut target_defeated = false;
         if let Some(tgt) = self.units.get_mut(&unit_key(target)) {
             let res = tgt.apply_damage(total_dmg, true);
+            target_defeated = res.defeated;
             events.push(BattleEvent::DamageDealt {
                 actor,
                 target,
@@ -972,6 +983,9 @@ impl BattleEngine {
                     _ => {}
                 }
             }
+        }
+        if target_defeated {
+            self.on_unit_defeated(target);
         }
     }
 

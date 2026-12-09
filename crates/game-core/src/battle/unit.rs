@@ -9,8 +9,10 @@ use crate::battle::status::{
     matk_modifier_pct, mdef_modifier_pct, patk_modifier_pct, pdef_modifier_pct,
     speed_modifier_pct, StatusEffect,
 };
+use crate::battle::summons::BattlePetEntry;
 use crate::battle::talents::SkillBuild;
 use crate::medicines::{BattleMedicineTracker, MedicineTargetState};
+use crate::pets::PetInstance;
 
 pub const DEFAULT_MAX_RAGE: u16 = 150;
 
@@ -30,6 +32,7 @@ pub struct BattleUnitInit {
     pub initial_statuses: Vec<StatusEffect>,
     pub skill_build: Option<SkillBuild>,
     pub artifacts: ArtifactLoadout,
+    pub pet_roster: Vec<BattlePetEntry>,
 }
 
 impl BattleUnitInit {
@@ -54,6 +57,7 @@ impl BattleUnitInit {
             initial_statuses: Vec::new(),
             skill_build: Some(SkillBuild::base_only(class_id)),
             artifacts: ArtifactLoadout::new(),
+            pet_roster: Vec::new(),
         }
     }
 
@@ -64,6 +68,17 @@ impl BattleUnitInit {
 
     pub fn with_artifacts(mut self, artifacts: ArtifactLoadout) -> Self {
         self.artifacts = artifacts;
+        self
+    }
+
+    /// Attach up to 5 pre-battle pets (assigned to loadout slots `0..len`, slot 0 auto-deploys at start).
+    pub fn with_pet_roster(mut self, pets: Vec<PetInstance>) -> Self {
+        self.pet_roster = pets
+            .into_iter()
+            .take(5)
+            .enumerate()
+            .map(|(idx, p)| BattlePetEntry::new(idx as u8, p))
+            .collect();
         self
     }
 
@@ -87,6 +102,7 @@ impl BattleUnitInit {
             initial_statuses: Vec::new(),
             skill_build: None,
             artifacts: ArtifactLoadout::new(),
+            pet_roster: Vec::new(),
         }
     }
 }
@@ -120,6 +136,10 @@ pub struct BattleUnit {
     pub defending: bool,
     pub protecting: Option<UnitRef>,
     pub summons_used: u8,
+    pub active_pet_loadout_slot: Option<u8>,
+    pub pet_roster: Vec<BattlePetEntry>,
+    pub pet_traits: Vec<String>,
+    pub summoned_on_turn: u16,
     pub seal_dr_stacks: u8,
     pub pending_delayed_strike: Option<UnitRef>,
     pub skill_build: Option<SkillBuild>,
@@ -176,6 +196,10 @@ impl BattleUnit {
             defending: false,
             protecting: None,
             summons_used: 0,
+            active_pet_loadout_slot: None,
+            pet_roster: init.pet_roster,
+            pet_traits: Vec::new(),
+            summoned_on_turn: 0,
             seal_dr_stacks: 0,
             pending_delayed_strike: None,
             skill_build,
@@ -190,6 +214,10 @@ impl BattleUnit {
             .as_ref()
             .map(|b| b.rank(talent_id))
             .unwrap_or(0)
+    }
+
+    pub fn has_pet_trait(&self, trait_key: &str) -> bool {
+        self.pet_traits.iter().any(|t| t == trait_key)
     }
 
     pub fn effective_magic_crit_pct(&self) -> f32 {
