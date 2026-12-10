@@ -22,6 +22,7 @@ use crate::challenges::WorldChallengeManager;
 use crate::daily::DailyQuotaService;
 use crate::db::Database;
 use crate::economy::EconomyService;
+use crate::five_peaks::FivePeaksManager;
 use crate::market::{MarketService, P2pTradeManager, StallManager};
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
@@ -64,6 +65,7 @@ pub struct GatewayState {
     pub world: WorldManager,
     pub daily: DailyQuotaService,
     pub challenges: WorldChallengeManager,
+    pub five_peaks: FivePeaksManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -95,6 +97,7 @@ impl GatewayState {
             world,
             daily: DailyQuotaService::new(),
             challenges,
+            five_peaks: FivePeaksManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
@@ -955,6 +958,86 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                             detail_json: format!(
                                                 r#"{{"spawn_id":{},"map_id":"{}"}}"#,
                                                 res.spawn_id, res.map_id
+                                            ),
+                                        }))
+                                        .await;
+                                }
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::EnterFivePeaks) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let current_map = state
+                            .world
+                            .get_entity(cid)
+                            .map(|(m, _)| m)
+                            .or_else(|| {
+                                state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.map_id)
+                            })
+                            .unwrap_or_else(|| "M01".to_string());
+                        let seed = cid.wrapping_mul(0x9E37_79B9) ^ 2026_30;
+                        // Match leader + 2 sect companions to satisfy min_party_size = 3
+                        match state.five_peaks.run_full_dungeon(
+                            &state.db,
+                            &state.data,
+                            &state.daily,
+                            cid,
+                            &current_map,
+                            vec![cid, 0, 0],
+                            seed,
+                        ) {
+                            Ok(run) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "five_peaks_purge".into(),
+                                        summary: run.summary,
+                                        rewards_summary: run.all_rewards,
+                                    }))
+                                    .await;
+                                if let Some(alert) = run.s_grade_alert {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::AgentAlert {
+                                            kind: AgentEventKind::SGradeDrop,
+                                            summary: alert,
+                                            detail_json: format!(
+                                                r#"{{"instance_id":{},"activity":"five_peaks_purge"}}"#,
+                                                run.instance_id
                                             ),
                                         }))
                                         .await;

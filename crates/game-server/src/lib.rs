@@ -5,6 +5,7 @@ pub mod challenges;
 pub mod daily;
 pub mod db;
 pub mod economy;
+pub mod five_peaks;
 pub mod market;
 pub mod net;
 pub mod pvp;
