@@ -466,9 +466,12 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     }))
                                     .await;
                                 if let Some(cid) = char_id {
-                                    if let Ok(snap) =
-                                        AuthCharService::build_char_snapshot(&state.db, &state.data, cid)
-                                    {
+                                    if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                        &state.db,
+                                        &state.data,
+                                        cid,
+                                        state.daily.current_day(),
+                                    ) {
                                         let _ = out_tx
                                             .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
                                                 Box::new(snap),
@@ -503,9 +506,12 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     }))
                                     .await;
                                 if let Some(cid) = char_id {
-                                    if let Ok(snap) =
-                                        AuthCharService::build_char_snapshot(&state.db, &state.data, cid)
-                                    {
+                                    if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                        &state.db,
+                                        &state.data,
+                                        cid,
+                                        state.daily.current_day(),
+                                    ) {
                                         let _ = out_tx
                                             .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
                                                 Box::new(snap),
@@ -1406,11 +1412,15 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                         };
                         match state.taixu.step_to(&state.db, &state.data, cid, x, y) {
                             Ok(out) => {
+                                let mut rewards = out.rewards_summary;
+                                if let Ok(vjson) = serde_json::to_string(&out.run_view) {
+                                    rewards.push(format!("taixu_view:{vjson}"));
+                                }
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
                                         activity_id: "taixu_labyrinth".into(),
                                         summary: out.event_summary,
-                                        rewards_summary: out.rewards_summary,
+                                        rewards_summary: rewards,
                                     }))
                                     .await;
                                 if out.settled_and_exited {
@@ -1624,6 +1634,75 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         rewards_summary: vec![format!("convoy_id:{}", convoy.convoy_id)],
                                     }))
                                     .await;
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::CompleteSpiritConvoy { convoy_id }) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let now_ms = crate::db::now_unix_ms();
+                        let seed = cid.wrapping_mul(0x9E37_79B9) ^ convoy_id ^ 2026_45;
+                        match state.convoys.complete_convoy(
+                            &state.db,
+                            &state.data,
+                            &state.world,
+                            convoy_id,
+                            now_ms,
+                            seed,
+                        ) {
+                            Ok(settled) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "spirit_convoy".into(),
+                                        summary: format!(
+                                            "灵舟护航 #{} 已在 {} 安全抵达并结算奖励！",
+                                            settled.convoy_id, settled.map_id
+                                        ),
+                                        rewards_summary: settled.escort_rewards,
+                                    }))
+                                    .await;
+                                if let Some(alert) = settled.s_grade_alert {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::AgentAlert {
+                                            kind: AgentEventKind::SGradeDrop,
+                                            summary: alert,
+                                            detail_json: format!(
+                                                r#"{{"convoy_id":{},"map_id":"{}"}}"#,
+                                                settled.convoy_id, settled.map_id
+                                            ),
+                                        }))
+                                        .await;
+                                }
                                 if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
                                     &state.db,
                                     &state.data,

@@ -15,10 +15,10 @@ use crate::transport::{CliWsClient, SavedSession};
 
 const RPC_TIMEOUT: Duration = Duration::from_secs(5);
 
-struct AuthedConn {
-    ws: CliWsClient,
-    token: String,
-    char_snap: Option<CharSnapshot>,
+pub(crate) struct AuthedConn {
+    pub(crate) ws: CliWsClient,
+    pub(crate) token: String,
+    pub(crate) char_snap: Option<CharSnapshot>,
 }
 
 fn resolve_server_and_session(args: &CliArgs) -> Result<(String, Option<SavedSession>), String> {
@@ -35,7 +35,7 @@ fn resolve_server_and_session(args: &CliArgs) -> Result<(String, Option<SavedSes
     Ok((server, saved))
 }
 
-async fn connect_and_authenticate(args: &CliArgs, cmd_name: &str) -> Result<AuthedConn, CliOutput> {
+pub(crate) async fn connect_and_authenticate(args: &CliArgs, cmd_name: &str) -> Result<AuthedConn, CliOutput> {
     let (server, saved) =
         resolve_server_and_session(args).map_err(|e| CliOutput::network_err(cmd_name, e))?;
     let mut ws = CliWsClient::connect(&server)
@@ -844,6 +844,8 @@ pub async fn execute_cli(args: CliArgs) -> CliOutput {
                 }
             }
         }
+
+        CliCommand::Auto { action } => crate::playbook::execute_auto_playbook(&args, &data, action).await,
     }
 }
 

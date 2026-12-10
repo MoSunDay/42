@@ -8,14 +8,16 @@
 
 pub mod cli;
 pub mod output;
+pub mod playbook;
 pub mod runner;
 pub mod transport;
 
-pub use cli::{CliArgs, CliCommand};
+pub use cli::{AutoAction, CliArgs, CliCommand};
 pub use output::{
     build_compact_state_summary, cli_json_schema, estimate_tokens, CliErrorDetail, CliExitCode,
     CliOutput,
 };
+pub use playbook::{AmbushPolicy, TaixuStrategy, WarPrepPlan};
 pub use runner::execute_cli;
 pub use transport::{CliWsClient, SavedSession};
 

@@ -199,7 +199,25 @@ impl WorldChallengeManager {
         char_id: u64,
     ) -> Result<WorldChallengeSpawn, GameErrorCode> {
         let mut guard = self.spawns.lock().unwrap();
-        let Some(spawn) = guard.get_mut(&spawn_id) else {
+        let resolved_id = if spawn_id == 0 {
+            let mut candidates: Vec<u64> = guard
+                .values()
+                .filter(|s| {
+                    s.state == SpawnState::Available
+                        && s.kind.activity_id() == expected_activity_id
+                        && s.map_id == map_id
+                })
+                .map(|s| s.spawn_id)
+                .collect();
+            candidates.sort_unstable();
+            match candidates.first().copied() {
+                Some(id) => id,
+                None => return Err(GameErrorCode::InvalidTarget),
+            }
+        } else {
+            spawn_id
+        };
+        let Some(spawn) = guard.get_mut(&resolved_id) else {
             return Err(GameErrorCode::InvalidTarget);
         };
         if spawn.kind.activity_id() != expected_activity_id {
@@ -353,7 +371,7 @@ impl WorldChallengeManager {
         };
 
         // 4. Update spawn state (Defeated on win, Released back to Available on defeat!)
-        self.finish_spawn(spawn_id, victory);
+        self.finish_spawn(spawn.spawn_id, victory);
 
         // 5. Check territory conqueror bonus (+15% silver on owned PVP map!)
         let is_map_owner = world

@@ -292,7 +292,14 @@ pub fn cli_json_schema() -> Value {
             "war.status",
             "pvp.challenge",
             "auto-combat.set",
-            "events.wait"
+            "events.wait",
+            "auto.tower",
+            "auto.taixu_labyrinth",
+            "auto.five_peaks_purge",
+            "auto.hunt",
+            "auto.escort",
+            "auto.prepare-war",
+            "auto.spar"
         ]
     })
 }

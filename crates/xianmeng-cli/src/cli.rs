@@ -152,6 +152,12 @@ pub enum CliCommand {
         #[command(subcommand)]
         action: EventsAction,
     },
+
+    /// Deterministic zero-LLM Playbook Runner macros (completes entire gameplay loops in 1 call)
+    Auto {
+        #[command(subcommand)]
+        action: AutoAction,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -355,6 +361,70 @@ pub enum EventsAction {
         /// Optional map to enter before blocking (so wild PVP / AOI events arrive cleanly)
         #[arg(long)]
         map: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum AutoAction {
+    /// Auto-climb Nine Heavens Tower up to daily 10-floor reward cap
+    Tower {
+        #[arg(long, default_value_t = false)]
+        until_cap: bool,
+        #[arg(long, default_value = "balanced")]
+        profile: String,
+        #[arg(long, default_value_t = 120)]
+        max_secs: u64,
+    },
+    /// Heuristic 25-step fog-of-war exploration of Taixu Labyrinth
+    #[command(name = "taixu_labyrinth", alias = "taixu-labyrinth")]
+    TaixuLabyrinth {
+        #[arg(long, default_value = "greedy-chest")]
+        strategy: String,
+        #[arg(long, default_value_t = 120)]
+        max_secs: u64,
+    },
+    /// 5-stage mechanism Boss clear of Five Peaks Purge
+    #[command(name = "five_peaks_purge", alias = "five-peaks-purge")]
+    FivePeaksPurge {
+        #[arg(long, default_value_t = false)]
+        match_team: bool,
+        #[arg(long, default_value = "aggressive")]
+        profile: String,
+        #[arg(long, default_value_t = 120)]
+        max_secs: u64,
+    },
+    /// Timed multi-map patrol & contention hunt for Star Mansions or Hexagram Trials
+    Hunt {
+        #[arg(long)]
+        mode: String,
+        #[arg(long, default_value = "all")]
+        maps: String,
+        #[arg(long, default_value_t = 600)]
+        max_wait: u64,
+        #[arg(long, default_value = "alert")]
+        on_ambush: String,
+    },
+    /// Open-PVP Spirit Convoy waypoint march with ambush fight/alert policy
+    Escort {
+        #[arg(long)]
+        map: String,
+        #[arg(long, default_value = "alert")]
+        on_ambush: String,
+        #[arg(long, default_value_t = 120)]
+        max_secs: u64,
+    },
+    /// Declarative war-prep batch executor (`--plan @war-plan.json`)
+    #[command(name = "prepare-war", alias = "prepare_war")]
+    PrepareWar {
+        #[arg(long)]
+        plan: String,
+    },
+    /// Daily Dao Sparring practice (2/day cap, 0 artifact charge cost)
+    Spar {
+        #[arg(long, default_value_t = false)]
+        until_cap: bool,
+        #[arg(long, default_value_t = 60)]
+        max_secs: u64,
     },
 }
 

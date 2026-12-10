@@ -40,6 +40,7 @@ pub enum ActivityCommand {
     TaixuLabyrinthStep { x: u8, y: u8 },
     EnterNineHeavensTower { floor: u8 },
     StartSpiritConvoy { map_id: String },
+    CompleteSpiritConvoy { convoy_id: u64 },
     StartDaoSparring,
 }
 
