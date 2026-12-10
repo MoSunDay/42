@@ -7,7 +7,15 @@ description = "1,000+ online headless pure-Rust client pool & OpenCoder wakeup s
 
 [dependencies]
 shared-proto.workspace = true
+game-data.workspace = true
 game-core.workspace = true
 game-ai.workspace = true
+xianmeng-cli = { path = "../xianmeng-cli" }
 tokio.workspace = true
 tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+
+[dev-dependencies]
+game-server = { path = "../game-server" }
