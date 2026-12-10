@@ -1884,6 +1884,161 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                             }
                         }
                     }
+                    ClientMsg::EnlightenEquip {
+                        equip_id,
+                        school,
+                        stone_grade,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::enlighten_equip_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            equip_id,
+                            school,
+                            stone_grade,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::EquipArtifact { item_id, slot_idx } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::equip_artifact_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            item_id,
+                            slot_idx,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::UnequipArtifact { slot_idx } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::unequip_artifact_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            slot_idx,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::RechargeArtifact {
+                        target_slot_idx,
+                        sacrifice_item_id,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::recharge_artifact_slot_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            target_slot_idx,
+                            sacrifice_item_id,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
                     _ => {
                         let _ = out_tx
                             .send(OutboundCommand::Send(ServerMsg::Error {

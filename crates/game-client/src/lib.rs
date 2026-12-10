@@ -13,10 +13,13 @@ pub mod audio_engine;
 pub mod battle_scene;
 pub mod catalog;
 pub mod gpu;
+pub mod growth_panel;
 pub mod platform;
 pub mod render_core;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_battle;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ui_growth;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_world;
 pub mod world_scene;
@@ -37,6 +40,10 @@ pub use catalog::{
 #[cfg(not(target_arch = "wasm32"))]
 pub use gpu::{run_egui_diagnostics_frame, RenderedFrame};
 pub use gpu::{EngineDiagnostics, FrameDrawStats, WgpuRenderer};
+pub use growth_panel::{
+    grade_frame_key, EnlightenmentResonanceView, EquipCardView, GrowthPanelState, GrowthTab,
+    PotentialWarningModal, RechargeSacrificeOption, TalentNodeView, POTENTIAL_RISK_WARNING_TEXT,
+};
 pub use platform::{
     AudioUnlockState, BlueprintBundle, GraphicsBackendKind, GraphicsPreference, PlatformBootInfo,
     PlatformTransport, TransportState,
@@ -48,6 +55,8 @@ pub use render_core::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use ui_battle::render_battle_egui_frame;
+#[cfg(not(target_arch = "wasm32"))]
+pub use ui_growth::render_growth_egui_frame;
 #[cfg(not(target_arch = "wasm32"))]
 pub use ui_world::render_world_egui_frame;
 pub use world_scene::{

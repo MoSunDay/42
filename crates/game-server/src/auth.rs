@@ -6,10 +6,14 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use game_core::battle::replay::bytes_to_hex;
 use game_core::{
-    activate_potential, compute_character_stats, generate_equipment, generate_pet, sha256,
-    socket_gem, ArtifactInstance, DeterministicRng, EquipmentInstance, GemInventory, SkillBuild,
+    activate_potential, compute_character_stats, generate_equipment, generate_pet,
+    resolve_enlightenment_preview, roll_enlightenment_preview, sha256, socket_gem,
+    ArtifactInstance, DeterministicRng, EnlightenmentStoneInventory, EquipmentInstance,
+    GemInventory, SkillBuild,
 };
-use game_data::{ClassId, EquipSlot, GameData, GemKind, Grade, MedicineCategory};
+use game_data::{
+    ClassId, EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade, MedicineCategory,
+};
 use rusqlite::{params, OptionalExtension};
 use shared_proto::{
     ArtifactSlotSnapshot, CharSnapshot, DailyQuotaEntry, EquipSnapshot, GameErrorCode, GemStack,
@@ -80,6 +84,15 @@ pub fn gem_kind_to_str(kind: GemKind) -> &'static str {
         GemKind::Biyu => "biyu",
         GemKind::Liufeng => "liufeng",
         GemKind::Changsheng => "changsheng",
+    }
+}
+
+pub fn enlightenment_school_to_str(school: EnlightenmentSchool) -> &'static str {
+    match school {
+        EnlightenmentSchool::Yanyang => "yanyang",
+        EnlightenmentSchool::Jifeng => "jifeng",
+        EnlightenmentSchool::Qinglian => "qinglian",
+        EnlightenmentSchool::Youming => "youming",
     }
 }
 
@@ -547,6 +560,200 @@ impl AuthCharService {
             Ok(())
         })?;
 
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
+    /// Grant enlightenment stone stack to a character (`item_kind = 'enlightenment_stone'`).
+    pub fn grant_enlightenment_stones(
+        db: &Database,
+        char_id: u64,
+        school: EnlightenmentSchool,
+        grade: Grade,
+        count: u32,
+    ) -> Result<(), DbError> {
+        let tradable = if grade.is_tradable() { 1 } else { 0 };
+        let key = enlightenment_school_to_str(school);
+        let gstr = grade_str(grade);
+        db.with_immediate_tx(|tx| {
+            tx.execute(
+                "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
+                 VALUES (?1, 'enlightenment_stone', ?2, ?3, ?4, ?5)
+                 ON CONFLICT(owner_char_id, item_kind, item_key, grade_or_level)
+                 DO UPDATE SET count = count + excluded.count",
+                params![char_id as i64, key, gstr, count as i64, tradable],
+            )?;
+            Ok(())
+        })
+    }
+
+    /// Consume 1 enlightenment stone, roll & apply enlightenment on `equip_id`, and return fresh `CharSnapshot`.
+    pub fn enlighten_equip_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        equip_id: u64,
+        school: EnlightenmentSchool,
+        stone_grade: Grade,
+    ) -> Result<CharSnapshot, DbError> {
+        let key = enlightenment_school_to_str(school);
+        let gstr = grade_str(stone_grade);
+        db.with_immediate_tx(|tx| {
+            let eq_row = load_equipment_in_tx(tx, equip_id as i64)?.ok_or_else(|| {
+                DbError::rejected(GameErrorCode::ItemNotFound, "equipment not found")
+            })?;
+            if eq_row.owner_char_id != char_id as i64 || eq_row.location == "destroyed" {
+                return Err(DbError::rejected(
+                    GameErrorCode::ItemNotFound,
+                    "equipment not owned or destroyed",
+                ));
+            }
+            let stock: i64 = tx
+                .query_row(
+                    "SELECT count FROM inventory_stacks
+                     WHERE owner_char_id = ?1 AND item_kind = 'enlightenment_stone'
+                       AND item_key = ?2 AND grade_or_level = ?3",
+                    params![char_id as i64, key, gstr],
+                    |r| r.get(0),
+                )
+                .optional()?
+                .unwrap_or(0);
+            if stock <= 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::InsufficientEnlightenmentStone,
+                    format!("点化灵石不足：缺少 {gstr} 级 {key} 点化灵石"),
+                ));
+            }
+            let mut inst = row_to_equip_instance(&eq_row)?;
+            let mut inv = EnlightenmentStoneInventory::new();
+            inv.add(school, stone_grade, stock as u32);
+            let mut rng = DeterministicRng::new(
+                (now_unix_ms() as u64) ^ equip_id.wrapping_mul(0x9e37_79b9),
+            );
+            let roll = roll_enlightenment_preview(data, &inst, &mut inv, school, stone_grade, &mut rng)
+                .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+            resolve_enlightenment_preview(&mut inst, roll, true)
+                .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+
+            tx.execute(
+                "UPDATE inventory_stacks SET count = count - 1
+                 WHERE owner_char_id = ?1 AND item_kind = 'enlightenment_stone'
+                   AND item_key = ?2 AND grade_or_level = ?3",
+                params![char_id as i64, key, gstr],
+            )?;
+            let enl_json = serde_json::to_string(&inst.enlightenment)?;
+            tx.execute(
+                "UPDATE items_equipment
+                 SET enlightenment_json = ?1, version = version + 1, updated_at = ?2
+                 WHERE item_id = ?3 AND version = ?4",
+                params![enl_json, now_unix_ms(), equip_id as i64, eq_row.version],
+            )?;
+            Ok(())
+        })?;
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
+    /// Equip an owned artifact into slot `0..10` (enforcing max 10 slots & unique `artifact_id` equipped).
+    pub fn equip_artifact_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        item_id: u64,
+        slot_idx: u8,
+    ) -> Result<CharSnapshot, DbError> {
+        if usize::from(slot_idx) >= data.artifacts.max_equipped {
+            return Err(DbError::rejected(
+                GameErrorCode::ArtifactSlotLimitReached,
+                format!("法器槽位须为 0..{}", data.artifacts.max_equipped),
+            ));
+        }
+        db.with_immediate_tx(|tx| {
+            let (owner, art_id, consumed, locked, version): (i64, String, i64, i64, i64) = tx
+                .query_row(
+                    "SELECT owner_char_id, artifact_id, consumed, locked_for_listing, version
+                     FROM character_artifacts WHERE item_id = ?1",
+                    [item_id as i64],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                )
+                .optional()?
+                .ok_or_else(|| DbError::rejected(GameErrorCode::ItemNotFound, "artifact not found"))?;
+            if owner != char_id as i64 || consumed != 0 {
+                return Err(DbError::rejected(GameErrorCode::ItemNotFound, "artifact not owned or consumed"));
+            }
+            if locked != 0 {
+                return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "artifact locked in market"));
+            }
+            // Reject duplicate template already equipped in a DIFFERENT slot
+            let dup: i64 = tx.query_row(
+                "SELECT COUNT(1) FROM character_artifacts
+                 WHERE owner_char_id = ?1 AND artifact_id = ?2 AND consumed = 0
+                   AND equipped_slot IS NOT NULL AND equipped_slot != ?3 AND item_id != ?4",
+                params![char_id as i64, art_id, slot_idx as i64, item_id as i64],
+                |r| r.get(0),
+            )?;
+            if dup > 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::DuplicateArtifactEquipped,
+                    format!("已装备同名法器 '{art_id}'，不可重复佩戴"),
+                ));
+            }
+            // Unequip whatever currently sits in `slot_idx`
+            tx.execute(
+                "UPDATE character_artifacts SET equipped_slot = NULL, version = version + 1
+                 WHERE owner_char_id = ?1 AND equipped_slot = ?2 AND item_id != ?3",
+                params![char_id as i64, slot_idx as i64, item_id as i64],
+            )?;
+            tx.execute(
+                "UPDATE character_artifacts SET equipped_slot = ?1, version = version + 1
+                 WHERE item_id = ?2 AND version = ?3",
+                params![slot_idx as i64, item_id as i64, version],
+            )?;
+            Ok(())
+        })?;
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
+    /// Unequip whichever artifact sits in `slot_idx`.
+    pub fn unequip_artifact_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        slot_idx: u8,
+    ) -> Result<CharSnapshot, DbError> {
+        db.with_immediate_tx(|tx| {
+            tx.execute(
+                "UPDATE character_artifacts SET equipped_slot = NULL, version = version + 1
+                 WHERE owner_char_id = ?1 AND equipped_slot = ?2",
+                params![char_id as i64, slot_idx as i64],
+            )?;
+            Ok(())
+        })?;
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
+    /// Recharge equipped artifact at `target_slot_idx` by sacrificing matching same-template `sacrifice_item_id`.
+    pub fn recharge_artifact_slot_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        target_slot_idx: u8,
+        sacrifice_item_id: u64,
+    ) -> Result<CharSnapshot, DbError> {
+        let target_item_id: i64 = db.with_conn(|conn| {
+            conn.query_row(
+                "SELECT item_id FROM character_artifacts
+                 WHERE owner_char_id = ?1 AND equipped_slot = ?2 AND consumed = 0",
+                params![char_id as i64, target_slot_idx as i64],
+                |r| r.get(0),
+            )
+            .optional()?
+            .ok_or_else(|| {
+                DbError::rejected(
+                    GameErrorCode::ItemNotFound,
+                    format!("法器槽位 {target_slot_idx} 为空，无法充能"),
+                )
+            })
+        })?;
+        db.tx_recharge_artifact(data, char_id as i64, target_item_id, sacrifice_item_id as i64)?;
         Self::build_char_snapshot(db, data, char_id)
     }
 
