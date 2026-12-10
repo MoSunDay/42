@@ -32,9 +32,10 @@ pub use atlas::{render_procedural_icon, AtlasRegion, ProceduralAtlas};
 pub use audio_engine::AudioSynthWorker;
 pub use audio_engine::{ProceduralAudioEngine, AUDIO_SAMPLE_RATE, MAX_SFX_VOICES};
 pub use battle_scene::{
-    diagonal_formation_pos, format_status_badge, ActiveBattleVfx, ArtifactButtonView,
-    BattleClientState, BattleSettlementView, CommandTab, FloatingCombatText, FloatingTextKind,
-    SkillButtonView, StatusIconBadge, UnitAnimOverride,
+    diagonal_formation_pos, format_status_badge, medicine_resistance_badge,
+    next_medicine_reduction_pct, ActiveBattleVfx, ArtifactButtonView, BattleClientState,
+    BattleSettlementView, CommandTab, FloatingCombatText, FloatingTextKind, MedicineButtonView,
+    PetSummonButtonView, SkillButtonView, StatusIconBadge, UnitAnimOverride,
 };
 pub use catalog::{
     AssetCatalog, AssetCoverageReport, EmbeddedBlueprint, AUDIO_BLUEPRINTS, MAP_BLUEPRINTS,

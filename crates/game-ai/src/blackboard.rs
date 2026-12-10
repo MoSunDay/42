@@ -21,6 +21,8 @@ pub enum ActionIntent {
     PhysWard(Option<UnitRef>),
     RageDrain(UnitRef),
     MedicineFeed { target: UnitRef },
+    MedicineCleanse { target: UnitRef },
+    MedicineRevive { target: UnitRef },
     SummonPet,
     Support,
     Defend,
@@ -150,6 +152,26 @@ impl TeamBlackboard {
                 }
             }
             ActionIntent::MedicineFeed { target } => {
+                let entry = self
+                    .planned_medicine_feeds
+                    .entry(unit_key(*target))
+                    .or_insert(0);
+                *entry = entry.saturating_add(1);
+            }
+            ActionIntent::MedicineCleanse { target } => {
+                if !self.planned_cleanse_targets.contains(target) {
+                    self.planned_cleanse_targets.push(*target);
+                }
+                let entry = self
+                    .planned_medicine_feeds
+                    .entry(unit_key(*target))
+                    .or_insert(0);
+                *entry = entry.saturating_add(1);
+            }
+            ActionIntent::MedicineRevive { target } => {
+                if !self.planned_revive_targets.contains(target) {
+                    self.planned_revive_targets.push(*target);
+                }
                 let entry = self
                     .planned_medicine_feeds
                     .entry(unit_key(*target))

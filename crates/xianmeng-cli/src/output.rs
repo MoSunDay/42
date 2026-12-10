@@ -1,7 +1,7 @@
 //! Single-line JSON output envelope, stable exit-code contract (`0 / 1 / 2 / 3`),
 //! token-compact `< 500` token `state summary` builder, and machine-readable JSON Schema.
 
-use game_data::{EquipSlot, GameData};
+use game_data::{EquipSlot, GameData, MedicineCategory, PetRole};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use shared_proto::{CharSnapshot, GameErrorCode};
@@ -172,6 +172,34 @@ pub fn build_compact_state_summary(snap: &CharSnapshot, data: &GameData) -> Valu
         })
         .collect();
 
+    let mut pets: Vec<Value> = snap
+        .pets
+        .iter()
+        .filter_map(|p| {
+            let slot = p.loadout_slot?;
+            let r = match p.role {
+                PetRole::SpeedSupport => "spd",
+                PetRole::TurtleTank => "trt",
+                PetRole::ShieldGuard => "shd",
+                PetRole::PhysicalBurst => "phy",
+                PetRole::MagicFinisher => "mag",
+            };
+            Some(json!([slot, r, format!("{:?}", p.grade), p.aptitude]))
+        })
+        .collect();
+    pets.sort_by_key(|v| v[0].as_u64().unwrap_or(99));
+
+    let mut med_counts = [0u32; 4]; // [HealHp, RestoreMp, CleanseSeal, CleanseDebuff]
+    for m in &snap.medicines {
+        let idx = match m.category {
+            MedicineCategory::HealHp => 0,
+            MedicineCategory::RestoreMp => 1,
+            MedicineCategory::CleanseSeal => 2,
+            MedicineCategory::CleanseDebuff => 3,
+        };
+        med_counts[idx] = med_counts[idx].saturating_add(m.count);
+    }
+
     json!({
         "cid": snap.char_id,
         "cls": format!("{:?}", snap.class_id),
@@ -191,7 +219,8 @@ pub fn build_compact_state_summary(snap: &CharSnapshot, data: &GameData) -> Valu
         "gear": gear,
         "art": arts,
         "low_art": low_charge_slots,
-        "pets": snap.pets.iter().filter(|p| p.loadout_slot.is_some()).count(),
+        "pets": pets,
+        "med": med_counts,
         "q": quotas
     })
 }
@@ -279,6 +308,9 @@ pub fn cli_json_schema() -> Value {
             "artifact.equip",
             "artifact.unequip",
             "artifact.recharge",
+            "pet.equip",
+            "pet.wash",
+            "medicine.restock",
             "guild.status",
             "guild.create",
             "guild.join",

@@ -8,8 +8,8 @@ use game_core::battle::replay::bytes_to_hex;
 use game_core::{
     activate_potential, compute_character_stats, generate_equipment, generate_pet,
     resolve_enlightenment_preview, roll_enlightenment_preview, sha256, socket_gem,
-    ArtifactInstance, DeterministicRng, EnlightenmentStoneInventory, EquipmentInstance,
-    GemInventory, SkillBuild,
+    wash_pet_aptitude, ArtifactInstance, DeterministicRng, EnlightenmentStoneInventory,
+    EquipmentInstance, GemInventory, GradeWeights, PetInstance, SkillBuild,
 };
 use game_data::{
     ClassId, EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade, MedicineCategory,
@@ -802,6 +802,154 @@ impl AuthCharService {
                  ON CONFLICT(owner_char_id, item_kind, item_key, grade_or_level)
                  DO UPDATE SET count = count + 1",
                 params![char_id as i64, kind_str, next_level.to_string(), tradable],
+            )?;
+            Ok(())
+        })?;
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
+    /// Assign an owned summon pet into battle loadout slot `0..5` (enforcing max 5 slots & unlocked status).
+    pub fn set_pet_loadout_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        pet_id: u64,
+        loadout_slot: u8,
+    ) -> Result<CharSnapshot, DbError> {
+        if loadout_slot >= data.pets.max_battle_summons {
+            return Err(DbError::rejected(
+                GameErrorCode::PetLoadoutLimitReached,
+                format!("召唤兽编队槽位须为 0..{}", data.pets.max_battle_summons),
+            ));
+        }
+        db.with_immediate_tx(|tx| {
+            let (owner, locked, version): (i64, i64, i64) = tx
+                .query_row(
+                    "SELECT owner_char_id, locked_for_listing, version FROM character_pets WHERE pet_id = ?1",
+                    [pet_id as i64],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .optional()?
+                .ok_or_else(|| DbError::rejected(GameErrorCode::PetNotFound, "召唤兽不存在"))?;
+            if owner != char_id as i64 {
+                return Err(DbError::rejected(GameErrorCode::PetNotFound, "非本人召唤兽"));
+            }
+            if locked != 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::ItemLockedInTrade,
+                    "召唤兽正在交易行挂售中，不可编队",
+                ));
+            }
+            tx.execute(
+                "UPDATE character_pets SET loadout_slot = NULL, version = version + 1
+                 WHERE owner_char_id = ?1 AND loadout_slot = ?2 AND pet_id != ?3",
+                params![char_id as i64, loadout_slot as i64, pet_id as i64],
+            )?;
+            tx.execute(
+                "UPDATE character_pets SET loadout_slot = ?1, version = version + 1, updated_at = ?2
+                 WHERE pet_id = ?3 AND version = ?4",
+                params![loadout_slot as i64, now_unix_ms(), pet_id as i64, version],
+            )?;
+            Ok(())
+        })?;
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
+    /// Consume 1 `wash_pills` to re-roll a pet's grade and pure aptitude (`game_core::wash_pet_aptitude`).
+    pub fn wash_pet_aptitude_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        pet_id: u64,
+    ) -> Result<CharSnapshot, DbError> {
+        db.with_immediate_tx(|tx| {
+            let pills: i64 = tx
+                .query_row(
+                    "SELECT wash_pills FROM characters WHERE char_id = ?1",
+                    [char_id as i64],
+                    |r| r.get(0),
+                )
+                .optional()?
+                .ok_or_else(|| {
+                    DbError::rejected(GameErrorCode::CharacterNotFound, "角色不存在")
+                })?;
+            let (owner, arch_id, name, g_str, apt, traits_json, locked, version): (
+                i64,
+                String,
+                String,
+                String,
+                i64,
+                String,
+                i64,
+                i64,
+            ) = tx
+                .query_row(
+                    "SELECT owner_char_id, archetype_id, name, grade, aptitude, traits_json, locked_for_listing, version
+                     FROM character_pets WHERE pet_id = ?1",
+                    [pet_id as i64],
+                    |r| {
+                        Ok((
+                            r.get(0)?,
+                            r.get(1)?,
+                            r.get(2)?,
+                            r.get(3)?,
+                            r.get(4)?,
+                            r.get(5)?,
+                            r.get(6)?,
+                            r.get(7)?,
+                        ))
+                    },
+                )
+                .optional()?
+                .ok_or_else(|| DbError::rejected(GameErrorCode::PetNotFound, "召唤兽不存在"))?;
+            if owner != char_id as i64 {
+                return Err(DbError::rejected(GameErrorCode::PetNotFound, "非本人召唤兽"));
+            }
+            if locked != 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::ItemLockedInTrade,
+                    "召唤兽挂售中不可洗炼",
+                ));
+            }
+            let arch = data
+                .pet(&arch_id)
+                .ok_or_else(|| DbError::rejected(GameErrorCode::BadRequest, "未知召唤兽原型"))?;
+            let traits: Vec<String> = serde_json::from_str(&traits_json).unwrap_or_default();
+            let old_grade = parse_grade(&g_str)?;
+            let mut pet = PetInstance {
+                pet_id,
+                archetype_id: arch_id,
+                name,
+                role: arch.role,
+                grade: old_grade,
+                aptitude: apt as u16,
+                traits,
+                tradable: old_grade.is_tradable(),
+            };
+            let mut wash_u32 = pills.max(0) as u32;
+            let weights = GradeWeights::from_craft_config(&data.economy.salvage_and_craft);
+            let mut rng = DeterministicRng::new(
+                (now_unix_ms() as u64) ^ pet_id.wrapping_mul(0x9E37_79B9) ^ (version as u64),
+            );
+            let (new_grade, new_apt) = wash_pet_aptitude(data, &mut pet, &mut wash_u32, weights, &mut rng)
+                .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+
+            tx.execute(
+                "UPDATE characters SET wash_pills = ?1, version = version + 1 WHERE char_id = ?2",
+                params![wash_u32 as i64, char_id as i64],
+            )?;
+            tx.execute(
+                "UPDATE character_pets
+                 SET grade = ?1, aptitude = ?2, tradable = ?3, version = version + 1, updated_at = ?4
+                 WHERE pet_id = ?5 AND version = ?6",
+                params![
+                    grade_str(new_grade),
+                    new_apt as i64,
+                    if pet.tradable { 1 } else { 0 },
+                    now_unix_ms(),
+                    pet_id as i64,
+                    version
+                ],
             )?;
             Ok(())
         })?;

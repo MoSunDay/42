@@ -81,6 +81,10 @@ pub struct WarPrepPlan {
     #[serde(default)]
     pub recharge_all_matching_artifacts: bool,
     #[serde(default)]
+    pub ensure_min_medicines: Option<u32>,
+    #[serde(default)]
+    pub verify_pet_loadout: bool,
+    #[serde(default)]
     pub war_signup_map: Option<String>,
 }
 
@@ -1533,6 +1537,32 @@ async fn run_auto_prepare_war(args: &CliArgs, data: &GameData, plan_arg: &str) -
             {
                 return CliOutput::network_err(cmd, e);
             }
+        }
+    }
+
+    // 8b. Verify battle medicines (>= 10 default war-prep threshold) & 5-pet roster readiness!
+    if let Some(min_meds) = plan.ensure_min_medicines {
+        let total_meds: u32 = conn
+            .char_snap
+            .as_ref()
+            .map(|s| s.medicines.iter().map(|m| m.count).sum())
+            .unwrap_or(0);
+        if total_meds >= min_meds {
+            succeeded.push(format!("medicine_ready:{total_meds}/{min_meds}"));
+        } else {
+            skipped.push(format!("medicine_shortage:{total_meds}/{min_meds}"));
+        }
+    }
+    if plan.verify_pet_loadout {
+        let active_pets = conn
+            .char_snap
+            .as_ref()
+            .map(|s| s.pets.iter().filter(|p| p.loadout_slot.is_some()).count())
+            .unwrap_or(0);
+        if active_pets >= 1 {
+            succeeded.push(format!("pet_loadout_verified:{active_pets}/5"));
+        } else {
+            skipped.push("pet_loadout_empty:0/5".into());
         }
     }
 

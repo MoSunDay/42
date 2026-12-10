@@ -633,6 +633,118 @@ pub async fn execute_cli(args: CliArgs) -> CliOutput {
             }
         },
 
+        CliCommand::Pet { action } => match action {
+            PetAction::Equip { pet_id, slot } => {
+                run_char_mutation(
+                    &args,
+                    &data,
+                    "pet.equip",
+                    ClientMsg::SetPetLoadout {
+                        pet_id: *pet_id,
+                        loadout_slot: *slot,
+                    },
+                )
+                .await
+            }
+            PetAction::Wash { pet_id } => {
+                run_char_mutation(
+                    &args,
+                    &data,
+                    "pet.wash",
+                    ClientMsg::WashPetAptitude { pet_id: *pet_id },
+                )
+                .await
+            }
+        },
+
+        CliCommand::Medicine {
+            action: MedicineAction::Restock { min_total },
+        } => {
+            let cmd = "medicine.restock";
+            let mut conn = match connect_and_authenticate(&args, cmd).await {
+                Ok(c) => c,
+                Err(o) => return o,
+            };
+            let Some(mut snap) = conn.char_snap.clone() else {
+                conn.ws.close().await;
+                return CliOutput::business_err(
+                    cmd,
+                    Some(GameErrorCode::CharacterNotFound),
+                    "no character created",
+                );
+            };
+            let mut bought_listings = Vec::<u64>::new();
+            let current_total = |s: &CharSnapshot| -> u32 {
+                s.medicines.iter().map(|m| m.count).sum()
+            };
+            if current_total(&snap) < *min_total {
+                if conn
+                    .ws
+                    .send_msg(&ClientMsg::MarketQuery {
+                        grade_filter: None,
+                        keyword: None,
+                    })
+                    .await
+                    .is_ok()
+                {
+                    if let Ok(ServerMsg::MarketListings { listings }) =
+                        recv_matching(&mut conn.ws, cmd, |m| {
+                            matches!(m, ServerMsg::MarketListings { .. })
+                        })
+                        .await
+                    {
+                        for l in listings {
+                            if current_total(&snap) >= *min_total {
+                                break;
+                            }
+                            if l.seller_char_id != snap.char_id
+                                && l.price_silver <= snap.silver
+                                && matches!(l.item, MarketItemPayload::Medicine { .. })
+                            {
+                                if conn
+                                    .ws
+                                    .send_msg(&ClientMsg::MarketBuy {
+                                        listing_id: l.listing_id,
+                                    })
+                                    .await
+                                    .is_ok()
+                                {
+                                    if let Ok(ServerMsg::MarketTradeOk { .. }) =
+                                        recv_matching(&mut conn.ws, cmd, |m| {
+                                            matches!(m, ServerMsg::MarketTradeOk { .. })
+                                        })
+                                        .await
+                                    {
+                                        bought_listings.push(l.listing_id);
+                                        if let Ok(ServerMsg::CharSnapshot(updated)) =
+                                            recv_matching(&mut conn.ws, cmd, |m| {
+                                                matches!(m, ServerMsg::CharSnapshot(_))
+                                            })
+                                            .await
+                                        {
+                                            snap = *updated;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            conn.ws.close().await;
+            let total = current_total(&snap);
+            CliOutput::ok(
+                cmd,
+                json!({
+                    "total_medicines": total,
+                    "min_required": min_total,
+                    "war_ready": total >= *min_total,
+                    "bought_listings": bought_listings,
+                    "stacks": snap.medicines
+                }),
+            )
+        }
+
         CliCommand::Guild { action } => handle_guild(&args, action).await,
 
         CliCommand::War {

@@ -227,7 +227,9 @@ impl TeamDecisionPlanner {
         }
 
         // 4. Evaluate tactical medicine feeding (respecting 10/battle cap, seal_medicine & same-turn resistance)
+        // 4. Evaluate resistance-aware medicine feeding (4 categories: HealHp / RestoreMp / CleanseSeal / CleanseDebuff)
         evaluate_medicine_candidates(
+            engine,
             data,
             features,
             blackboard,
@@ -238,27 +240,20 @@ impl TeamDecisionPlanner {
             &mut candidates,
         );
 
-        // 5. Evaluate pet summoning/replacement if front-row pet is dead and quota remains (< 5)
+        // 5. Smart situational 5-pet summon/replacement when front-row pet is dead (< 5 summons)
         if !feat.is_pet && unit.summons_used < data.pets.max_battle_summons {
             if let Some(pet_ref) = game_core::pet_slot_for_owner(actor) {
                 let pet_alive = engine.unit(pet_ref).is_some_and(|p| p.alive);
                 if !pet_alive {
-                    if let Some(next_slot) = unit
-                        .pet_roster
-                        .iter()
-                        .find(|e| !e.defeated)
-                        .map(|e| e.loadout_slot)
+                    if let Some((best_slot, summon_score, reason)) =
+                        choose_situational_pet_summon(&unit.pet_roster, features)
                     {
                         candidates.push(ScoredAction {
                             command: TurnCommand::SummonPet {
-                                loadout_slot: next_slot,
+                                loadout_slot: best_slot,
                             },
-                            score: if features.my_summary.critical_hp_allies == 0 {
-                                56.0
-                            } else {
-                                32.0
-                            },
-                            reason: "resummon_pet",
+                            score: summon_score,
+                            reason,
                             intent: ActionIntent::SummonPet,
                         });
                     }
@@ -811,8 +806,92 @@ fn evaluate_artifact_candidates(
     }
 }
 
+/// Select the optimal surviving reserve pet according to live battle tempo:
+/// - Dead allies -> SlowTurtle (末速拉人) > SpeedSupport
+/// - Sustain crisis (critical HP / heavy seals) -> SpeedSupport (配速喂药解封) > DefensiveTank
+/// - Winning/stable tempo -> PhysBurst / MagicAoE (攻法宠收割)
+fn choose_situational_pet_summon(
+    roster: &[game_core::BattlePetEntry],
+    features: &BattleFeatures,
+) -> Option<(u8, f32, &'static str)> {
+    use game_data::PetRole;
+    let alive_reserves: Vec<&game_core::BattlePetEntry> =
+        roster.iter().filter(|e| !e.defeated).collect();
+    if alive_reserves.is_empty() {
+        return None;
+    }
+
+    let need_revive = features.my_summary.dead_heroes > 0;
+    let need_sustain = features.my_summary.critical_hp_allies > 0
+        || features.my_summary.low_hp_allies >= 2
+        || features.my_summary.sealed_heroes >= 1;
+
+    let mut best: Option<(u8, f32, &'static str)> = None;
+    for entry in alive_reserves {
+        let (role_bonus, reason) = if need_revive {
+            match entry.pet.role {
+                PetRole::TurtleTank => (28.0, "resummon_slow_turtle_revive"),
+                PetRole::SpeedSupport => (20.0, "resummon_speed_support"),
+                PetRole::ShieldGuard => (12.0, "resummon_tank"),
+                PetRole::PhysicalBurst | PetRole::MagicFinisher => (4.0, "resummon_dps_pet"),
+            }
+        } else if need_sustain {
+            match entry.pet.role {
+                PetRole::SpeedSupport => (26.0, "resummon_speed_support_sustain"),
+                PetRole::ShieldGuard => (18.0, "resummon_tank_sustain"),
+                PetRole::TurtleTank => (14.0, "resummon_slow_turtle"),
+                PetRole::PhysicalBurst | PetRole::MagicFinisher => (6.0, "resummon_dps_pet"),
+            }
+        } else {
+            match entry.pet.role {
+                PetRole::PhysicalBurst => (24.0, "resummon_phys_burst_finish"),
+                PetRole::MagicFinisher => (22.0, "resummon_magic_aoe_finish"),
+                PetRole::SpeedSupport => (12.0, "resummon_speed_support"),
+                PetRole::ShieldGuard => (8.0, "resummon_tank"),
+                PetRole::TurtleTank => (5.0, "resummon_slow_turtle"),
+            }
+        };
+        let base = if features.my_summary.critical_hp_allies == 0 {
+            42.0
+        } else {
+            28.0
+        };
+        let total = base + role_bonus + (entry.pet.aptitude as f32 * 0.04);
+        if best.is_none_or(|(_, bs, _)| total > bs) {
+            best = Some((entry.loadout_slot, total, reason));
+        }
+    }
+    best
+}
+
+fn infer_pet_role(engine: &BattleEngine, actor: UnitRef) -> Option<game_data::PetRole> {
+    if actor.slot < 5 {
+        return None;
+    }
+    let owner_ref = UnitRef {
+        side: actor.side,
+        slot: actor.slot - 5,
+    };
+    let owner = engine.unit(owner_ref)?;
+    if let Some(slot_idx) = owner.active_pet_loadout_slot {
+        if let Some(entry) = owner.pet_roster.iter().find(|e| e.loadout_slot == slot_idx) {
+            return Some(entry.pet.role);
+        }
+    }
+    // Fallback heuristic from unit asset_id / speed when spawned directly via `BattleUnitInit::pet`
+    let u = engine.unit(actor)?;
+    if u.asset_id.contains("yunling") || u.asset_id.contains("paopao") {
+        Some(game_data::PetRole::SpeedSupport)
+    } else if u.asset_id.contains("turtle") || u.asset_id.contains("dahaigui") || u.stats.spd <= 260 {
+        Some(game_data::PetRole::TurtleTank)
+    } else {
+        None
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn evaluate_medicine_candidates(
+    engine: &BattleEngine,
     data: &GameData,
     _features: &BattleFeatures,
     blackboard: &TeamBlackboard,
@@ -822,10 +901,29 @@ fn evaluate_medicine_candidates(
     dead_allies: &[&UnitFeature],
     out: &mut Vec<ScoredAction>,
 ) {
-    // Only pets or low-urgency heroes consider emergency medicine feeding in baseline scorer
-    let feed_bonus = if actor_feat.is_pet { 18.0 } else { 0.0 };
+    use game_data::PetRole;
 
-    // 1. Emergency revive medicine onto fallen ally (if not already planned)
+    let pet_role = infer_pet_role(engine, actor_feat.unit_ref);
+    let is_speed_pet = pet_role == Some(PetRole::SpeedSupport);
+    let is_slow_turtle = pet_role == Some(PetRole::TurtleTank);
+    let master_ref = if actor_feat.is_pet && actor_feat.unit_ref.slot >= 5 {
+        Some(UnitRef {
+            side: actor_feat.unit_ref.side,
+            slot: actor_feat.unit_ref.slot - 5,
+        })
+    } else {
+        None
+    };
+
+    let feed_bonus = if is_speed_pet {
+        26.0
+    } else if actor_feat.is_pet {
+        18.0
+    } else {
+        0.0
+    };
+
+    // 1. SlowTurtle / Pet emergency revive medicine onto fallen ally (coordinated via blackboard!)
     for dead in dead_allies {
         if blackboard.is_revive_planned(dead.unit_ref)
             || dead.is_sealed_medicine
@@ -838,21 +936,30 @@ fn evaluate_medicine_candidates(
             .saturating_add(blackboard.planned_medicines_on(dead.unit_ref))
             .saturating_add(1);
         let mult = effectiveness_multiplier(&data.medicines, next_turn_use);
-        if mult <= 0.0 {
-            continue;
+        if mult < 0.75 {
+            continue; // Avoid wasting precious revive pills into heavy resistance!
         }
+        let turtle_bonus = if is_slow_turtle { 28.0 } else { 0.0 };
+        let master_bonus = if master_ref == Some(dead.unit_ref) { 10.0 } else { 0.0 };
         out.push(ScoredAction {
             command: TurnCommand::UseMedicine {
                 medicine_id: "med_revive_s".into(),
                 target: dead.unit_ref,
             },
-            score: (92.0 + feed_bonus) * mult,
-            reason: "medicine_revive",
-            intent: ActionIntent::Revive(dead.unit_ref),
+            score: (94.0 + feed_bonus + turtle_bonus + master_bonus) * mult,
+            reason: if is_slow_turtle {
+                "turtle_medicine_revive"
+            } else {
+                "medicine_revive"
+            },
+            intent: ActionIntent::MedicineRevive {
+                target: dead.unit_ref,
+            },
         });
     }
 
-    // 2. Emergency heal / cleanse medicine with strict resistance-aware decay!
+    // 2. Coordinated 4-category feeding (CleanseSeal / CleanseDebuff / RestoreMp / HealHp)
+    //    Strictly prevents same-turn >= 3rd medicine waste via `blackboard.planned_medicines_on`!
     for ally in allies {
         if ally.is_pet
             || ally.is_sealed_medicine
@@ -860,34 +967,87 @@ fn evaluate_medicine_candidates(
         {
             continue;
         }
-        let next_turn_use = ally
+        let planned_already = ally
             .turn_medicines_taken
-            .saturating_add(blackboard.planned_medicines_on(ally.unit_ref))
-            .saturating_add(1);
-        let mult = effectiveness_multiplier(&data.medicines, next_turn_use);
-        if mult < 0.50 {
-            continue; // Refuse wasting battle medicine quota into heavy 75%/100% resistance!
+            .saturating_add(blackboard.planned_medicines_on(ally.unit_ref));
+        if planned_already >= 2 {
+            // HARD ANTI-RESISTANCE GUARD: never feed a 3rd+ non-revive medicine into -25%/-50%/-75%/-100% decay!
+            continue;
         }
+        let next_turn_use = planned_already.saturating_add(1);
+        let mult = effectiveness_multiplier(&data.medicines, next_turn_use);
+        let master_bonus = if master_ref == Some(ally.unit_ref) { 12.0 } else { 0.0 };
 
-        if ally.is_any_sealed() && !blackboard.is_cleanse_planned(ally.unit_ref) && actor_feat.is_pet {
+        // 2a. Speed-tuned pet pre-cleansing sealed master / healer / DPS (`med_cleanse_seal_a`)
+        if ally.is_any_sealed()
+            && !blackboard.is_cleanse_planned(ally.unit_ref)
+            && actor_feat.is_pet
+        {
+            let speed_tune_bonus = if actor_feat.effective_speed >= ally.effective_speed {
+                18.0
+            } else {
+                0.0
+            };
             out.push(ScoredAction {
                 command: TurnCommand::UseMedicine {
                     medicine_id: "med_cleanse_seal_a".into(),
                     target: ally.unit_ref,
                 },
-                score: (84.0 + feed_bonus) * mult,
+                score: (86.0 + feed_bonus + master_bonus + speed_tune_bonus) * mult,
                 reason: "medicine_cleanse_seal",
-                intent: ActionIntent::Cleanse(ally.unit_ref),
+                intent: ActionIntent::MedicineCleanse {
+                    target: ally.unit_ref,
+                },
             });
         }
 
-        if ally.hp_pct < 0.35 && !blackboard.planned_group_heal {
+        // 2b. Cleanse anti-heal / heavy debuff (`med_cleanse_debuff_a`)
+        if (ally.is_anti_heal || (ally.has_debuff && ally.hp_pct < 0.65))
+            && !blackboard.is_cleanse_planned(ally.unit_ref)
+            && actor_feat.is_pet
+        {
+            out.push(ScoredAction {
+                command: TurnCommand::UseMedicine {
+                    medicine_id: "med_cleanse_debuff_a".into(),
+                    target: ally.unit_ref,
+                },
+                score: (78.0 + feed_bonus + master_bonus) * mult,
+                reason: "medicine_cleanse_debuff",
+                intent: ActionIntent::MedicineCleanse {
+                    target: ally.unit_ref,
+                },
+            });
+        }
+
+        // 2c. Feed MP (`med_mp_a`) when master/healer/mage is nearly OOM (< 25% MP)
+        if ally.mp_pct < 0.25 && actor_feat.is_pet {
+            let healer_bonus = if ally.class_id == Some(game_data::ClassId::Jishi) {
+                14.0
+            } else {
+                0.0
+            };
+            out.push(ScoredAction {
+                command: TurnCommand::UseMedicine {
+                    medicine_id: "med_mp_a".into(),
+                    target: ally.unit_ref,
+                },
+                score: ((1.0 - ally.mp_pct) * 86.0 + feed_bonus + master_bonus + healer_bonus)
+                    * mult,
+                reason: "medicine_restore_mp",
+                intent: ActionIntent::MedicineFeed {
+                    target: ally.unit_ref,
+                },
+            });
+        }
+
+        // 2d. Emergency HP heal (`med_heal_a`)
+        if ally.hp_pct < 0.42 && !blackboard.planned_group_heal {
             out.push(ScoredAction {
                 command: TurnCommand::UseMedicine {
                     medicine_id: "med_heal_a".into(),
                     target: ally.unit_ref,
                 },
-                score: ((1.0 - ally.hp_pct) * 95.0 + feed_bonus) * mult,
+                score: ((1.0 - ally.hp_pct) * 96.0 + feed_bonus + master_bonus) * mult,
                 reason: "medicine_emergency_heal",
                 intent: ActionIntent::MedicineFeed {
                     target: ally.unit_ref,

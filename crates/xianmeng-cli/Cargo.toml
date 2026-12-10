@@ -17,3 +17,4 @@ tokio.workspace = true
 
 [dev-dependencies]
 game-server = { path = "../game-server" }
+rusqlite.workspace = true

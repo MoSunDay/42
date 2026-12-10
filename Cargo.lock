@@ -2391,6 +2391,7 @@ dependencies = [
  "game-core",
  "game-data",
  "game-server",
+ "rusqlite",
  "serde",
  "serde_json",
  "shared-proto",

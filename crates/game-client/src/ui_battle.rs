@@ -2,7 +2,9 @@
 
 use shared_proto::{AutoCombatPreset, BattleSide, ClientMsg, TurnCommand};
 
-use crate::battle_scene::{format_status_badge, BattleClientState, CommandTab};
+use crate::battle_scene::{
+    format_status_badge, medicine_resistance_badge, BattleClientState, CommandTab,
+};
 
 /// Render one immediate-mode `egui` frame of the 5v5/10v10 battle interface,
 /// emitting user-selected `TurnCommand`s into `outbound`.
@@ -80,8 +82,17 @@ pub fn render_battle_egui_frame(
                         } else {
                             String::new()
                         };
+                        let role_tag = if u.is_pet { "🐾宠" } else { "⚔人" };
+                        let quota_tag = if !u.is_pet {
+                            format!(" | 召{}/5 药{}/10", u.summons_used, u.medicines_used)
+                        } else {
+                            String::new()
+                        };
+                        let res_tag = medicine_resistance_badge(u.turn_medicines_taken)
+                            .map(|b| format!(" [{b}]"))
+                            .unwrap_or_default();
                         ui.label(format!(
-                            "S{} {}{} | HP {}/{}{} | MP {}/{} | 战意 {}/{} {}",
+                            "S{} {role_tag} {}{} | HP {}/{}{} | MP {}/{} | 战意 {}/{}{quota_tag}{res_tag} {}",
                             u.unit_ref.slot,
                             u.name,
                             alive_tag,
@@ -99,19 +110,34 @@ pub fn render_battle_egui_frame(
             }
         }
 
-        // 3. Command Panel: 门派技能 (6 core skills) / 法器 (10 slots) / 防御·保护·撤退
+        // 3. Command Panel: 门派技能 / 10 槽法器 / 4 类药品 (限10次) / 5 槽召唤兽 / 快捷指令
         let target = state.selected_target.or_else(|| state.default_enemy_target());
+        let ally_target = Some(state.self_unit_ref);
         let skills = state.skill_buttons();
         let artifacts = state.artifact_dock_buttons();
+        let medicines = state.medicine_buttons(ally_target);
+        let pets = state.pet_summon_buttons();
         let is_pvp = state.is_pvp_battle();
+        let self_meds = state.self_unit().map(|u| u.medicines_used).unwrap_or(0);
+        let self_summons = state.self_unit().map(|u| u.summons_used).unwrap_or(0);
 
-        egui::Window::new("战斗指令面板 · 门派技能与十槽法器栏").show(ui.ctx(), |ui| {
+        egui::Window::new("战斗指令面板 · 技能 / 十槽法器 / 药品 / 召唤兽").show(ui.ctx(), |ui| {
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut state.active_tab, CommandTab::Skills, "门派技能 (6)");
                 ui.selectable_value(
                     &mut state.active_tab,
                     CommandTab::Artifacts,
                     format!("战术法器 ({}/10 槽)", artifacts.len()),
+                );
+                ui.selectable_value(
+                    &mut state.active_tab,
+                    CommandTab::Medicines,
+                    format!("战斗药品 ({self_meds}/10)"),
+                );
+                ui.selectable_value(
+                    &mut state.active_tab,
+                    CommandTab::SummonPets,
+                    format!("召唤兽 ({self_summons}/5)"),
                 );
                 ui.selectable_value(
                     &mut state.active_tab,
@@ -169,6 +195,56 @@ pub fn render_battle_egui_frame(
                                     target: t,
                                 });
                             }
+                        }
+                    }
+                }
+                CommandTab::Medicines => {
+                    for med in &medicines {
+                        let res_warn = if med.next_resistance_pct > 0 {
+                            format!(" [⚠药抗 -{}%]", med.next_resistance_pct)
+                        } else {
+                            String::new()
+                        };
+                        let label = format!(
+                            "{} [{:?}/{:?}] ×{}{res_warn}",
+                            med.name, med.category, med.grade, med.count
+                        );
+                        let resp = ui
+                            .add_enabled(med.enabled, egui::Button::new(label))
+                            .on_hover_text(
+                                med.disabled_reason
+                                    .as_deref()
+                                    .unwrap_or("单场限 10 次，同回合第 3 药起触发 -25%/-50%/-75%/-100% 药抗"),
+                            );
+                        if resp.clicked() {
+                            pending_cmd = Some(TurnCommand::UseMedicine {
+                                medicine_id: med.medicine_id.clone(),
+                                target: state.self_unit_ref,
+                            });
+                        }
+                    }
+                }
+                CommandTab::SummonPets => {
+                    for p in &pets {
+                        let label = format!(
+                            "槽{} {} ({:?} | {:?}品 | 资质 {})",
+                            p.loadout_slot + 1,
+                            p.name,
+                            p.role,
+                            p.grade,
+                            p.aptitude
+                        );
+                        let resp = ui
+                            .add_enabled(p.enabled, egui::Button::new(label))
+                            .on_hover_text(
+                                p.disabled_reason
+                                    .as_deref()
+                                    .unwrap_or("召唤/替换前排召唤兽（单场最多召唤 5 只）"),
+                            );
+                        if resp.clicked() {
+                            pending_cmd = Some(TurnCommand::SummonPet {
+                                loadout_slot: p.loadout_slot,
+                            });
                         }
                     }
                 }

@@ -2192,6 +2192,82 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                             }
                         }
                     }
+                    ClientMsg::SetPetLoadout {
+                        pet_id,
+                        loadout_slot,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::set_pet_loadout_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            pet_id,
+                            loadout_slot,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::WashPetAptitude { pet_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::wash_pet_aptitude_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            pet_id,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
                     ClientMsg::SetAutoCombat { preset } => {
                         let summary = format!("已更新自动作战预设：{preset:?}");
                         let _ = out_tx
@@ -2251,14 +2327,6 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                 }
                             }
                         }
-                    }
-                    _ => {
-                        let _ = out_tx
-                            .send(OutboundCommand::Send(ServerMsg::Error {
-                                code: GameErrorCode::BadRequest,
-                                message: "command handler not bound in base gateway".into(),
-                            }))
-                            .await;
                     }
                 }
             }

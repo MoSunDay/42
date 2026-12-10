@@ -4,10 +4,11 @@
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
-use game_data::{ClassId, GameData, Grade};
+use game_data::{ClassId, GameData, Grade, MedicineCategory, PetRole};
 use shared_proto::{
     ArtifactSlotSnapshot, AutoCombatPreset, BattleContext, BattleEvent, BattleSide, BattleSnapshot,
-    BattleUnitSnapshot, CharSnapshot, ClientMsg, ServerMsg, StatusEffectView, TurnCommand, UnitRef,
+    BattleUnitSnapshot, CharSnapshot, ClientMsg, MedicineStack, PetSnapshot, ServerMsg,
+    StatusEffectView, TurnCommand, UnitRef,
 };
 use xianforge_core::core::math3d::Vec3;
 
@@ -134,6 +135,57 @@ pub enum FloatingTextKind {
     Revive,
     Status,
     PvpChargeDelta,
+    MedicineResistance,
+}
+
+/// Real-time overhead warning badge showing same-turn medicine resistance state on a target unit.
+pub fn medicine_resistance_badge(turn_medicines_taken: u8) -> Option<&'static str> {
+    match turn_medicines_taken {
+        0 | 1 => None,
+        2 => Some("⚠ 下药抗性 -25%"),
+        3 => Some("⚠ 药抗 -25% (下药 -50%)"),
+        4 => Some("🔥 药抗 -50% (下药 -75%)"),
+        5 => Some("🔥 药抗 -75% (下药免疫)"),
+        _ => Some("🚫 药物免疫 (-100%)"),
+    }
+}
+
+/// Effective resistance reduction % (`0 / 25 / 50 / 75 / 100`) if one MORE medicine is fed this turn.
+pub fn next_medicine_reduction_pct(turn_medicines_taken: u8) -> u8 {
+    match turn_medicines_taken.saturating_add(1) {
+        1 | 2 => 0,
+        3 => 25,
+        4 => 50,
+        5 => 75,
+        _ => 100,
+    }
+}
+
+/// Interactive button in the 4-category 「战斗药品（单场上限 10 次）」 command panel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MedicineButtonView {
+    pub medicine_id: String,
+    pub name: String,
+    pub category: MedicineCategory,
+    pub grade: Grade,
+    pub count: u32,
+    pub next_resistance_pct: u8,
+    pub enabled: bool,
+    pub disabled_reason: Option<String>,
+}
+
+/// Interactive button in the 5-slot 「召唤/替换灵兽（单场上限 5 次）」 command panel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PetSummonButtonView {
+    pub loadout_slot: u8,
+    pub pet_id: u64,
+    pub name: String,
+    pub role: PetRole,
+    pub grade: Grade,
+    pub aptitude: u16,
+    pub asset_id: String,
+    pub enabled: bool,
+    pub disabled_reason: Option<String>,
 }
 
 /// Active procedural `xianforge` VFX overlay playing on the 2.5D battlefield.
@@ -182,6 +234,8 @@ pub struct BattleSettlementView {
 pub enum CommandTab {
     Skills,
     Artifacts,
+    Medicines,
+    SummonPets,
     QuickActions,
 }
 
@@ -193,6 +247,8 @@ pub struct BattleClientState {
     pub self_class: ClassId,
     pub snapshot: Option<BattleSnapshot>,
     pub equipped_artifacts: Vec<ArtifactSlotSnapshot>,
+    pub pet_roster: Vec<PetSnapshot>,
+    pub medicines: Vec<MedicineStack>,
     pub artifact_charge_anims: BTreeMap<u8, (i16, f32)>,
     pub active_tab: CommandTab,
     pub auto_preset: AutoCombatPreset,
@@ -216,6 +272,9 @@ pub struct BattleClientState {
     total_heal_events: usize,
     total_artifacts_cast: usize,
     total_pvp_charges_consumed: usize,
+    pub total_medicines_applied: usize,
+    pub total_medicine_resisted: usize,
+    pub total_pets_summoned: usize,
     pub settlement: Option<BattleSettlementView>,
 }
 
@@ -228,6 +287,8 @@ impl BattleClientState {
             self_class,
             snapshot: None,
             equipped_artifacts: Vec::new(),
+            pet_roster: Vec::new(),
+            medicines: Vec::new(),
             artifact_charge_anims: BTreeMap::new(),
             active_tab: CommandTab::Skills,
             auto_preset: AutoCombatPreset::Manual,
@@ -247,11 +308,14 @@ impl BattleClientState {
             total_heal_events: 0,
             total_artifacts_cast: 0,
             total_pvp_charges_consumed: 0,
+            total_medicines_applied: 0,
+            total_medicine_resisted: 0,
+            total_pets_summoned: 0,
             settlement: None,
         }
     }
 
-    /// Sync the player's equipped up-to-10-slot artifact dock from `CharSnapshot`.
+    /// Sync the player's equipped up-to-10-slot artifact dock, 5-slot pet roster, and 4-category medicines.
     pub fn sync_char_loadout(&mut self, char_snap: &CharSnapshot) {
         self.self_class = char_snap.class_id;
         let mut equipped: Vec<ArtifactSlotSnapshot> = char_snap
@@ -263,6 +327,18 @@ impl BattleClientState {
         equipped.sort_by_key(|a| a.equipped_slot.unwrap_or(99));
         equipped.truncate(self.data.artifacts.max_equipped as usize);
         self.equipped_artifacts = equipped;
+
+        let mut pets: Vec<PetSnapshot> = char_snap
+            .pets
+            .iter()
+            .filter(|p| p.loadout_slot.is_some())
+            .cloned()
+            .collect();
+        pets.sort_by_key(|p| p.loadout_slot.unwrap_or(99));
+        pets.truncate(self.data.pets.max_battle_summons as usize);
+        self.pet_roster = pets;
+
+        self.medicines = char_snap.medicines.clone();
     }
 
     /// Directly set equipped artifacts (handy for guild-war / battle replay previews).
@@ -453,6 +529,93 @@ impl BattleClientState {
                     enabled,
                     disabled_reason,
                     charge_anim: self.artifact_charge_anims.get(&slot_idx).copied(),
+                }
+            })
+            .collect()
+    }
+
+    /// Build the 4-category 「战斗药品」 command panel with live per-target resistance warnings (`0/25/50/75/100%`).
+    pub fn medicine_buttons(&self, target: Option<UnitRef>) -> Vec<MedicineButtonView> {
+        let self_u = self.self_unit();
+        let meds_used = self_u.map(|u| u.medicines_used).unwrap_or(0);
+        let max_meds = self.data.medicines.max_per_battle;
+        let target_u = target.and_then(|t| {
+            self.snapshot
+                .as_ref()
+                .and_then(|s| s.units.iter().find(|u| u.unit_ref == t))
+        });
+        let target_turn_meds = target_u.map(|u| u.turn_medicines_taken).unwrap_or(0);
+        let target_sealed_med = target_u
+            .is_some_and(|u| u.statuses.iter().any(|s| s.key == "seal_medicine"));
+        let next_red = next_medicine_reduction_pct(target_turn_meds);
+
+        self.medicines
+            .iter()
+            .map(|stack| {
+                let name = self
+                    .data
+                    .medicines
+                    .medicines
+                    .iter()
+                    .find(|m| m.id == stack.medicine_id)
+                    .map(|m| m.name.clone())
+                    .unwrap_or_else(|| stack.medicine_id.clone());
+                let (enabled, disabled_reason) = if stack.count == 0 {
+                    (false, Some("库存不足".into()))
+                } else if meds_used >= max_meds {
+                    (false, Some(format!("单场已达 {max_meds} 次服药上限")))
+                } else if target_sealed_med {
+                    (false, Some("目标被封药，无法服药".into()))
+                } else {
+                    (true, None)
+                };
+                MedicineButtonView {
+                    medicine_id: stack.medicine_id.clone(),
+                    name,
+                    category: stack.category,
+                    grade: stack.grade,
+                    count: stack.count,
+                    next_resistance_pct: next_red,
+                    enabled,
+                    disabled_reason,
+                }
+            })
+            .collect()
+    }
+
+    /// Build the 5-slot 「召唤/替换灵兽」 command panel respecting the strict 5-summon battle cap.
+    pub fn pet_summon_buttons(&self) -> Vec<PetSummonButtonView> {
+        let self_u = self.self_unit();
+        let summons_used = self_u.map(|u| u.summons_used).unwrap_or(0);
+        let max_summons = self.data.pets.max_battle_summons;
+        let alive = self_u.is_some_and(|u| u.alive);
+
+        self.pet_roster
+            .iter()
+            .map(|p| {
+                let slot = p.loadout_slot.unwrap_or(0);
+                let asset_id = self
+                    .data
+                    .pet(&p.archetype_id)
+                    .map(|a| a.asset_id.clone())
+                    .unwrap_or_else(|| "pet_yunling".into());
+                let (enabled, disabled_reason) = if !alive {
+                    (false, Some("角色已倒地，无法召唤".into()))
+                } else if summons_used >= max_summons {
+                    (false, Some(format!("单场已召满 {max_summons} 只召唤兽")))
+                } else {
+                    (true, None)
+                };
+                PetSummonButtonView {
+                    loadout_slot: slot,
+                    pet_id: p.pet_id,
+                    name: p.name.clone(),
+                    role: p.role,
+                    grade: p.grade,
+                    aptitude: p.aptitude,
+                    asset_id,
+                    enabled,
+                    disabled_reason,
                 }
             })
             .collect()
@@ -772,6 +935,119 @@ impl BattleClientState {
                     },
                 );
                 self.combat_log.push(format!("{unit:?} 倒地退场"));
+            }
+            BattleEvent::MedicineApplied {
+                actor,
+                target,
+                medicine_id,
+                category,
+                battle_count,
+                turn_count,
+                reduction_pct,
+                effective_value,
+                succeeded,
+            } => {
+                self.total_medicines_applied += 1;
+                let (pos, _) = diagonal_formation_pos(*target);
+                self.spawn_vfx("vfx_heal_aura", [pos[0], 0.35, pos[2]], 0.55, 1.05);
+                self.push_sfx("sfx_heal_aura");
+                let mname = self
+                    .data
+                    .medicines
+                    .medicines
+                    .iter()
+                    .find(|m| m.id == *medicine_id)
+                    .map(|m| m.name.as_str())
+                    .unwrap_or(medicine_id.as_str());
+                let (text, kind) = if *reduction_pct > 0 {
+                    (
+                        format!(
+                            "药抗 -{reduction_pct}%! {mname} {}",
+                            if *effective_value > 0 {
+                                format!("+{effective_value}")
+                            } else if *succeeded {
+                                "生效".into()
+                            } else {
+                                "衰减".into()
+                            }
+                        ),
+                        FloatingTextKind::MedicineResistance,
+                    )
+                } else {
+                    let eff = match category {
+                        MedicineCategory::HealHp => format!("回血 +{effective_value}"),
+                        MedicineCategory::RestoreMp => format!("回蓝 +{effective_value}"),
+                        MedicineCategory::CleanseSeal => "解封成功".into(),
+                        MedicineCategory::CleanseDebuff => "净化异常".into(),
+                    };
+                    (format!("{mname} {eff}"), FloatingTextKind::Heal)
+                };
+                self.floating_texts.push(FloatingCombatText {
+                    world_pos: [pos[0], 1.95, pos[2]],
+                    text,
+                    kind,
+                    elapsed_sec: 0.0,
+                    duration_sec: 1.05,
+                });
+                if *actor == self.self_unit_ref {
+                    if let Some(st) = self
+                        .medicines
+                        .iter_mut()
+                        .find(|m| m.medicine_id == *medicine_id)
+                    {
+                        st.count = st.count.saturating_sub(1);
+                    }
+                }
+                self.combat_log.push(format!(
+                    "{actor:?} 对 {target:?} 服用【{mname}】（本场 {battle_count}/10，本回合第 {turn_count} 药，抗性 -{reduction_pct}%，生效 {effective_value}）"
+                ));
+            }
+            BattleEvent::MedicineResisted {
+                actor,
+                target,
+                medicine_id,
+                turn_count,
+                reduction_pct,
+                fully_negated,
+            } => {
+                self.total_medicine_resisted += 1;
+                let (pos, _) = diagonal_formation_pos(*target);
+                let text = if *fully_negated {
+                    format!("药物免疫 (-100%)! 本回合第 {turn_count} 药无效")
+                } else {
+                    format!("药抗 -{reduction_pct}%! 本回合第 {turn_count} 药触发抗性")
+                };
+                self.floating_texts.push(FloatingCombatText {
+                    world_pos: [pos[0], 2.10, pos[2]],
+                    text: text.clone(),
+                    kind: FloatingTextKind::MedicineResistance,
+                    elapsed_sec: 0.0,
+                    duration_sec: 1.15,
+                });
+                self.combat_log.push(format!(
+                    "{actor:?} -> {target:?} [{medicine_id}] {text}"
+                ));
+            }
+            BattleEvent::PetSummoned {
+                owner,
+                pet_unit,
+                pet_name,
+                summons_used,
+            } => {
+                self.total_pets_summoned += 1;
+                let (pos, _) = diagonal_formation_pos(*pet_unit);
+                self.spawn_vfx("vfx_revive_lotus", [pos[0], 0.30, pos[2]], 0.65, 1.20);
+                self.push_sfx("sfx_revive_dew");
+                self.floating_texts.push(FloatingCombatText {
+                    world_pos: [pos[0], 1.85, pos[2]],
+                    text: format!("召唤【{pet_name}】({summons_used}/5)"),
+                    kind: FloatingTextKind::Revive,
+                    elapsed_sec: 0.0,
+                    duration_sec: 1.0,
+                });
+                self.combat_log.push(format!(
+                    "{owner:?} 召唤灵兽【{pet_name}】登阵 {pet_unit:?}（已召 {summons_used}/5）"
+                ));
             }
             BattleEvent::BattleFinished {
                 winner,

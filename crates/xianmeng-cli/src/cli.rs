@@ -123,6 +123,18 @@ pub enum CliCommand {
         action: ArtifactAction,
     },
 
+    /// 5-slot summon pet loadout & pure-aptitude wash pill management
+    Pet {
+        #[command(subcommand)]
+        action: PetAction,
+    },
+
+    /// 4-category battle medicine audit & restock (`HealHp`/`RestoreMp`/`CleanseSeal`/`CleanseDebuff`)
+    Medicine {
+        #[command(subcommand)]
+        action: MedicineAction,
+    },
+
     /// Guild management, channel chat, and M06..M10 guild war signup
     Guild {
         #[command(subcommand)]
@@ -291,6 +303,29 @@ pub enum ArtifactAction {
         slot: u8,
         #[arg(long)]
         sacrifice_id: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum PetAction {
+    Equip {
+        #[arg(long)]
+        pet_id: u64,
+        #[arg(long)]
+        slot: u8,
+    },
+    Wash {
+        #[arg(long)]
+        pet_id: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum MedicineAction {
+    Restock {
+        /// Minimum battle medicines desired across all 4 categories (default: 10 total)
+        #[arg(long, default_value_t = 10)]
+        min_total: u32,
     },
 }
 
