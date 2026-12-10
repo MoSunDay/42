@@ -30,6 +30,9 @@ use crate::net::rfc6455::{
 use crate::net::session::{OutboundCommand, SessionManager, TokenBucket};
 use crate::pvp::PvpBattleManager;
 use crate::taixu::TaixuLabyrinthManager;
+use crate::tower_convoy::{
+    NineHeavensTowerManager, SpiritConvoyManager, CONVOY_DEFAULT_TIMEOUT_MS,
+};
 use crate::world::WorldManager;
 
 #[derive(Debug, Clone)]
@@ -68,6 +71,8 @@ pub struct GatewayState {
     pub challenges: WorldChallengeManager,
     pub five_peaks: FivePeaksManager,
     pub taixu: TaixuLabyrinthManager,
+    pub tower: NineHeavensTowerManager,
+    pub convoys: SpiritConvoyManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -101,6 +106,8 @@ impl GatewayState {
             challenges,
             five_peaks: FivePeaksManager::new(),
             taixu: TaixuLabyrinthManager::new(),
+            tower: NineHeavensTowerManager::new(),
+            convoys: SpiritConvoyManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
@@ -1164,6 +1171,135 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         }))
                                         .await;
                                 }
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::EnterNineHeavensTower { floor }) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let current_map = state
+                            .world
+                            .get_entity(cid)
+                            .map(|(m, _)| m)
+                            .or_else(|| {
+                                state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.map_id)
+                            })
+                            .unwrap_or_else(|| "M01".to_string());
+                        let seed = cid.wrapping_mul(0x9E37_79B9) ^ (floor as u64 * 1013) ^ 2026_32;
+                        match state.tower.challenge_floor(
+                            &state.db,
+                            &state.data,
+                            &state.daily,
+                            cid,
+                            &current_map,
+                            floor,
+                            None,
+                            seed,
+                        ) {
+                            Ok(res) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "nine_heavens_tower".into(),
+                                        summary: res.summary,
+                                        rewards_summary: res.rewards_summary,
+                                    }))
+                                    .await;
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::StartSpiritConvoy { map_id }) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let now_ms = crate::db::now_unix_ms();
+                        match state.convoys.start_convoy(
+                            &state.db,
+                            &state.data,
+                            &state.daily,
+                            &state.world,
+                            cid,
+                            &map_id,
+                            now_ms,
+                            CONVOY_DEFAULT_TIMEOUT_MS,
+                        ) {
+                            Ok((convoy, quota)) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "spirit_convoy".into(),
+                                        summary: format!(
+                                            "已在 {} 开启 PVP 灵舟护航（编号 {}，今日 {}/{} 次）",
+                                            convoy.map_id,
+                                            convoy.convoy_id,
+                                            quota.used_today,
+                                            quota.daily_limit
+                                        ),
+                                        rewards_summary: vec![format!("convoy_id:{}", convoy.convoy_id)],
+                                    }))
+                                    .await;
                                 if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
                                     &state.db,
                                     &state.data,
