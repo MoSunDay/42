@@ -297,15 +297,16 @@ fn score_damage_action(
     focus_target: Option<UnitRef>,
     weight: f32,
 ) -> f32 {
-    let dmg_ratio = (expected_dmg as f32 / enemy.max_hp.max(1) as f32).min(1.0);
-    let raw_pressure = (expected_dmg as f32 / 22.0).min(42.0);
+    let effective_dmg = expected_dmg.saturating_sub(overkill_waste);
+    let dmg_ratio = (effective_dmg as f32 / enemy.max_hp.max(1) as f32).min(1.0);
+    let raw_pressure = (effective_dmg as f32 / 22.0).min(42.0);
     let mut score = raw_pressure + dmg_ratio * 55.0 + enemy.threat_score * 0.28;
     if lethal_prob >= 0.99 {
         score += 55.0;
     } else if lethal_prob >= 0.70 {
         score += 36.0;
     }
-    if enemy.is_corpse_camp_priority {
+    if enemy.is_corpse_camp_priority && effective_dmg > 0 {
         score += 22.0;
     }
     if focus_target == Some(enemy.unit_ref) && overkill_waste == 0 {

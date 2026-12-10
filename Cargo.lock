@@ -1572,13 +1572,16 @@ dependencies = [
 name = "sim-bench"
 version = "0.1.0"
 dependencies = [
+ "clap",
  "game-ai",
  "game-core",
  "game-data",
  "rand",
  "rand_chacha",
+ "rayon",
  "serde",
  "serde_json",
+ "shared-proto",
 ]
 
 [[package]]
