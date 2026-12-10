@@ -8,80 +8,384 @@
   <link data-trunk rel="copy-file" href="audio_worker.js" />
   <style>
     :root {
-      --bg-deep: #0b1020;
+      --bg-deep: #090e1c;
+      --panel: rgba(13, 19, 34, 0.88);
+      --panel-hi: rgba(22, 31, 56, 0.94);
       --gold: #e8bc58;
-      --gold-hi: #fff0b8;
+      --gold-hi: #fff2be;
       --jade: #38bdf8;
-      --ink: #141c33;
+      --safe: #34d399;
+      --pvp: #f87171;
+      --grade-c: #94a3b8;
+      --grade-b: #60a5fa;
+      --grade-a: #c084fc;
+      --grade-s: #fbbf24;
+      --border: rgba(232, 188, 88, 0.42);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #16213e 0%, var(--bg-deep) 78%);
+      background: radial-gradient(circle at 50% 30%, #16213e 0%, var(--bg-deep) 80%);
       color: #f4f1e8; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      user-select: none;
     }
     #stage { position: relative; width: 100vw; height: 100vh; }
-    #xianmeng-canvas { width: 100%; height: 100%; display: block; }
+    #xianmeng-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #xianmeng-canvas:active { cursor: grabbing; }
+
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.52);
+    }
+    .btn {
+      background: linear-gradient(135deg, rgba(44, 34, 70, 0.95), rgba(22, 31, 56, 0.95));
+      border: 1px solid var(--gold);
+      color: var(--gold-hi);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.12s;
+    }
+    .btn:hover { filter: brightness(1.18); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-danger { border-color: var(--pvp); color: #fecaca; background: rgba(127, 29, 29, 0.72); }
+    .btn-safe { border-color: var(--safe); color: #d1fae5; background: rgba(6, 78, 59, 0.72); }
+    .btn-gold { background: linear-gradient(135deg, #c9962b, #8b5e12); color: #fffbeb; font-weight: 600; }
+
+    input, select {
+      background: rgba(8, 12, 24, 0.88);
+      border: 1px solid rgba(232, 188, 88, 0.35);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    /* Top HUD */
     #hud-top {
-      position: absolute; top: 14px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      pointer-events: none;
+      position: absolute; top: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      pointer-events: none; z-index: 20; flex-wrap: wrap;
     }
     .pill {
       pointer-events: auto;
-      background: rgba(16, 22, 38, 0.86);
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .pill strong { color: var(--gold-hi); }
-    #audio-banner {
-      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(135deg, rgba(42, 32, 74, 0.94), rgba(20, 28, 51, 0.94));
-      border: 1px solid var(--gold);
-      border-radius: 999px;
-      padding: 10px 22px;
-      cursor: pointer;
-      font-size: 14px;
-      color: var(--gold-hi);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    .tag {
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
     }
+    .tag-safe { background: rgba(16, 185, 129, 0.22); border: 1px solid var(--safe); color: #6ee7b7; }
+    .tag-pvp { background: rgba(239, 68, 68, 0.24); border: 1px solid var(--pvp); color: #fca5a5; }
+    .tag-gold { background: rgba(232, 188, 88, 0.22); border: 1px solid var(--gold); color: var(--gold-hi); }
+
+    /* Boot & Login */
     #boot-status {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      text-align: center;
-      background: rgba(15, 21, 38, 0.92);
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 24px 36px;
+      text-align: center; padding: 22px 32px; z-index: 50; max-width: 520px;
     }
-    #boot-status.hidden { display: none; }
+    #login-panel {
+      position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%);
+      width: min(760px, 94vw); padding: 16px 20px; z-index: 30;
+    }
+    .class-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 12px;
+    }
+    .class-card {
+      background: rgba(10, 15, 29, 0.82); border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px; padding: 8px; cursor: pointer; text-align: left;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .class-card.active {
+      border-color: var(--gold); background: rgba(58, 42, 18, 0.55);
+      box-shadow: 0 0 14px rgba(232, 188, 88, 0.35);
+    }
+    .class-card h4 { color: var(--gold-hi); font-size: 13px; margin-bottom: 3px; }
+    .class-card p { font-size: 11px; color: #cbd5e1; line-height: 1.35; }
+    .login-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* World HUD */
+    #world-hud { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+    #nav-dock {
+      position: absolute; top: 58px; right: 12px; pointer-events: auto;
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 540px;
+    }
+    #left-panel {
+      position: absolute; top: 58px; left: 12px; width: 256px; pointer-events: auto;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 120px); overflow-y: auto;
+    }
+    .map-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    .map-btn {
+      font-size: 11px; padding: 4px 6px; border-radius: 6px; cursor: pointer; text-align: left;
+      background: rgba(12, 18, 34, 0.85); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.28);
+    }
+    .map-btn.pvp { border-color: rgba(248,113,113,0.45); }
+    .map-btn.safe { border-color: rgba(52,211,153,0.42); }
+    .map-btn.active { background: rgba(232, 188, 88, 0.25); border-color: var(--gold); color: var(--gold-hi); font-weight: 600; }
+
+    .dpad { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; justify-content: center; }
+
+    #drawer {
+      position: absolute; top: 96px; right: 12px; width: min(520px, 92vw);
+      max-height: calc(100vh - 165px); overflow-y: auto; pointer-events: auto;
+      padding: 14px; z-index: 25;
+    }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .drawer-head h3 { color: var(--gold-hi); font-size: 15px; }
+
+    #log-panel {
+      position: absolute; bottom: 50px; left: 12px; width: min(380px, 46vw);
+      max-height: 140px; overflow-y: auto; pointer-events: auto; padding: 8px 10px; font-size: 11px;
+    }
+    .log-line { padding: 2px 0; border-bottom: 1px dashed rgba(148,163,184,0.14); color: #cbd5e1; }
+    .log-line.ok { color: #86efac; }
+    .log-line.err { color: #fca5a5; }
+    .log-line.gold { color: var(--gold-hi); }
+
+    /* Battle Overlay */
+    #battle-hud {
+      position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%);
+      width: min(860px, 96vw); padding: 12px 16px; pointer-events: auto; z-index: 35;
+    }
+    .battle-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .unit-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 8px; border-radius: 6px; margin-bottom: 4px;
+      background: rgba(8, 12, 24, 0.78); border: 1px solid rgba(148,163,184,0.22); font-size: 11px;
+      cursor: pointer;
+    }
+    .unit-row.selected { border-color: var(--gold); background: rgba(70, 50, 18, 0.55); }
+    .unit-row.dead { opacity: 0.42; }
+    .bar { height: 5px; width: 72px; background: #1e293b; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .bar > span { display: block; height: 100%; }
+
+    /* Modal */
+    #modal-backdrop {
+      position: absolute; inset: 0; background: rgba(4, 7, 15, 0.72);
+      display: flex; align-items: center; justify-content: center; z-index: 60;
+    }
+    .modal-box { width: min(440px, 92vw); padding: 18px 20px; border: 1.5px solid var(--pvp); }
+
+    /* Cards inside drawer */
+    .card {
+      background: rgba(9, 14, 28, 0.8); border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px;
+    }
+    .card-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .g-C { color: var(--grade-c); } .g-B { color: var(--grade-b); }
+    .g-A { color: var(--grade-a); } .g-S { color: var(--grade-s); }
+
+    #audio-banner {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(42, 32, 74, 0.94), rgba(20, 28, 51, 0.94));
+      border: 1px solid var(--gold); border-radius: 999px;
+      padding: 6px 18px; cursor: pointer; font-size: 12px; color: var(--gold-hi); z-index: 25;
+    }
+    .hidden { display: none !important; }
+    .subtabs { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+    .subtabs .btn.active { background: rgba(232, 188, 88, 0.28); border-color: var(--gold-hi); }
   </style>
 </head>
 <body>
   <div id="stage">
     <canvas id="xianmeng-canvas" width="1280" height="720"></canvas>
+
+    <!-- Top Status Bar -->
     <div id="hud-top">
-      <div class="pill"><strong>仙盟问道</strong> · 零巨图纯代码 WASM 客户端</div>
-      <div class="pill" id="backend-pill">正在探测 WebGPU / WebGL2…</div>
+      <div class="pill" id="char-pill">
+        <strong>仙盟问道</strong>
+        <span style="color:#cbd5e1;">纯 Rust WASM 零巨图国风回合制</span>
+      </div>
+      <div class="pill" id="backend-pill">正在加载 WASM 渲染核与蓝图包…</div>
     </div>
-    <div id="boot-status">
+
+    <!-- Boot Loader -->
+    <div id="boot-status" class="glass">
       <h2 style="color: var(--gold-hi); margin-bottom: 8px;">仙盟问道 · 首屏加载中</h2>
-      <p id="boot-msg" style="font-size: 13px; color: #cbd5e1;">正在加载纯文本声明式蓝图包 (&lt; 100 KB gzip) 与 WASM 渲染核…</p>
+      <p id="boot-msg" style="font-size: 13px; color: #cbd5e1;">正在加载纯文本声明式蓝图包 (&lt; 100 KB gzip) 与 WASM 2.5D 渲染核…</p>
     </div>
-    <button id="audio-banner" type="button">点击任意处唤醒国风物理建模音律（Web Worker 异步合成）</button>
+
+    <!-- Login & 4-Class Creation Overlay -->
+    <div id="login-panel" class="glass hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="color:var(--gold-hi); font-size:15px;">创建 / 登录角色 · 选职即解锁 6 基础技（1点）+ 6 专精点路线（零练级）</h3>
+        <span id="ws-pill" class="tag tag-gold">WS 连接中…</span>
+      </div>
+      <div class="class-grid" id="class-grid"></div>
+      <div class="login-row">
+        <input id="in-user" value="player_wasm" placeholder="账号名" style="width:130px;" />
+        <input id="in-pass" type="password" value="xianmeng123" placeholder="密码" style="width:110px;" />
+        <input id="in-name" value="青云剑尊" placeholder="角色名（新号生效）" style="width:130px;" />
+        <button id="btn-enter" class="btn btn-gold" type="button">踏入仙途（连接权威服）</button>
+        <span style="font-size:11px; color:#94a3b8;">提示：拖拽画布可旋转 2.5D 视角，滚轮缩放；开两个浏览器标签页用不同账号即可实时同图联机与 PVP！</span>
+      </div>
+    </div>
+
+    <!-- World Exploration HUD -->
+    <div id="world-hud" class="hidden">
+      <div id="left-panel" class="glass">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--gold-hi); font-size:12px;">10 地图（5 安全 / 5 PVP）</strong>
+          <span id="pos-label" style="font-size:11px; color:#94a3b8;">(10, 10)</span>
+        </div>
+        <div class="map-grid" id="map-grid"></div>
+        <div style="border-top:1px solid var(--border); padding-top:6px;">
+          <div style="font-size:11px; color:var(--gold-hi); margin-bottom:4px;">WASD / 按钮漫游（实时同步 AOI）</div>
+          <div class="dpad">
+            <span></span><button class="btn btn-sm" data-move="0,-3">↑</button><span></span>
+            <button class="btn btn-sm" data-move="-3,0">←</button>
+            <button class="btn btn-sm" data-move="0,0">●</button>
+            <button class="btn btn-sm" data-move="3,0">→</button>
+            <span></span><button class="btn btn-sm" data-move="0,3">↓</button><span></span>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:6px;">
+          <div style="font-size:11px; color:var(--gold-hi); margin-bottom:4px;">同图修士 AOI（点宣战检验红线）</div>
+          <div id="aoi-list" style="font-size:11px; color:#cbd5e1;">暂无其他玩家</div>
+        </div>
+      </div>
+
+      <div id="nav-dock">
+        <button class="btn" data-tab="activities">日常玩法(7)</button>
+        <button class="btn" data-tab="growth">装备/潜能/定灵玉</button>
+        <button class="btn" data-tab="talents">6点专精</button>
+        <button class="btn" data-tab="artifacts">10槽法器</button>
+        <button class="btn" data-tab="pets">5灵兽/药品</button>
+        <button class="btn" data-tab="guild">帮派/帮战</button>
+        <button class="btn" data-tab="market">A+交易行</button>
+      </div>
+
+      <div id="drawer" class="glass hidden">
+        <div class="drawer-head">
+          <h3 id="drawer-title">面板</h3>
+          <button id="drawer-close" class="btn btn-sm" type="button">关闭</button>
+        </div>
+        <div id="drawer-body"></div>
+      </div>
+
+      <div id="log-panel" class="glass">
+        <div class="log-line gold">欢迎来到《仙盟问道》纯 Rust WASM 浏览器客户端！</div>
+      </div>
+    </div>
+
+    <!-- Live Turn-Based Battle HUD -->
+    <div id="battle-hud" class="glass hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong id="battle-title" style="color:var(--gold-hi);">回合制战斗中</strong>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="battle-turn-badge" class="tag tag-gold">第 1 回合</span>
+          <button class="btn btn-sm" id="btn-auto-combat">切换自动战斗(Balanced)</button>
+        </div>
+      </div>
+      <div class="battle-teams">
+        <div>
+          <div style="font-size:11px; color:#6ee7b7; margin-bottom:4px;">我方阵营（TeamA · 点击选择友方目标）</div>
+          <div id="battle-team-a"></div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:#fca5a5; margin-bottom:4px;">敌方阵营（TeamB · 点击选择敌方目标）</div>
+          <div id="battle-team-b"></div>
+        </div>
+      </div>
+      <div id="battle-actions" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+    </div>
+
+    <!-- Potential Risk Confirmation Modal (>6 Gem Gate) -->
+    <div id="modal-backdrop" class="hidden">
+      <div class="glass modal-box">
+        <h3 style="color:#fca5a5; margin-bottom:8px;">⚠ 激活装备潜能 · 帮战销毁风险确认</h3>
+        <p id="modal-text" style="font-size:12px; color:#e2e8f0; line-height:1.55; margin-bottom:14px;">
+          激活潜能后可突破 6 级安全上限镶嵌 7~10 级宝石并追加 +12%~+50% 主属性加成，但<strong>该装备将在本次帮战结束后永久销毁</strong>（除非使用 S 级极稀有至宝<strong>「太虚定灵玉」</strong>顺延至下一次帮战）。确认继续激活？
+        </p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button id="modal-cancel" class="btn" type="button">取消</button>
+          <button id="modal-confirm" class="btn btn-danger" type="button">我已知晓风险，激活潜能</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="audio-banner" type="button">点击唤醒国风物理建模音律（Web Worker 异步合成 · 零 WAV）</button>
   </div>
 
   <script type="module">
     const bootBox = document.getElementById("boot-status");
     const bootMsg = document.getElementById("boot-msg");
     const backendPill = document.getElementById("backend-pill");
+    const charPill = document.getElementById("char-pill");
     const audioBanner = document.getElementById("audio-banner");
     const canvas = document.getElementById("xianmeng-canvas");
+    const loginPanel = document.getElementById("login-panel");
+    const wsPill = document.getElementById("ws-pill");
+    const worldHud = document.getElementById("world-hud");
+    const drawer = document.getElementById("drawer");
+    const drawerTitle = document.getElementById("drawer-title");
+    const drawerBody = document.getElementById("drawer-body");
+    const logPanel = document.getElementById("log-panel");
+    const battleHud = document.getElementById("battle-hud");
+    const modalBackdrop = document.getElementById("modal-backdrop");
 
-    let audioWorker = null;
+    const CLASS_META = [
+      { id: "lingxu", name: "灵虚宫", role: "封系 · 抢一速控场", asset: "hero_lingxugong", desc: "先手双封/混乱/破防，专精二选一：封法器 vs 封药品" },
+      { id: "tianjian", name: "天剑阁", role: "物理 · 点杀/面伤", asset: "hero_jianxiake", desc: "三连点杀、破防、禁疗，专精加强点杀爆发或千刃面伤" },
+      { id: "xuanlei", name: "玄雷殿", role: "法系 · 群体压血/炸蓝", asset: "hero_longtaizi", desc: "5目标雷暴守尸、法连、破盾炸蓝，稳压敌方血线" },
+      { id: "jishi", name: "济世谷", role: "医生 · 治疗/复活/免伤", asset: "hero_xuancaie", desc: "群疗拉人保命1血，专精互斥：1回合物理免伤盾 vs 法术面伤" }
+    ];
+    const CLASS_NAME_MAP = Object.fromEntries(CLASS_META.map(c => [c.id, c.name]));
+    const GEM_NAME_MAP = { chiyang: "赤阳石(物攻)", xuanling: "玄灵珠(法攻)", xuantie: "玄铁晶(物防)", biyu: "碧玉髓(法防)", liufeng: "流风石(速度)", changsheng: "长生琥珀(气血)" };
+    const SLOT_NAME_MAP = { weapon: "武器", helmet: "头盔", armor: "护甲", necklace: "项链", belt: "腰带", boots: "战靴" };
+
     let client = null;
+    let audioWorker = null;
+    let gameData = null;
+    let selectedClass = "tianjian";
+    let charSnap = null;
+    let currentMap = { map_id: "M01", is_pvp: false, owner_guild_id: null, owner_guild_name: null, entities: [] };
+    let guildInfo = null;
+    let guildWarStatus = null;
+    let marketListings = [];
+    let guildChats = [];
+    let activeBattle = null;
+    let selectedBattleTarget = null;
+    let activeTab = null;
+    let pendingPotentialEquipId = null;
+    let draftTalents = {};
+    let loginPendingCreate = null;
+    let lastVfx = null;
+    let lastVfxUntil = 0;
+
+    function addLog(text, cls = "") {
+      const div = document.createElement("div");
+      div.className = "log-line " + cls;
+      const t = new Date().toTimeString().slice(0, 8);
+      div.textContent = `[${t}] ${text}`;
+      logPanel.prepend(div);
+      while (logPanel.children.length > 60) logPanel.lastChild.remove();
+    }
+
+    function sendMsg(obj) {
+      if (!client) return;
+      try {
+        client.send_client_msg_json(JSON.stringify(obj));
+      } catch (e) {
+        addLog("发送失败: " + e, "err");
+      }
+    }
 
     function syncCanvasSize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -94,58 +398,643 @@
       }
     }
 
+    function pushSceneState() {
+      if (!client) return;
+      if (!charSnap) {
+        client.set_scene_state_json(JSON.stringify({
+          mode: "login",
+          map_id: "M01",
+          selected_class: selectedClass,
+          actors: []
+        }));
+        return;
+      }
+      if (activeBattle) {
+        const actors = [];
+        const sideUnits = { TeamA: [], TeamB: [] };
+        for (const u of activeBattle.units) {
+          if (u.alive) (sideUnits[u.unit_ref.side] || []).push(u);
+        }
+        sideUnits.TeamA.forEach((u, idx) => {
+          const isPet = u.unit_ref.slot >= 5;
+          actors.push({
+            asset_id: u.asset_id || "hero_jianxiake",
+            x: isPet ? -1.4 + (idx % 3) * 0.85 : -2.6 + (idx % 5) * 0.72,
+            y: 0,
+            z: isPet ? 0.55 : 1.75,
+            scale: isPet ? 0.72 : 0.98,
+            yaw_deg: 35,
+            potential_ignited: !isPet && idx === 0
+          });
+        });
+        sideUnits.TeamB.forEach((u, idx) => {
+          const isPet = u.unit_ref.slot >= 5;
+          actors.push({
+            asset_id: u.asset_id || "hero_longtaizi",
+            x: isPet ? 0.8 + (idx % 3) * 0.85 : 1.4 + (idx % 5) * 0.72,
+            y: 0,
+            z: isPet ? -0.65 : -1.75,
+            scale: isPet ? 0.72 : 0.98,
+            yaw_deg: -145,
+            potential_ignited: false
+          });
+        });
+        client.set_scene_state_json(JSON.stringify({
+          mode: "battle",
+          map_id: currentMap.map_id,
+          selected_class: charSnap.class_id,
+          actors,
+          active_vfx: performance.now() < lastVfxUntil ? lastVfx : null
+        }));
+        return;
+      }
+
+      // World mode: map coordinates -> centered 2.5D coordinates around player
+      const cx = charSnap.pos_x || 10;
+      const cy = charSnap.pos_y || 10;
+      const hasPot = (charSnap.equipment || []).some(e => e.equipped && e.potential_active);
+      const actors = [{
+        asset_id: charSnap.hero_asset_id || "hero_jianxiake",
+        x: 0, y: 0, z: 0.4, scale: 1.08, yaw_deg: 0, potential_ignited: hasPot
+      }];
+      for (const ent of currentMap.entities || []) {
+        if (ent.char_id === charSnap.char_id) continue;
+        const dx = Math.max(-4.2, Math.min(4.2, (ent.pos_x - cx) * 0.35));
+        const dz = Math.max(-2.6, Math.min(2.6, (ent.pos_y - cy) * 0.35));
+        actors.push({
+          asset_id: ent.hero_asset_id || "hero_lingxugong",
+          x: dx === 0 ? 1.4 : dx,
+          y: 0,
+          z: dz + 0.4,
+          scale: 0.98,
+          yaw_deg: 0,
+          potential_ignited: !!ent.has_potential_aura
+        });
+      }
+      client.set_scene_state_json(JSON.stringify({
+        mode: "world",
+        map_id: currentMap.map_id,
+        selected_class: charSnap.class_id,
+        actors
+      }));
+    }
+
+    function renderClassCards() {
+      const grid = document.getElementById("class-grid");
+      grid.innerHTML = CLASS_META.map(c => `
+        <div class="class-card ${selectedClass === c.id ? "active" : ""}" data-cls="${c.id}">
+          <h4>${c.name} <span style="font-size:11px; color:var(--jade);">${c.role}</span></h4>
+          <p>${c.desc}</p>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".class-card").forEach(el => {
+        el.onclick = () => {
+          selectedClass = el.dataset.cls;
+          renderClassCards();
+          pushSceneState();
+        };
+      });
+    }
+
+    function renderTopCharBar() {
+      if (!charSnap) return;
+      const zoneTag = currentMap.is_pvp
+        ? `<span class="tag tag-pvp">PVP · ${currentMap.map_id}${currentMap.owner_guild_name ? " · 占领:" + currentMap.owner_guild_name : " · 无主"}</span>`
+        : `<span class="tag tag-safe">安全区 · ${currentMap.map_id}</span>`;
+      const st = charSnap.stats;
+      charPill.innerHTML = `
+        <strong>${charSnap.name}</strong>
+        <span class="tag tag-gold">${CLASS_NAME_MAP[charSnap.class_id] || charSnap.class_id}</span>
+        ${zoneTag}
+        <span>气血 <b>${st.hp}</b></span>
+        <span>法力 <b>${st.mp}</b></span>
+        <span>物攻 <b>${st.patk}</b></span>
+        <span>法攻 <b>${st.matk}</b></span>
+        <span>速度 <b>${st.spd}</b></span>
+        <span>银两 <b style="color:var(--gold-hi);">${charSnap.silver}</b></span>
+        <span>太虚定灵玉 <b style="color:#fbbf24;">${charSnap.spirit_anchor_jades}</b></span>
+      `;
+      document.getElementById("pos-label").textContent = `(${charSnap.pos_x}, ${charSnap.pos_y})`;
+    }
+
+    function renderMapGrid() {
+      const grid = document.getElementById("map-grid");
+      const maps = gameData?.maps?.maps || [];
+      grid.innerHTML = maps.map(m => `
+        <button class="map-btn ${m.is_pvp ? "pvp" : "safe"} ${currentMap.map_id === m.id ? "active" : ""}" data-map="${m.id}">
+          ${m.id} ${m.name}<br/><span style="font-size:10px; opacity:0.8;">${m.is_pvp ? "⚔ PVP领地" : "🛡 安全区"}</span>
+        </button>
+      `).join("");
+      grid.querySelectorAll(".map-btn").forEach(b => {
+        b.onclick = () => {
+          sendMsg({ EnterMap: { map_id: b.dataset.map } });
+          addLog(`正在传送至 ${b.dataset.map}…`);
+        };
+      });
+    }
+
+    function renderAoiList() {
+      const box = document.getElementById("aoi-list");
+      const others = (currentMap.entities || []).filter(e => !charSnap || e.char_id !== charSnap.char_id);
+      if (!others.length) {
+        box.innerHTML = `<div style="color:#94a3b8;">当前地图暂无其他在线修士（可另开浏览器标签页登录第2账号实时同屏！）</div>`;
+        return;
+      }
+      box.innerHTML = others.map(e => `
+        <div class="card" style="padding:5px 7px; margin-bottom:4px;">
+          <div class="card-row">
+            <span><b>${e.name}</b> <span style="color:#94a3b8;">(${e.pos_x},${e.pos_y})</span>${e.guild_name ? ` [${e.guild_name}]` : ""}${e.is_map_owner_guild ? " 👑" : ""}</span>
+            <button class="btn btn-sm btn-danger" data-pvp="${e.char_id}">宣战PVP</button>
+          </div>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-pvp]").forEach(btn => {
+        btn.onclick = () => {
+          const tid = Number(btn.dataset.pvp);
+          sendMsg({ InitiatePvp: { target_char_id: tid } });
+          addLog(`向角色 #${tid} 发起野外 PVP 宣战…`, "gold");
+        };
+      });
+    }
+
+    function openDrawer(tab) {
+      activeTab = tab;
+      drawer.classList.remove("hidden");
+      if (tab === "market") sendMsg({ MarketQuery: { grade_filter: null, keyword: null } });
+      if (tab === "guild") { sendMsg({ Guild: "Query" }); sendMsg("QueryGuildWar"); }
+      renderDrawer();
+    }
+
+    function renderDrawer() {
+      if (!activeTab || !charSnap) return;
+      if (activeTab === "activities") {
+        drawerTitle.textContent = "7 大限次原创新玩法（告别刷怪升级，每日按配额拿宝石/点化/法器）";
+        const quotas = Object.fromEntries((charSnap.daily_quotas || []).map(q => [q.activity_id, q]));
+        const acts = [
+          { id: "star_mansions", name: "二十八宿（星宿抢点）", desc: "主产 A/S 装备与高阶法器，M02~M09 刷新", cmd: () => sendMsg({ Activity: { StartStarMansion: { map_id: currentMap.map_id, spawn_id: 0 } } }) },
+          { id: "hexagram_trials", name: "六十四卦（高难满法器首领）", desc: "仅限 PVP 地图 M06~M10！极低概率产 S 级「太虚定灵玉」", cmd: () => sendMsg({ Activity: { StartHexagramTrial: { map_id: currentMap.map_id, spawn_id: 0 } } }) },
+          { id: "five_peaks_purge", name: "五岳诛邪（5关机制副本）", desc: "需在 M01 天京仙城开启，主产装备点化灵石", cmd: () => sendMsg({ Activity: "EnterFivePeaks" }) },
+          { id: "taixu_labyrinth", name: "太虚秘境（12×12 迷雾探索）", desc: "需在 M01/M02 开启，主产同名法器充能", cmd: () => sendMsg({ Activity: "EnterTaixuLabyrinth" }) },
+          { id: "nine_heavens_tower", name: "九重问道塔（50层爬塔）", desc: "需在 M01 开启，每日 10 层扫荡配额，主产各色宝石", cmd: () => sendMsg({ Activity: { EnterNineHeavensTower: { floor: 1 } } }) },
+          { id: "spirit_convoy", name: "灵舟护航（PVP 押镖）", desc: "需在 PVP 地图 M06~M10 开启，产出大量银两与宝石", cmd: () => sendMsg({ Activity: { StartSpiritConvoy: { map_id: currentMap.map_id } } }) },
+          { id: "dao_sparring", name: "论道演武（同门切磋）", desc: "需在 M01 开启，零消耗练手与日常活跃", cmd: () => sendMsg({ Activity: "StartDaoSparring" }) },
+        ];
+        drawerBody.innerHTML = acts.map((a, idx) => {
+          const q = quotas[a.id];
+          const qTxt = q ? `${q.used_today} / ${q.daily_limit}` : "0 / -";
+          return `<div class="card"><div class="card-row"><div><strong>${a.name}</strong> <span class="tag tag-gold">今日 ${qTxt}</span><div style="font-size:11px;color:#94a3b8;margin-top:2px;">${a.desc}</div></div><button class="btn btn-gold" data-act="${idx}">发起挑战</button></div></div>`;
+        }).join("");
+        drawerBody.querySelectorAll("[data-act]").forEach(btn => {
+          btn.onclick = () => acts[Number(btn.dataset.act)].cmd();
+        });
+      } else if (activeTab === "growth") {
+        drawerTitle.textContent = "装备 C→S · 1~6安全宝石 / >6潜能激活 · 太虚定灵玉 · 点化";
+        const gemsHtml = (charSnap.gems || []).length
+          ? charSnap.gems.map(g => `<span class="tag tag-gold">${GEM_NAME_MAP[g.gem_kind] || g.gem_kind} Lv${g.level} ×${g.count}</span>`).join(" ")
+          : `<span style="color:#94a3b8;">背包暂无宝石（先打九重问道塔或二十八宿获取）</span>`;
+        const eqHtml = (charSnap.equipment || []).map(e => {
+          const potBadge = e.potential_active
+            ? `<span class="tag tag-pvp">🔥潜能已激活(帮战销毁${e.extension_charges > 0 ? ` · 定灵玉续期×${e.extension_charges}` : ""})</span>`
+            : `<span class="tag tag-safe">安全态(≤6级)</span>`;
+          const nextLv = e.gem_level + 1;
+          const defaultGem = e.gem_kind || (e.slot === "weapon" ? (charSnap.class_id === "tianjian" ? "chiyang" : "xuanling") : e.slot === "boots" ? "liufeng" : e.slot === "belt" ? "changsheng" : "xuantie");
+          return `
+            <div class="card">
+              <div class="card-row">
+                <div>
+                  <strong class="g-${e.grade}">[${e.grade}级] ${e.name}</strong>
+                  <span style="color:#94a3b8;">(${SLOT_NAME_MAP[e.slot] || e.slot}${e.equipped ? "·已穿戴" : "·背包"})</span>
+                  ${potBadge}
+                </div>
+                <div>主属性 ${e.primary_value} · 副 ${e.secondary_value} · 宝石 Lv${e.gem_level}</div>
+              </div>
+              <div style="margin-top:6px; display:flex; gap:5px; flex-wrap:wrap;">
+                ${!e.equipped ? `<button class="btn btn-sm" data-equip="${e.item_id}">穿戴</button>` : ""}
+                <button class="btn btn-sm" data-socket="${e.item_id}" data-gk="${defaultGem}" data-lv="${nextLv}">镶嵌 Lv${nextLv}</button>
+                ${!e.potential_active ? `<button class="btn btn-sm btn-danger" data-pot="${e.item_id}">激活潜能(>6级)</button>` : ""}
+                ${e.potential_active ? `<button class="btn btn-sm btn-gold" data-jade="${e.item_id}">用太虚定灵玉续期</button>` : ""}
+                ${!e.equipped && (e.grade === "C" || e.grade === "B") ? `<button class="btn btn-sm" data-salvage="${e.item_id}">分解回收(C/B绑定)</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+        drawerBody.innerHTML = `<div class="card"><div style="font-size:11px;color:var(--gold-hi);margin-bottom:4px;">背包宝石</div><div style="display:flex;gap:4px;flex-wrap:wrap;">${gemsHtml}</div></div>${eqHtml}`;
+        drawerBody.querySelectorAll("[data-equip]").forEach(b => b.onclick = () => sendMsg({ EquipItem: { item_id: Number(b.dataset.equip) } }));
+        drawerBody.querySelectorAll("[data-socket]").forEach(b => b.onclick = () => sendMsg({ SocketGem: { equip_id: Number(b.dataset.socket), gem_kind: b.dataset.gk, target_level: Number(b.dataset.lv) } }));
+        drawerBody.querySelectorAll("[data-pot]").forEach(b => b.onclick = () => {
+          pendingPotentialEquipId = Number(b.dataset.pot);
+          modalBackdrop.classList.remove("hidden");
+        });
+        drawerBody.querySelectorAll("[data-jade]").forEach(b => b.onclick = () => sendMsg({ ApplySpiritAnchorJade: { equip_id: Number(b.dataset.jade) } }));
+        drawerBody.querySelectorAll("[data-salvage]").forEach(b => b.onclick = () => sendMsg({ SalvageBoundItem: { item_id: Number(b.dataset.salvage) } }));
+      } else if (activeTab === "talents") {
+        const clsSpec = (gameData?.classes?.classes || []).find(c => c.id === charSnap.class_id);
+        const spent = Object.values(draftTalents).reduce((a, b) => a + b, 0);
+        const maxPts = charSnap.skill_points_total || 6;
+        drawerTitle.textContent = `6 点战术专精路线（已用 ${spent} / ${maxPts} · 6基础技已默认解锁 1 点）`;
+        const talents = clsSpec?.talents || [];
+        drawerBody.innerHTML = talents.map(t => {
+          const cur = draftTalents[t.id] || 0;
+          const excl = (t.exclusive_with || []).length ? `<span class="tag tag-pvp">互斥: ${t.exclusive_with.join(",")}</span>` : "";
+          return `
+            <div class="card">
+              <div class="card-row">
+                <div><strong>${t.name}</strong> <span class="tag tag-gold">${cur} / ${t.max_rank}</span> ${excl}<div style="font-size:11px;color:#94a3b8;margin-top:2px;">${t.description}</div></div>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn btn-sm" data-tdec="${t.id}">-</button>
+                  <button class="btn btn-sm btn-gold" data-tinc="${t.id}" data-tmax="${t.max_rank}">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("") + `<div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn" id="btn-t-reset">重置点数</button><button class="btn btn-gold" id="btn-t-save">提交服务端校验并应用</button></div>`;
+        drawerBody.querySelectorAll("[data-tinc]").forEach(b => b.onclick = () => {
+          const id = b.dataset.tinc, mx = Number(b.dataset.tmax);
+          draftTalents[id] = Math.min(mx, (draftTalents[id] || 0) + 1);
+          renderDrawer();
+        });
+        drawerBody.querySelectorAll("[data-tdec]").forEach(b => b.onclick = () => {
+          const id = b.dataset.tdec;
+          draftTalents[id] = Math.max(0, (draftTalents[id] || 0) - 1);
+          if (!draftTalents[id]) delete draftTalents[id];
+          renderDrawer();
+        });
+        document.getElementById("btn-t-reset").onclick = () => { draftTalents = {}; renderDrawer(); };
+        document.getElementById("btn-t-save").onclick = () => {
+          const allocations = Object.entries(draftTalents).filter(([, r]) => r > 0).map(([talent_id, rank]) => ({ talent_id, rank }));
+          sendMsg({ AllocateTalents: { allocations } });
+        };
+      } else if (activeTab === "artifacts") {
+        drawerTitle.textContent = "10 槽法器（PVP 施放 -1 充能 / PVE 0 消耗 / 同名法器充能）";
+        const specMap = Object.fromEntries((gameData?.artifacts?.artifacts || []).map(a => [a.id, a]));
+        const arts = charSnap.artifacts || [];
+        const equipped = arts.filter(a => a.equipped_slot !== null && a.equipped_slot !== undefined);
+        const bag = arts.filter(a => a.equipped_slot === null || a.equipped_slot === undefined);
+        let html = `<div style="font-size:12px;color:var(--gold-hi);margin-bottom:6px;">已佩戴法器槽 (${equipped.length} / 10)</div>`;
+        html += equipped.map(a => {
+          const sp = specMap[a.artifact_id];
+          const sameSac = bag.find(b => b.artifact_id === a.artifact_id);
+          return `<div class="card"><div class="card-row"><div><strong class="g-${a.grade}">[槽${a.equipped_slot} · ${a.grade}] ${sp?.name || a.artifact_id}</strong> <span class="tag tag-gold">充能 ${a.charges}/${a.max_charges}</span><div style="font-size:11px;color:#94a3b8;">${sp?.tactic_role || ""} · 战意 ${sp?.rage_cost || 0}</div></div><div style="display:flex;gap:4px;">${sameSac ? `<button class="btn btn-sm btn-gold" data-rechg="${a.equipped_slot}" data-sac="${sameSac.item_id}">同名充能</button>` : ""}<button class="btn btn-sm" data-unart="${a.equipped_slot}">卸下</button></div></div></div>`;
+        }).join("") || `<div class="card" style="color:#94a3b8;">尚未佩戴法器</div>`;
+        html += `<div style="font-size:12px;color:var(--gold-hi);margin:8px 0 6px;">背包法器 (${bag.length})</div>`;
+        const usedSlots = new Set(equipped.map(a => a.equipped_slot));
+        let freeSlot = 0; while (usedSlots.has(freeSlot) && freeSlot < 10) freeSlot++;
+        html += bag.map(a => {
+          const sp = specMap[a.artifact_id];
+          return `<div class="card"><div class="card-row"><div><strong class="g-${a.grade}">[${a.grade}] ${sp?.name || a.artifact_id}</strong> · 充能 ${a.charges}</div><button class="btn btn-sm btn-gold" data-eqart="${a.item_id}" data-slot="${freeSlot}">佩戴至槽${freeSlot}</button></div></div>`;
+        }).join("") || `<div class="card" style="color:#94a3b8;">背包暂无备用法器</div>`;
+        drawerBody.innerHTML = html;
+        drawerBody.querySelectorAll("[data-unart]").forEach(b => b.onclick = () => sendMsg({ UnequipArtifact: { slot_idx: Number(b.dataset.unart) } }));
+        drawerBody.querySelectorAll("[data-eqart]").forEach(b => b.onclick = () => sendMsg({ EquipArtifact: { item_id: Number(b.dataset.eqart), slot_idx: Number(b.dataset.slot) } }));
+        drawerBody.querySelectorAll("[data-rechg]").forEach(b => b.onclick = () => sendMsg({ RechargeArtifact: { target_slot_idx: Number(b.dataset.rechg), sacrifice_item_id: Number(b.dataset.sac) } }));
+      } else if (activeTab === "pets") {
+        drawerTitle.textContent = "5 灵兽战前编队（纯资质 · 弱于成型人物）与 4 类药品";
+        const petsHtml = (charSnap.pets || []).map(p => `
+          <div class="card">
+            <div class="card-row">
+              <div><strong class="g-${p.grade}">[${p.grade}] ${p.name}</strong> · 资质 ${p.aptitude} · ${p.loadout_slot !== null ? `编队槽#${p.loadout_slot}` : "未出战"}
+              <div style="font-size:11px;color:#94a3b8;">气血 ${p.stats.hp} · 物攻 ${p.stats.patk} · 法攻 ${p.stats.matk} · 速度 ${p.stats.spd}</div></div>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-sm" data-wash="${p.pet_id}">洗炼资质</button>
+                <button class="btn btn-sm btn-gold" data-pet0="${p.pet_id}">设为首发</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        const medsHtml = (charSnap.medicines || []).map(m => `<span class="tag tag-safe">${m.medicine_id} [${m.grade}] ×${m.count}</span>`).join(" ");
+        drawerBody.innerHTML = petsHtml + `<div class="card"><div style="font-size:11px;color:var(--gold-hi);margin-bottom:4px;">战备药品（单场上限 10 次 · 同回合 0%/0%/-25%/-50%/-75%/-100% 药抗）</div><div style="display:flex;gap:5px;flex-wrap:wrap;">${medsHtml || "暂无"}</div></div>`;
+        drawerBody.querySelectorAll("[data-wash]").forEach(b => b.onclick = () => sendMsg({ WashPetAptitude: { pet_id: Number(b.dataset.wash) } }));
+        drawerBody.querySelectorAll("[data-pet0]").forEach(b => b.onclick = () => sendMsg({ SetPetLoadout: { pet_id: Number(b.dataset.pet0), loadout_slot: 0 } }));
+      } else if (activeTab === "guild") {
+        drawerTitle.textContent = "帮派大厅 · 帮战 5 张 PVP 地图领地争夺";
+        let html = "";
+        if (!charSnap.guild_id) {
+          html += `<div class="card"><div class="card-row"><input id="in-gname" placeholder="输入原创帮派名（如 凌云仙盟）" style="flex:1;" /><button class="btn btn-gold" id="btn-gcreate">创建帮派</button></div><div class="card-row" style="margin-top:6px;"><input id="in-gid" placeholder="或输入帮派ID申请加入" style="flex:1;" /><button class="btn" id="btn-gapply">申请入帮</button></div></div>`;
+        } else {
+          html += `<div class="card"><div class="card-row"><strong>${guildInfo?.name || charSnap.guild_name} (ID #${charSnap.guild_id})</strong><span class="tag tag-gold">成员 ${guildInfo?.members?.length || 1}</span></div>
+          <div class="card-row" style="margin-top:6px;"><input id="in-gchat" placeholder="帮派频道发言…" style="flex:1;" /><button class="btn btn-sm btn-gold" id="btn-gchat">发送</button></div>
+          <div style="margin-top:6px;max-height:80px;overflow-y:auto;font-size:11px;color:#cbd5e1;">${guildChats.map(c => `<div><b>${c.sender_name}:</b> ${c.message}</div>`).join("") || "暂无帮派消息"}</div></div>`;
+        }
+        if (guildWarStatus) {
+          html += `<div class="card"><strong style="color:var(--gold-hi);">帮战第 ${guildWarStatus.war_epoch} 期 · 阶段: ${guildWarStatus.stage}</strong>` +
+            (guildWarStatus.maps || []).map(m => {
+              const top = (m.standings || []).map(s => `${s[1]}(${s[2]}分)`).join(" / ") || "暂无报名";
+              return `<div class="card-row" style="margin-top:4px;font-size:11px;"><span>${m.map_id} · 领主ID: <b>${m.current_owner_guild_id ?? "无主"}</b> · ${top}</span><button class="btn btn-sm" data-war-signup="${m.map_id}">宣战报名</button></div>`;
+            }).join("") + `</div>`;
+        }
+        drawerBody.innerHTML = html;
+        const bc = document.getElementById("btn-gcreate");
+        if (bc) bc.onclick = () => sendMsg({ Guild: { Create: { name: document.getElementById("in-gname").value.trim() || "凌云仙盟" } } });
+        const ba = document.getElementById("btn-gapply");
+        if (ba) ba.onclick = () => sendMsg({ Guild: { Apply: { guild_id: Number(document.getElementById("in-gid").value) || 1 } } });
+        const bch = document.getElementById("btn-gchat");
+        if (bch) bch.onclick = () => {
+          const inp = document.getElementById("in-gchat");
+          if (inp.value.trim()) { sendMsg({ Guild: { Chat: { message: inp.value.trim() } } }); inp.value = ""; }
+        };
+        drawerBody.querySelectorAll("[data-war-signup]").forEach(b => b.onclick = () => sendMsg({ Guild: { SignupWar: { target_map_id: b.dataset.warSignup } } }));
+      } else if (activeTab === "market") {
+        drawerTitle.textContent = "A+ 交易行（严格红线：仅 A / S 级可交易，C / B 级服务端拦截）";
+        const bagEq = (charSnap.equipment || []).filter(e => !e.equipped);
+        const listBtns = bagEq.slice(0, 5).map(e => `<button class="btn btn-sm ${e.tradable ? "btn-gold" : "btn-danger"}" data-mlist="${e.item_id}">上架 [${e.grade}] ${e.name}${e.tradable ? "" : "(测试红线拦截)"}</button>`).join(" ");
+        const itemLabel = it => {
+          if (!it) return "未知拍品";
+          if (it.Equipment) return `${it.Equipment.name} (Lv${it.Equipment.gem_level}宝石)`;
+          if (it.Artifact) return `法器 ${it.Artifact.artifact_id} (充能${it.Artifact.charges})`;
+          if (it.Pet) return `灵兽 ${it.Pet.name} (资质${it.Pet.aptitude})`;
+          if (it.Gem) return `${GEM_NAME_MAP[it.Gem.gem_kind] || it.Gem.gem_kind} Lv${it.Gem.level} ×${it.Gem.count}`;
+          if (it.SpiritAnchorJade) return `S级至宝·太虚定灵玉 ×${it.SpiritAnchorJade.count}`;
+          if (it.EnlightenmentStone) return `点化灵石(${it.EnlightenmentStone.school}) ×${it.EnlightenmentStone.count}`;
+          if (it.Medicine) return `药品 ${it.Medicine.medicine_id} ×${it.Medicine.count}`;
+          return JSON.stringify(it);
+        };
+        const rows = marketListings.map(l => `
+          <div class="card"><div class="card-row">
+            <div><strong class="g-${l.grade}">[${l.grade}] ${itemLabel(l.item)}</strong> · 卖家 ${l.seller_name} · <b style="color:var(--gold-hi);">${l.price_silver} 银两</b></div>
+            <button class="btn btn-sm btn-gold" data-mbuy="${l.listing_id}">购买</button>
+          </div></div>
+        `).join("") || `<div class="card" style="color:#94a3b8;">当前交易行暂无挂单（刷活动掉落 A/S 装备或点击上方测试上架）</div>`;
+        drawerBody.innerHTML = `<div class="card"><div style="font-size:11px;color:var(--gold-hi);margin-bottom:5px;">背包装备快捷上架（20,000 银两）</div><div style="display:flex;gap:5px;flex-wrap:wrap;">${listBtns || "<span style='color:#94a3b8;'>背包暂无未穿戴装备（打日常即可掉落）</span>"}</div></div><div style="margin-bottom:6px;"><button class="btn btn-sm" id="btn-mref">刷新全服挂单</button></div>${rows}`;
+        document.getElementById("btn-mref").onclick = () => sendMsg({ MarketQuery: { grade_filter: null, keyword: null } });
+        drawerBody.querySelectorAll("[data-mlist]").forEach(b => b.onclick = () => sendMsg({ MarketListItem: { item_id: Number(b.dataset.mlist), price_silver: 20000 } }));
+        drawerBody.querySelectorAll("[data-mbuy]").forEach(b => b.onclick = () => sendMsg({ MarketBuy: { listing_id: Number(b.dataset.mbuy) } }));
+      }
+    }
+
+    function renderBattleHud() {
+      if (!activeBattle) { battleHud.classList.add("hidden"); return; }
+      battleHud.classList.remove("hidden");
+      document.getElementById("battle-turn-badge").textContent = `第 ${activeBattle.turn} 回合`;
+      const teamA = activeBattle.units.filter(u => u.unit_ref.side === "TeamA");
+      const teamB = activeBattle.units.filter(u => u.unit_ref.side === "TeamB");
+      if (!selectedBattleTarget || !activeBattle.units.some(u => u.alive && u.unit_ref.side === selectedBattleTarget.side && u.unit_ref.slot === selectedBattleTarget.slot)) {
+        const firstEnemy = teamB.find(u => u.alive) || teamA.find(u => u.alive);
+        if (firstEnemy) selectedBattleTarget = firstEnemy.unit_ref;
+      }
+      const mkRow = u => {
+        const sel = selectedBattleTarget && selectedBattleTarget.side === u.unit_ref.side && selectedBattleTarget.slot === u.unit_ref.slot;
+        const hpPct = Math.round((u.hp / Math.max(1, u.max_hp)) * 100);
+        const mpPct = Math.round((u.mp / Math.max(1, u.max_mp)) * 100);
+        const medWarn = (u.turn_medicines_taken || 0) >= 2 ? ` <span style="color:#fca5a5;">药抗-${Math.min(100, (u.turn_medicines_taken - 1) * 25)}%</span>` : "";
+        return `<div class="unit-row ${sel ? "selected" : ""} ${!u.alive ? "dead" : ""}" data-bside="${u.unit_ref.side}" data-bslot="${u.unit_ref.slot}">
+          <span><b>${u.name}</b>${u.is_pet ? "🐾" : ""} <span style="color:#94a3b8;">怒${u.rage} 召${u.summons_used ?? 0}/5 药${u.medicines_used ?? 0}/10</span>${medWarn}</span>
+          <span>
+            <span class="bar"><span style="width:${hpPct}%;background:#22c55e;"></span></span> ${u.hp}
+            <span class="bar" style="width:42px;"><span style="width:${mpPct}%;background:#38bdf8;"></span></span>
+          </span>
+        </div>`;
+      };
+      document.getElementById("battle-team-a").innerHTML = teamA.map(mkRow).join("");
+      document.getElementById("battle-team-b").innerHTML = teamB.map(mkRow).join("");
+      battleHud.querySelectorAll(".unit-row").forEach(el => {
+        el.onclick = () => {
+          selectedBattleTarget = { side: el.dataset.bside, slot: Number(el.dataset.bslot) };
+          renderBattleHud();
+        };
+      });
+
+      const actBox = document.getElementById("battle-actions");
+      const skills = (charSnap?.unlocked_skills || []).slice(0, 6);
+      const arts = (charSnap?.artifacts || []).filter(a => a.equipped_slot !== null && a.equipped_slot !== undefined);
+      const meds = (charSnap?.medicines || []).filter(m => m.count > 0);
+      actBox.innerHTML =
+        skills.map(sk => `<button class="btn btn-sm btn-gold" data-bskill="${sk}">${sk}</button>`).join("") +
+        arts.slice(0, 4).map(a => `<button class="btn btn-sm" data-bart="${a.equipped_slot}" ${a.charges === 0 ? "disabled" : ""}>法器槽${a.equipped_slot}(${a.charges})</button>`).join("") +
+        meds.slice(0, 2).map(m => `<button class="btn btn-sm btn-safe" data-bmed="${m.medicine_id}">吃药:${m.medicine_id}(×${m.count})</button>`).join("") +
+        `<button class="btn btn-sm" id="btn-b-atk">普攻</button><button class="btn btn-sm btn-safe" id="btn-b-def">防御</button>`;
+
+      const submit = (charCmd) => {
+        sendMsg({ SubmitTurnCommand: { battle_id: activeBattle.battle_id, turn: activeBattle.turn, char_cmd: charCmd, pet_cmd: null } });
+        addLog(`已提交第 ${activeBattle.turn} 回合指令`, "gold");
+      };
+      actBox.querySelectorAll("[data-bskill]").forEach(b => b.onclick = () => submit({ UseSkill: { skill_id: b.dataset.bskill, target: selectedBattleTarget } }));
+      actBox.querySelectorAll("[data-bart]").forEach(b => b.onclick = () => submit({ UseArtifact: { artifact_slot: Number(b.dataset.bart), target: selectedBattleTarget } }));
+      actBox.querySelectorAll("[data-bmed]").forEach(b => b.onclick = () => submit({ UseMedicine: { medicine_id: b.dataset.bmed, target: selectedBattleTarget } }));
+      document.getElementById("btn-b-atk").onclick = () => submit({ BasicAttack: { target: selectedBattleTarget } });
+      document.getElementById("btn-b-def").onclick = () => submit("Defend");
+    }
+
+    function handleServerMsg(msg) {
+      if (msg.LoginOk) {
+        addLog(`登录成功！(has_char=${msg.LoginOk.has_char})`, "ok");
+        if (!msg.LoginOk.has_char && loginPendingCreate) {
+          sendMsg({ CreateChar: loginPendingCreate });
+          loginPendingCreate = null;
+        }
+      } else if (msg.CharSnapshot) {
+        const firstTime = !charSnap;
+        charSnap = msg.CharSnapshot;
+        draftTalents = Object.fromEntries((charSnap.talents || []).map(t => [t.talent_id, t.rank]));
+        loginPanel.classList.add("hidden");
+        worldHud.classList.remove("hidden");
+        renderTopCharBar();
+        if (firstTime) {
+          renderMapGrid();
+          sendMsg({ EnterMap: { map_id: charSnap.map_id || "M01" } });
+          addLog(`角色「${charSnap.name}」已入世，6 基础技 1 点 + 6 专精点就绪！`, "ok");
+        }
+        renderDrawer();
+        pushSceneState();
+      } else if (msg.MapEntered) {
+        currentMap = msg.MapEntered;
+        if (charSnap) charSnap.map_id = currentMap.map_id;
+        renderTopCharBar();
+        renderMapGrid();
+        renderAoiList();
+        pushSceneState();
+        addLog(`进入地图 ${currentMap.map_id}（${currentMap.is_pvp ? "开放 PVP 领地" : "安全区"}，同图 ${currentMap.entities.length} 人）`, currentMap.is_pvp ? "gold" : "ok");
+      } else if (msg.AoiSync) {
+        const s = msg.AoiSync;
+        if (s.map_id === currentMap.map_id) {
+          const map = new Map((currentMap.entities || []).map(e => [e.char_id, e]));
+          for (const id of s.left || []) map.delete(id);
+          for (const e of s.entered || []) map.set(e.char_id, e);
+          for (const [id, x, y] of s.moved || []) {
+            if (charSnap && id === charSnap.char_id) { charSnap.pos_x = x; charSnap.pos_y = y; }
+            const ex = map.get(id);
+            if (ex) { ex.pos_x = x; ex.pos_y = y; }
+          }
+          currentMap.entities = Array.from(map.values());
+          renderTopCharBar();
+          renderAoiList();
+          pushSceneState();
+        }
+      } else if (msg.ActivityFeedback) {
+        const f = msg.ActivityFeedback;
+        addLog(`[${f.activity_id}] ${f.summary} ${f.rewards_summary?.length ? "-> " + f.rewards_summary.join(" / ") : ""}`, "ok");
+      } else if (msg.MarketListings) {
+        marketListings = msg.MarketListings.listings || [];
+        renderDrawer();
+      } else if (msg.MarketTradeOk) {
+        addLog(`交易成功！挂单 #${msg.MarketTradeOk.listing_id}，当前银两 ${msg.MarketTradeOk.silver_balance}`, "ok");
+        sendMsg({ MarketQuery: { grade_filter: null, keyword: null } });
+      } else if (msg.GuildSnapshot) {
+        guildInfo = msg.GuildSnapshot;
+        if (charSnap) { charSnap.guild_id = guildInfo.guild_id; charSnap.guild_name = guildInfo.name; }
+        renderTopCharBar();
+        renderDrawer();
+      } else if (msg.GuildChatBroadcast) {
+        guildChats.push(msg.GuildChatBroadcast);
+        addLog(`[帮派] ${msg.GuildChatBroadcast.sender_name}: ${msg.GuildChatBroadcast.message}`, "gold");
+        renderDrawer();
+      } else if (msg.GuildWarStatus) {
+        guildWarStatus = msg.GuildWarStatus;
+        renderDrawer();
+      } else if (msg.WarSettlement) {
+        const r = msg.WarSettlement;
+        addLog(`帮战第 ${r.war_epoch} 期结算完成：销毁潜能装 ${r.destroyed_count} 件，太虚定灵玉顺延 ${r.extended_count} 件！`, "gold");
+      } else if (msg.BattleStart || msg.BattleReconnect) {
+        activeBattle = msg.BattleStart || msg.BattleReconnect;
+        drawer.classList.add("hidden");
+        renderBattleHud();
+        pushSceneState();
+        addLog(`进入实时回合制战斗 #${activeBattle.battle_id}！`, "gold");
+      } else if (msg.TurnResolution) {
+        activeBattle = msg.TurnResolution.snapshot;
+        lastVfx = "vfx_lightning_strike";
+        lastVfxUntil = performance.now() + 900;
+        renderBattleHud();
+        pushSceneState();
+        addLog(`第 ${msg.TurnResolution.turn} 回合结算完成（${msg.TurnResolution.events.length} 条战斗事件）`, "ok");
+      } else if (msg.BattleEnd) {
+        addLog(`战斗 #${msg.BattleEnd.battle_id} 结束！胜方: ${msg.BattleEnd.winner || "平局"}`, "gold");
+        activeBattle = null;
+        renderBattleHud();
+        pushSceneState();
+      } else if (msg.Error) {
+        addLog(`[服务端红线拦截 ${msg.Error.code}] ${msg.Error.message}`, "err");
+      }
+    }
+
     async function bootstrap() {
       const t0 = performance.now();
       syncCanvasSize();
       window.addEventListener("resize", syncCanvasSize);
 
-      // Trunk / wasm-bindgen exposes module bindings via window.__xianmengWasm or ./game_client.js
+      // Camera drag orbit & scroll zoom on 2.5D canvas
+      let dragging = false, lastX = 0;
+      canvas.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointermove", e => {
+        if (dragging && client) {
+          client.adjust_camera((e.clientX - lastX) * 0.35, 0);
+          lastX = e.clientX;
+        }
+      });
+      canvas.addEventListener("wheel", e => {
+        if (client) client.adjust_camera(0, e.deltaY * 0.0025);
+      }, { passive: true });
+
+      // Load wasm-bindgen module
       let mod = window.__xianmengWasm;
       if (!mod) {
         try {
           mod = await import("./game_client.js");
-          if (typeof mod.default === "function") {
-            await mod.default();
-          }
+          if (typeof mod.default === "function") await mod.default();
         } catch (err) {
-          bootMsg.textContent = "等待 wasm-bindgen / trunk build --release 产物挂载: " + err;
+          bootMsg.textContent = "WASM 胶水加载失败: " + err;
           return;
         }
       }
 
-      // Optional single-file blueprint bundle fast fetch (< 100 KB gzip) with embedded fallback
+      // Fetch <100 KB gzip single-file blueprint bundle
       let bundleJson = null;
       try {
         const res = await fetch("./blueprints.bundle.json");
         if (res.ok) bundleJson = await res.text();
       } catch (_) {}
 
-      client = await mod.WasmBrowserClient.boot_on_canvas("xianmeng-canvas", bundleJson);
-      const info = JSON.parse(client.boot_info_json());
-      const elapsedMs = (performance.now() - t0).toFixed(0);
-      backendPill.innerHTML =
-        `<strong>${info.graphics_backend}</strong> · ${info.blueprint_count} 蓝图 · 首屏 ${elapsedMs}ms`;
-      bootBox.classList.add("hidden");
-
-      // Connect binary /ws gateway on same origin
-      const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
       try {
-        client.connect_ws(`${wsProto}//${location.host}/ws`);
-      } catch (_) {}
+        client = await mod.WasmBrowserClient.boot_on_canvas("xianmeng-canvas", bundleJson);
+      } catch (err) {
+        bootMsg.textContent = "WebGPU/WebGL2 初始化失败（请确保浏览器已启用硬件加速/WebGL2）: " + err;
+        return;
+      }
 
-      // First user gesture unlocks AudioContext & spawns dedicated Web Worker for BGM/SFX DSP
+      const info = JSON.parse(client.boot_info_json());
+      gameData = JSON.parse(client.game_data_catalog_json());
+      const elapsedMs = (performance.now() - t0).toFixed(0);
+      backendPill.innerHTML = `<strong>${info.graphics_backend}</strong> · ${info.blueprint_count} 蓝图 · 首屏 ${elapsedMs}ms`;
+      bootBox.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
+      renderClassCards();
+      pushSceneState();
+
+      // Connect same-origin binary /ws gateway
+      const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+      client.connect_ws(`${wsProto}//${location.host}/ws`);
+
+      // Login button
+      document.getElementById("btn-enter").onclick = () => {
+        const u = document.getElementById("in-user").value.trim() || "player_wasm";
+        const p = document.getElementById("in-pass").value || "xianmeng123";
+        const n = document.getElementById("in-name").value.trim() || "青云剑尊";
+        loginPendingCreate = { name: n, class_id: selectedClass };
+        sendMsg({ Login: { username: u, password: p } });
+      };
+
+      // Navigation tabs & drawers
+      document.querySelectorAll("#nav-dock [data-tab]").forEach(btn => {
+        btn.onclick = () => openDrawer(btn.dataset.tab);
+      });
+      document.getElementById("drawer-close").onclick = () => {
+        activeTab = null;
+        drawer.classList.add("hidden");
+      };
+
+      // WASD & D-pad movement
+      const moveStep = (dx, dy) => {
+        if (!charSnap || activeBattle) return;
+        const nx = Math.max(2, Math.min(96, (charSnap.pos_x || 10) + dx));
+        const ny = Math.max(2, Math.min(96, (charSnap.pos_y || 10) + dy));
+        charSnap.pos_x = nx; charSnap.pos_y = ny;
+        sendMsg({ MoveTo: { x: nx, y: ny } });
+        renderTopCharBar();
+        pushSceneState();
+      };
+      document.querySelectorAll("[data-move]").forEach(b => {
+        b.onclick = () => {
+          const [dx, dy] = b.dataset.move.split(",").map(Number);
+          moveStep(dx, dy);
+        };
+      });
+      window.addEventListener("keydown", e => {
+        if (document.activeElement && ["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+        if (e.key === "w" || e.key === "ArrowUp") moveStep(0, -3);
+        else if (e.key === "s" || e.key === "ArrowDown") moveStep(0, 3);
+        else if (e.key === "a" || e.key === "ArrowLeft") moveStep(-3, 0);
+        else if (e.key === "d" || e.key === "ArrowRight") moveStep(3, 0);
+      });
+
+      // Potential Risk Modal
+      document.getElementById("modal-cancel").onclick = () => {
+        pendingPotentialEquipId = null;
+        modalBackdrop.classList.add("hidden");
+      };
+      document.getElementById("modal-confirm").onclick = () => {
+        if (pendingPotentialEquipId !== null) {
+          sendMsg({ ActivatePotential: { equip_id: pendingPotentialEquipId, confirmed: true } });
+        }
+        pendingPotentialEquipId = null;
+        modalBackdrop.classList.add("hidden");
+      };
+
+      document.getElementById("btn-auto-combat").onclick = () => {
+        sendMsg({ SetAutoCombat: { preset: "Balanced" } });
+        addLog("已开启工程化自动战斗（Balanced）", "ok");
+      };
+
+      // Web Worker Audio unlock on user gesture
       const unlockAudio = async () => {
         if (!client) return;
         await client.unlock_audio_on_gesture();
-        audioBanner.textContent = "国风物理建模 BGM 已在 Web Worker 中异步合成播放中";
-        setTimeout(() => { audioBanner.style.opacity = "0.65"; }, 1800);
+        audioBanner.textContent = "国风物理建模 BGM 已在 Web Worker 中异步合成播放中（12种中国乐器）";
+        setTimeout(() => { audioBanner.style.opacity = "0.65"; }, 2200);
         if (!audioWorker) {
           audioWorker = new Worker("./audio_worker.js", { type: "module" });
           audioWorker.onmessage = (ev) => {
             const { ok, pcm, loopBgm } = ev.data || {};
-            if (ok && pcm && client) {
-              client.play_worker_pcm(pcm, !!loopBgm);
-            }
+            if (ok && pcm && client) client.play_worker_pcm(pcm, !!loopBgm);
           };
           audioWorker.postMessage({ cmd: "synth", audioId: "bgm_changan_city", variantSeed: 0, loopBgm: true });
         }
@@ -155,11 +1044,22 @@
       window.addEventListener("pointerdown", unlockAudio, { once: true });
       audioBanner.addEventListener("click", unlockAudio, { once: true });
 
-      // 60 FPS requestAnimationFrame loop
+      // 60 FPS render & binary WS message polling loop
       const startTs = performance.now();
+      let lastWsState = "";
       function tick(now) {
         const sec = (now - startTs) * 0.001;
         if (client) {
+          const st = client.transport_state();
+          if (st !== lastWsState) {
+            lastWsState = st;
+            wsPill.textContent = st === "Connected" ? "WS 已就绪 (Binary)" : `WS: ${st}`;
+            wsPill.className = "tag " + (st === "Connected" ? "tag-safe" : "tag-gold");
+          }
+          try {
+            const msgs = JSON.parse(client.poll_server_messages_json());
+            for (const m of msgs) handleServerMsg(m);
+          } catch (_) {}
           try { client.render_frame(sec); } catch (_) {}
         }
         requestAnimationFrame(tick);

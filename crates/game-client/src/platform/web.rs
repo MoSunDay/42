@@ -8,8 +8,9 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use game_data::ClassId;
+use game_data::{ClassId, GameData};
 use js_sys::{ArrayBuffer, Float32Array, Uint8Array};
+use serde::Deserialize;
 use shared_proto::{decode_frame, encode_frame, ClientMsg, ServerMsg, PROTOCOL_VERSION};
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::prelude::*;
@@ -130,6 +131,75 @@ pub fn wasm_export_blueprint_bundle_json() -> Result<String, JsValue> {
     bundle.to_compact_json().map_err(|e| JsValue::from_str(&e))
 }
 
+#[derive(Debug, Clone, Deserialize)]
+struct SceneActorDesc {
+    asset_id: String,
+    x: f32,
+    #[serde(default)]
+    y: f32,
+    z: f32,
+    #[serde(default = "default_scale")]
+    scale: f32,
+    #[serde(default)]
+    yaw_deg: f32,
+    #[serde(default)]
+    potential_ignited: bool,
+}
+
+fn default_scale() -> f32 {
+    1.0
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct BrowserSceneState {
+    /// `"login"` | `"world"` | `"battle"`
+    mode: String,
+    #[serde(default = "default_map_id")]
+    map_id: String,
+    #[serde(default = "default_selected_class")]
+    selected_class: String,
+    #[serde(default)]
+    actors: Vec<SceneActorDesc>,
+    #[serde(default)]
+    active_vfx: Option<String>,
+}
+
+fn default_map_id() -> String {
+    "M01".to_string()
+}
+
+fn default_selected_class() -> String {
+    "tianjian".to_string()
+}
+
+impl Default for BrowserSceneState {
+    fn default() -> Self {
+        Self {
+            mode: "login".to_string(),
+            map_id: "M01".to_string(),
+            selected_class: "tianjian".to_string(),
+            actors: Vec::new(),
+            active_vfx: None,
+        }
+    }
+}
+
+fn map_visual_theme(map_id: &str) -> (&'static str, &'static str, [f64; 4]) {
+    match map_id {
+        "M01" => ("scene_changan_pavilion", "scene_tile_flagstone", [0.06, 0.08, 0.14, 1.0]),
+        "M02" => ("scene_peach_tree", "scene_tile_grass_jade", [0.07, 0.11, 0.12, 1.0]),
+        "M03" => ("scene_yaowang_furnace", "scene_tile_grass_jade", [0.05, 0.11, 0.10, 1.0]),
+        "M04" => ("scene_mozhu_bamboo", "scene_tile_grass_jade", [0.04, 0.10, 0.09, 1.0]),
+        "M05" => ("scene_longgong_coral", "scene_tile_longgong_sea", [0.04, 0.09, 0.16, 1.0]),
+        "M06" => ("scene_jianzhong_stele", "scene_tile_flagstone", [0.11, 0.07, 0.09, 1.0]),
+        "M07" => ("scene_leize_thunder_pillar", "scene_tile_longgong_sea", [0.07, 0.06, 0.16, 1.0]),
+        "M08" => ("scene_kunlun_ice_altar", "scene_tile_kunlun_frost", [0.07, 0.11, 0.18, 1.0]),
+        "M09" => ("scene_huoshan_lava_altar", "scene_tile_volcanic_obsidian", [0.15, 0.05, 0.05, 1.0]),
+        "M10" => ("scene_youming_rift_altar", "scene_tile_volcanic_obsidian", [0.08, 0.04, 0.13, 1.0]),
+        _ => ("scene_changan_pavilion", "scene_tile_flagstone", [0.06, 0.08, 0.14, 1.0]),
+    }
+}
+
 /// Browser WASM 2.5D procedural game client combining WebGPU/WebGL2 `wgpu`, binary `/ws`, and WebAudio unlock.
 #[wasm_bindgen]
 pub struct WasmBrowserClient {
@@ -137,9 +207,11 @@ pub struct WasmBrowserClient {
     surface_config: wgpu::SurfaceConfiguration,
     renderer: WgpuRenderer,
     catalog: AssetCatalog,
+    game_data: GameData,
     mesh_cache: ProceduralMeshCache,
     atlas: ProceduralAtlas,
     camera: Camera25D,
+    scene_state: BrowserSceneState,
     transport: Option<WebSocketTransport>,
     audio_ctx: Option<AudioContext>,
     audio_unlock: AudioUnlockState,
@@ -164,6 +236,9 @@ impl WasmBrowserClient {
         let width = canvas.width().max(320);
         let height = canvas.height().max(240);
 
+        let game_data = GameData::load_embedded()
+            .map_err(|e| JsValue::from_str(&format!("load game-data failed: {e}")))?;
+
         let (catalog, bundle_bytes, bp_count) = match bundle_json {
             Some(ref json) if !json.is_empty() => {
                 let b = BlueprintBundle::from_json(json).map_err(|e| JsValue::from_str(&e))?;
@@ -178,7 +253,7 @@ impl WasmBrowserClient {
             }
         };
 
-        // Prefer WebGPU, automatically fall back to WebGL2 if browser lacks WebGPU!
+        // Prefer WebGPU, automatically fall back to WebGL2 (essential on non-HTTPS LAN IPs!)
         let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
         desc.backends = wgpu::Backends::BROWSER_WEBGPU | wgpu::Backends::GL;
         let instance = wgpu::util::new_instance_with_webgpu_detection(desc).await;
@@ -187,7 +262,7 @@ impl WasmBrowserClient {
             .create_surface(wgpu::SurfaceTarget::Canvas(canvas))
             .map_err(|e| JsValue::from_str(&format!("create_surface failed: {e:?}")))?;
 
-        let adapter = instance
+        let adapter = match instance
             .request_adapter(&wgpu::RequestAdapterOptions {
                 power_preference: wgpu::PowerPreference::HighPerformance,
                 compatible_surface: Some(&surface),
@@ -195,7 +270,18 @@ impl WasmBrowserClient {
                 ..Default::default()
             })
             .await
-            .map_err(|e| JsValue::from_str(&format!("request_adapter failed: {e:?}")))?;
+        {
+            Ok(a) => a,
+            Err(_) => instance
+                .request_adapter(&wgpu::RequestAdapterOptions {
+                    power_preference: wgpu::PowerPreference::LowPower,
+                    compatible_surface: Some(&surface),
+                    force_fallback_adapter: true,
+                    ..Default::default()
+                })
+                .await
+                .map_err(|e| JsValue::from_str(&format!("request_adapter failed: {e:?}")))?,
+        };
 
         let adapter_info = adapter.get_info();
         let (device, queue) = adapter
@@ -252,6 +338,7 @@ impl WasmBrowserClient {
             surface_config,
             renderer,
             catalog,
+            game_data,
             mesh_cache: ProceduralMeshCache::new(),
             atlas,
             camera: Camera25D {
@@ -262,6 +349,7 @@ impl WasmBrowserClient {
                 distance: 20.0,
                 outline_px: 1.25,
             },
+            scene_state: BrowserSceneState::default(),
             transport: None,
             audio_ctx: None,
             audio_unlock: AudioUnlockState::LockedUntilGesture,
@@ -273,6 +361,21 @@ impl WasmBrowserClient {
         serde_json::to_string(&self.boot_info).unwrap_or_else(|_| "{}".to_string())
     }
 
+    /// Expose embedded authoritative `GameData` tables (classes, talents, 10 maps, 24 artifacts,
+    /// 6 gems, 7 daily activities, 5 pets, 4 medicine categories) to the browser HUD.
+    pub fn game_data_catalog_json(&self) -> String {
+        serde_json::json!({
+            "classes": &self.game_data.classes,
+            "maps": &self.game_data.maps,
+            "artifacts": &self.game_data.artifacts,
+            "gems": &self.game_data.gems,
+            "activities": &self.game_data.activities,
+            "pets": &self.game_data.pets,
+            "medicines": &self.game_data.medicines,
+        })
+        .to_string()
+    }
+
     pub fn resize(&mut self, width: u32, height: u32) {
         if width < 16 || height < 16 {
             return;
@@ -282,11 +385,46 @@ impl WasmBrowserClient {
         self.surface.configure(self.renderer.device(), &self.surface_config);
     }
 
+    /// Orbit or zoom the 2.5D camera interactively (mouse drag / wheel).
+    pub fn adjust_camera(&mut self, yaw_delta_deg: f32, zoom_delta: f32) {
+        self.camera.yaw_deg = (self.camera.yaw_deg + yaw_delta_deg) % 360.0;
+        self.camera.half_height = (self.camera.half_height + zoom_delta).clamp(2.0, 7.5);
+    }
+
+    /// Update the live 2.5D rendered scene (`login` | `world` | `battle`, map, live AOI actors, VFX).
+    pub fn set_scene_state_json(&mut self, json: &str) -> Result<(), JsValue> {
+        let parsed: BrowserSceneState = serde_json::from_str(json)
+            .map_err(|e| JsValue::from_str(&format!("Invalid scene state JSON: {e}")))?;
+        self.scene_state = parsed;
+        Ok(())
+    }
+
     /// Connect to the authoritative Rust server `/ws` using identical `shared-proto` binary frames.
     pub fn connect_ws(&mut self, ws_url: &str) -> Result<(), JsValue> {
         let tr = WebSocketTransport::connect(ws_url).map_err(|e| JsValue::from_str(&e))?;
         self.transport = Some(tr);
         Ok(())
+    }
+
+    pub fn transport_state(&self) -> String {
+        match self.transport.as_ref().map(|t| t.state()) {
+            Some(TransportState::Connecting) => "Connecting".to_string(),
+            Some(TransportState::Connected) => "Connected".to_string(),
+            Some(TransportState::Disconnected) => "Disconnected".to_string(),
+            Some(TransportState::Error(e)) => format!("Error:{e}"),
+            None => "None".to_string(),
+        }
+    }
+
+    /// Universal typed bridge: send ANY `shared_proto::ClientMsg` JSON over binary `/ws`.
+    pub fn send_client_msg_json(&mut self, json: &str) -> Result<(), JsValue> {
+        let msg: ClientMsg = serde_json::from_str(json)
+            .map_err(|e| JsValue::from_str(&format!("Invalid ClientMsg JSON: {e}")))?;
+        let tr = self
+            .transport
+            .as_mut()
+            .ok_or_else(|| JsValue::from_str("WebSocket not connected"))?;
+        tr.send(&msg).map_err(|e| JsValue::from_str(&e))
     }
 
     pub fn send_login(&mut self, username: &str, password: &str) -> Result<(), JsValue> {
@@ -382,7 +520,7 @@ impl WasmBrowserClient {
         Ok(())
     }
 
-    /// Render one live 60 FPS frame of the 4 playable heroes + Tianjing Pavilion onto WebGPU/WebGL2 canvas.
+    /// Render one live 60 FPS frame matching the active scene (`login` | `world` | `battle`).
     pub fn render_frame(&mut self, time_sec: f32) -> Result<u32, JsValue> {
         self.renderer.sync_atlas(&mut self.atlas);
         let output = match self.surface.get_current_texture() {
@@ -398,34 +536,93 @@ impl WasmBrowserClient {
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
 
-        let draws = [
-            {
-                let mut r = SceneDrawRequest::new("scene_changan_pavilion", [0.0, 0.0, -3.2]);
-                r.scale = 1.35;
-                r
-            },
-            {
-                let mut r = SceneDrawRequest::new("hero_lingxugong", [-2.4, 0.0, 0.3]);
-                r.time_sec = time_sec;
-                r
-            },
-            {
-                let mut r = SceneDrawRequest::new("hero_jianxiake", [-0.8, 0.0, 0.5]);
-                r.time_sec = time_sec;
-                r.potential_ignited = true;
-                r
-            },
-            {
-                let mut r = SceneDrawRequest::new("hero_longtaizi", [0.8, 0.0, 0.5]);
-                r.time_sec = time_sec;
-                r
-            },
-            {
-                let mut r = SceneDrawRequest::new("hero_xuancaie", [2.4, 0.0, 0.3]);
-                r.time_sec = time_sec;
-                r
-            },
-        ];
+        let (landmark, tile, clear_col) = map_visual_theme(&self.scene_state.map_id);
+        let mut draws: Vec<SceneDrawRequest> = Vec::with_capacity(32);
+
+        // Ground procedural tile deck
+        for gx in -2..=2 {
+            for gz in -2..=1 {
+                let mut t = SceneDrawRequest::new(tile, [gx as f32 * 2.2, -0.08, gz as f32 * 2.2]);
+                t.scale = 1.15;
+                draws.push(t);
+            }
+        }
+
+        match self.scene_state.mode.as_str() {
+            "world" => {
+                let mut prop = SceneDrawRequest::new(landmark, [0.0, 0.0, -3.5]);
+                prop.scale = 1.35;
+                draws.push(prop);
+
+                let mut banner = SceneDrawRequest::new("scene_guild_banner", [-3.4, 0.0, -2.5]);
+                banner.scale = 1.1;
+                draws.push(banner);
+
+                let mut portal = SceneDrawRequest::new("scene_portal", [3.6, 0.0, -2.5]);
+                portal.time_sec = time_sec;
+                portal.scale = 1.05;
+                draws.push(portal);
+
+                for a in &self.scene_state.actors {
+                    if self.catalog.has_visual(&a.asset_id) {
+                        let mut r = SceneDrawRequest::new(a.asset_id.clone(), [a.x, a.y, a.z]);
+                        r.scale = a.scale;
+                        r.yaw_deg = a.yaw_deg;
+                        r.time_sec = time_sec;
+                        r.potential_ignited = a.potential_ignited;
+                        draws.push(r);
+                    }
+                }
+            }
+            "battle" => {
+                let mut prop = SceneDrawRequest::new(landmark, [0.0, 0.0, -4.4]);
+                prop.scale = 1.25;
+                draws.push(prop);
+
+                for a in &self.scene_state.actors {
+                    if self.catalog.has_visual(&a.asset_id) {
+                        let mut r = SceneDrawRequest::new(a.asset_id.clone(), [a.x, a.y, a.z]);
+                        r.scale = a.scale;
+                        r.yaw_deg = a.yaw_deg;
+                        r.time_sec = time_sec;
+                        r.potential_ignited = a.potential_ignited;
+                        draws.push(r);
+                    }
+                }
+                if let Some(vfx_id) = &self.scene_state.active_vfx {
+                    if self.catalog.has_visual(vfx_id) {
+                        let mut v = SceneDrawRequest::new(vfx_id.clone(), [0.0, 0.75, 0.0]);
+                        v.time_sec = time_sec;
+                        v.scale = 1.45;
+                        draws.push(v);
+                    }
+                }
+            }
+            _ => {
+                // Login / Class Selection Showcase
+                let mut pav = SceneDrawRequest::new("scene_changan_pavilion", [0.0, 0.0, -3.2]);
+                pav.scale = 1.35;
+                draws.push(pav);
+
+                let showcase = [
+                    ("lingxu", "hero_lingxugong", -2.4, 0.3),
+                    ("tianjian", "hero_jianxiake", -0.8, 0.5),
+                    ("xuanlei", "hero_longtaizi", 0.8, 0.5),
+                    ("jishi", "hero_xuancaie", 2.4, 0.3),
+                ];
+                for (cid, aid, x, z) in showcase {
+                    let selected = self.scene_state.selected_class == cid;
+                    let mut r = SceneDrawRequest::new(aid, [x, 0.0, if selected { z + 0.55 } else { z }]);
+                    r.time_sec = time_sec;
+                    r.scale = if selected { 1.18 } else { 0.96 };
+                    r.potential_ignited = selected;
+                    if selected {
+                        r.yaw_deg = (time_sec * 22.0).sin() * 18.0;
+                    }
+                    draws.push(r);
+                }
+            }
+        }
 
         let stats = self
             .renderer
@@ -437,7 +634,7 @@ impl WasmBrowserClient {
                 self.surface_config.height,
                 &self.camera,
                 time_sec,
-                [0.06, 0.08, 0.14, 1.0],
+                clear_col,
                 &draws,
             )
             .map_err(|e| JsValue::from_str(&e))?;
