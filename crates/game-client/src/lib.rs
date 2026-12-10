@@ -16,10 +16,13 @@ pub mod gpu;
 pub mod growth_panel;
 pub mod platform;
 pub mod render_core;
+pub mod social_panel;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_battle;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_growth;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ui_social;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_world;
 pub mod world_scene;
@@ -53,10 +56,16 @@ pub use render_core::{
     CameraUniform, CompiledMeshData, EntityUniform, GpuVertex, ProceduralMeshCache,
     SceneDrawRequest, DEFAULT_ISOMETRIC_PITCH_DEG, GUOFENG_25D_WGSL, MAX_GPU_BONES,
 };
+pub use social_panel::{
+    DropCodexItem, GuildChatEntry, MapActivityQuotaView, MapCodexCard, MarketBagItemCard,
+    MarketGradeFilter, MarketListingCard, SocialPanelState, SocialTab,
+};
 #[cfg(not(target_arch = "wasm32"))]
 pub use ui_battle::render_battle_egui_frame;
 #[cfg(not(target_arch = "wasm32"))]
 pub use ui_growth::render_growth_egui_frame;
+#[cfg(not(target_arch = "wasm32"))]
+pub use ui_social::render_social_egui_frame;
 #[cfg(not(target_arch = "wasm32"))]
 pub use ui_world::render_world_egui_frame;
 pub use world_scene::{
