@@ -5,25 +5,31 @@
 //! - [`render_core`]: 2.5D Guofeng WGSL shader, orthographic isometric camera, GPU FK bone palettes.
 //! - [`atlas`]: On-demand procedural Guofeng 9-Slice UI & 128px quality-framed icon Texture Atlas.
 //! - [`audio_engine`]: Zero-WAV physical-modeling Guofeng BGM/SFX synthesis & real-time PCM mixer.
-//! - [`gpu`] (native): Real `wgpu 30` hardware/Vulkan 4-pass 2.5D renderer + `egui` HUD bridge.
+//! - [`gpu`]: Cross-platform `wgpu 30` 4-pass 2.5D renderer (Native Vulkan/Metal/DX12 + WASM WebGPU/WebGL2).
+//! - [`platform`]: Native vs Browser WASM adapters (WebGPU/WebGL2 fallback, `/ws` binary frames, audio unlock & single-file blueprint bundle).
 
 pub mod atlas;
 pub mod audio_engine;
 pub mod catalog;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod gpu;
+pub mod platform;
 pub mod render_core;
 
 pub use atlas::{render_procedural_icon, AtlasRegion, ProceduralAtlas};
-pub use audio_engine::{ProceduralAudioEngine, AUDIO_SAMPLE_RATE, MAX_SFX_VOICES};
 #[cfg(not(target_arch = "wasm32"))]
 pub use audio_engine::AudioSynthWorker;
+pub use audio_engine::{ProceduralAudioEngine, AUDIO_SAMPLE_RATE, MAX_SFX_VOICES};
 pub use catalog::{
     AssetCatalog, AssetCoverageReport, EmbeddedBlueprint, AUDIO_BLUEPRINTS, MAP_BLUEPRINTS,
     VISUAL_BLUEPRINTS,
 };
 #[cfg(not(target_arch = "wasm32"))]
-pub use gpu::{run_egui_diagnostics_frame, EngineDiagnostics, RenderedFrame, WgpuRenderer};
+pub use gpu::{run_egui_diagnostics_frame, RenderedFrame};
+pub use gpu::{EngineDiagnostics, FrameDrawStats, WgpuRenderer};
+pub use platform::{
+    AudioUnlockState, BlueprintBundle, GraphicsBackendKind, GraphicsPreference, PlatformBootInfo,
+    PlatformTransport, TransportState,
+};
 pub use render_core::{
     compile_model_to_gpu_mesh, evaluate_bone_palette, BonePaletteUniform, Camera25D,
     CameraUniform, CompiledMeshData, EntityUniform, GpuVertex, ProceduralMeshCache,

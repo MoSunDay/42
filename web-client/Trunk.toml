@@ -1,0 +1,20 @@
+# Trunk configuration for 《仙盟问道》 Zero-Huge-Image Pure Rust WASM Browser Client
+[build]
+target = "index.html"
+dist = "dist"
+release = true
+public_url = "/"
+
+[watch]
+watch = ["index.html", "audio_worker.js", "../crates/game-client/src", "../assets"]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8088
+
+[[proxy]]
+backend = "ws://127.0.0.1:8080/ws"
+ws = true
+
+[[proxy]]
+backend = "http://127.0.0.1:8080/assets"

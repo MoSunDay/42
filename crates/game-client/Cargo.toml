@@ -5,15 +5,41 @@ edition.workspace = true
 license.workspace = true
 description = "Native + WASM pure Rust game client with zero-huge-image procedural xianforge-core rendering & audio"
 
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 xianforge-core.workspace = true
 shared-proto.workspace = true
 game-data.workspace = true
 game-core.workspace = true
 game-ai.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 bytemuck = { version = "1.25", features = ["derive"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 wgpu = "30.0"
 pollster = "1.0"
 egui = "0.36"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wgpu = { version = "30.0", default-features = false, features = ["std", "webgpu", "webgl", "wgsl"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Document",
+    "HtmlCanvasElement",
+    "WebSocket",
+    "BinaryType",
+    "MessageEvent",
+    "ErrorEvent",
+    "CloseEvent",
+    "AudioContext",
+    "AudioDestinationNode",
+    "AudioBuffer",
+    "AudioBufferSourceNode",
+    "Navigator",
+] }

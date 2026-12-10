@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>仙盟问道 · 纯 Rust WASM 零巨图国风回合制客户端</title>
+  <link data-trunk rel="rust" href="../crates/game-client/Cargo.toml" data-wasm-opt="z" data-bin="" />
+  <link data-trunk rel="copy-file" href="audio_worker.js" />
+  <style>
+    :root {
+      --bg-deep: #0b1020;
+      --gold: #e8bc58;
+      --gold-hi: #fff0b8;
+      --jade: #38bdf8;
+      --ink: #141c33;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #16213e 0%, var(--bg-deep) 78%);
+      color: #f4f1e8; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    #stage { position: relative; width: 100vw; height: 100vh; }
+    #xianmeng-canvas { width: 100%; height: 100%; display: block; }
+    #hud-top {
+      position: absolute; top: 14px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none;
+    }
+    .pill {
+      pointer-events: auto;
+      background: rgba(16, 22, 38, 0.86);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+    .pill strong { color: var(--gold-hi); }
+    #audio-banner {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(42, 32, 74, 0.94), rgba(20, 28, 51, 0.94));
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 22px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--gold-hi);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+    #boot-status {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center;
+      background: rgba(15, 21, 38, 0.92);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px 36px;
+    }
+    #boot-status.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="xianmeng-canvas" width="1280" height="720"></canvas>
+    <div id="hud-top">
+      <div class="pill"><strong>仙盟问道</strong> · 零巨图纯代码 WASM 客户端</div>
+      <div class="pill" id="backend-pill">正在探测 WebGPU / WebGL2…</div>
+    </div>
+    <div id="boot-status">
+      <h2 style="color: var(--gold-hi); margin-bottom: 8px;">仙盟问道 · 首屏加载中</h2>
+      <p id="boot-msg" style="font-size: 13px; color: #cbd5e1;">正在加载纯文本声明式蓝图包 (&lt; 100 KB gzip) 与 WASM 渲染核…</p>
+    </div>
+    <button id="audio-banner" type="button">点击任意处唤醒国风物理建模音律（Web Worker 异步合成）</button>
+  </div>
+
+  <script type="module">
+    const bootBox = document.getElementById("boot-status");
+    const bootMsg = document.getElementById("boot-msg");
+    const backendPill = document.getElementById("backend-pill");
+    const audioBanner = document.getElementById("audio-banner");
+    const canvas = document.getElementById("xianmeng-canvas");
+
+    let audioWorker = null;
+    let client = null;
+
+    function syncCanvasSize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(320, Math.floor(window.innerWidth * dpr));
+      const h = Math.max(240, Math.floor(window.innerHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        if (client) client.resize(w, h);
+      }
+    }
+
+    async function bootstrap() {
+      const t0 = performance.now();
+      syncCanvasSize();
+      window.addEventListener("resize", syncCanvasSize);
+
+      // Trunk / wasm-bindgen exposes module bindings via window.__xianmengWasm or ./game_client.js
+      let mod = window.__xianmengWasm;
+      if (!mod) {
+        try {
+          mod = await import("./game_client.js");
+          if (typeof mod.default === "function") {
+            await mod.default();
+          }
+        } catch (err) {
+          bootMsg.textContent = "等待 wasm-bindgen / trunk build --release 产物挂载: " + err;
+          return;
+        }
+      }
+
+      // Optional single-file blueprint bundle fast fetch (< 100 KB gzip) with embedded fallback
+      let bundleJson = null;
+      try {
+        const res = await fetch("./blueprints.bundle.json");
+        if (res.ok) bundleJson = await res.text();
+      } catch (_) {}
+
+      client = await mod.WasmBrowserClient.boot_on_canvas("xianmeng-canvas", bundleJson);
+      const info = JSON.parse(client.boot_info_json());
+      const elapsedMs = (performance.now() - t0).toFixed(0);
+      backendPill.innerHTML =
+        `<strong>${info.graphics_backend}</strong> · ${info.blueprint_count} 蓝图 · 首屏 ${elapsedMs}ms`;
+      bootBox.classList.add("hidden");
+
+      // Connect binary /ws gateway on same origin
+      const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
+      try {
+        client.connect_ws(`${wsProto}//${location.host}/ws`);
+      } catch (_) {}
+
+      // First user gesture unlocks AudioContext & spawns dedicated Web Worker for BGM/SFX DSP
+      const unlockAudio = async () => {
+        if (!client) return;
+        await client.unlock_audio_on_gesture();
+        audioBanner.textContent = "国风物理建模 BGM 已在 Web Worker 中异步合成播放中";
+        setTimeout(() => { audioBanner.style.opacity = "0.65"; }, 1800);
+        if (!audioWorker) {
+          audioWorker = new Worker("./audio_worker.js", { type: "module" });
+          audioWorker.onmessage = (ev) => {
+            const { ok, pcm, loopBgm } = ev.data || {};
+            if (ok && pcm && client) {
+              client.play_worker_pcm(pcm, !!loopBgm);
+            }
+          };
+          audioWorker.postMessage({ cmd: "synth", audioId: "bgm_changan_city", variantSeed: 0, loopBgm: true });
+        }
+        window.removeEventListener("pointerdown", unlockAudio);
+        audioBanner.removeEventListener("click", unlockAudio);
+      };
+      window.addEventListener("pointerdown", unlockAudio, { once: true });
+      audioBanner.addEventListener("click", unlockAudio, { once: true });
+
+      // 60 FPS requestAnimationFrame loop
+      const startTs = performance.now();
+      function tick(now) {
+        const sec = (now - startTs) * 0.001;
+        if (client) {
+          try { client.render_frame(sec); } catch (_) {}
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

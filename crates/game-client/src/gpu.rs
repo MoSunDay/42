@@ -1,4 +1,4 @@
-//! Real-time `wgpu 30` 2.5D Guofeng GPU Renderer & `egui` diagnostics bridge (zero static PNGs).
+//! Cross-platform `wgpu 30` 2.5D Guofeng GPU Renderer (Native Vulkan/Metal/DX12 + WASM WebGPU/WebGL2).
 //!
 //! Uploads `xianforge-core` procedural 3D IR vertex/index buffers ONCE per blueprint,
 //! animates FK skeletons purely via GPU uniform bone palettes, drives dynamic dye tinting
@@ -6,6 +6,7 @@
 //! lazily to a GPU `wgpu::Texture`.
 
 use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 
 use crate::atlas::ProceduralAtlas;
@@ -37,7 +38,23 @@ struct GpuAtlasTexture {
     _view: wgpu::TextureView,
 }
 
+struct CachedDepthTarget {
+    width: u32,
+    height: u32,
+    _texture: wgpu::Texture,
+    view: wgpu::TextureView,
+}
+
+/// Draw submission metrics returned after rendering a frame to any GPU surface or offscreen target.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct FrameDrawStats {
+    pub draw_calls: usize,
+    pub triangles_submitted: usize,
+    pub gpu_mesh_count: usize,
+}
+
 /// GPU readback result for offscreen rendering, thumbnails, and automated visual validation.
+#[cfg(not(target_arch = "wasm32"))]
 #[derive(Debug, Clone)]
 pub struct RenderedFrame {
     pub width: u32,
@@ -78,11 +95,13 @@ pub struct WgpuRenderer {
     entity_slots: Vec<EntityUniformSlot>,
     gpu_meshes: HashMap<String, GpuMesh>,
     atlas_gpu: Option<GpuAtlasTexture>,
+    depth_target: Option<CachedDepthTarget>,
     pub atlas_upload_count: u64,
 }
 
 impl WgpuRenderer {
-    /// Initialize a headless `wgpu 30` renderer (prefers hardware GPU, falls back cleanly to software Vulkan/Lavapipe).
+    /// Initialize a native headless `wgpu 30` renderer (prefers hardware GPU, falls back cleanly to software Vulkan/Lavapipe).
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn new_headless() -> Result<Self, String> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let adapter = pollster::block_on(async {
@@ -391,8 +410,21 @@ impl WgpuRenderer {
             entity_slots: Vec::new(),
             gpu_meshes: HashMap::new(),
             atlas_gpu: None,
+            depth_target: None,
             atlas_upload_count: 0,
         })
+    }
+
+    pub fn device(&self) -> &wgpu::Device {
+        &self.device
+    }
+
+    pub fn queue(&self) -> &wgpu::Queue {
+        &self.queue
+    }
+
+    pub fn backend(&self) -> wgpu::Backend {
+        self.adapter_info.backend
     }
 
     pub fn adapter_name(&self) -> &str {
@@ -401,6 +433,36 @@ impl WgpuRenderer {
 
     pub fn gpu_mesh_count(&self) -> usize {
         self.gpu_meshes.len()
+    }
+
+    fn ensure_depth_target(&mut self, width: u32, height: u32) {
+        let recreate = self
+            .depth_target
+            .as_ref()
+            .is_none_or(|d| d.width != width || d.height != height);
+        if recreate {
+            let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("guofeng_depth_32f"),
+                size: wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Depth32Float,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                view_formats: &[],
+            });
+            let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+            self.depth_target = Some(CachedDepthTarget {
+                width,
+                height,
+                _texture: texture,
+                view,
+            });
+        }
     }
 
     fn ensure_entity_slots(&mut self, needed: usize) {
@@ -567,10 +629,10 @@ impl WgpuRenderer {
         false
     }
 
-    /// Execute full 4-pass 2.5D Guofeng GPU render (Contact Shadows -> Ink Outlines -> Opaque -> Translucent VFX)
-    /// into an offscreen RGBA8 texture and read back pixels cleanly.
-    pub fn render_scene_offscreen(
+    fn encode_scene_passes(
         &mut self,
+        encoder: &mut wgpu::CommandEncoder,
+        color_view: &wgpu::TextureView,
         catalog: &AssetCatalog,
         mesh_cache: &mut ProceduralMeshCache,
         width: u32,
@@ -579,13 +641,12 @@ impl WgpuRenderer {
         time_sec: f32,
         clear_rgba: [f64; 4],
         draws: &[SceneDrawRequest],
-    ) -> Result<RenderedFrame, String> {
-        let t0 = Instant::now();
+    ) -> Result<FrameDrawStats, String> {
         let w = width.max(16);
         let h = height.max(16);
-
-        // 1. Compile any uncached blueprints & upload static GPU buffers ONCE
+        self.ensure_depth_target(w, h);
         self.ensure_entity_slots(draws.len());
+
         let mut prepared_ids = Vec::with_capacity(draws.len());
         for (slot_idx, req) in draws.iter().enumerate() {
             let (model, compiled) = mesh_cache.get_or_compile(catalog, &req.asset_id)?;
@@ -616,45 +677,7 @@ impl WgpuRenderer {
         self.queue
             .write_buffer(&self.camera_buf, 0, bytemuck::bytes_of(&cam_uni));
 
-        // 2. Allocate offscreen color + depth targets
-        let color_tex = self.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("offscreen_color"),
-            size: wgpu::Extent3d {
-                width: w,
-                height: h,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-        });
-        let color_view = color_tex.create_view(&wgpu::TextureViewDescriptor::default());
-
-        let depth_tex = self.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("offscreen_depth"),
-            size: wgpu::Extent3d {
-                width: w,
-                height: h,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Depth32Float,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            view_formats: &[],
-        });
-        let depth_view = depth_tex.create_view(&wgpu::TextureViewDescriptor::default());
-
-        let mut encoder = self
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("guofeng_25d_encoder"),
-            });
-
+        let depth_view = &self.depth_target.as_ref().expect("depth target").view;
         let mut draw_calls = 0usize;
         let mut triangles_submitted = 0usize;
 
@@ -662,7 +685,7 @@ impl WgpuRenderer {
             let mut rp = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("guofeng_25d_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &color_view,
+                    view: color_view,
                     depth_slice: None,
                     resolve_target: None,
                     ops: wgpu::Operations {
@@ -676,7 +699,7 @@ impl WgpuRenderer {
                     },
                 })],
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                    view: &depth_view,
+                    view: depth_view,
                     depth_ops: Some(wgpu::Operations {
                         load: wgpu::LoadOp::Clear(1.0),
                         store: wgpu::StoreOp::Store,
@@ -701,7 +724,7 @@ impl WgpuRenderer {
                 }
             }
 
-            // Pass 2: Hue-tinted Guofeng ink outlines (front-face culled extruded backfaces)
+            // Pass 2: Hue-tinted Guofeng ink outlines
             rp.set_pipeline(&self.outline_pipeline);
             for (slot_idx, (asset_id, _)) in prepared_ids.iter().enumerate() {
                 if let Some(gm) = self.gpu_meshes.get(asset_id) {
@@ -747,7 +770,99 @@ impl WgpuRenderer {
             }
         }
 
-        // 3. Copy color target to 256-byte-aligned staging buffer & read back
+        Ok(FrameDrawStats {
+            draw_calls,
+            triangles_submitted,
+            gpu_mesh_count: self.gpu_meshes.len(),
+        })
+    }
+
+    /// Render a live 60 FPS frame directly into a swapchain / WebGPU / WebGL2 `TextureView`.
+    pub fn render_to_surface_view(
+        &mut self,
+        color_view: &wgpu::TextureView,
+        catalog: &AssetCatalog,
+        mesh_cache: &mut ProceduralMeshCache,
+        width: u32,
+        height: u32,
+        camera: &Camera25D,
+        time_sec: f32,
+        clear_rgba: [f64; 4],
+        draws: &[SceneDrawRequest],
+    ) -> Result<FrameDrawStats, String> {
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("guofeng_25d_surface_encoder"),
+            });
+        let stats = self.encode_scene_passes(
+            &mut encoder,
+            color_view,
+            catalog,
+            mesh_cache,
+            width,
+            height,
+            camera,
+            time_sec,
+            clear_rgba,
+            draws,
+        )?;
+        self.queue.submit(std::iter::once(encoder.finish()));
+        Ok(stats)
+    }
+
+    /// Execute full 4-pass 2.5D Guofeng GPU render into an offscreen RGBA8 texture and read back pixels.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn render_scene_offscreen(
+        &mut self,
+        catalog: &AssetCatalog,
+        mesh_cache: &mut ProceduralMeshCache,
+        width: u32,
+        height: u32,
+        camera: &Camera25D,
+        time_sec: f32,
+        clear_rgba: [f64; 4],
+        draws: &[SceneDrawRequest],
+    ) -> Result<RenderedFrame, String> {
+        let t0 = Instant::now();
+        let w = width.max(16);
+        let h = height.max(16);
+
+        let color_tex = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("offscreen_color"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let color_view = color_tex.create_view(&wgpu::TextureViewDescriptor::default());
+
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("guofeng_25d_offscreen_encoder"),
+            });
+
+        let stats = self.encode_scene_passes(
+            &mut encoder,
+            &color_view,
+            catalog,
+            mesh_cache,
+            w,
+            h,
+            camera,
+            time_sec,
+            clear_rgba,
+            draws,
+        )?;
+
         let unpadded_bpr = w * 4;
         let align = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let padded_bpr = unpadded_bpr.div_ceil(align) * align;
@@ -825,16 +940,17 @@ impl WgpuRenderer {
             height: h,
             rgba,
             non_bg_pixels,
-            draw_calls,
-            triangles_submitted,
+            draw_calls: stats.draw_calls,
+            triangles_submitted: stats.triangles_submitted,
             elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0,
             adapter_name: self.adapter_info.name.clone(),
-            gpu_mesh_count: self.gpu_meshes.len(),
+            gpu_mesh_count: stats.gpu_mesh_count,
         })
     }
 }
 
 /// Build an immediate-mode `egui` HUD diagnostic frame reporting procedural render & audio telemetry.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run_egui_diagnostics_frame(ctx: &egui::Context, diag: &EngineDiagnostics) -> usize {
     let raw_input = egui::RawInput {
         screen_rect: Some(egui::Rect::from_min_size(

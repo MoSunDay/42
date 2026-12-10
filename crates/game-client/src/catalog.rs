@@ -212,6 +212,33 @@ pub struct AssetCatalog {
 }
 
 impl AssetCatalog {
+    /// Construct an `AssetCatalog` from raw `(id -> source text)` maps (e.g. from a streamed single-file `BlueprintBundle`).
+    pub fn from_raw_maps(
+        visual_sources: &BTreeMap<String, String>,
+        map_sources: &BTreeMap<String, String>,
+        audio_sources: &BTreeMap<String, String>,
+    ) -> Result<Self, String> {
+        let mut visuals = BTreeMap::new();
+        for (id, src) in visual_sources {
+            let val = parse_yaml(src)
+                .map_err(|e| format!("Failed parsing visual blueprint '{id}': {e}"))?;
+            visuals.insert(id.clone(), val);
+        }
+        let mut maps = BTreeMap::new();
+        for (id, src) in map_sources {
+            let _ = parse_json(src)
+                .map_err(|e| format!("Failed parsing map blueprint '{id}': {e}"))?;
+            maps.insert(id.clone(), src.clone());
+        }
+        let mut audios = BTreeMap::new();
+        for (id, src) in audio_sources {
+            let val = parse_yaml(src)
+                .map_err(|e| format!("Failed parsing audio blueprint '{id}': {e}"))?;
+            audios.insert(id.clone(), val);
+        }
+        Ok(Self { visuals, maps, audios })
+    }
+
     /// Parse and index all compile-time embedded pure-text blueprints (zero filesystem IO).
     pub fn load_embedded() -> Result<Self, String> {
         let mut visuals = BTreeMap::new();

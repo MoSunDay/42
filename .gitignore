@@ -4,6 +4,7 @@
 
 # Pre-baked offline studio outputs (regenerable from assets/ via xianforge)
 /dist/
+/web-client/dist/
 
 # Local runtime DB / logs / temp
 *.db
