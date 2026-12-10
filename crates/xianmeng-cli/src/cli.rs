@@ -158,6 +158,12 @@ pub enum CliCommand {
         #[command(subcommand)]
         action: AutoAction,
     },
+
+    /// OpenCoder Strategic Agent Loop (6 behavioral personas + low-frequency <= 4 LLM/hr wakeup loop)
+    Agent {
+        #[command(subcommand)]
+        action: AgentAction,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -425,6 +431,30 @@ pub enum AutoAction {
         until_cap: bool,
         #[arg(long, default_value_t = 60)]
         max_secs: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum AgentAction {
+    /// List all 6 built-in strategic persona templates & preferences
+    Personas,
+    /// Print embedded `skills/xianmeng-player/SKILL.md` path/summary
+    Skill,
+    /// Run the low-frequency strategic Agent Loop (<= 4 LLM calls/hour)
+    Run {
+        #[arg(long, default_value = "guild_commander")]
+        persona: String,
+        #[arg(long, default_value_t = 2.0)]
+        sim_hours: f64,
+        #[arg(long, default_value_t = 4)]
+        max_llm_per_hour: u32,
+        #[arg(long, default_value_t = 4)]
+        cycles: u32,
+        /// Optional external OpenCoder server URL (omitted -> deterministic local persona brain)
+        #[arg(long)]
+        opencoder_server: Option<String>,
+        #[arg(long, default_value_t = false)]
+        enable_events_wait: bool,
     },
 }
 

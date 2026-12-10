@@ -846,6 +846,8 @@ pub async fn execute_cli(args: CliArgs) -> CliOutput {
         }
 
         CliCommand::Auto { action } => crate::playbook::execute_auto_playbook(&args, &data, action).await,
+
+        CliCommand::Agent { action } => handle_agent(&args, action).await,
     }
 }
 
@@ -1354,5 +1356,68 @@ async fn run_char_mutation(
             CliOutput::ok(cmd, build_compact_state_summary(&snap, data))
         }
         _ => unreachable!(),
+    }
+}
+
+async fn handle_agent(args: &CliArgs, action: &AgentAction) -> CliOutput {
+    match action {
+        AgentAction::Personas => {
+            let personas = crate::agent_loop::load_personas();
+            CliOutput::ok("agent.personas", json!({ "count": personas.len(), "personas": personas }))
+        }
+        AgentAction::Skill => CliOutput::ok(
+            "agent.skill",
+            json!({
+                "path": "skills/xianmeng-player/SKILL.md",
+                "bytes": crate::agent_loop::XIANMENG_SKILL_MD.len(),
+                "personas_count": crate::agent_loop::load_personas().len()
+            }),
+        ),
+        AgentAction::Run {
+            persona,
+            sim_hours,
+            max_llm_per_hour,
+            cycles,
+            opencoder_server,
+            enable_events_wait,
+        } => {
+            let cmd = "agent.run";
+            let Some(p) = crate::agent_loop::find_persona(persona) else {
+                return CliOutput::business_err(
+                    cmd,
+                    Some(GameErrorCode::BadRequest),
+                    format!("unknown persona '{persona}'"),
+                );
+            };
+            let Some(session_file) = args.session_file.clone() else {
+                return CliOutput::network_err(
+                    cmd,
+                    "agent run requires --session-file pointing to an authenticated session",
+                );
+            };
+            let cfg = crate::agent_loop::AgentLoopConfig {
+                session_file,
+                persona: p,
+                sim_hours: *sim_hours,
+                max_llm_calls_per_hour: *max_llm_per_hour,
+                cycles: *cycles,
+                enable_events_wait: *enable_events_wait,
+            };
+            let res = if let Some(url) = opencoder_server {
+                let backend = crate::agent_loop::OpenCoderCliBackend {
+                    command_bin: "opencoder-cli".into(),
+                    server_url: url.clone(),
+                    skill_path: std::path::PathBuf::from("skills/xianmeng-player/SKILL.md"),
+                };
+                Box::pin(crate::agent_loop::run_strategic_agent_loop(&cfg, &backend)).await
+            } else {
+                let backend = crate::agent_loop::PersonaStrategicReasoner::default();
+                Box::pin(crate::agent_loop::run_strategic_agent_loop(&cfg, &backend)).await
+            };
+            match res {
+                Ok(summary) => CliOutput::ok(cmd, json!(summary)),
+                Err(e) => CliOutput::network_err(cmd, e),
+            }
+        }
     }
 }

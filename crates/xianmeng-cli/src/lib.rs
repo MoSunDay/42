@@ -6,13 +6,20 @@
 //! - `2`: Authoritative business / redline rejection (`ServerMsg::Error`)
 //! - `3`: Blocking `events wait` matched a subscribed high-value `AgentAlert` interrupt
 
+pub mod agent_loop;
 pub mod cli;
 pub mod output;
 pub mod playbook;
 pub mod runner;
 pub mod transport;
 
-pub use cli::{AutoAction, CliArgs, CliCommand};
+pub use agent_loop::{
+    find_persona, load_personas, run_strategic_agent_loop, validate_no_micro_management,
+    AgentLoopConfig, AgentLoopSummary, AgentPersona, OpenCoderCliBackend,
+    PersonaStrategicReasoner, RollingAgentMemory, StrategicDecisionBackend, StrategicTurnPlan,
+    XIANMENG_PERSONAS_JSON, XIANMENG_SKILL_MD,
+};
+pub use cli::{AgentAction, AutoAction, CliArgs, CliCommand};
 pub use output::{
     build_compact_state_summary, cli_json_schema, estimate_tokens, CliErrorDetail, CliExitCode,
     CliOutput,

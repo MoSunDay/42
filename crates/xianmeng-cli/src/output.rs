@@ -299,7 +299,10 @@ pub fn cli_json_schema() -> Value {
             "auto.hunt",
             "auto.escort",
             "auto.prepare-war",
-            "auto.spar"
+            "auto.spar",
+            "agent.personas",
+            "agent.skill",
+            "agent.run"
         ]
     })
 }
