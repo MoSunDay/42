@@ -19,6 +19,7 @@ use tokio::sync::{mpsc, oneshot};
 use crate::auth::AuthCharService;
 use crate::daily::DailyQuotaService;
 use crate::db::Database;
+use crate::economy::EconomyService;
 use crate::market::{MarketService, P2pTradeManager, StallManager};
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
@@ -225,6 +226,27 @@ async fn handle_tcp_connection(stream: TcpStream, state: Arc<GatewayState>) -> R
             state.sessions.total_sessions()
         );
         let _ = write_http_response(&mut stream, "200 OK", "application/json", body.as_bytes()).await;
+        return Ok(());
+    }
+
+    if raw_path == "/metrics" {
+        match EconomyService::collect_metrics(&state.db)
+            .and_then(|m| Ok(serde_json::to_vec(&m)?))
+        {
+            Ok(body) => {
+                let _ = write_http_response(&mut stream, "200 OK", "application/json", &body).await;
+            }
+            Err(e) => {
+                let msg = format!(r#"{{"error":"{e}"}}"#);
+                let _ = write_http_response(
+                    &mut stream,
+                    "500 Internal Server Error",
+                    "application/json",
+                    msg.as_bytes(),
+                )
+                .await;
+            }
+        }
         return Ok(());
     }
 
@@ -911,6 +933,59 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         activity_id: outcome.activity_id,
                                         summary: outcome.summary,
                                         rewards_summary: outcome.rewards_summary,
+                                    }))
+                                    .await;
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::SalvageBoundItem { item_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match EconomyService::salvage_bound_equipment(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            item_id,
+                        ) {
+                            Ok(out) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "salvage".into(),
+                                        summary: format!(
+                                            "分解绑定装备成功，获得灵尘 +{}（当前累计 {}）",
+                                            out.dust_gained, out.total_dust
+                                        ),
+                                        rewards_summary: vec![format!("灵尘 +{}", out.dust_gained)],
                                     }))
                                     .await;
                                 if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(

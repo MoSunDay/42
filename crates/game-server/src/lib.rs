@@ -3,6 +3,7 @@
 pub mod auth;
 pub mod daily;
 pub mod db;
+pub mod economy;
 pub mod market;
 pub mod net;
 pub mod pvp;
