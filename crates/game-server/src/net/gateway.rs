@@ -1024,6 +1024,43 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     }
                                 }
                             }
+                            GuildCommand::Query => {
+                                match crate::guild::GuildManager::get_member_guild_and_rank(
+                                    &state.db, cid,
+                                ) {
+                                    Ok((gid, _)) => {
+                                        match crate::guild::GuildManager::build_guild_view(
+                                            &state.db,
+                                            &state.sessions,
+                                            gid,
+                                        ) {
+                                            Ok(view) => {
+                                                let _ = out_tx
+                                                    .send(OutboundCommand::Send(
+                                                        ServerMsg::GuildSnapshot(view),
+                                                    ))
+                                                    .await;
+                                            }
+                                            Err(e) => {
+                                                let _ = out_tx
+                                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                                        code: e.error_code(),
+                                                        message: e.to_string(),
+                                                    }))
+                                                    .await;
+                                            }
+                                        }
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
                         }
                     }
                     ClientMsg::QueryGuildWar => {
@@ -2036,6 +2073,103 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         message: e.to_string(),
                                     }))
                                     .await;
+                            }
+                        }
+                    }
+                    ClientMsg::SynthGem { gem_kind, level } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match AuthCharService::synth_gem_and_sync(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            gem_kind,
+                            level,
+                        ) {
+                            Ok(snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                                        snap,
+                                    ))))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::SetAutoCombat { preset } => {
+                        let summary = format!("已更新自动作战预设：{preset:?}");
+                        let _ = out_tx
+                            .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                activity_id: "auto_combat".into(),
+                                summary,
+                                rewards_summary: vec![format!("{preset:?}")],
+                            }))
+                            .await;
+                    }
+                    ClientMsg::SubscribeAgentEvents { kinds } => {
+                        let kind_names: Vec<String> =
+                            kinds.iter().map(|k| format!("{k:?}")).collect();
+                        let _ = out_tx
+                            .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                activity_id: "agent_events".into(),
+                                summary: format!("已订阅事件唤醒：{}", kind_names.join(",")),
+                                rewards_summary: kind_names,
+                            }))
+                            .await;
+                        // Immediate ChargeLow check if subscribed and any equipped artifact <= 2 charges
+                        if kinds.contains(&shared_proto::AgentEventKind::ChargeLow) {
+                            if let Some(cid) = active_session_id
+                                .and_then(|sid| state.sessions.get_session_identity(sid))
+                                .and_then(|(_, cid)| cid)
+                            {
+                                if let Ok(snap) = AuthCharService::build_char_snapshot(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                ) {
+                                    let low: Vec<_> = snap
+                                        .artifacts
+                                        .iter()
+                                        .filter(|a| a.equipped_slot.is_some() && a.charges <= 2)
+                                        .collect();
+                                    if !low.is_empty() {
+                                        let detail = serde_json::json!({
+                                            "low_artifacts": low.iter().map(|a| serde_json::json!({
+                                                "slot": a.equipped_slot,
+                                                "artifact_id": a.artifact_id,
+                                                "charges": a.charges
+                                            })).collect::<Vec<_>>()
+                                        })
+                                        .to_string();
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::AgentAlert {
+                                                kind: shared_proto::AgentEventKind::ChargeLow,
+                                                summary: format!(
+                                                    "{} 件已装备法器剩余充能 <= 2，建议尽快同名充能",
+                                                    low.len()
+                                                ),
+                                                detail_json: detail,
+                                            }))
+                                            .await;
+                                    }
+                                }
                             }
                         }
                     }

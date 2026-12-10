@@ -2390,9 +2390,11 @@ dependencies = [
  "game-ai",
  "game-core",
  "game-data",
+ "game-server",
  "serde",
  "serde_json",
  "shared-proto",
+ "tokio",
 ]
 
 [[package]]

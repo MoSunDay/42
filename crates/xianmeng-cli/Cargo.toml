@@ -13,3 +13,7 @@ game-ai.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+game-server = { path = "../game-server" }

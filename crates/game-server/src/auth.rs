@@ -757,6 +757,57 @@ impl AuthCharService {
         Self::build_char_snapshot(db, data, char_id)
     }
 
+    /// Synthesize `synth_ratio` (2) gems of `source_level` into 1 gem of `source_level + 1` in SQLite.
+    pub fn synth_gem_and_sync(
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        gem_kind: GemKind,
+        source_level: u8,
+    ) -> Result<CharSnapshot, DbError> {
+        if source_level == 0 || source_level >= data.gems.max_potential_level {
+            return Err(DbError::rejected(
+                GameErrorCode::MaxGemLevelReached,
+                format!("无法合成 {source_level} 级宝石（上限 {} 级）", data.gems.max_potential_level),
+            ));
+        }
+        let ratio = data.gems.synth_ratio as i64;
+        let next_level = source_level + 1;
+        let kind_str = gem_kind_to_str(gem_kind);
+        let tradable = if next_level >= data.gems.tradable_min_level { 1 } else { 0 };
+        db.with_immediate_tx(|tx| {
+            let have: i64 = tx
+                .query_row(
+                    "SELECT count FROM inventory_stacks
+                     WHERE owner_char_id = ?1 AND item_kind = 'gem' AND item_key = ?2 AND grade_or_level = ?3",
+                    params![char_id as i64, kind_str, source_level.to_string()],
+                    |r| r.get(0),
+                )
+                .optional()?
+                .unwrap_or(0);
+            if have < ratio {
+                return Err(DbError::rejected(
+                    GameErrorCode::InsufficientGems,
+                    format!("合成需要 {ratio} 颗 {source_level} 级 {kind_str}，当前仅 {have} 颗"),
+                ));
+            }
+            tx.execute(
+                "UPDATE inventory_stacks SET count = count - ?1
+                 WHERE owner_char_id = ?2 AND item_kind = 'gem' AND item_key = ?3 AND grade_or_level = ?4",
+                params![ratio, char_id as i64, kind_str, source_level.to_string()],
+            )?;
+            tx.execute(
+                "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
+                 VALUES (?1, 'gem', ?2, ?3, 1, ?4)
+                 ON CONFLICT(owner_char_id, item_kind, item_key, grade_or_level)
+                 DO UPDATE SET count = count + 1",
+                params![char_id as i64, kind_str, next_level.to_string(), tradable],
+            )?;
+            Ok(())
+        })?;
+        Self::build_char_snapshot(db, data, char_id)
+    }
+
     /// Grant gem stack to a character (used by activity rewards & tests).
     pub fn grant_gems(
         db: &Database,

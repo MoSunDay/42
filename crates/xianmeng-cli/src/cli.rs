@@ -1,0 +1,495 @@
+//! Complete `clap` CLI definition for `xianmeng-cli`:
+//! compact perception, full atomic game actions, blocking event wakeup, and JSON schema export.
+
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+use game_data::{ClassId, EnlightenmentSchool, GemKind, Grade};
+use shared_proto::{AgentEventKind, AutoCombatPreset, GuildRank, TalentAllocation};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "xianmeng-cli",
+    version,
+    about = "Structured single-JSON automation CLI for 《仙盟问道》 OpenCoder Agents"
+)]
+pub struct CliArgs {
+    /// Game server address (host:port or ws://host:port/ws)
+    #[arg(long, global = true)]
+    pub server: Option<String>,
+
+    /// Account username (alternative to --token / --session-file)
+    #[arg(long, global = true)]
+    pub username: Option<String>,
+
+    /// Account password
+    #[arg(long, global = true)]
+    pub password: Option<String>,
+
+    /// Existing session token for fast resume
+    #[arg(long, global = true)]
+    pub token: Option<String>,
+
+    /// Optional local JSON session cache file
+    #[arg(long, global = true)]
+    pub session_file: Option<PathBuf>,
+
+    #[command(subcommand)]
+    pub command: CliCommand,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum CliCommand {
+    /// Print complete JSON Schema and exit-code contract (`0 / 1 / 2 / 3`)
+    Schema,
+
+    /// Account auth, character creation, and 6-point tactical specialization
+    Auth {
+        #[command(subcommand)]
+        action: AuthAction,
+    },
+
+    /// Compact perception snapshots (strictly < 500 tokens for `state summary`)
+    State {
+        #[command(subcommand)]
+        action: StateAction,
+    },
+
+    /// Inventory inspection with optional Grade filter (e.g. `--grade A,S`)
+    Inventory {
+        #[command(subcommand)]
+        action: InventoryAction,
+    },
+
+    /// Grade A+ Market price quotes, listing, buying, and cancellation
+    Market {
+        #[command(subcommand)]
+        action: MarketAction,
+    },
+
+    /// Scan current or target map PVP status, owner guild, and nearby AOI players
+    Map {
+        #[command(subcommand)]
+        action: MapAction,
+    },
+
+    /// Switch map and/or move to tile coordinates
+    Move {
+        #[arg(long)]
+        map: Option<String>,
+        #[arg(long)]
+        x: Option<u16>,
+        #[arg(long)]
+        y: Option<u16>,
+    },
+
+    /// Equip an equipment piece from bag
+    Equip {
+        #[arg(long)]
+        item_id: u64,
+    },
+
+    /// Gem synthesis, Lv1..6/Lv7..10 socketing, and mandatory `--confirm` potential activation
+    Gem {
+        #[command(subcommand)]
+        action: GemAction,
+    },
+
+    /// Consume S-grade 「太虚定灵玉」 to extend potential equipment destruction by +1 guild war
+    Jade {
+        #[command(subcommand)]
+        action: JadeAction,
+    },
+
+    /// Apply an enlightenment stone onto an equipment piece
+    Enlighten {
+        #[arg(long)]
+        equip_id: u64,
+        #[arg(long)]
+        school: String,
+        #[arg(long)]
+        grade: String,
+    },
+
+    /// Salvage a bound C/B item into salvage dust
+    Salvage {
+        #[arg(long)]
+        item_id: u64,
+    },
+
+    /// 10-slot tactical artifact equip, unequip, and same-template recharge
+    Artifact {
+        #[command(subcommand)]
+        action: ArtifactAction,
+    },
+
+    /// Guild management, channel chat, and M06..M10 guild war signup
+    Guild {
+        #[command(subcommand)]
+        action: GuildAction,
+    },
+
+    /// Guild war live epoch, stage, and M06..M10 territory standings
+    War {
+        #[command(subcommand)]
+        action: WarAction,
+    },
+
+    /// Wild PVP challenge (subject to 50% PVP & conqueror one-way privilege redlines)
+    Pvp {
+        #[command(subcommand)]
+        action: PvpAction,
+    },
+
+    /// Configure engineered auto-combat preset (`manual|conservative|balanced|guild_war_all_in`)
+    AutoCombat {
+        #[command(subcommand)]
+        action: AutoCombatAction,
+    },
+
+    /// Blocking low-power event waiter (`exit 3` on high-value interrupt, `exit 0` on clean timeout)
+    Events {
+        #[command(subcommand)]
+        action: EventsAction,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum AuthAction {
+    Register {
+        #[arg(long)]
+        username: String,
+        #[arg(long)]
+        password: String,
+    },
+    Login {
+        #[arg(long)]
+        username: String,
+        #[arg(long)]
+        password: String,
+    },
+    CreateChar {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        class: String,
+    },
+    Talents {
+        /// Comma-separated `talent_id:rank` pairs (sum <= 6)
+        #[arg(long)]
+        alloc: String,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum StateAction {
+    Summary,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum InventoryAction {
+    List {
+        /// Optional comma-separated grade filter, e.g. `A,S`
+        #[arg(long)]
+        grade: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum MarketAction {
+    Quote {
+        #[arg(long)]
+        category: Option<String>,
+        #[arg(long)]
+        grade: Option<String>,
+        #[arg(long)]
+        keyword: Option<String>,
+    },
+    List {
+        #[arg(long)]
+        item_id: u64,
+        #[arg(long)]
+        price: u64,
+    },
+    Buy {
+        #[arg(long)]
+        listing_id: u64,
+    },
+    Cancel {
+        #[arg(long)]
+        listing_id: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum MapAction {
+    Scan {
+        #[arg(long)]
+        map: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum GemAction {
+    Synth {
+        #[arg(long)]
+        kind: String,
+        #[arg(long)]
+        level: u8,
+    },
+    Socket {
+        #[arg(long)]
+        equip_id: u64,
+        #[arg(long)]
+        kind: String,
+        #[arg(long)]
+        level: u8,
+    },
+    ActivatePotential {
+        #[arg(long)]
+        equip_id: u64,
+        /// Mandatory acknowledgement of post-war destruction risk
+        #[arg(long, default_value_t = false)]
+        confirm: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum JadeAction {
+    Extend {
+        #[arg(long)]
+        equip_id: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ArtifactAction {
+    Equip {
+        #[arg(long)]
+        item_id: u64,
+        #[arg(long)]
+        slot: u8,
+    },
+    Unequip {
+        #[arg(long)]
+        slot: u8,
+    },
+    Recharge {
+        #[arg(long)]
+        slot: u8,
+        #[arg(long)]
+        sacrifice_id: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum GuildAction {
+    Status,
+    Create {
+        #[arg(long)]
+        name: String,
+    },
+    Join {
+        #[arg(long)]
+        guild_id: u64,
+    },
+    Approve {
+        #[arg(long)]
+        char_id: u64,
+    },
+    Kick {
+        #[arg(long)]
+        char_id: u64,
+    },
+    SetRank {
+        #[arg(long)]
+        char_id: u64,
+        #[arg(long)]
+        rank: String,
+    },
+    SetNotice {
+        #[arg(long)]
+        notice: String,
+    },
+    Leave,
+    Chat {
+        #[arg(long)]
+        message: String,
+    },
+    WarSignup {
+        #[arg(long)]
+        map: String,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum WarAction {
+    Status,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum PvpAction {
+    Challenge {
+        #[arg(long)]
+        target_char_id: u64,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum AutoCombatAction {
+    Set {
+        #[arg(long)]
+        preset: String,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum EventsAction {
+    Wait {
+        /// Comma-separated event kinds: `s_grade_drop,ambush,war_countdown,charge_low,guild_ping,quota_done`
+        #[arg(long)]
+        on: String,
+        /// Max wait time in seconds before returning exit code 0 (`timed_out: true`)
+        #[arg(long, default_value_t = 300)]
+        timeout: u64,
+        /// Optional map to enter before blocking (so wild PVP / AOI events arrive cleanly)
+        #[arg(long)]
+        map: Option<String>,
+    },
+}
+
+pub fn parse_class_id(s: &str) -> Result<ClassId, String> {
+    match s.trim().to_lowercase().as_str() {
+        "lingxu" | "封" => Ok(ClassId::Lingxu),
+        "tianjian" | "物理" => Ok(ClassId::Tianjian),
+        "xuanlei" | "法系" => Ok(ClassId::Xuanlei),
+        "jishi" | "医生" => Ok(ClassId::Jishi),
+        other => Err(format!("unknown class '{other}' (use lingxu|tianjian|xuanlei|jishi)")),
+    }
+}
+
+pub fn parse_grade(s: &str) -> Result<Grade, String> {
+    match s.trim().to_uppercase().as_str() {
+        "C" => Ok(Grade::C),
+        "B" => Ok(Grade::B),
+        "A" => Ok(Grade::A),
+        "S" => Ok(Grade::S),
+        other => Err(format!("unknown grade '{other}' (use C|B|A|S)")),
+    }
+}
+
+pub fn parse_grades_csv(s: &str) -> Result<Vec<Grade>, String> {
+    let mut out = Vec::new();
+    for part in s.split(',') {
+        let t = part.trim();
+        if !t.is_empty() {
+            out.push(parse_grade(t)?);
+        }
+    }
+    if out.is_empty() {
+        return Err("empty grade filter".into());
+    }
+    Ok(out)
+}
+
+pub fn parse_gem_kind(s: &str) -> Result<GemKind, String> {
+    match s.trim().to_lowercase().as_str() {
+        "chiyang" | "赤阳石" => Ok(GemKind::Chiyang),
+        "xuanling" | "玄灵珠" => Ok(GemKind::Xuanling),
+        "xuantie" | "玄铁晶" => Ok(GemKind::Xuantie),
+        "biyu" | "碧玉髓" => Ok(GemKind::Biyu),
+        "liufeng" | "流风石" => Ok(GemKind::Liufeng),
+        "changsheng" | "长生琥珀" => Ok(GemKind::Changsheng),
+        other => Err(format!(
+            "unknown gem kind '{other}' (use chiyang|xuanling|xuantie|biyu|liufeng|changsheng)"
+        )),
+    }
+}
+
+pub fn parse_enlightenment_school(s: &str) -> Result<EnlightenmentSchool, String> {
+    match s.trim().to_lowercase().as_str() {
+        "yanyang" | "炎阳" => Ok(EnlightenmentSchool::Yanyang),
+        "jifeng" | "疾风" => Ok(EnlightenmentSchool::Jifeng),
+        "qinglian" | "青莲" => Ok(EnlightenmentSchool::Qinglian),
+        "youming" | "幽冥" => Ok(EnlightenmentSchool::Youming),
+        other => Err(format!(
+            "unknown enlightenment school '{other}' (use yanyang|jifeng|qinglian|youming)"
+        )),
+    }
+}
+
+pub fn parse_guild_rank(s: &str) -> Result<GuildRank, String> {
+    match s.trim().to_lowercase().as_str() {
+        "leader" | "帮主" => Ok(GuildRank::Leader),
+        "vice" | "vice_leader" | "副帮主" => Ok(GuildRank::ViceLeader),
+        "captain" | "war_captain" | "帮战指挥" => Ok(GuildRank::WarCaptain),
+        "member" | "帮众" => Ok(GuildRank::Member),
+        other => Err(format!(
+            "unknown guild rank '{other}' (use leader|vice|captain|member)"
+        )),
+    }
+}
+
+pub fn parse_auto_combat_preset(s: &str) -> Result<AutoCombatPreset, String> {
+    match s.trim().to_lowercase().as_str() {
+        "manual" => Ok(AutoCombatPreset::Manual),
+        "conservative" | "conserve" => Ok(AutoCombatPreset::Conservative),
+        "balanced" | "balance" => Ok(AutoCombatPreset::Balanced),
+        "guild_war_all_in" | "all_in" | "aggressive" => Ok(AutoCombatPreset::GuildWarAllIn),
+        other => Err(format!(
+            "unknown auto-combat preset '{other}' (use manual|conservative|balanced|guild_war_all_in)"
+        )),
+    }
+}
+
+pub fn parse_event_kinds_csv(s: &str) -> Result<Vec<AgentEventKind>, String> {
+    let mut out = Vec::new();
+    for part in s.split(',') {
+        let t = part.trim().to_lowercase();
+        if t.is_empty() {
+            continue;
+        }
+        let k = match t.as_str() {
+            "s_grade_drop" => AgentEventKind::SGradeDrop,
+            "ambush" => AgentEventKind::Ambush,
+            "war_countdown" => AgentEventKind::WarCountdown,
+            "charge_low" => AgentEventKind::ChargeLow,
+            "guild_ping" => AgentEventKind::GuildPing,
+            "quota_done" => AgentEventKind::QuotaDone,
+            other => {
+                return Err(format!(
+                    "unknown event kind '{other}' (use s_grade_drop,ambush,war_countdown,charge_low,guild_ping,quota_done)"
+                ));
+            }
+        };
+        if !out.contains(&k) {
+            out.push(k);
+        }
+    }
+    if out.is_empty() {
+        return Err("at least one event kind must be passed via --on".into());
+    }
+    Ok(out)
+}
+
+pub fn parse_talent_allocs(s: &str) -> Result<Vec<TalentAllocation>, String> {
+    let mut out = Vec::new();
+    for part in s.split(',') {
+        let t = part.trim();
+        if t.is_empty() {
+            continue;
+        }
+        let (id, r_str) = t
+            .split_once(':')
+            .ok_or_else(|| format!("invalid talent pair '{t}' (expected talent_id:rank)"))?;
+        let rank: u8 = r_str
+            .trim()
+            .parse()
+            .map_err(|_| format!("invalid talent rank '{r_str}'"))?;
+        out.push(TalentAllocation {
+            talent_id: id.trim().to_string(),
+            rank,
+        });
+    }
+    Ok(out)
+}

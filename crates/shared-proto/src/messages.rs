@@ -28,6 +28,7 @@ pub enum GuildCommand {
     Leave,
     Chat { message: String },
     SignupWar { target_map_id: String },
+    Query,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
