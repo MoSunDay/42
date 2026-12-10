@@ -516,6 +516,7 @@ pub fn settle_war_epoch_atomic(
         .iter()
         .map(|w| (w.map_id.clone(), w.winner_guild_id, w.winner_guild_name.clone()))
         .collect();
+    let epoch_merits = guild_war.member_merits();
 
     // 1 + 2. SINGLE ACID `BEGIN IMMEDIATE` TRANSACTION: Idempotency Check + Territory Handoff + Potential Destruction/Renewal!
     let (already_settled, destroyed_count, extended_count, affected_items) =
@@ -637,7 +638,15 @@ pub fn settle_war_epoch_atomic(
                 }
             }
 
-            // C. Seal war_epochs as 'settled' atomically!
+            // C. Record historical territory-epoch honor credits & per-epoch MVP atomically!
+            crate::territory_honor::TerritoryHonorService::record_epoch_honors_in_tx(
+                tx,
+                war_epoch,
+                winners,
+                &epoch_merits,
+            )?;
+
+            // D. Seal war_epochs as 'settled' atomically!
             tx.execute(
                 "INSERT INTO war_epochs (war_epoch, stage, started_at, settled_at)
                  VALUES (?1, 'settled', ?2, ?2)

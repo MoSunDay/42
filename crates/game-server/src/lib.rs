@@ -12,6 +12,7 @@ pub mod market;
 pub mod net;
 pub mod pvp;
 pub mod taixu;
+pub mod territory_honor;
 pub mod tower_convoy;
 pub mod war_settlement;
 pub mod world;

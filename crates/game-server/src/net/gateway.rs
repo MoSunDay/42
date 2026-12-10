@@ -32,6 +32,7 @@ use crate::net::rfc6455::{
 use crate::net::session::{OutboundCommand, SessionManager, TokenBucket};
 use crate::pvp::PvpBattleManager;
 use crate::taixu::TaixuLabyrinthManager;
+use crate::territory_honor::TerritoryHonorService;
 use crate::tower_convoy::{
     NineHeavensTowerManager, SpiritConvoyManager, CONVOY_DEFAULT_TIMEOUT_MS,
 };
@@ -260,6 +261,27 @@ async fn handle_tcp_connection(stream: TcpStream, state: Arc<GatewayState>) -> R
     if raw_path == "/metrics" {
         match EconomyService::collect_metrics(&state.db)
             .and_then(|m| Ok(serde_json::to_vec(&m)?))
+        {
+            Ok(body) => {
+                let _ = write_http_response(&mut stream, "200 OK", "application/json", &body).await;
+            }
+            Err(e) => {
+                let msg = format!(r#"{{"error":"{e}"}}"#);
+                let _ = write_http_response(
+                    &mut stream,
+                    "500 Internal Server Error",
+                    "application/json",
+                    msg.as_bytes(),
+                )
+                .await;
+            }
+        }
+        return Ok(());
+    }
+
+    if raw_path == "/honors" {
+        match TerritoryHonorService::collect_honor_board(&state.db, &state.data, &state.world)
+            .and_then(|h| Ok(serde_json::to_vec(&h)?))
         {
             Ok(body) => {
                 let _ = write_http_response(&mut stream, "200 OK", "application/json", &body).await;
