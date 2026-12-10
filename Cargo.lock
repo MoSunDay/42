@@ -587,6 +587,7 @@ name = "game-client"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "clap",
  "egui",
  "game-ai",
  "game-core",
@@ -629,6 +630,7 @@ dependencies = [
 name = "game-server"
 version = "0.1.0"
 dependencies = [
+ "clap",
  "game-ai",
  "game-core",
  "game-data",
@@ -638,6 +640,7 @@ dependencies = [
  "shared-proto",
  "thiserror",
  "tokio",
+ "toml",
  "tracing",
  "tracing-subscriber",
 ]

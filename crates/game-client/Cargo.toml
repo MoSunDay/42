@@ -22,10 +22,11 @@ bytemuck = { version = "1.25", features = ["derive"] }
 wgpu = "30.0"
 pollster = "1.0"
 egui = "0.36"
+clap.workspace = true
+tokio.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 game-server = { path = "../game-server" }
-tokio.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wgpu = { version = "30.0", default-features = false, features = ["std", "webgpu", "webgl", "wgsl"] }

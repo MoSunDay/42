@@ -36,7 +36,7 @@ use crate::territory_honor::TerritoryHonorService;
 use crate::tower_convoy::{
     NineHeavensTowerManager, SpiritConvoyManager, CONVOY_DEFAULT_TIMEOUT_MS,
 };
-use crate::war_settlement::WarAuctionManager;
+use crate::war_settlement::{settle_war_epoch_atomic, WarAuctionManager};
 use crate::world::WorldManager;
 
 #[derive(Debug, Clone)]
@@ -45,6 +45,8 @@ pub struct GatewayConfig {
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
     pub db_path: Option<PathBuf>,
+    pub backup_dir: PathBuf,
+    pub admin_token: Option<String>,
     pub allow_auto_register_on_login: bool,
     pub reconnect_grace: Duration,
     pub rate_limit_burst: f64,
@@ -58,6 +60,8 @@ impl Default for GatewayConfig {
             web_root: None,
             assets_root: None,
             db_path: None,
+            backup_dir: PathBuf::from("backups"),
+            admin_token: None,
             allow_auto_register_on_login: true,
             reconnect_grace: Duration::from_secs(120),
             rate_limit_burst: 60.0,
@@ -86,6 +90,8 @@ pub struct GatewayState {
     pub sessions: SessionManager,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
+    pub backup_dir: PathBuf,
+    pub admin_token: Option<String>,
     pub allow_auto_register_on_login: bool,
     pub current_war_epoch: AtomicU32,
     pub rate_limit_burst: f64,
@@ -127,6 +133,8 @@ impl GatewayState {
             sessions: SessionManager::new(cfg.reconnect_grace),
             web_root: cfg.web_root.clone(),
             assets_root: cfg.assets_root.clone(),
+            backup_dir: cfg.backup_dir.clone(),
+            admin_token: cfg.admin_token.clone(),
             allow_auto_register_on_login: cfg.allow_auto_register_on_login,
             current_war_epoch: AtomicU32::new(1),
             rate_limit_burst: cfg.rate_limit_burst,
@@ -246,7 +254,49 @@ async fn handle_tcp_connection(stream: TcpStream, state: Arc<GatewayState>) -> R
         return run_ws_session(stream, state).await;
     }
 
-    // 3. Route HTTP Static File & Health Endpoints (hosts WASM client + <500 KB text blueprints!)
+    // 3. Route Ops Admin Endpoints (`POST /admin/war/*`, `GET /admin/war/status`, `POST /admin/backup`)
+    if raw_path.starts_with("/admin/") {
+        if let Some(expected) = &state.admin_token {
+            let supplied = headers.get("x-admin-token").map(String::as_str);
+            if supplied != Some(expected.as_str()) {
+                let _ = write_http_response(
+                    &mut stream,
+                    "401 Unauthorized",
+                    "application/json",
+                    br#"{"ok":false,"error":"invalid or missing X-Admin-Token"}"#,
+                )
+                .await;
+                return Ok(());
+            }
+        }
+        if method == "GET" && raw_path == "/admin/war/status" {
+            let epoch = state.current_war_epoch.load(Ordering::Relaxed);
+            let stage = state.guild_war.stage();
+            let body = serde_json::json!({
+                "ok": true,
+                "war_epoch": epoch,
+                "stage": format!("{stage:?}"),
+            })
+            .to_string();
+            let _ = write_http_response(&mut stream, "200 OK", "application/json", body.as_bytes()).await;
+            return Ok(());
+        }
+        if method != "POST" {
+            let _ = write_http_response(
+                &mut stream,
+                "405 Method Not Allowed",
+                "application/json",
+                br#"{"ok":false,"error":"POST required for mutating admin endpoints"}"#,
+            )
+            .await;
+            return Ok(());
+        }
+        let (status_line, body) = handle_admin_post(&raw_path, &state).await;
+        let _ = write_http_response(&mut stream, status_line, "application/json", body.as_bytes()).await;
+        return Ok(());
+    }
+
+    // 4. Route HTTP Static File & Health Endpoints (hosts WASM client + <500 KB text blueprints!)
     if method != "GET" {
         let _ = write_http_response(&mut stream, "405 Method Not Allowed", "text/plain", b"GET only").await;
         return Ok(());
@@ -2561,5 +2611,156 @@ impl WsBinaryClient {
 
     pub async fn close(mut self) {
         let _ = write_ws_frame(&mut self.stream, WsOpcode::Close, &[], Some([0x12, 0x34, 0x56, 0x78])).await;
+    }
+}
+
+async fn handle_admin_post(path: &str, state: &Arc<GatewayState>) -> (&'static str, String) {
+    match path {
+        "/admin/war/register" => {
+            let epoch = state.current_war_epoch.load(Ordering::Relaxed);
+            match state
+                .guild_war
+                .open_registration(&state.db, &state.guilds, epoch)
+            {
+                Ok(()) => (
+                    "200 OK",
+                    serde_json::json!({
+                        "ok": true,
+                        "war_epoch": epoch,
+                        "stage": format!("{:?}", state.guild_war.stage()),
+                    })
+                    .to_string(),
+                ),
+                Err(e) => (
+                    "400 Bad Request",
+                    serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                ),
+            }
+        }
+        "/admin/war/prepare" => {
+            match state
+                .guild_war
+                .begin_preparation(&state.db, &state.sessions)
+            {
+                Ok(notified) => (
+                    "200 OK",
+                    serde_json::json!({
+                        "ok": true,
+                        "stage": format!("{:?}", state.guild_war.stage()),
+                        "notified_sessions": notified,
+                    })
+                    .to_string(),
+                ),
+                Err(e) => (
+                    "400 Bad Request",
+                    serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                ),
+            }
+        }
+        "/admin/war/battle" => match state.guild_war.begin_battle(&state.db) {
+            Ok(()) => (
+                "200 OK",
+                serde_json::json!({
+                    "ok": true,
+                    "stage": format!("{:?}", state.guild_war.stage()),
+                })
+                .to_string(),
+            ),
+            Err(e) => (
+                "400 Bad Request",
+                serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+            ),
+        },
+        "/admin/war/settle" => {
+            let epoch = state.current_war_epoch.load(Ordering::Relaxed);
+            let winners = match state.guild_war.lock_and_enter_settling(&state.db) {
+                Ok(w) => w,
+                Err(e) => {
+                    return (
+                        "400 Bad Request",
+                        serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                    );
+                }
+            };
+            let seed = crate::db::now_unix_ms() as u64 ^ ((epoch as u64) << 16);
+            match settle_war_epoch_atomic(
+                &state.db,
+                &state.data,
+                &state.world,
+                &state.guilds,
+                &state.guild_war,
+                &state.war_auctions,
+                &state.sessions,
+                epoch,
+                &winners,
+                100,
+                seed,
+            ) {
+                Ok(rep) => {
+                    state.current_war_epoch.fetch_add(1, Ordering::Relaxed);
+                    (
+                        "200 OK",
+                        serde_json::json!({
+                            "ok": true,
+                            "war_epoch": epoch,
+                            "next_war_epoch": state.current_war_epoch.load(Ordering::Relaxed),
+                            "destroyed_count": rep.destroyed_count,
+                            "extended_count": rep.extended_count,
+                            "spawned_auction_lots": rep.spawned_auction_lots.len(),
+                        })
+                        .to_string(),
+                    )
+                }
+                Err(e) => (
+                    "500 Internal Server Error",
+                    serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                ),
+            }
+        }
+        "/admin/war/idle" => {
+            state.guild_war.finish_epoch_to_idle(&state.guilds);
+            (
+                "200 OK",
+                serde_json::json!({
+                    "ok": true,
+                    "stage": format!("{:?}", state.guild_war.stage()),
+                })
+                .to_string(),
+            )
+        }
+        "/admin/backup" => {
+            let ts = crate::db::now_unix_ms();
+            let dest = state.backup_dir.join(format!("xianmeng_backup_{ts}.sqlite"));
+            let _permit = state.db_blocking_sem.acquire().await;
+            let st = Arc::clone(state);
+            let res = tokio::task::spawn_blocking(move || st.db.hot_backup_to(&dest)).await;
+            match res {
+                Ok(Ok(path)) => {
+                    let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+                    (
+                        "200 OK",
+                        serde_json::json!({
+                            "ok": true,
+                            "backup_path": path.display().to_string(),
+                            "bytes": bytes,
+                        })
+                        .to_string(),
+                    )
+                }
+                Ok(Err(e)) => (
+                    "500 Internal Server Error",
+                    serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                ),
+                Err(e) => (
+                    "500 Internal Server Error",
+                    serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                ),
+            }
+        }
+        _ => (
+            "404 Not Found",
+            serde_json::json!({ "ok": false, "error": format!("unknown admin endpoint '{path}'") })
+                .to_string(),
+        ),
     }
 }

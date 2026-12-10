@@ -1,0 +1,51 @@
+# 《仙盟问道》权威服务端配置文件模板（单机 / 局域网 / 公网通用）
+#
+# 启动方式：
+#   ./bin/game-server serve --config server.toml
+# 校验配置与内置数值红线：
+#   ./bin/game-server check-config --config server.toml
+# 联机在线热备份（无需停服）：
+#   ./bin/game-server backup --config server.toml --out backups/manual.sqlite
+
+[network]
+# 监听地址与端口：
+# - 局域网/公网开放请使用 "0.0.0.0:8080"
+# - 仅本机试玩可使用 "127.0.0.1:8080"
+bind_addr = "0.0.0.0:8080"
+# 断线重连宽限期（秒），期间保留活跃战斗状态支持秒级重放恢复
+reconnect_grace_secs = 120
+# 单连接防洪令牌桶（突发上限 / 每秒补充速率）
+rate_limit_burst = 60.0
+rate_limit_per_sec = 40.0
+
+[storage]
+# SQLite WAL 权威持久化数据库路径（相对路径基于 server.toml 所在目录）
+# 如需纯内存临时演示，可改为 ":memory:"
+db_path = "data/xianmeng.sqlite"
+# 在线热备输出目录（供 POST /admin/backup 与定时脚本使用）
+backup_dir = "backups"
+
+[hosting]
+# 浏览器 WASM 静态站点目录（包含 index.html、game_client.wasm、blueprints.bundle.json）
+# 浏览器访问 http://<SERVER_IP>:8080/ 即可秒开进入游戏
+web_root = "web-client"
+# 声明式纯文本程序化蓝图目录（< 100 KB gzip，经 /assets/* 托管）
+assets_root = "assets"
+
+[guild_war]
+# 每周帮战定时调度 Cron（默认每周六 20:00 开打，7 天一完整消耗周期）
+schedule_cron = "0 20 * * 6"
+war_epoch_days = 7
+# 是否开放运维 HTTP 管理接口（POST /admin/war/{register|prepare|battle|settle|idle}、POST /admin/backup）
+allow_manual_admin_trigger = true
+# 运维管理接口鉴权令牌（请求头 X-Admin-Token），公网部署请务必修改为强随机密钥
+admin_token = "xianmeng-local-admin"
+
+[logging]
+# tracing 日志过滤级别：error | warn | info | debug | trace
+level = "info"
+
+[auth]
+# 局域网/测试服推荐开启：首次 Login 遇到新用户名自动注册，降低试玩门槛
+# 公网正式服建议改为 false（强制先走 ClientMsg::Register）
+allow_auto_register_on_login = true

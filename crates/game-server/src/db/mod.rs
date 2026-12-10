@@ -95,6 +95,23 @@ impl Database {
         })
     }
 
+    /// Perform an online atomic SQLite WAL hot backup via `VACUUM INTO ?1` without pausing live traffic.
+    pub fn hot_backup_to(&self, dest: impl AsRef<Path>) -> Result<PathBuf, DbError> {
+        let dest = dest.as_ref().to_path_buf();
+        if let Some(parent) = dest.parent() {
+            if !parent.as_os_str().is_empty() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+        }
+        if dest.exists() {
+            let _ = std::fs::remove_file(&dest);
+        }
+        let dest_str = dest.to_string_lossy().into_owned();
+        let conn = self.conn.lock().expect("sqlite mutex poisoned");
+        conn.execute("VACUUM INTO ?1", [&dest_str])?;
+        Ok(dest)
+    }
+
     /// Open a second independent SQLite connection to the same file-backed WAL database
     /// (enables real concurrent OS-thread ACID lock contention tests).
     pub fn open_independent_handle(&self) -> Result<Self, DbError> {
