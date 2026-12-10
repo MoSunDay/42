@@ -1,9 +1,16 @@
-//! Headless client pool (`HeadlessClientPool`) and rate-limited priority OpenCoder wakeup
-//! scheduler (`WakeupScheduler`) engineered for 1,000+ concurrent online agents.
+//! Headless client pool (`HeadlessClientPool`), rate-limited priority OpenCoder wakeup
+//! scheduler (`WakeupScheduler`), and full-stack 1,000-agent ecosystem & Human+Agent Hybrid Guild
+//! War acceptance harness (`ecosystem`).
 
+pub mod ecosystem;
 pub mod pool;
 pub mod scheduler;
 
+pub use ecosystem::{
+    format_acceptance_report_md, run_ecosystem_acceptance_audit, ComputeBudgetBill,
+    Ecosystem24hTelemetry, EcosystemAcceptanceReport, EcosystemAuditConfig,
+    HybridGuildWarTelemetry, LatencySummary, MarketWaveTelemetry,
+};
 pub use pool::{
     detect_safe_ws_concurrency, FleetConfig, FleetMetricsSnapshot, HeadlessAgentState,
     HeadlessClientPool, MAX_MEMORY_BUDGET_KB_PER_AGENT,

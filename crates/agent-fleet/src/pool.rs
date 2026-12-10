@@ -199,6 +199,10 @@ impl HeadlessClientPool {
                     return;
                 }
 
+                // Micro-stagger initial dial across 256ms so 1,000 headless agents ramp cleanly
+                // without thundering-herd CPU saturation on loopback tests
+                tokio::time::sleep(Duration::from_millis((id % 64) as u64 * 4)).await;
+
                 // Acquire WS concurrency slot (1,000 simultaneous when ulimit allows, smoothly pipelined otherwise)
                 let _ws_permit = ws_sem_c.acquire().await.expect("ws semaphore open");
 
@@ -268,14 +272,20 @@ impl HeadlessClientPool {
             }));
         }
 
-        // 2. Simultaneously run real concurrent 5v5 `game-ai` battles on Tokio worker pool!
+        // 2. Simultaneously run real concurrent 5v5 `game-ai` battles with bounded CPU concurrency!
+        let battle_sem = Arc::new(Semaphore::new(4));
         let mut battle_handles = Vec::with_capacity(self.config.concurrent_5v5_battles);
         for b_idx in 0..self.config.concurrent_5v5_battles {
             let data_c = Arc::clone(&data);
             let done_c = Arc::clone(&self.battles_completed);
-            battle_handles.push(tokio::task::spawn_blocking(move || {
-                run_fast_5v5_ai_battle(&data_c, 60_000 + b_idx as u64);
-                done_c.fetch_add(1, Ordering::Relaxed);
+            let bsem_c = Arc::clone(&battle_sem);
+            battle_handles.push(tokio::spawn(async move {
+                let _permit = bsem_c.acquire().await.expect("battle sem open");
+                let _ = tokio::task::spawn_blocking(move || {
+                    run_fast_5v5_ai_battle(&data_c, 60_000 + b_idx as u64);
+                    done_c.fetch_add(1, Ordering::Relaxed);
+                })
+                .await;
             }));
         }
 

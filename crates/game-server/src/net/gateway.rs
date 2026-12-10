@@ -90,6 +90,9 @@ pub struct GatewayState {
     pub current_war_epoch: AtomicU32,
     pub rate_limit_burst: f64,
     pub rate_limit_per_sec: f64,
+    /// Bounds concurrent blocking SHA-256 / SQLite OS worker threads so async Ping/AOI/Battle
+    /// dispatch stays sub-10ms P99 even under 1,000-agent thundering-herd login bursts.
+    pub db_blocking_sem: Arc<tokio::sync::Semaphore>,
 }
 
 impl GatewayState {
@@ -128,6 +131,7 @@ impl GatewayState {
             current_war_epoch: AtomicU32::new(1),
             rate_limit_burst: cfg.rate_limit_burst,
             rate_limit_per_sec: cfg.rate_limit_per_sec,
+            db_blocking_sem: Arc::new(tokio::sync::Semaphore::new(8)),
         })
     }
 }
@@ -413,7 +417,20 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                             .await;
                     }
                     ClientMsg::Register { username, password } => {
-                        match AuthCharService::register(&state.db, &username, &password) {
+                        let _permit = state.db_blocking_sem.acquire().await;
+                        let st = Arc::clone(&state);
+                        let uname = username.clone();
+                        let res = tokio::task::spawn_blocking(move || {
+                            AuthCharService::register(&st.db, &uname, &password)
+                        })
+                        .await
+                        .unwrap_or_else(|e| {
+                            Err(crate::db::DbError::rejected(
+                                GameErrorCode::InternalError,
+                                e.to_string(),
+                            ))
+                        });
+                        match res {
                             Ok(acc_id) => {
                                 let (sid, token, battle) = state.sessions.bind_login(
                                     acc_id,
@@ -445,12 +462,21 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                         }
                     }
                     ClientMsg::Login { username, password } => {
-                        match AuthCharService::login(
-                            &state.db,
-                            &username,
-                            &password,
-                            state.allow_auto_register_on_login,
-                        ) {
+                        let _permit = state.db_blocking_sem.acquire().await;
+                        let st = Arc::clone(&state);
+                        let uname = username.clone();
+                        let allow_auto = state.allow_auto_register_on_login;
+                        let res = tokio::task::spawn_blocking(move || {
+                            AuthCharService::login(&st.db, &uname, &password, allow_auto)
+                        })
+                        .await
+                        .unwrap_or_else(|e| {
+                            Err(crate::db::DbError::rejected(
+                                GameErrorCode::InternalError,
+                                e.to_string(),
+                            ))
+                        });
+                        match res {
                             Ok((acc_id, char_id)) => {
                                 let (sid, token, battle) = state.sessions.bind_login(
                                     acc_id,
@@ -466,12 +492,15 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     }))
                                     .await;
                                 if let Some(cid) = char_id {
-                                    if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
-                                        &state.db,
-                                        &state.data,
-                                        cid,
-                                        state.daily.current_day(),
-                                    ) {
+                                    let st = Arc::clone(&state);
+                                    let day = state.daily.current_day();
+                                    if let Ok(Ok(snap)) = tokio::task::spawn_blocking(move || {
+                                        AuthCharService::build_char_snapshot_at_day(
+                                            &st.db, &st.data, cid, day,
+                                        )
+                                    })
+                                    .await
+                                    {
                                         let _ = out_tx
                                             .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
                                                 Box::new(snap),
@@ -506,12 +535,15 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     }))
                                     .await;
                                 if let Some(cid) = char_id {
-                                    if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
-                                        &state.db,
-                                        &state.data,
-                                        cid,
-                                        state.daily.current_day(),
-                                    ) {
+                                    let st = Arc::clone(&state);
+                                    let day = state.daily.current_day();
+                                    if let Ok(Ok(snap)) = tokio::task::spawn_blocking(move || {
+                                        AuthCharService::build_char_snapshot_at_day(
+                                            &st.db, &st.data, cid, day,
+                                        )
+                                    })
+                                    .await
+                                    {
                                         let _ = out_tx
                                             .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
                                                 Box::new(snap),
@@ -554,13 +586,21 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                 .await;
                             continue;
                         };
-                        match AuthCharService::create_character(
-                            &state.db,
-                            &state.data,
-                            acc_id,
-                            &name,
-                            class_id,
-                        ) {
+                        let _permit = state.db_blocking_sem.acquire().await;
+                        let st = Arc::clone(&state);
+                        let res = tokio::task::spawn_blocking(move || {
+                            AuthCharService::create_character(
+                                &st.db, &st.data, acc_id, &name, class_id,
+                            )
+                        })
+                        .await
+                        .unwrap_or_else(|e| {
+                            Err(crate::db::DbError::rejected(
+                                GameErrorCode::InternalError,
+                                e.to_string(),
+                            ))
+                        });
+                        match res {
                             Ok((char_id, snap)) => {
                                 state.sessions.set_char_id(sid, char_id);
                                 let _ = out_tx
@@ -628,14 +668,28 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                 .await;
                             continue;
                         };
-                        match WorldManager::load_entity_summary(&state.db, &state.data, cid) {
-                            Ok(summary) => {
-                                let persisted_map = state
-                                    .db
-                                    .get_character(cid as i64)
-                                    .ok()
-                                    .flatten()
-                                    .map(|c| c.map_id);
+                        let _permit = state.db_blocking_sem.acquire().await;
+                        let st = Arc::clone(&state);
+                        let load_res = tokio::task::spawn_blocking(move || {
+                            let summary =
+                                WorldManager::load_entity_summary(&st.db, &st.data, cid)?;
+                            let persisted_map = st
+                                .db
+                                .get_character(cid as i64)
+                                .ok()
+                                .flatten()
+                                .map(|c| c.map_id);
+                            Ok::<_, crate::db::DbError>((summary, persisted_map))
+                        })
+                        .await
+                        .unwrap_or_else(|e| {
+                            Err(crate::db::DbError::rejected(
+                                GameErrorCode::InternalError,
+                                e.to_string(),
+                            ))
+                        });
+                        match load_res {
+                            Ok((summary, persisted_map)) => {
                                 let spawn_pos = if persisted_map.as_deref() == Some(map_id.as_str())
                                 {
                                     Some((summary.pos_x, summary.pos_y))
@@ -649,9 +703,14 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     out_tx.clone(),
                                 ) {
                                     Ok((entered_msg, px, py)) => {
-                                        let _ = WorldManager::persist_location(
-                                            &state.db, cid, &map_id, px, py,
-                                        );
+                                        let st = Arc::clone(&state);
+                                        let mid = map_id.clone();
+                                        let _ = tokio::task::spawn_blocking(move || {
+                                            WorldManager::persist_location(
+                                                &st.db, cid, &mid, px, py,
+                                            )
+                                        })
+                                        .await;
                                         let _ = out_tx
                                             .send(OutboundCommand::Send(entered_msg))
                                             .await;
@@ -1742,24 +1801,44 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                         let current_map = state
                             .world
                             .get_entity(cid)
-                            .map(|(m, _)| m)
-                            .or_else(|| {
-                                state
-                                    .db
-                                    .get_character(cid as i64)
-                                    .ok()
-                                    .flatten()
-                                    .map(|c| c.map_id)
-                            })
-                            .unwrap_or_else(|| "M01".to_string());
-                        match state.daily.execute_dao_sparring(
-                            &state.db,
-                            &state.data,
-                            cid,
-                            &current_map,
-                            true,
-                        ) {
-                            Ok(outcome) => {
+                            .map(|(m, _)| m);
+                        let _permit = state.db_blocking_sem.acquire().await;
+                        let st = Arc::clone(&state);
+                        let spar_res = tokio::task::spawn_blocking(move || {
+                            let map = current_map
+                                .or_else(|| {
+                                    st.db
+                                        .get_character(cid as i64)
+                                        .ok()
+                                        .flatten()
+                                        .map(|c| c.map_id)
+                                })
+                                .unwrap_or_else(|| "M01".to_string());
+                            let outcome = st.daily.execute_dao_sparring(
+                                &st.db,
+                                &st.data,
+                                cid,
+                                &map,
+                                true,
+                            )?;
+                            let snap = AuthCharService::build_char_snapshot_at_day(
+                                &st.db,
+                                &st.data,
+                                cid,
+                                st.daily.current_day(),
+                            )
+                            .ok();
+                            Ok::<_, crate::db::DbError>((outcome, snap))
+                        })
+                        .await
+                        .unwrap_or_else(|e| {
+                            Err(crate::db::DbError::rejected(
+                                GameErrorCode::InternalError,
+                                e.to_string(),
+                            ))
+                        });
+                        match spar_res {
+                            Ok((outcome, snap)) => {
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
                                         activity_id: outcome.activity_id,
@@ -1767,12 +1846,7 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         rewards_summary: outcome.rewards_summary,
                                     }))
                                     .await;
-                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
-                                    &state.db,
-                                    &state.data,
-                                    cid,
-                                    state.daily.current_day(),
-                                ) {
+                                if let Some(snap) = snap {
                                     let _ = out_tx
                                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
                                             Box::new(snap),
