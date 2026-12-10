@@ -516,6 +516,119 @@ impl WorldManager {
         dispatch_notifications(notifications);
     }
 
+    /// Send an outbound `ServerMsg` directly to an online character placed in the world.
+    pub fn send_to_char(&self, char_id: u64, msg: ServerMsg) -> bool {
+        let tx = {
+            let st = self.inner.lock().unwrap();
+            st.char_map
+                .get(&char_id)
+                .and_then(|mid| st.scenes.get(mid))
+                .and_then(|scene| scene.entities.get(&char_id))
+                .map(|ent| ent.outbound.clone())
+        };
+        if let Some(sender) = tx {
+            sender.try_send(OutboundCommand::Send(msg)).is_ok()
+        } else {
+            false
+        }
+    }
+
+    /// Atomically validate ALL Wild PVP rules (same map, !in_battle, 50% PVP map gate, same-guild
+    /// protection, and territory conqueror one-way challenge privilege) and mark both entities
+    /// `in_battle = true` under a single lock so concurrent challengers cannot double-lock a target.
+    pub fn try_lock_pvp_pair(
+        &self,
+        attacker_id: u64,
+        target_id: u64,
+    ) -> Result<(String, EntitySummary, EntitySummary, MapMetadata), GameErrorCode> {
+        if attacker_id == target_id {
+            return Err(GameErrorCode::InvalidTarget);
+        }
+
+        let mut notifications: Vec<(mpsc::Sender<OutboundCommand>, ServerMsg)> = Vec::new();
+        let locked = {
+            let mut st = self.inner.lock().unwrap();
+            let Some(att_map) = st.char_map.get(&attacker_id).cloned() else {
+                return Err(GameErrorCode::TargetNotInSameMap);
+            };
+            let Some(tgt_map) = st.char_map.get(&target_id).cloned() else {
+                return Err(GameErrorCode::TargetNotInSameMap);
+            };
+            if att_map != tgt_map {
+                return Err(GameErrorCode::TargetNotInSameMap);
+            }
+            let Some(scene) = st.scenes.get_mut(&att_map) else {
+                return Err(GameErrorCode::MapNotFound);
+            };
+            let (att_summary, tgt_summary) = match (
+                scene.entities.get(&attacker_id),
+                scene.entities.get(&target_id),
+            ) {
+                (Some(a), Some(t)) => (a.summary.clone(), t.summary.clone()),
+                _ => return Err(GameErrorCode::TargetNotInSameMap),
+            };
+
+            if att_summary.in_battle || tgt_summary.in_battle {
+                return Err(GameErrorCode::TargetBusyInBattle);
+            }
+
+            // Enforce 50% PVP + Same Guild + Conqueror One-Way Challenge Redline!
+            crate::pvp::evaluate_wild_pvp_challenge(
+                scene.spec.is_pvp,
+                scene.owner_guild_id,
+                att_summary.guild_id,
+                tgt_summary.guild_id,
+            )?;
+
+            // Lock both participants in_battle atomically
+            let mut att_updated = att_summary;
+            let mut tgt_updated = tgt_summary;
+            att_updated.in_battle = true;
+            tgt_updated.in_battle = true;
+            if let Some(a) = scene.entities.get_mut(&attacker_id) {
+                a.summary.in_battle = true;
+            }
+            if let Some(t) = scene.entities.get_mut(&target_id) {
+                t.summary.in_battle = true;
+            }
+
+            // Broadcast in_battle state to visible AOI bystanders
+            let mut bystanders = HashSet::new();
+            let ac = cell_of(att_updated.pos_x, att_updated.pos_y);
+            let tc = cell_of(tgt_updated.pos_x, tgt_updated.pos_y);
+            bystanders.extend(scene.neighbors_of_cell(ac.0, ac.1, attacker_id));
+            bystanders.extend(scene.neighbors_of_cell(tc.0, tc.1, target_id));
+            bystanders.remove(&attacker_id);
+            bystanders.remove(&target_id);
+            for bid in bystanders {
+                if let Some(b) = scene.entities.get(&bid) {
+                    notifications.push((
+                        b.outbound.clone(),
+                        ServerMsg::AoiSync {
+                            map_id: att_map.clone(),
+                            entered: vec![att_updated.clone(), tgt_updated.clone()],
+                            moved: vec![],
+                            left: vec![],
+                        },
+                    ));
+                }
+            }
+
+            let meta = MapMetadata {
+                map_id: scene.spec.id.clone(),
+                name: scene.spec.name.clone(),
+                is_pvp: scene.spec.is_pvp,
+                conquerable: scene.spec.conquerable,
+                owner_guild_id: scene.owner_guild_id,
+                owner_guild_name: scene.owner_guild_name.clone(),
+            };
+            (att_map, att_updated, tgt_updated, meta)
+        };
+
+        dispatch_notifications(notifications);
+        Ok(locked)
+    }
+
     /// Query a character's current live map and `EntitySummary` (for PVP / activity interceptors).
     pub fn get_entity(&self, char_id: u64) -> Option<(String, EntitySummary)> {
         let st = self.inner.lock().unwrap();

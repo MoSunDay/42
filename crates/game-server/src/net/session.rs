@@ -198,6 +198,16 @@ impl SessionManager {
         }
     }
 
+    /// Attach or clear active battle snapshot by `char_id`.
+    pub fn set_active_battle_by_char(&self, char_id: u64, snapshot: Option<BattleSnapshot>) {
+        let mut st = self.inner.lock().unwrap();
+        for rec in st.by_session.values_mut() {
+            if rec.char_id == Some(char_id) {
+                rec.active_battle = snapshot.clone();
+            }
+        }
+    }
+
     /// Bind a newly created `char_id` to an active session so reconnects and in-session commands see it.
     pub fn set_char_id(&self, session_id: u64, char_id: u64) {
         let mut st = self.inner.lock().unwrap();

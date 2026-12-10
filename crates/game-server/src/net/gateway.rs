@@ -23,6 +23,7 @@ use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
 };
 use crate::net::session::{OutboundCommand, SessionManager, TokenBucket};
+use crate::pvp::PvpBattleManager;
 use crate::world::WorldManager;
 
 #[derive(Debug, Clone)]
@@ -52,12 +53,13 @@ impl Default for GatewayConfig {
     }
 }
 
-/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + 10-Map AOI World + Daily Quotas + live sessions).
+/// Shared runtime state held by the gateway (ACID SQLite WAL DB + GameData + 10-Map AOI World + Daily Quotas + Wild PVP + live sessions).
 pub struct GatewayState {
     pub db: Database,
     pub data: Arc<GameData>,
     pub world: WorldManager,
     pub daily: DailyQuotaService,
+    pub pvp: PvpBattleManager,
     pub sessions: SessionManager,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
@@ -83,6 +85,7 @@ impl GatewayState {
             data: Arc::new(data),
             world,
             daily: DailyQuotaService::new(),
+            pvp: PvpBattleManager::new(),
             sessions: SessionManager::new(cfg.reconnect_grace),
             web_root: cfg.web_root.clone(),
             assets_root: cfg.assets_root.clone(),
@@ -617,6 +620,92 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     }))
                                     .await;
                             }
+                        }
+                    }
+                    ClientMsg::InitiatePvp { target_char_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match state.pvp.initiate_wild_pvp(
+                            &state.db,
+                            &state.data,
+                            &state.world,
+                            &state.sessions,
+                            cid,
+                            target_char_id,
+                            state.daily.current_day(),
+                        ) {
+                            Ok(battle_snap) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::BattleStart(
+                                        battle_snap,
+                                    )))
+                                    .await;
+                            }
+                            Err(code) => {
+                                let msg = match code {
+                                    GameErrorCode::SafeZoneNoPvp => "安全区地图禁止发起 PVP",
+                                    GameErrorCode::SameGuildProtected => "不可向同帮派成员发起 PVP",
+                                    GameErrorCode::TargetIsMapOwnerProtected => {
+                                        "目标为本地图占领帮派成员，无法向地图所属方发起 PVP"
+                                    }
+                                    GameErrorCode::TargetNotInSameMap => "目标不在当前地图",
+                                    GameErrorCode::TargetBusyInBattle => "己方或目标正处于战斗中",
+                                    _ => "无法发起 PVP 战斗",
+                                };
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code,
+                                        message: msg.into(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::SubmitTurnCommand {
+                        battle_id,
+                        turn,
+                        char_cmd,
+                        pet_cmd,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        if let Err(code) = state.pvp.submit_turn_command(
+                            &state.db,
+                            &state.data,
+                            &state.world,
+                            &state.sessions,
+                            cid,
+                            battle_id,
+                            turn,
+                            char_cmd,
+                            pet_cmd,
+                        ) {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code,
+                                    message: "回合指令提交失败".into(),
+                                }))
+                                .await;
                         }
                     }
                     ClientMsg::Activity(ActivityCommand::StartDaoSparring) => {

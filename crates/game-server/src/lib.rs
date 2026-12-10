@@ -4,6 +4,7 @@ pub mod auth;
 pub mod daily;
 pub mod db;
 pub mod net;
+pub mod pvp;
 pub mod world;
 
 pub fn server_banner() -> &'static str {
