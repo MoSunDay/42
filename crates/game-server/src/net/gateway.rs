@@ -29,6 +29,7 @@ use crate::net::rfc6455::{
 };
 use crate::net::session::{OutboundCommand, SessionManager, TokenBucket};
 use crate::pvp::PvpBattleManager;
+use crate::taixu::TaixuLabyrinthManager;
 use crate::world::WorldManager;
 
 #[derive(Debug, Clone)]
@@ -66,6 +67,7 @@ pub struct GatewayState {
     pub daily: DailyQuotaService,
     pub challenges: WorldChallengeManager,
     pub five_peaks: FivePeaksManager,
+    pub taixu: TaixuLabyrinthManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -98,6 +100,7 @@ impl GatewayState {
             daily: DailyQuotaService::new(),
             challenges,
             five_peaks: FivePeaksManager::new(),
+            taixu: TaixuLabyrinthManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
@@ -973,6 +976,125 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                             Box::new(snap),
                                         )))
                                         .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::EnterTaixuLabyrinth) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        let current_map = state
+                            .world
+                            .get_entity(cid)
+                            .map(|(m, _)| m)
+                            .or_else(|| {
+                                state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.map_id)
+                            })
+                            .unwrap_or_else(|| "M01".to_string());
+                        let seed = cid.wrapping_mul(0x9E37_79B9)
+                            ^ (state.daily.current_day() as u64)
+                            ^ 2026_31;
+                        match state.taixu.enter_labyrinth(
+                            &state.db,
+                            &state.data,
+                            &state.daily,
+                            cid,
+                            &current_map,
+                            seed,
+                        ) {
+                            Ok((view, _quota)) => {
+                                let json_view = serde_json::to_string(&view).unwrap_or_default();
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "taixu_labyrinth".into(),
+                                        summary: format!(
+                                            "已踏入太虚秘境（12x12 迷雾碎层，剩余 {} 步，层主方位 {:?}）",
+                                            view.steps_remaining, view.boss_pos_hint
+                                        ),
+                                        rewards_summary: vec![json_view],
+                                    }))
+                                    .await;
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::Activity(ActivityCommand::TaixuLabyrinthStep { x, y }) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match state.taixu.step_to(&state.db, &state.data, cid, x, y) {
+                            Ok(out) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                                        activity_id: "taixu_labyrinth".into(),
+                                        summary: out.event_summary,
+                                        rewards_summary: out.rewards_summary,
+                                    }))
+                                    .await;
+                                if out.settled_and_exited {
+                                    if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                        &state.db,
+                                        &state.data,
+                                        cid,
+                                        state.daily.current_day(),
+                                    ) {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                                Box::new(snap),
+                                            )))
+                                            .await;
+                                    }
                                 }
                             }
                             Err(e) => {

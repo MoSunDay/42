@@ -9,6 +9,7 @@ pub mod five_peaks;
 pub mod market;
 pub mod net;
 pub mod pvp;
+pub mod taixu;
 pub mod world;
 
 pub fn server_banner() -> &'static str {
