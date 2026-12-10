@@ -13,6 +13,7 @@ pub mod net;
 pub mod pvp;
 pub mod taixu;
 pub mod tower_convoy;
+pub mod war_settlement;
 pub mod world;
 
 pub fn server_banner() -> &'static str {

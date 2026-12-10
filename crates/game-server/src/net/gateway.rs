@@ -35,6 +35,7 @@ use crate::taixu::TaixuLabyrinthManager;
 use crate::tower_convoy::{
     NineHeavensTowerManager, SpiritConvoyManager, CONVOY_DEFAULT_TIMEOUT_MS,
 };
+use crate::war_settlement::WarAuctionManager;
 use crate::world::WorldManager;
 
 #[derive(Debug, Clone)]
@@ -77,6 +78,7 @@ pub struct GatewayState {
     pub convoys: SpiritConvoyManager,
     pub guilds: GuildManager,
     pub guild_war: GuildWarManager,
+    pub war_auctions: WarAuctionManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -114,6 +116,7 @@ impl GatewayState {
             convoys: SpiritConvoyManager::new(),
             guilds: GuildManager::new(),
             guild_war: GuildWarManager::new(),
+            war_auctions: WarAuctionManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
