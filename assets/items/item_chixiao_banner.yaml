@@ -1,0 +1,9 @@
+id: item_chixiao_banner
+name: 赤霄饮灵幡
+category: item
+description: 二十四战术法器之一 · 持续追击与吸血增益赤霄仙幡
+tags: [item, artifact, offensive]
+palette: { primary: "#991B1B", secondary: "#FCA5A5", accent: "#EAB308", weapon_glow: "#F87171" }
+item: { type: banner, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -15,7 +15,7 @@ base_value = 900
 can_revive = false
 source_maps = ["M02", "M03"]
 source_activities = ["nine_heavens_tower", "dao_sparring"]
-asset_id = "item_huanhun_gourd"
+asset_id = "item_med_heal"
 
 [[medicines]]
 id = "med_heal_a"
@@ -26,7 +26,7 @@ base_value = 1800
 can_revive = false
 source_maps = ["M03"]
 source_activities = ["spirit_convoy", "star_mansions"]
-asset_id = "item_huanhun_gourd"
+asset_id = "item_med_heal"
 
 [[medicines]]
 id = "med_revive_s"
@@ -37,7 +37,7 @@ base_value = 1400
 can_revive = true
 source_maps = ["M03", "M10"]
 source_activities = ["hexagram_trials", "spirit_convoy"]
-asset_id = "item_huanhun_gourd"
+asset_id = "item_med_heal"
 
 # ==================== 回蓝丹药 (MP) ====================
 [[medicines]]
@@ -49,7 +49,7 @@ base_value = 450
 can_revive = false
 source_maps = ["M02", "M03"]
 source_activities = ["nine_heavens_tower", "dao_sparring"]
-asset_id = "item_spirit_crystal"
+asset_id = "item_med_mp"
 
 [[medicines]]
 id = "med_mp_a"
@@ -60,7 +60,7 @@ base_value = 950
 can_revive = false
 source_maps = ["M03", "M05"]
 source_activities = ["spirit_convoy", "taixu_labyrinth"]
-asset_id = "item_spirit_crystal"
+asset_id = "item_med_mp"
 
 # ==================== 解封印丹药 ====================
 [[medicines]]
@@ -72,7 +72,7 @@ base_value = 100
 can_revive = false
 source_maps = ["M02", "M03"]
 source_activities = ["nine_heavens_tower", "taixu_labyrinth"]
-asset_id = "item_jade_pendant"
+asset_id = "item_med_cleanse_seal"
 
 [[medicines]]
 id = "med_cleanse_seal_a"
@@ -83,7 +83,7 @@ base_value = 350
 can_revive = false
 source_maps = ["M03", "M08"]
 source_activities = ["spirit_convoy", "star_mansions"]
-asset_id = "item_jade_pendant"
+asset_id = "item_med_cleanse_seal"
 
 # ==================== 去异常状态丹药 ====================
 [[medicines]]
@@ -95,7 +95,7 @@ base_value = 100
 can_revive = false
 source_maps = ["M03", "M04"]
 source_activities = ["nine_heavens_tower", "dao_sparring"]
-asset_id = "item_spirit_crystal"
+asset_id = "item_med_cleanse_debuff"
 
 [[medicines]]
 id = "med_cleanse_debuff_a"
@@ -106,4 +106,4 @@ base_value = 350
 can_revive = false
 source_maps = ["M03", "M09"]
 source_activities = ["spirit_convoy", "five_peaks_purge"]
-asset_id = "item_spirit_crystal"
+asset_id = "item_med_cleanse_debuff"

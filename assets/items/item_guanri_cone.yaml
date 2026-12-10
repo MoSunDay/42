@@ -1,0 +1,9 @@
+id: item_guanri_cone
+name: 贯日裂甲锥
+category: item
+description: 二十四战术法器之一 · 高破防单体物理贯日破甲灵锥
+tags: [item, artifact, offensive]
+palette: { primary: "#B91C1C", secondary: "#FDE68A", accent: "#F59E0B", weapon_glow: "#FB923C" }
+item: { type: spear, rarity: grade_a, scale: 1.15 }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

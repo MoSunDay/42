@@ -411,6 +411,99 @@ pub fn build_item(bp: &Value) -> Result<AssetModel, String> {
             model.add_part(make_mesh_part("drum_aura", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
         }
 
+        // === v2.1 增量法器与丹药器型: 仙莲 / 双曜灯 / 道幡 / 玄甲盾 / 玉丹瓶 ===
+        "lotus" => {
+            let base_prof = [(0.14, -0.24), (0.20, -0.18), (0.16, -0.08), (0.12, -0.02)];
+            let (v, f) = make_lathe(&base_prof, 20, 1.0, true, true, [0.0; 3], (0.0, TAU));
+            model.add_part(make_mesh_part("lotus_calyx", "item_root", v, f, c_pri, MaterialSpec::jade("lotus_calyx", 0.18), 0.16, Some(c_sec), false));
+            for ring in 0..2 {
+                let count = if ring == 0 { 6 } else { 5 };
+                let radius = if ring == 0 { 0.24 } else { 0.15 };
+                let y_off = if ring == 0 { -0.02 } else { 0.07 };
+                let tilt = if ring == 0 { 42.0 } else { 22.0 };
+                let col = if ring == 0 { c_pri } else { c_sec };
+                for i in 0..count {
+                    let ang_deg = i as f32 * (360.0 / count as f32) + if ring == 1 { 36.0 } else { 0.0 };
+                    let ang = ang_deg.to_radians();
+                    let (v, f) = make_sphere(0.085, 0.16, 0.032, 8, 12, [0.0; 3]);
+                    let v = xform_verts(v, [radius * ang.cos(), y_off, radius * ang.sin()], [tilt, -ang_deg + 90.0, 0.0], [1.0; 3]);
+                    model.add_part(make_mesh_part(format!("lotus_petal_{ring}_{i}"), "item_root", v, f, col, MaterialSpec::jade("lotus_petal", 0.24), 0.0, Some(c_glow), false));
+                }
+            }
+            let (v, f) = make_sphere(0.095, 0.095, 0.095, 10, 14, [0.0, 0.13, 0.0]);
+            model.add_part(make_mesh_part("lotus_core", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+            let (v, f) = make_torus(0.32, 0.014, 24, 6, [0.0, 0.04, 0.0], false);
+            model.add_part(make_mesh_part("lotus_aura", "item_root", v, f, c_acc, mat_gold.clone(), 0.0, None, false));
+        }
+
+        "lamp" => {
+            let lamp_prof = [(0.18, -0.32), (0.14, -0.26), (0.06, -0.14), (0.07, -0.02), (0.24, 0.06), (0.27, 0.14), (0.22, 0.16)];
+            let (v, f) = make_lathe(&lamp_prof, 20, 1.0, true, true, [0.0; 3], (0.0, TAU));
+            model.add_part(make_mesh_part("lamp_body", "item_root", v, f, c_pri, MaterialSpec::metal("lamp_bronze"), 0.20, Some(c_acc), false));
+            let (v, f) = make_torus(0.26, 0.020, 22, 8, [0.0, 0.14, 0.0], false);
+            model.add_part(make_mesh_part("lamp_rim", "item_root", v, f, c_acc, mat_gold.clone(), 0.0, None, false));
+            for (idx, ox) in [-0.075f32, 0.075f32].iter().enumerate() {
+                let (v, f) = make_crystal(0.065, 0.24, 6, [*ox, 0.25, 0.0]);
+                model.add_part(make_mesh_part(format!("lamp_flame_{idx}"), "item_root", v, f, c_glow, MaterialSpec::glow("lamp_flame", 0.94, 1.0, false), 0.0, Some(c_sec), true));
+            }
+            let (v, f) = make_torus(0.33, 0.015, 24, 6, [0.0, 0.22, 0.0], true);
+            model.add_part(make_mesh_part("lamp_halo", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+        }
+
+        "banner" => {
+            let (v, f) = make_cylinder(0.026, 0.022, 0.84, 12, 1.0, -0.40, true, true);
+            model.add_part(make_mesh_part("banner_pole", "item_root", v, f, c_acc, mat_gold.clone(), 0.16, None, false));
+            let (v, f) = make_crystal(0.055, 0.14, 6, [0.0, 0.48, 0.0]);
+            model.add_part(make_mesh_part("banner_finial", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, true));
+            let (v, f) = make_box(0.42, 0.036, 0.036, [0.0, 0.34, 0.0], 0.008);
+            model.add_part(make_mesh_part("banner_crossbar", "item_root", v, f, c_acc, mat_gold.clone(), 0.0, None, true));
+            let (v, f) = make_ribbon(
+                &[Vec3::new(0.0, 0.32, 0.02), Vec3::new(0.02, 0.04, 0.06), Vec3::new(-0.02, -0.28, 0.03)],
+                &[0.18, 0.17, 0.10],
+                0.014,
+                5,
+            );
+            model.add_part(make_mesh_part("banner_cloth", "item_root", v, f, c_pri, MaterialSpec::silk("banner_silk"), 0.14, Some(c_sec), false));
+            let (v, f) = make_sphere(0.075, 0.075, 0.028, 8, 12, [0.01, 0.10, 0.075]);
+            model.add_part(make_mesh_part("banner_emblem", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+            let (v, f) = make_torus(0.32, 0.014, 24, 6, [0.0, 0.10, 0.0], true);
+            model.add_part(make_mesh_part("banner_aura", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+        }
+
+        "shield" => {
+            let (v, f) = make_cylinder(0.30, 0.30, 0.06, 6, 1.0, -0.03, true, true);
+            let v = xform_verts(v, [0.0, 0.02, 0.0], [90.0, 0.0, 30.0], [0.92, 1.12, 1.0]);
+            model.add_part(make_mesh_part("shield_plate", "item_root", v, f, c_pri, MaterialSpec::metal("shield_metal"), 0.22, Some(c_sec), true));
+            let (v, f) = make_torus(0.285, 0.026, 24, 8, [0.0, 0.02, 0.02], true);
+            let v = xform_verts(v, [0.0; 3], [0.0; 3], [0.92, 1.12, 1.0]);
+            model.add_part(make_mesh_part("shield_rim", "item_root", v, f, c_acc, mat_gold.clone(), 0.0, None, false));
+            let (v, f) = make_sphere(0.11, 0.11, 0.06, 10, 14, [0.0, 0.02, 0.05]);
+            model.add_part(make_mesh_part("shield_boss", "item_root", v, f, c_acc, mat_gold.clone(), 0.0, None, false));
+            let (v, f) = make_crystal(0.062, 0.13, 6, [0.0, 0.02, 0.10]);
+            model.add_part(make_mesh_part("shield_core", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, true));
+            let (v, f) = make_torus(0.36, 0.014, 24, 6, [0.0, 0.02, 0.0], true);
+            model.add_part(make_mesh_part("shield_ward_ring", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+        }
+
+        "pill_bottle" => {
+            let bottle_prof = [
+                (0.11, -0.30), (0.20, -0.24), (0.23, -0.06), (0.20, 0.12),
+                (0.085, 0.21), (0.080, 0.30), (0.105, 0.34),
+            ];
+            let (v, f) = make_lathe(&bottle_prof, 22, 1.0, true, true, [0.0; 3], (0.0, TAU));
+            model.add_part(make_mesh_part("bottle_body", "item_root", v, f, c_pri, MaterialSpec::jade("porcelain_jade", 0.22), 0.18, Some(c_sec), false));
+            let (v, f) = make_cylinder(0.062, 0.072, 0.09, 14, 1.0, 0.34, true, true);
+            model.add_part(make_mesh_part("bottle_stopper", "item_root", v, f, c_rib, MaterialSpec::cloth("silk_stopper"), 0.0, None, false));
+            let (v, f) = make_torus(0.095, 0.020, 20, 8, [0.0, 0.24, 0.0], false);
+            model.add_part(make_mesh_part("bottle_collar", "item_root", v, f, c_acc, mat_gold.clone(), 0.0, None, false));
+            let (v, f) = make_box(0.12, 0.16, 0.026, [0.0, -0.04, 0.22], 0.008);
+            model.add_part(make_mesh_part("bottle_label", "item_root", v, f, c_sec, mat_wood.clone(), 0.0, None, true));
+            let (v, f) = make_sphere(0.055, 0.055, 0.055, 10, 12, [0.0, -0.04, 0.245]);
+            model.add_part(make_mesh_part("bottle_pill_emblem", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+            let (v, f) = make_torus(0.28, 0.012, 22, 6, [0.0, -0.04, 0.0], false);
+            model.add_part(make_mesh_part("bottle_aura", "item_root", v, f, c_glow, mat_glow.clone(), 0.0, None, false));
+        }
+
         _ => return Err(format!("Unsupported item type: '{itype}'")),
     }
 

@@ -1,0 +1,17 @@
+id: boss_five_peaks_demon
+name: 五岳诛邪 · 五岳魔尊
+category: creature
+extends: mob_rune_golem
+description: 五岳诛邪五关终极副本魔尊 — 基于墨玉机关灵兽模板以赤焰黑曜染色与体格放大一键派生
+tags:
+- boss
+- dungeon
+- five_peaks_purge
+palette:
+  primary: '#27141C'
+  secondary: '#5B1A26'
+  accent: '#F59E0B'
+  glow: '#EF4444'
+bone_edits:
+  root:
+    scale: [1.26, 1.26, 1.26]

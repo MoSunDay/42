@@ -1,0 +1,9 @@
+id: item_med_mp
+name: 凝气回灵露瓶
+category: item
+description: 四大类战斗丹药 · 恢复法力值 MP 灵露玉瓶（支持 C/B/A/S 品质框动态着色）
+tags: [item, medicine, restore_mp]
+palette: { primary: "#2563EB", secondary: "#DBEAFE", accent: "#F5C242", ribbon: "#1E40AF", weapon_glow: "#38BDF8" }
+item: { type: pill_bottle, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

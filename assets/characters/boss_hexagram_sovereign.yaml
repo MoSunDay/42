@@ -1,0 +1,24 @@
+id: boss_hexagram_sovereign
+name: 六十四卦 · 太极卦主
+category: character
+extends: hero_lingxugong
+description: 六十四卦 PVP 终极挑战首领 — 基于灵虚道袍与玄武紫金染色放大派生（满配十法器反制 AI）
+tags:
+- boss
+- sovereign
+- hexagram_trials
+dye_preset: xuanwu
+palette:
+  hair: '#E2E8F0'
+  eye: '#F59E0B'
+  primary: '#1E1B4B'
+  secondary: '#EDE9FE'
+  accent: '#F5C242'
+  ribbon: '#A855F7'
+  weapon_glow: '#F59E0B'
+proportions:
+  scale: 1.22
+  head_scale: 0.98
+  torso_width: 1.08
+outfit:
+  back_accessory: halo

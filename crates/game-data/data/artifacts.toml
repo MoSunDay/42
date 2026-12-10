@@ -44,7 +44,7 @@ power_pct = 0.0
 duration_turns = 0
 source_maps = ["M08"]
 source_activities = ["star_mansions", "hexagram_trials"]
-asset_id = "item_qingxu_vase"
+asset_id = "item_suxue_cup"
 
 [[artifacts]]
 id = "art_liangyi_mirror"
@@ -129,7 +129,7 @@ power_pct = 50.0
 duration_turns = 0
 source_maps = ["M03"]
 source_activities = ["five_peaks_purge"]
-asset_id = "item_sihai_chalice"
+asset_id = "item_qingdi_lotus"
 
 [[artifacts]]
 id = "art_fanhun_talisman"
@@ -146,7 +146,7 @@ power_pct = 50.0
 duration_turns = 0
 source_maps = ["M03"]
 source_activities = ["five_peaks_purge", "star_mansions"]
-asset_id = "item_huanhun_gourd"
+asset_id = "item_fanhun_talisman"
 
 # ==================== 进攻点杀法器 (4) ====================
 [[artifacts]]
@@ -181,7 +181,7 @@ power_pct = 135.0
 duration_turns = 0
 source_maps = ["M06"]
 source_activities = ["taixu_labyrinth", "nine_heavens_tower"]
-asset_id = "item_pojun_sword"
+asset_id = "item_guanri_cone"
 
 [[artifacts]]
 id = "art_lihuo_lamp"
@@ -198,7 +198,7 @@ power_pct = 180.0
 duration_turns = 0
 source_maps = ["M07"]
 source_activities = ["star_mansions", "five_peaks_purge"]
-asset_id = "item_taiji_mirror"
+asset_id = "item_lihuo_lamp"
 
 [[artifacts]]
 id = "art_chixiao_banner"
@@ -215,7 +215,7 @@ power_pct = 25.0
 duration_turns = 3
 source_maps = ["M09"]
 source_activities = ["five_peaks_purge"]
-asset_id = "item_manhuang_drum"
+asset_id = "item_chixiao_banner"
 
 # ==================== 控怒解控法器 (4) ====================
 [[artifacts]]
@@ -267,7 +267,7 @@ power_pct = 20.0
 duration_turns = 0
 source_maps = ["M03"]
 source_activities = ["taixu_labyrinth"]
-asset_id = "item_yuqing_pendant"
+asset_id = "item_songfeng_fan"
 
 [[artifacts]]
 id = "art_jinglei_drum"
@@ -284,7 +284,7 @@ power_pct = 8.0
 duration_turns = 99
 source_maps = ["M04"]
 source_activities = ["nine_heavens_tower", "five_peaks_purge"]
-asset_id = "item_donghuang_bell"
+asset_id = "item_jinglei_drum"
 
 # ==================== 速度与属性小法器 (8) ====================
 [[artifacts]]
@@ -336,7 +336,7 @@ power_pct = 5.0
 duration_turns = 99
 source_maps = ["M08"]
 source_activities = ["five_peaks_purge"]
-asset_id = "item_liuyun_boots_seal"
+asset_id = "item_fuyao_flag"
 
 [[artifacts]]
 id = "art_cangqiong_drum"
@@ -387,7 +387,7 @@ power_pct = 12.0
 duration_turns = 99
 source_maps = ["M04"]
 source_activities = ["taixu_labyrinth", "dao_sparring"]
-asset_id = "item_zhenyue_seal"
+asset_id = "item_xuanjia_shield"
 
 [[artifacts]]
 id = "art_suiyue_hammer"
@@ -404,7 +404,7 @@ power_pct = 12.0
 duration_turns = 99
 source_maps = ["M06"]
 source_activities = ["taixu_labyrinth", "dao_sparring"]
-asset_id = "item_pojun_sword"
+asset_id = "item_suiyue_hammer"
 
 [[artifacts]]
 id = "art_zhoutian_banner"
@@ -421,4 +421,4 @@ power_pct = 6.0
 duration_turns = 99
 source_maps = ["M05"]
 source_activities = ["five_peaks_purge"]
-asset_id = "item_donghuang_bell"
+asset_id = "item_zhoutian_banner"

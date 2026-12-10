@@ -1,0 +1,9 @@
+id: item_songfeng_fan
+name: 松风净尘扇
+category: item
+description: 二十四战术法器之一 · 单体解封并回血翠松灵风折扇
+tags: [item, artifact, control_cleanse]
+palette: { primary: "#0F766E", secondary: "#CCFBF1", accent: "#EAB308", weapon_glow: "#5EEAD4" }
+item: { type: fan, rarity: grade_a, scale: 1.18 }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

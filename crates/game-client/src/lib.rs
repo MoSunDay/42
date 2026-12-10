@@ -1,5 +1,12 @@
 //! Native & `wasm32-unknown-unknown` pure Rust client core for 《仙盟问道》.
 
+pub mod catalog;
+
+pub use catalog::{
+    AssetCatalog, AssetCoverageReport, EmbeddedBlueprint, AUDIO_BLUEPRINTS, MAP_BLUEPRINTS,
+    VISUAL_BLUEPRINTS,
+};
+
 pub fn client_capabilities() -> (&'static str, usize) {
     ("xianmeng-client-procedural-runtime", xianforge_core::audio::ALL_INSTRUMENTS.len())
 }

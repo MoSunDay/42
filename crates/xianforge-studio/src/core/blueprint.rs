@@ -35,7 +35,7 @@ pub fn options_catalog() -> Value {
     m.insert("back_accessories", list(&["ribbons", "cape", "halo", "sword_sheath", "none"]));
     m.insert("weapons", list(&["sword", "spear", "fan", "staff", "saber", "chakram", "bow", "hammer", "whisk", "ingot_prop", "none"]));
     m.insert("creature_archetypes", list(&["paopao", "linghu", "turtle", "dragon_baby", "golem"]));
-    m.insert("item_types", list(&["sword", "spear", "fan", "staff", "saber", "chakram", "bow", "hammer", "whisk", "gourd", "chest", "ingot", "crystal", "pendant", "donghuang_bell", "scroll", "armor", "peach", "helmet", "necklace", "belt", "boots", "gem", "taixu_jade", "vase", "mirror", "bell_spirit", "chalice", "seal", "drum"]));
+    m.insert("item_types", list(&["sword", "spear", "fan", "staff", "saber", "chakram", "bow", "hammer", "whisk", "gourd", "chest", "ingot", "crystal", "pendant", "donghuang_bell", "scroll", "armor", "peach", "helmet", "necklace", "belt", "boots", "gem", "taixu_jade", "vase", "mirror", "bell_spirit", "chalice", "seal", "drum", "lotus", "lamp", "banner", "shield", "pill_bottle"]));
     m.insert("scene_types", list(&["pavilion", "peach_tree", "pine_tree", "lantern_post", "portal", "stall", "rock_cluster", "tile_ground", "alchemy_furnace", "bamboo_grove", "coral_pillar", "sword_stele", "thunder_pillar", "ice_altar", "lava_altar", "guild_statue", "guild_banner"]));
     m.insert("vfx_types", list(&["fire_lotus", "sword_rain", "heal_aura", "seal_talisman", "lightning_strike", "buff_shield", "buff_burn", "buff_antiheal", "buff_atk_def", "triple_slash", "soul_maze", "ice_freeze", "revive_lotus"]));
     m.insert("rarities", list(&["common", "uncommon", "rare", "epic", "legendary", "grade_c", "grade_b", "grade_a", "grade_s", "potential_ignited"]));

@@ -1,0 +1,24 @@
+id: boss_star_mansion
+name: 二十八宿 · 星宿灵将
+category: character
+extends: hero_longtaizi
+description: 二十八宿整点挑战精英首领 — 基于现有灵枪体格与鎏金星象染色一键派生（零重画模型）
+tags:
+- boss
+- elite
+- star_mansions
+dye_preset: liujin
+palette:
+  hair: '#F5E6C8'
+  eye: '#F59E0B'
+  primary: '#1E293B'
+  secondary: '#FEF3C7'
+  accent: '#F5C242'
+  ribbon: '#38BDF8'
+  weapon_glow: '#FDE047'
+proportions:
+  scale: 1.18
+  head_scale: 0.98
+  torso_width: 1.12
+outfit:
+  back_accessory: halo
