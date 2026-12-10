@@ -14,6 +14,9 @@ pub mod catalog;
 pub mod gpu;
 pub mod platform;
 pub mod render_core;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ui_world;
+pub mod world_scene;
 
 pub use atlas::{render_procedural_icon, AtlasRegion, ProceduralAtlas};
 #[cfg(not(target_arch = "wasm32"))]
@@ -34,6 +37,13 @@ pub use render_core::{
     compile_model_to_gpu_mesh, evaluate_bone_palette, BonePaletteUniform, Camera25D,
     CameraUniform, CompiledMeshData, EntityUniform, GpuVertex, ProceduralMeshCache,
     SceneDrawRequest, DEFAULT_ISOMETRIC_PITCH_DEG, GUOFENG_25D_WGSL, MAX_GPU_BONES,
+};
+#[cfg(not(target_arch = "wasm32"))]
+pub use ui_world::render_world_egui_frame;
+pub use world_scene::{
+    evaluate_pvp_button_state, ClassPreviewCard, ClientScreen, LoginUiState, NearbyInteractable,
+    OverheadTag, PlayerInteractionMenu, PvpBlockReason, PvpButtonState, WasdDirection,
+    WorldClientState, ZoneBannerState,
 };
 
 pub fn client_capabilities() -> (&'static str, usize) {
