@@ -1,6 +1,7 @@
 //! Authoritative game server library entry point for 《仙盟问道》.
 
 pub mod auth;
+pub mod challenges;
 pub mod daily;
 pub mod db;
 pub mod economy;
