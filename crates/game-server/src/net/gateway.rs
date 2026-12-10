@@ -19,6 +19,7 @@ use tokio::sync::{mpsc, oneshot};
 use crate::auth::AuthCharService;
 use crate::daily::DailyQuotaService;
 use crate::db::Database;
+use crate::market::{MarketService, P2pTradeManager, StallManager};
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
 };
@@ -60,6 +61,8 @@ pub struct GatewayState {
     pub world: WorldManager,
     pub daily: DailyQuotaService,
     pub pvp: PvpBattleManager,
+    pub stalls: StallManager,
+    pub p2p_trades: P2pTradeManager,
     pub sessions: SessionManager,
     pub web_root: Option<PathBuf>,
     pub assets_root: Option<PathBuf>,
@@ -86,6 +89,8 @@ impl GatewayState {
             world,
             daily: DailyQuotaService::new(),
             pvp: PvpBattleManager::new(),
+            stalls: StallManager::new(),
+            p2p_trades: P2pTradeManager::new(),
             sessions: SessionManager::new(cfg.reconnect_grace),
             web_root: cfg.web_root.clone(),
             assets_root: cfg.assets_root.clone(),
@@ -706,6 +711,165 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     message: "回合指令提交失败".into(),
                                 }))
                                 .await;
+                        }
+                    }
+                    ClientMsg::MarketQuery {
+                        grade_filter,
+                        keyword,
+                    } => {
+                        match MarketService::query_listings(
+                            &state.db,
+                            &state.data,
+                            grade_filter,
+                            None,
+                            keyword.as_deref(),
+                        ) {
+                            Ok(listings) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::MarketListings {
+                                        listings,
+                                    }))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::MarketListItem {
+                        item_id,
+                        price_silver,
+                    } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match MarketService::list_item_by_id(
+                            &state.db,
+                            &state.data,
+                            cid,
+                            item_id,
+                            price_silver,
+                        ) {
+                            Ok(listing_id) => {
+                                let bal = state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.silver as u64)
+                                    .unwrap_or(0);
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::MarketTradeOk {
+                                        listing_id,
+                                        silver_balance: bal,
+                                    }))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::MarketBuy { listing_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match MarketService::buy_listing(&state.db, &state.data, cid, listing_id) {
+                            Ok((new_bal, _, _)) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::MarketTradeOk {
+                                        listing_id,
+                                        silver_balance: new_bal,
+                                    }))
+                                    .await;
+                                if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    state.daily.current_day(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
+                                            Box::new(snap),
+                                        )))
+                                        .await;
+                                }
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
+                        }
+                    }
+                    ClientMsg::MarketCancel { listing_id } => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match MarketService::cancel_listing(&state.db, cid, listing_id) {
+                            Ok(()) => {
+                                let bal = state
+                                    .db
+                                    .get_character(cid as i64)
+                                    .ok()
+                                    .flatten()
+                                    .map(|c| c.silver as u64)
+                                    .unwrap_or(0);
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::MarketTradeOk {
+                                        listing_id,
+                                        silver_balance: bal,
+                                    }))
+                                    .await;
+                            }
+                            Err(e) => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: e.error_code(),
+                                        message: e.to_string(),
+                                    }))
+                                    .await;
+                            }
                         }
                     }
                     ClientMsg::Activity(ActivityCommand::StartDaoSparring) => {

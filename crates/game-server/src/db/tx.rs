@@ -791,6 +791,59 @@ impl Database {
                         ));
                     }
                 }
+                "pet" => {
+                    let moved = tx.execute(
+                        "UPDATE character_pets
+                         SET owner_char_id = ?1, loadout_slot = NULL, locked_for_listing = 0, version = version + 1, updated_at = ?2
+                         WHERE pet_id = ?3 AND owner_char_id = ?4 AND locked_for_listing = 1",
+                        params![buyer_char_id, now, listing.item_ref_id, listing.seller_char_id],
+                    )?;
+                    if moved != 1 {
+                        return Err(DbError::rejected(
+                            GameErrorCode::InternalError,
+                            "pet ownership transfer invariant violated",
+                        ));
+                    }
+                }
+                "stack" => {
+                    let v: serde_json::Value = serde_json::from_str(&listing.item_payload_json)?;
+                    let item_kind = v["item_kind"].as_str().ok_or_else(|| {
+                        DbError::rejected(GameErrorCode::InternalError, "missing stack item_kind")
+                    })?;
+                    let item_key = v["item_key"].as_str().ok_or_else(|| {
+                        DbError::rejected(GameErrorCode::InternalError, "missing stack item_key")
+                    })?;
+                    let gol = v["grade_or_level"].as_str().ok_or_else(|| {
+                        DbError::rejected(
+                            GameErrorCode::InternalError,
+                            "missing stack grade_or_level",
+                        )
+                    })?;
+                    let count = v["count"].as_i64().unwrap_or(0);
+                    if count <= 0 {
+                        return Err(DbError::rejected(
+                            GameErrorCode::InternalError,
+                            "invalid stack count",
+                        ));
+                    }
+                    tx.execute(
+                        "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
+                         VALUES (?1, ?2, ?3, ?4, ?5, 1)
+                         ON CONFLICT(owner_char_id, item_kind, item_key, grade_or_level)
+                         DO UPDATE SET count = count + excluded.count",
+                        params![buyer_char_id, item_kind, item_key, gol, count],
+                    )?;
+                }
+                "jade" => {
+                    let v: serde_json::Value = serde_json::from_str(&listing.item_payload_json)?;
+                    let count = v["count"].as_i64().unwrap_or(1);
+                    tx.execute(
+                        "UPDATE characters
+                         SET spirit_anchor_jades = spirit_anchor_jades + ?1, version = version + 1
+                         WHERE char_id = ?2",
+                        params![count, buyer_char_id],
+                    )?;
+                }
                 other => {
                     return Err(DbError::rejected(
                         GameErrorCode::BadRequest,
