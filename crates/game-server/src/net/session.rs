@@ -208,6 +208,30 @@ impl SessionManager {
         }
     }
 
+    /// Send an outbound `ServerMsg` directly to an online character's active session (works in maps,
+    /// menus, or battles — ideal for guild chat, rally pings, and guild-war notifications).
+    pub fn send_to_char(&self, char_id: u64, msg: ServerMsg) -> bool {
+        let tx = {
+            let st = self.inner.lock().unwrap();
+            st.by_session
+                .values()
+                .find(|rec| rec.char_id == Some(char_id))
+                .and_then(|rec| rec.outbound.clone())
+        };
+        if let Some(sender) = tx {
+            sender.try_send(OutboundCommand::Send(msg)).is_ok()
+        } else {
+            false
+        }
+    }
+
+    pub fn is_char_online(&self, char_id: u64) -> bool {
+        let st = self.inner.lock().unwrap();
+        st.by_session
+            .values()
+            .any(|rec| rec.char_id == Some(char_id) && rec.outbound.is_some())
+    }
+
     /// Bind a newly created `char_id` to an active session so reconnects and in-session commands see it.
     pub fn set_char_id(&self, session_id: u64, char_id: u64) {
         let mut st = self.inner.lock().unwrap();

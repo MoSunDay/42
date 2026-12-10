@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use game_data::GameData;
 use shared_proto::{
     decode_frame, encode_frame, ActivityCommand, AgentEventKind, ClientMsg, GameErrorCode,
-    ServerMsg,
+    GuildCommand, ServerMsg,
 };
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
@@ -23,6 +23,7 @@ use crate::daily::DailyQuotaService;
 use crate::db::Database;
 use crate::economy::EconomyService;
 use crate::five_peaks::FivePeaksManager;
+use crate::guild::GuildManager;
 use crate::market::{MarketService, P2pTradeManager, StallManager};
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
@@ -73,6 +74,7 @@ pub struct GatewayState {
     pub taixu: TaixuLabyrinthManager,
     pub tower: NineHeavensTowerManager,
     pub convoys: SpiritConvoyManager,
+    pub guilds: GuildManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -108,6 +110,7 @@ impl GatewayState {
             taixu: TaixuLabyrinthManager::new(),
             tower: NineHeavensTowerManager::new(),
             convoys: SpiritConvoyManager::new(),
+            guilds: GuildManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
@@ -752,6 +755,228 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                     message: "回合指令提交失败".into(),
                                 }))
                                 .await;
+                        }
+                    }
+                    ClientMsg::Guild(gcmd) => {
+                        let Some(cid) = active_session_id
+                            .and_then(|sid| state.sessions.get_session_identity(sid))
+                            .and_then(|(_, cid)| cid)
+                        else {
+                            let _ = out_tx
+                                .send(OutboundCommand::Send(ServerMsg::Error {
+                                    code: GameErrorCode::CharacterNotFound,
+                                    message: "请先创建角色".into(),
+                                }))
+                                .await;
+                            continue;
+                        };
+                        match gcmd {
+                            GuildCommand::Create { name } => {
+                                match state.guilds.create_guild(
+                                    &state.db,
+                                    &state.world,
+                                    &state.sessions,
+                                    cid,
+                                    &name,
+                                ) {
+                                    Ok(view) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::GuildSnapshot(
+                                                view,
+                                            )))
+                                            .await;
+                                        if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                            &state.db,
+                                            &state.data,
+                                            cid,
+                                            state.daily.current_day(),
+                                        ) {
+                                            let _ = out_tx
+                                                .send(OutboundCommand::Send(
+                                                    ServerMsg::CharSnapshot(Box::new(snap)),
+                                                ))
+                                                .await;
+                                        }
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::Apply { guild_id } => {
+                                match state.guilds.apply_to_guild(&state.db, cid, guild_id) {
+                                    Ok(()) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(
+                                                ServerMsg::ActivityFeedback {
+                                                    activity_id: "guild".into(),
+                                                    summary: format!("已向帮派 #{guild_id} 提交入帮申请"),
+                                                    rewards_summary: vec![],
+                                                },
+                                            ))
+                                            .await;
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::Approve { char_id } => {
+                                match state.guilds.approve_application(
+                                    &state.db,
+                                    &state.world,
+                                    &state.sessions,
+                                    cid,
+                                    char_id,
+                                ) {
+                                    Ok(view) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::GuildSnapshot(
+                                                view,
+                                            )))
+                                            .await;
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::Kick { char_id } => {
+                                match state.guilds.kick_member(
+                                    &state.db,
+                                    &state.world,
+                                    &state.sessions,
+                                    cid,
+                                    char_id,
+                                ) {
+                                    Ok(view) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::GuildSnapshot(
+                                                view,
+                                            )))
+                                            .await;
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::SetRank { char_id, rank } => {
+                                match state.guilds.set_member_rank(
+                                    &state.db,
+                                    &state.sessions,
+                                    cid,
+                                    char_id,
+                                    rank,
+                                ) {
+                                    Ok(view) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::GuildSnapshot(
+                                                view,
+                                            )))
+                                            .await;
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::SetNotice { notice } => {
+                                match state
+                                    .guilds
+                                    .set_notice(&state.db, &state.sessions, cid, &notice)
+                                {
+                                    Ok(view) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::GuildSnapshot(
+                                                view,
+                                            )))
+                                            .await;
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::Leave => {
+                                match state.guilds.leave_guild(&state.db, &state.world, cid) {
+                                    Ok(()) => {
+                                        if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
+                                            &state.db,
+                                            &state.data,
+                                            cid,
+                                            state.daily.current_day(),
+                                        ) {
+                                            let _ = out_tx
+                                                .send(OutboundCommand::Send(
+                                                    ServerMsg::CharSnapshot(Box::new(snap)),
+                                                ))
+                                                .await;
+                                        }
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                            GuildCommand::Chat { message } => {
+                                if let Err(e) = state.guilds.broadcast_chat(
+                                    &state.db,
+                                    &state.sessions,
+                                    cid,
+                                    &message,
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(ServerMsg::Error {
+                                            code: e.error_code(),
+                                            message: e.to_string(),
+                                        }))
+                                        .await;
+                                }
+                            }
+                            GuildCommand::SignupWar { .. } => {
+                                let _ = out_tx
+                                    .send(OutboundCommand::Send(ServerMsg::Error {
+                                        code: GameErrorCode::GuildWarNotInStage,
+                                        message: "帮战报名系统将在下一步启用".into(),
+                                    }))
+                                    .await;
+                            }
                         }
                     }
                     ClientMsg::MarketQuery {
