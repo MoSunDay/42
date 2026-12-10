@@ -7,6 +7,7 @@ pub mod db;
 pub mod economy;
 pub mod five_peaks;
 pub mod guild;
+pub mod guild_war;
 pub mod market;
 pub mod net;
 pub mod pvp;

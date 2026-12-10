@@ -24,6 +24,7 @@ use crate::db::Database;
 use crate::economy::EconomyService;
 use crate::five_peaks::FivePeaksManager;
 use crate::guild::GuildManager;
+use crate::guild_war::GuildWarManager;
 use crate::market::{MarketService, P2pTradeManager, StallManager};
 use crate::net::rfc6455::{
     base64_encode, compute_ws_accept_key, read_ws_frame, write_ws_frame, WsError, WsOpcode,
@@ -75,6 +76,7 @@ pub struct GatewayState {
     pub tower: NineHeavensTowerManager,
     pub convoys: SpiritConvoyManager,
     pub guilds: GuildManager,
+    pub guild_war: GuildWarManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -111,6 +113,7 @@ impl GatewayState {
             tower: NineHeavensTowerManager::new(),
             convoys: SpiritConvoyManager::new(),
             guilds: GuildManager::new(),
+            guild_war: GuildWarManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
@@ -969,11 +972,45 @@ async fn run_ws_session(stream: TcpStream, state: Arc<GatewayState>) -> Result<(
                                         .await;
                                 }
                             }
-                            GuildCommand::SignupWar { .. } => {
+                            GuildCommand::SignupWar { target_map_id } => {
+                                match state.guild_war.signup_for_map(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    &target_map_id,
+                                ) {
+                                    Ok(_) => {
+                                        if let Ok(status_msg) = state
+                                            .guild_war
+                                            .build_status_msg(&state.db, &state.world)
+                                        {
+                                            let _ = out_tx
+                                                .send(OutboundCommand::Send(status_msg))
+                                                .await;
+                                        }
+                                    }
+                                    Err(e) => {
+                                        let _ = out_tx
+                                            .send(OutboundCommand::Send(ServerMsg::Error {
+                                                code: e.error_code(),
+                                                message: e.to_string(),
+                                            }))
+                                            .await;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    ClientMsg::QueryGuildWar => {
+                        match state.guild_war.build_status_msg(&state.db, &state.world) {
+                            Ok(status_msg) => {
+                                let _ = out_tx.send(OutboundCommand::Send(status_msg)).await;
+                            }
+                            Err(e) => {
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::Error {
-                                        code: GameErrorCode::GuildWarNotInStage,
-                                        message: "帮战报名系统将在下一步启用".into(),
+                                        code: e.error_code(),
+                                        message: e.to_string(),
                                     }))
                                     .await;
                             }
