@@ -10,10 +10,13 @@
 
 pub mod atlas;
 pub mod audio_engine;
+pub mod battle_scene;
 pub mod catalog;
 pub mod gpu;
 pub mod platform;
 pub mod render_core;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ui_battle;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ui_world;
 pub mod world_scene;
@@ -22,6 +25,11 @@ pub use atlas::{render_procedural_icon, AtlasRegion, ProceduralAtlas};
 #[cfg(not(target_arch = "wasm32"))]
 pub use audio_engine::AudioSynthWorker;
 pub use audio_engine::{ProceduralAudioEngine, AUDIO_SAMPLE_RATE, MAX_SFX_VOICES};
+pub use battle_scene::{
+    diagonal_formation_pos, format_status_badge, ActiveBattleVfx, ArtifactButtonView,
+    BattleClientState, BattleSettlementView, CommandTab, FloatingCombatText, FloatingTextKind,
+    SkillButtonView, StatusIconBadge, UnitAnimOverride,
+};
 pub use catalog::{
     AssetCatalog, AssetCoverageReport, EmbeddedBlueprint, AUDIO_BLUEPRINTS, MAP_BLUEPRINTS,
     VISUAL_BLUEPRINTS,
@@ -38,6 +46,8 @@ pub use render_core::{
     CameraUniform, CompiledMeshData, EntityUniform, GpuVertex, ProceduralMeshCache,
     SceneDrawRequest, DEFAULT_ISOMETRIC_PITCH_DEG, GUOFENG_25D_WGSL, MAX_GPU_BONES,
 };
+#[cfg(not(target_arch = "wasm32"))]
+pub use ui_battle::render_battle_egui_frame;
 #[cfg(not(target_arch = "wasm32"))]
 pub use ui_world::render_world_egui_frame;
 pub use world_scene::{
