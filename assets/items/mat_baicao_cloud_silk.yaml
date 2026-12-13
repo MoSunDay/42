@@ -1,0 +1,12 @@
+id: mat_baicao_cloud_silk
+name: 百草云丝
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_baicao_cloud_silk]
+description: 百草灵谷灵蚕吐就的流光云锦丝卷
+tags: [item, material, regional_forge]
+palette: { primary: "#4A90A4", secondary: "#F0F9FF", accent: "#E6C26E", ribbon: "#60A5FA", weapon_glow: "#93E5FF" }
+item: { type: cloud_silk, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

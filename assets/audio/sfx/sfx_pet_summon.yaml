@@ -1,0 +1,32 @@
+id: sfx_pet_summon
+name: 灵兽御阵 · 瑞兽登阵
+category: audio
+tags: [sfx, combat, pet, summon]
+audio:
+  kind: sfx
+  duration: 0.78
+  reverb: 0.30
+  master_gain: 0.90
+  variants: 3
+  seed: 232
+  layers:
+    - type: chime_arp
+      root_midi: 72
+      scale: pentatonic_gong
+      notes: 5
+      descending: false
+      instrument: guzheng
+      duration: 0.52
+      gain: 0.74
+    - type: sweep
+      start_hz: 360
+      end_hz: 1080
+      waveform: triangle
+      duration: 0.34
+      gain: 0.52
+    - type: bell_modal
+      base_hz: 1174.66
+      delay: 0.20
+      duration: 0.52
+      brightness: 0.88
+      gain: 0.64

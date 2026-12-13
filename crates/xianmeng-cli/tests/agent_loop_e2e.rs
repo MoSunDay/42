@@ -94,7 +94,7 @@ async fn five_distinct_personas_run_accelerated_two_hour_cycle_under_4_llm_calls
 
     let mut sessions = Vec::new();
     let mut char_ids = Vec::new();
-    let mut rng = DeterministicRng::new(2026_46);
+    let mut rng = DeterministicRng::new(20_26_46);
 
     for (idx, (pid, uname, cname)) in chosen_personas.iter().enumerate() {
         let persona = find_persona(pid).unwrap();
@@ -138,7 +138,7 @@ async fn five_distinct_personas_run_accelerated_two_hour_cycle_under_4_llm_calls
 
         // Give each persona 1 unequipped tradable A-grade weapon + 1 matching recharge artifact copy
         let eq_id = 860_000 + (idx as u64) * 10 + 1;
-        let eq = generate_equipment(&data, eq_id, EquipSlot::Weapon, Grade::A, &mut rng).unwrap();
+        let eq = generate_equipment(&data, eq_id, EquipSlot::Weapon, Grade::Yi, &mut rng).unwrap();
         gw.state
             .db
             .tx_insert_equipment(&EquipmentRow {
@@ -147,6 +147,8 @@ async fn five_distinct_personas_run_accelerated_two_hour_cycle_under_4_llm_calls
                 slot: "weapon".into(),
                 name: eq.name.clone(),
                 grade: "A".into(),
+                appearance_id: "app_weapon_qingfeng_sword".into(),
+                identified: true,
                 primary_value: eq.primary_value as i64,
                 secondary_value: eq.secondary_value as i64,
                 affixes_json: serde_json::to_string(&eq.affixes).unwrap(),
@@ -155,6 +157,10 @@ async fn five_distinct_personas_run_accelerated_two_hour_cycle_under_4_llm_calls
                 potential_active: false,
                 activated_war_epoch: None,
                 extension_charges: 0,
+                burn_active: false,
+                burn_war_epoch: None,
+                burn_renewal_charges: 0,
+                burn_withered_epoch: None,
                 enlightenment_json: None,
                 tradable: true,
                 location: "bag".into(),

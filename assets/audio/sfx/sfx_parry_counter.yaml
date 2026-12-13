@@ -1,0 +1,29 @@
+id: sfx_parry_counter
+name: 剑心护体 · 金铁反震
+category: audio
+tags: [sfx, combat, parry, counter]
+audio:
+  kind: sfx
+  duration: 0.52
+  reverb: 0.22
+  master_gain: 0.92
+  variants: 3
+  seed: 231
+  layers:
+    - type: bell_modal
+      base_hz: 2240
+      duration: 0.44
+      brightness: 0.98
+      gain: 0.84
+      pan: -0.14
+    - type: bell_modal
+      base_hz: 1580
+      delay: 0.03
+      duration: 0.40
+      brightness: 0.92
+      gain: 0.68
+      pan: 0.14
+    - type: impact
+      base_hz: 190
+      duration: 0.20
+      gain: 0.68

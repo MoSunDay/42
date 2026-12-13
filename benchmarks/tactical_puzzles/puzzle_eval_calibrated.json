@@ -1,0 +1,688 @@
+{
+  "policy": "CalibratedUtilityAI",
+  "total_puzzles": 60,
+  "top1_hits": 52,
+  "top1_hit_rate_pct": 86.67,
+  "criterion_hit_rate_pct": 78.33,
+  "mean_q_loss": 0.0767,
+  "max_q_loss": 0.5339,
+  "avg_latency_ms": 0.63,
+  "p95_latency_ms": 0.86,
+  "categories": [
+    {
+      "category": "pre_cleanse_and_burst",
+      "label": "配速预解封+同回合爆发",
+      "count": 8,
+      "top1_hits": 5,
+      "top1_hit_rate_pct": 62.5,
+      "criterion_hit_rate_pct": 50.0,
+      "mean_q_loss": 0.1573
+    },
+    {
+      "category": "turtle_revive_anti_camp",
+      "label": "龟速拉人+稳血防守尸",
+      "count": 8,
+      "top1_hits": 8,
+      "top1_hit_rate_pct": 100.0,
+      "criterion_hit_rate_pct": 100.0,
+      "mean_q_loss": 0.0705
+    },
+    {
+      "category": "medicine_resistance_control",
+      "label": "同回合控药防药抗衰减",
+      "count": 7,
+      "top1_hits": 7,
+      "top1_hit_rate_pct": 100.0,
+      "criterion_hit_rate_pct": 100.0,
+      "mean_q_loss": 0.07
+    },
+    {
+      "category": "rage_snipe_interrupt",
+      "label": "锁魂铃控怒断大法器",
+      "count": 8,
+      "top1_hits": 8,
+      "top1_hit_rate_pct": 100.0,
+      "criterion_hit_rate_pct": 100.0,
+      "mean_q_loss": 0.0092
+    },
+    {
+      "category": "focus_vs_control_vs_pet_clear",
+      "label": "点杀/控场/清宠抉择",
+      "count": 8,
+      "top1_hits": 8,
+      "top1_hit_rate_pct": 100.0,
+      "criterion_hit_rate_pct": 75.0,
+      "mean_q_loss": 0.1703
+    },
+    {
+      "category": "guardian_protect_carry",
+      "label": "肉盾保护/御兵保核",
+      "count": 7,
+      "top1_hits": 7,
+      "top1_hit_rate_pct": 100.0,
+      "criterion_hit_rate_pct": 85.71,
+      "mean_q_loss": 0.0234
+    },
+    {
+      "category": "stealth_perception_counter",
+      "label": "隐身宠与感知反隐博弈",
+      "count": 7,
+      "top1_hits": 5,
+      "top1_hit_rate_pct": 71.43,
+      "criterion_hit_rate_pct": 57.14,
+      "mean_q_loss": 0.0395
+    },
+    {
+      "category": "endgame_resummon_and_charge",
+      "label": "残局补宠与绝境大特技",
+      "count": 7,
+      "top1_hits": 4,
+      "top1_hit_rate_pct": 57.14,
+      "criterion_hit_rate_pct": 57.14,
+      "mean_q_loss": 0.0594
+    }
+  ],
+  "weakest_dimension": "残局补宠与绝境大特技 (57.1%)",
+  "items": [
+    {
+      "puzzle_id": "PZ-PC-01",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.5103,
+      "policy_q": 0.4782,
+      "q_loss": 0.0322,
+      "elapsed_us": 385
+    },
+    {
+      "puzzle_id": "PZ-PC-02",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.8358,
+      "policy_q": 0.4887,
+      "q_loss": 0.3471,
+      "elapsed_us": 741
+    },
+    {
+      "puzzle_id": "PZ-PC-03",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.7098,
+      "policy_q": 0.5614,
+      "q_loss": 0.1485,
+      "elapsed_us": 583
+    },
+    {
+      "puzzle_id": "PZ-PC-04",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.5641,
+      "policy_q": 0.6544,
+      "q_loss": 0.0,
+      "elapsed_us": 642
+    },
+    {
+      "puzzle_id": "PZ-PC-05",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": false,
+      "top1_optimal_hit": true,
+      "reference_q": 0.4301,
+      "policy_q": 0.7986,
+      "q_loss": 0.0,
+      "elapsed_us": 511
+    },
+    {
+      "puzzle_id": "PZ-PC-06",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.9064,
+      "policy_q": 0.5484,
+      "q_loss": 0.358,
+      "elapsed_us": 705
+    },
+    {
+      "puzzle_id": "PZ-PC-07",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.6148,
+      "policy_q": 0.451,
+      "q_loss": 0.1639,
+      "elapsed_us": 356
+    },
+    {
+      "puzzle_id": "PZ-PC-08",
+      "category": "pre_cleanse_and_burst",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.7611,
+      "policy_q": 0.5524,
+      "q_loss": 0.2087,
+      "elapsed_us": 772
+    },
+    {
+      "puzzle_id": "PZ-TR-01",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.0135,
+      "policy_q": 0.0204,
+      "q_loss": 0.0,
+      "elapsed_us": 610
+    },
+    {
+      "puzzle_id": "PZ-TR-02",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.2454,
+      "policy_q": 0.2782,
+      "q_loss": 0.0,
+      "elapsed_us": 654
+    },
+    {
+      "puzzle_id": "PZ-TR-03",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3086,
+      "policy_q": 0.0389,
+      "q_loss": 0.2697,
+      "elapsed_us": 657
+    },
+    {
+      "puzzle_id": "PZ-TR-04",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.2326,
+      "policy_q": 0.1078,
+      "q_loss": 0.1248,
+      "elapsed_us": 587
+    },
+    {
+      "puzzle_id": "PZ-TR-05",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.0143,
+      "policy_q": 0.0117,
+      "q_loss": 0.0027,
+      "elapsed_us": 477
+    },
+    {
+      "puzzle_id": "PZ-TR-06",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.1626,
+      "policy_q": 0.1689,
+      "q_loss": 0.0,
+      "elapsed_us": 571
+    },
+    {
+      "puzzle_id": "PZ-TR-07",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.2542,
+      "policy_q": 0.0892,
+      "q_loss": 0.165,
+      "elapsed_us": 593
+    },
+    {
+      "puzzle_id": "PZ-TR-08",
+      "category": "turtle_revive_anti_camp",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3389,
+      "policy_q": 0.337,
+      "q_loss": 0.0019,
+      "elapsed_us": 556
+    },
+    {
+      "puzzle_id": "PZ-MR-01",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.6782,
+      "policy_q": 0.4687,
+      "q_loss": 0.2096,
+      "elapsed_us": 727
+    },
+    {
+      "puzzle_id": "PZ-MR-02",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.6005,
+      "policy_q": 0.4905,
+      "q_loss": 0.11,
+      "elapsed_us": 829
+    },
+    {
+      "puzzle_id": "PZ-MR-03",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.7915,
+      "policy_q": 0.7054,
+      "q_loss": 0.086,
+      "elapsed_us": 857
+    },
+    {
+      "puzzle_id": "PZ-MR-04",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.244,
+      "policy_q": 0.2481,
+      "q_loss": 0.0,
+      "elapsed_us": 752
+    },
+    {
+      "puzzle_id": "PZ-MR-05",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3708,
+      "policy_q": 0.3869,
+      "q_loss": 0.0,
+      "elapsed_us": 642
+    },
+    {
+      "puzzle_id": "PZ-MR-06",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3361,
+      "policy_q": 0.3361,
+      "q_loss": 0.0,
+      "elapsed_us": 585
+    },
+    {
+      "puzzle_id": "PZ-MR-07",
+      "category": "medicine_resistance_control",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.4227,
+      "policy_q": 0.3386,
+      "q_loss": 0.0841,
+      "elapsed_us": 460
+    },
+    {
+      "puzzle_id": "PZ-RS-01",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.9482,
+      "policy_q": 0.9674,
+      "q_loss": 0.0,
+      "elapsed_us": 481
+    },
+    {
+      "puzzle_id": "PZ-RS-02",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.9652,
+      "policy_q": 0.9848,
+      "q_loss": 0.0,
+      "elapsed_us": 489
+    },
+    {
+      "puzzle_id": "PZ-RS-03",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.979,
+      "policy_q": 0.985,
+      "q_loss": 0.0,
+      "elapsed_us": 485
+    },
+    {
+      "puzzle_id": "PZ-RS-04",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.9792,
+      "policy_q": 0.9701,
+      "q_loss": 0.0091,
+      "elapsed_us": 481
+    },
+    {
+      "puzzle_id": "PZ-RS-05",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.9794,
+      "policy_q": 0.984,
+      "q_loss": 0.0,
+      "elapsed_us": 487
+    },
+    {
+      "puzzle_id": "PZ-RS-06",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.7117,
+      "policy_q": 0.6473,
+      "q_loss": 0.0644,
+      "elapsed_us": 828
+    },
+    {
+      "puzzle_id": "PZ-RS-07",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.4897,
+      "policy_q": 0.5196,
+      "q_loss": 0.0,
+      "elapsed_us": 626
+    },
+    {
+      "puzzle_id": "PZ-RS-08",
+      "category": "rage_snipe_interrupt",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.2987,
+      "policy_q": 0.3223,
+      "q_loss": 0.0,
+      "elapsed_us": 812
+    },
+    {
+      "puzzle_id": "PZ-FC-01",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.7264,
+      "policy_q": 0.5281,
+      "q_loss": 0.1982,
+      "elapsed_us": 975
+    },
+    {
+      "puzzle_id": "PZ-FC-02",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.5075,
+      "policy_q": 0.5022,
+      "q_loss": 0.0053,
+      "elapsed_us": 831
+    },
+    {
+      "puzzle_id": "PZ-FC-03",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": false,
+      "top1_optimal_hit": true,
+      "reference_q": 0.7109,
+      "policy_q": 0.7593,
+      "q_loss": 0.0,
+      "elapsed_us": 708
+    },
+    {
+      "puzzle_id": "PZ-FC-04",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": false,
+      "top1_optimal_hit": true,
+      "reference_q": 0.599,
+      "policy_q": 0.6128,
+      "q_loss": 0.0,
+      "elapsed_us": 930
+    },
+    {
+      "puzzle_id": "PZ-FC-05",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.7314,
+      "policy_q": 0.7406,
+      "q_loss": 0.0,
+      "elapsed_us": 1364
+    },
+    {
+      "puzzle_id": "PZ-FC-06",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.6241,
+      "policy_q": 0.3154,
+      "q_loss": 0.3087,
+      "elapsed_us": 598
+    },
+    {
+      "puzzle_id": "PZ-FC-07",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.8431,
+      "policy_q": 0.5269,
+      "q_loss": 0.3163,
+      "elapsed_us": 648
+    },
+    {
+      "puzzle_id": "PZ-FC-08",
+      "category": "focus_vs_control_vs_pet_clear",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.5653,
+      "policy_q": 0.0314,
+      "q_loss": 0.5339,
+      "elapsed_us": 579
+    },
+    {
+      "puzzle_id": "PZ-GP-01",
+      "category": "guardian_protect_carry",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.434,
+      "policy_q": 0.4981,
+      "q_loss": 0.0,
+      "elapsed_us": 555
+    },
+    {
+      "puzzle_id": "PZ-GP-02",
+      "category": "guardian_protect_carry",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.4745,
+      "policy_q": 0.5408,
+      "q_loss": 0.0,
+      "elapsed_us": 605
+    },
+    {
+      "puzzle_id": "PZ-GP-03",
+      "category": "guardian_protect_carry",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3609,
+      "policy_q": 0.3319,
+      "q_loss": 0.029,
+      "elapsed_us": 608
+    },
+    {
+      "puzzle_id": "PZ-GP-04",
+      "category": "guardian_protect_carry",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.6883,
+      "policy_q": 0.6713,
+      "q_loss": 0.017,
+      "elapsed_us": 623
+    },
+    {
+      "puzzle_id": "PZ-GP-05",
+      "category": "guardian_protect_carry",
+      "criterion_matched": false,
+      "top1_optimal_hit": true,
+      "reference_q": 0.608,
+      "policy_q": 0.6613,
+      "q_loss": 0.0,
+      "elapsed_us": 588
+    },
+    {
+      "puzzle_id": "PZ-GP-06",
+      "category": "guardian_protect_carry",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3752,
+      "policy_q": 0.471,
+      "q_loss": 0.0,
+      "elapsed_us": 615
+    },
+    {
+      "puzzle_id": "PZ-GP-07",
+      "category": "guardian_protect_carry",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.4918,
+      "policy_q": 0.374,
+      "q_loss": 0.1178,
+      "elapsed_us": 547
+    },
+    {
+      "puzzle_id": "PZ-SP-01",
+      "category": "stealth_perception_counter",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.5435,
+      "policy_q": 0.6425,
+      "q_loss": 0.0,
+      "elapsed_us": 651
+    },
+    {
+      "puzzle_id": "PZ-SP-02",
+      "category": "stealth_perception_counter",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.5903,
+      "policy_q": 0.4982,
+      "q_loss": 0.0921,
+      "elapsed_us": 701
+    },
+    {
+      "puzzle_id": "PZ-SP-03",
+      "category": "stealth_perception_counter",
+      "criterion_matched": false,
+      "top1_optimal_hit": true,
+      "reference_q": 0.4385,
+      "policy_q": 0.451,
+      "q_loss": 0.0,
+      "elapsed_us": 833
+    },
+    {
+      "puzzle_id": "PZ-SP-04",
+      "category": "stealth_perception_counter",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.4287,
+      "policy_q": 0.3963,
+      "q_loss": 0.0324,
+      "elapsed_us": 825
+    },
+    {
+      "puzzle_id": "PZ-SP-05",
+      "category": "stealth_perception_counter",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.5116,
+      "policy_q": 0.4533,
+      "q_loss": 0.0583,
+      "elapsed_us": 598
+    },
+    {
+      "puzzle_id": "PZ-SP-06",
+      "category": "stealth_perception_counter",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.3763,
+      "policy_q": 0.4369,
+      "q_loss": 0.0,
+      "elapsed_us": 476
+    },
+    {
+      "puzzle_id": "PZ-SP-07",
+      "category": "stealth_perception_counter",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.6249,
+      "policy_q": 0.5315,
+      "q_loss": 0.0934,
+      "elapsed_us": 623
+    },
+    {
+      "puzzle_id": "PZ-EC-01",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.0776,
+      "policy_q": 0.0776,
+      "q_loss": 0.0,
+      "elapsed_us": 308
+    },
+    {
+      "puzzle_id": "PZ-EC-02",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.0419,
+      "policy_q": 0.0419,
+      "q_loss": 0.0,
+      "elapsed_us": 315
+    },
+    {
+      "puzzle_id": "PZ-EC-03",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.1593,
+      "policy_q": 0.1593,
+      "q_loss": 0.0,
+      "elapsed_us": 317
+    },
+    {
+      "puzzle_id": "PZ-EC-04",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": true,
+      "top1_optimal_hit": true,
+      "reference_q": 0.0414,
+      "policy_q": 0.0688,
+      "q_loss": 0.0,
+      "elapsed_us": 335
+    },
+    {
+      "puzzle_id": "PZ-EC-05",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.5449,
+      "policy_q": 0.412,
+      "q_loss": 0.1329,
+      "elapsed_us": 836
+    },
+    {
+      "puzzle_id": "PZ-EC-06",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.6687,
+      "policy_q": 0.4367,
+      "q_loss": 0.232,
+      "elapsed_us": 667
+    },
+    {
+      "puzzle_id": "PZ-EC-07",
+      "category": "endgame_resummon_and_charge",
+      "criterion_matched": false,
+      "top1_optimal_hit": false,
+      "reference_q": 0.334,
+      "policy_q": 0.283,
+      "q_loss": 0.051,
+      "elapsed_us": 469
+    }
+  ]
+}

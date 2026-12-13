@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 《仙盟问道》全 Rust 一键发布打包脚本（Native 服务端/客户端 + Browser WASM + 程序化蓝图包）
+# 《仙盟斩道》全 Rust 一键发布打包脚本（Native 服务端/客户端 + Browser WASM + 程序化蓝图包）
 #
 # 用法：
 #   ./scripts/package.sh                 # 默认离线构建（适合无外网环境 / CI）
@@ -37,13 +37,13 @@ done
 
 ARCH="$(uname -m)"
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
-PKG_NAME="xianmeng-wendao-${VERSION}-${OS}-${ARCH}"
+PKG_NAME="xianmeng-zhandao-${VERSION}-${OS}-${ARCH}"
 STAGE_ROOT="${ROOT_DIR}/dist/release"
 STAGE_DIR="${STAGE_ROOT}/${PKG_NAME}"
 TARBALL="${STAGE_ROOT}/${PKG_NAME}.tar.gz"
 
 echo "======================================================================"
-echo "  《仙盟问道》纯 Rust 一键打包 (${PKG_NAME})"
+echo "  《仙盟斩道》纯 Rust 一键打包 (${PKG_NAME})"
 echo "======================================================================"
 
 # [1/5] xianforge 资产全量校验与程序化蓝图自检

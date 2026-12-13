@@ -1,0 +1,11 @@
+id: book_pet_utility
+name: 灵兽辅助克制灵诀典籍
+category: item
+item_category: pet_book
+item_sub_category: book_utility
+bound_item_def_ids: [book_pet_p_swift_low,book_pet_p_agile_evade_low,book_pet_p_stealth_low,book_pet_p_perception_low,book_pet_p_swift_feed_low,book_pet_p_clear_mind_low,book_pet_p_judgment_low,book_pet_p_exorcism_low,book_pet_p_mana_drain_low,book_pet_p_venom_low,book_pet_p_daze_low]
+description: 翠风青莲线装灵兽配速与克制灵诀
+palette: { primary: "#115E59", secondary: "#CCFBF1", accent: "#E0B962", ribbon: "#14B8A6", weapon_glow: "#5EEAD4" }
+item: { type: skill_book, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

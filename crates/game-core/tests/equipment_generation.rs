@@ -27,9 +27,9 @@ fn ten_thousand_generated_items_never_invert_grades_and_enforce_a_plus_tradable(
         let unique: HashSet<&str> = item.affixes.iter().map(|a| a.affix_id.as_str()).collect();
         assert_eq!(unique.len(), expected_affixes, "duplicate affix rolled");
 
-        // Exact A+ tradability redline
+        // Exact Bing+ (丙/乙/甲) tradability redline: Wu & Ding bound, Bing/Yi/Jia tradable
         assert_eq!(item.tradable, item.grade.is_tradable());
-        if item.grade >= Grade::A {
+        if item.grade >= Grade::Bing {
             assert!(item.assert_tradable().is_ok());
         } else {
             let err = item.assert_tradable().unwrap_err();
@@ -48,17 +48,19 @@ fn ten_thousand_generated_items_never_invert_grades_and_enforce_a_plus_tradable(
         *grade_counts.entry(item.grade).or_insert(0) += 1;
     }
 
-    // Verify all 4 grades appeared in realistic proportions (C ~55%, B ~30%, A ~13%, S ~2%)
-    assert!(*grade_counts.get(&Grade::C).unwrap_or(&0) > 5000);
-    assert!(*grade_counts.get(&Grade::B).unwrap_or(&0) > 2500);
-    assert!(*grade_counts.get(&Grade::A).unwrap_or(&0) > 1000);
-    assert!(*grade_counts.get(&Grade::S).unwrap_or(&0) > 100);
+    // Verify all 5 grades appeared in realistic proportions (戊 ~20%, 丁 ~35%, 丙 ~30%, 乙 ~13%, 甲 ~2%)
+    assert!(*grade_counts.get(&Grade::Wu).unwrap_or(&0) > 1500);
+    assert!(*grade_counts.get(&Grade::Ding).unwrap_or(&0) > 3000);
+    assert!(*grade_counts.get(&Grade::Bing).unwrap_or(&0) > 2500);
+    assert!(*grade_counts.get(&Grade::Yi).unwrap_or(&0) > 1000);
+    assert!(*grade_counts.get(&Grade::Jia).unwrap_or(&0) > 100);
 
-    // Strictly zero grade inversion across all 6 slots: max(C) < min(B), max(B) < min(A), max(A) < min(S)
+    // Strictly zero grade inversion across all 6 slots: 戊 < 丁 < 丙 < 乙 < 甲
     for slot in EquipSlot::all() {
-        assert!(max_primary[&(slot, Grade::C)] < min_primary[&(slot, Grade::B)]);
-        assert!(max_primary[&(slot, Grade::B)] < min_primary[&(slot, Grade::A)]);
-        assert!(max_primary[&(slot, Grade::A)] < min_primary[&(slot, Grade::S)]);
+        assert!(max_primary[&(slot, Grade::Wu)] < min_primary[&(slot, Grade::Ding)]);
+        assert!(max_primary[&(slot, Grade::Ding)] < min_primary[&(slot, Grade::Bing)]);
+        assert!(max_primary[&(slot, Grade::Bing)] < min_primary[&(slot, Grade::Yi)]);
+        assert!(max_primary[&(slot, Grade::Yi)] < min_primary[&(slot, Grade::Jia)]);
     }
 }
 
@@ -68,11 +70,11 @@ fn equip_swapping_and_stats_aggregation_work_deterministically() {
     let mut rng1 = DeterministicRng::new(777);
     let mut rng2 = DeterministicRng::new(777);
 
-    let w_c = generate_equipment(&data, 1, EquipSlot::Weapon, Grade::C, &mut rng1).unwrap();
-    let w_c_dup = generate_equipment(&data, 1, EquipSlot::Weapon, Grade::C, &mut rng2).unwrap();
+    let w_c = generate_equipment(&data, 1, EquipSlot::Weapon, Grade::Ding, &mut rng1).unwrap();
+    let w_c_dup = generate_equipment(&data, 1, EquipSlot::Weapon, Grade::Ding, &mut rng2).unwrap();
     assert_eq!(w_c, w_c_dup, "same seed must produce bit-identical equipment");
 
-    let w_s = generate_equipment(&data, 2, EquipSlot::Weapon, Grade::S, &mut rng1).unwrap();
+    let w_s = generate_equipment(&data, 2, EquipSlot::Weapon, Grade::Jia, &mut rng1).unwrap();
     let mut inv = vec![w_c, w_s];
 
     equip_item(&mut inv, 1).unwrap();

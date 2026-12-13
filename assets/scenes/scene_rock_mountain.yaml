@@ -1,0 +1,19 @@
+id: scene_rock_mountain
+name: 青绿山水叠石
+category: scene
+description: 青绿山水假山叠石，翠松灵脉点缀
+palette:
+  primary: '#537A76'
+  secondary: '#2E6B6B'
+  accent: '#C9A85C'
+  stone: '#6F7D85'
+  foliage: '#3E9668'
+  glow: '#5EEAD4'
+scene:
+  type: rock_mountain
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

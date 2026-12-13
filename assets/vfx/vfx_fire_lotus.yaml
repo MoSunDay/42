@@ -1,24 +1,7 @@
 id: vfx_fire_lotus
-name: 三昧真火莲
+name: 玄雷殿 · 赤阳业莲
 category: vfx
-description: 火系群体法术特效 — 盛放八瓣三昧真火莲与炽热炎柱
-tags:
-- vfx
-- fire
-- spell
-palette:
-  primary: '#FF5E2B'
-  secondary: '#FFD166'
-  core: '#FFF8DC'
-  accent: '#E63946'
-vfx:
-  type: fire_lotus
-  frames: 8
-  fps: 10
-render:
-  frame_size: 160
-  directions: 1
-  pitch_deg: 28
-  ssaa: 2
-  outline_px: 0.0
-  shadow: false
+description: 玄雷殿单体火系爆发特效 · 双层十四瓣赤阳业莲绽放与炽热炎柱
+palette: { primary: "#FF5E2B", secondary: "#FFD166", core: "#FFF8DC", accent: "#E63946" }
+vfx: { type: fire_lotus, frames: 20, fps: 18 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -1,0 +1,29 @@
+id: pet_rongyan_idol
+name: 熔岩镇岳偶
+category: creature
+description: 赤焰岩心镇岳重偶，暗红黑曜岩躯与赤金符环
+tags:
+- pet
+- catalog_v2
+- golem
+palette:
+  primary: '#991B1B'
+  secondary: '#FED7AA'
+  accent: '#F59E0B'
+  eye: '#450A0A'
+  blush: '#FB923C'
+  glow: '#F97316'
+creature:
+  archetype: golem
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

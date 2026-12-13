@@ -1,6 +1,9 @@
 id: item_med_heal
 name: 活血续脉丹瓶
 category: item
+item_category: medicine
+item_sub_category: heal_hp
+bound_item_def_ids: []
 description: 四大类战斗丹药 · 回血与复生丹药容器（支持 C/B/A/S 品质框动态着色）
 tags: [item, medicine, heal_hp]
 palette: { primary: "#DC2626", secondary: "#FEE2E2", accent: "#F5C242", ribbon: "#991B1B", weapon_glow: "#FB7185" }

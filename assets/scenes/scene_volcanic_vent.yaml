@@ -1,0 +1,19 @@
+id: scene_volcanic_vent
+name: 赤焰熔岩喷口
+category: scene
+description: 黑曜焦岩熔火喷口与翻腾业火柱
+palette:
+  primary: '#B91C1C'
+  secondary: '#3B2F34'
+  accent: '#F59E0B'
+  stone: '#332D36'
+  foliage: '#7C2D12'
+  glow: '#FF6B1A'
+scene:
+  type: volcanic_vent
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

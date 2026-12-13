@@ -1,0 +1,32 @@
+id: sfx_ice_cage
+name: 锁脉玄冰 · 晶牢凝结
+category: audio
+tags: [sfx, combat, ice, seal]
+audio:
+  kind: sfx
+  duration: 0.72
+  reverb: 0.28
+  master_gain: 0.90
+  variants: 3
+  seed: 221
+  layers:
+    - type: bell_modal
+      base_hz: 1860
+      duration: 0.56
+      brightness: 0.96
+      gain: 0.72
+      pan: -0.18
+    - type: chime_arp
+      root_midi: 84
+      scale: pentatonic_yu
+      notes: 4
+      descending: true
+      instrument: bell
+      delay: 0.05
+      duration: 0.42
+      gain: 0.62
+      pan: 0.18
+    - type: noise_burst
+      cutoff_hz: 6200
+      duration: 0.20
+      gain: 0.48

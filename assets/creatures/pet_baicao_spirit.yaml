@@ -1,0 +1,30 @@
+id: pet_baicao_spirit
+name: 百草丹灵
+category: creature
+description: 百草灵谷炼丹宝炉所化药灵，青铜炉身与翠绿丹雾
+tags:
+- pet
+- catalog_v2
+- sword_spirit
+palette:
+  primary: '#059669'
+  secondary: '#D1FAE5'
+  accent: '#F59E0B'
+  eye: '#064E3B'
+  blush: '#6EE7B7'
+  glow: '#34D399'
+creature:
+  archetype: sword_spirit
+  spirit_form: cauldron
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

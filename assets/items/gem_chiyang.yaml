@@ -1,6 +1,9 @@
 id: gem_chiyang
 name: 赤阳石
 category: item
+item_category: gem
+item_sub_category: gem_patk
+bound_item_def_ids: [gem_chiyang_lv01, gem_chiyang_lv02, gem_chiyang_lv03, gem_chiyang_lv04, gem_chiyang_lv05, gem_chiyang_lv06, gem_chiyang_lv07, gem_chiyang_lv08, gem_chiyang_lv09, gem_chiyang_lv10]
 description: 六大镶嵌宝石 · 物理攻击赤炎灵石
 palette: { primary: "#DC2626", secondary: "#FCA5A5", accent: "#F5C242", weapon_glow: "#FF7849" }
 item: { type: gem, rarity: grade_a }

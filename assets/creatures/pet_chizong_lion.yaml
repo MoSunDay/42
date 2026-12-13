@@ -1,0 +1,31 @@
+id: pet_chizong_lion
+name: 赤鬃炎狮
+category: creature
+description: 赤焰火山霸主炎狮，赤金烈鬃与灼炎灵爪
+tags:
+- pet
+- catalog_v2
+- beast_quad
+palette:
+  primary: '#DC2626'
+  secondary: '#FEF08A'
+  accent: '#F59E0B'
+  eye: '#450A0A'
+  blush: '#FB923C'
+  glow: '#F97316'
+creature:
+  archetype: beast_quad
+  bulk: 1.15
+  horn_style: ears
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

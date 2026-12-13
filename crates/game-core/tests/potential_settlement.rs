@@ -44,17 +44,17 @@ fn five_epoch_settlement_infinite_jade_renewal_anti_dodge_and_idempotency() {
     let mut engine = WarSettlementEngine::new();
 
     // 1. Safe Lv6 weapon (inactive potential) -> must survive ALL 5 epochs untouched
-    let safe_w = make_potential_weapon(&data, 1, Grade::A, 6, false, &mut rng);
+    let safe_w = make_potential_weapon(&data, 1, Grade::Yi, 6, false, &mut rng);
     // 2. Unprotected Lv8 potential weapon (equipped) -> destroyed after epoch 1
-    let burn_w = make_potential_weapon(&data, 2, Grade::A, 8, true, &mut rng);
+    let burn_w = make_potential_weapon(&data, 2, Grade::Yi, 8, true, &mut rng);
     // 3. Anti-dodge: Lv7 potential weapon hidden in Warehouse -> destroyed after epoch 1
-    let mut wh_w = make_potential_weapon(&data, 3, Grade::A, 7, true, &mut rng);
+    let mut wh_w = make_potential_weapon(&data, 3, Grade::Yi, 7, true, &mut rng);
     wh_w.equipped = false;
     // 4. Anti-dodge: Lv9 potential weapon listed on Market -> force-delisted & destroyed after epoch 1
-    let mut mkt_w = make_potential_weapon(&data, 4, Grade::S, 9, true, &mut rng);
+    let mut mkt_w = make_potential_weapon(&data, 4, Grade::Jia, 9, true, &mut rng);
     mkt_w.equipped = false;
     // 5. Legendary S-grade Lv10 potential weapon continuously extended by 「太虚定灵玉」 across all 5 epochs!
-    let mut jade_w = make_potential_weapon(&data, 5, Grade::S, 10, true, &mut rng);
+    let mut jade_w = make_potential_weapon(&data, 5, Grade::Jia, 10, true, &mut rng);
 
     let mut jades = 5u32;
     // Cannot use Taixu Spirit Anchor Jade on safe inactive equipment

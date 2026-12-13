@@ -1,0 +1,12 @@
+id: box_gem_pouch
+name: 初阶宝石灵囊
+category: item
+item_category: container
+item_sub_category: gem_pouch
+bound_item_def_ids: [box_gem_pouch_lv1_3]
+description: 织金云纹初阶宝石百宝锦囊
+tags: [item, container, gem_pouch]
+palette: { primary: "#1D4ED8", secondary: "#DBEAFE", accent: "#F5C242", ribbon: "#DC2626", weapon_glow: "#38BDF8" }
+item: { type: gem_pouch, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

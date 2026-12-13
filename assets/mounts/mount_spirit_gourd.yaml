@@ -1,0 +1,25 @@
+id: mount_spirit_gourd
+name: 太虚紫金仙葫芦
+category: mount
+description: 现代国风道家仙器坐骑 — 双腹鎏金碧玉葫芦、朱砂缎带仙枕、祥云托底与太虚灵气光环
+tags:
+- mount
+- spirit_gourd
+- daoist
+palette:
+  primary: '#B86A2E'
+  secondary: '#D94B57'
+  accent: '#F0C656'
+  glow: '#7CEEFF'
+mount:
+  archetype: spirit_gourd
+animations:
+- idle
+- walk
+- sprint
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

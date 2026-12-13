@@ -1,6 +1,9 @@
 id: item_jinglei_drum
 name: 惊雷慑敌鼓
 category: item
+item_category: artifact
+item_sub_category: control_cleanse
+bound_item_def_ids: [art_jinglei_drum]
 description: 二十四战术法器之一 · 全体震慑降低敌方物攻雷纹战鼓
 tags: [item, artifact, control_cleanse]
 palette: { primary: "#4C1D95", secondary: "#EDE9FE", accent: "#F5C242", weapon_glow: "#A78BFA" }

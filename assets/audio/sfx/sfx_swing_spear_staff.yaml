@@ -1,0 +1,24 @@
+id: sfx_swing_spear_staff
+name: 挥斩 · 长枪法杖呼啸
+category: audio
+tags: [sfx, combat, swing, weapon]
+audio:
+  kind: sfx
+  duration: 0.26
+  reverb: 0.10
+  stereo_width: 0.38
+  master_gain: 0.91
+  variants: 3
+  seed: 442
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 2800
+      duration: 0.23
+      gain: 0.92
+      filter: { type: bp, start_hz: 720, end_hz: 2900, q: 1.6 }
+    - type: sweep
+      start_hz: 960
+      end_hz: 320
+      waveform: triangle
+      duration: 0.18
+      gain: 0.36

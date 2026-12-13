@@ -1,6 +1,9 @@
 id: item_spirit_crystal
 name: 强化灵晶
 category: item
+item_category: currency
+item_sub_category: honor_token
+bound_item_def_ids: [cur_war_honor]
 description: 装备锻造与强化晶石 — 簇状六棱青蓝灵晶与环绕金环
 tags:
 - item

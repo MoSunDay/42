@@ -1,7 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use game_core::compute_character_stats;
-use game_data::{ClassId, EquipSlot, GameData, GemKind, Grade};
+use game_data::{ClassId, GameData, GemKind};
 use game_server::auth::{verify_password, AuthCharService};
 use game_server::net::{GatewayConfig, RunningGateway, WsBinaryClient};
 use shared_proto::{ClientMsg, GameErrorCode, ServerMsg, TalentAllocation};
@@ -164,11 +164,11 @@ async fn create_char_starter_kit_talents_and_live_gem_potential_jade_sync() {
     assert_eq!(init_snap.unlocked_skills.len(), 6);
     assert_eq!(init_snap.skill_points_total, 6);
     assert!(init_snap.talents.is_empty());
-    assert_eq!(init_snap.equipment.len(), 6);
-    assert!(init_snap
-        .equipment
-        .iter()
-        .all(|e| e.grade == Grade::C && !e.tradable && e.equipped));
+    assert!(
+        init_snap.equipment.is_empty(),
+        "new hero starts in default plain white under-robe (素白中衣) with zero pre-minted outer gear"
+    );
+    assert!(!init_snap.crafting_materials.is_empty());
     assert_eq!(init_snap.artifacts.len(), 2);
     assert_eq!(init_snap.pets.len(), 1);
     assert_eq!(init_snap.pets[0].archetype_id, "pet_yunling");
@@ -249,13 +249,15 @@ async fn create_char_starter_kit_talents_and_live_gem_potential_jade_sync() {
         .iter()
         .any(|id| id == "jishi_lotus_wrath"));
 
-    // 4. Socket Lv1..Lv6 Chiyang gems onto equipped weapon -> live CharSnapshot stat recomputation!
-    let weapon_id = talent_snap
-        .equipment
-        .iter()
-        .find(|e| e.slot == EquipSlot::Weapon)
-        .unwrap()
-        .item_id;
+    // 4. Forge -> Identify -> Equip a weapon from starter materials, then socket Lv1..Lv6 Chiyang gems!
+    let (weapon_id, talent_snap) = game_server::equip_forge::craft_identify_and_equip(
+        &gw.state.db,
+        &data,
+        init_snap.char_id,
+        "app_weapon_qingfeng_sword",
+        404,
+    )
+    .unwrap();
     for lvl in 1..=7u8 {
         AuthCharService::grant_gems(&gw.state.db, &data, init_snap.char_id, GemKind::Chiyang, lvl, 1)
             .unwrap();

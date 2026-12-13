@@ -2,7 +2,7 @@ use clap::Parser;
 use game_core::{generate_pet, DeterministicRng};
 use game_data::{GameData, Grade};
 use game_server::net::{GatewayConfig, RunningGateway};
-use rusqlite::params;
+use game_server::db::params;
 use serde_json::{json, Value};
 use xianmeng_cli::{estimate_tokens, execute_cli, CliArgs, CliOutput};
 
@@ -60,7 +60,7 @@ async fn cli_pet_equip_wash_medicine_restock_and_5_pet_compact_summary_under_500
     let cid = cr.data.as_ref().unwrap()["char_id"].as_u64().unwrap();
 
     // Seed 4 additional pets (so total 5!) + 3 wash pills in DB
-    let mut rng = DeterministicRng::new(2026_47);
+    let mut rng = DeterministicRng::new(20_26_47);
     let extra_ids: Vec<(u64, &str, &str)> = vec![
         (950_001, "pet_cangyuan_chi", "physical_burst"),
         (950_002, "pet_jiuwei_fox", "magic_finisher"),
@@ -75,7 +75,7 @@ async fn cli_pet_equip_wash_medicine_restock_and_5_pet_compact_summary_under_500
                 [cid as i64],
             )?;
             for (pid, arch, role_s) in &extra_ids {
-                let p = generate_pet(&data, *pid, arch, Grade::A, &mut rng).unwrap();
+                let p = generate_pet(&data, *pid, arch, Grade::Yi, &mut rng).unwrap();
                 tx.execute(
                     "INSERT INTO character_pets (
                         pet_id, owner_char_id, archetype_id, name, role, grade, aptitude,

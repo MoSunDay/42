@@ -1,0 +1,7 @@
+id: vfx_lingxu_chengxin
+name: 灵虚宫 · 澄心道诀
+category: vfx
+description: 灵虚宫解封抗封特效 · 青白太极道纹展开与螺旋净光灵带
+palette: { primary: "#2DD4BF", secondary: "#E0F2FE", core: "#FFFFFF", accent: "#38BDF8" }
+vfx: { type: taiji_cleanse, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

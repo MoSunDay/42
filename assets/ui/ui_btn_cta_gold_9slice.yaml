@@ -1,0 +1,27 @@
+id: ui_btn_cta_gold_9slice
+category: ui
+name: "御赐鎏金主按钮·常态"
+ui:
+  screen: shared
+  kind: button_9slice
+  width: 96
+  height: 42
+  slice_9: [20, 12, 20, 12]
+  radius: 7.0
+  alpha: 252
+  palette:
+    bg_top: "#A96C20"
+    bg_bot: "#5D350F"
+    border: "#E2B55A"
+    highlight: "#FFF1BC"
+    accent: "#F59E0B"
+    inner_rim: "#4B2B0C"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: false
+    jade_studs: false
+    top_specular_sheen: true
+    inner_scroll_glow: false
+    inset_shadow: false
+    side_rivets: true
+    glyph: none

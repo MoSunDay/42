@@ -1,6 +1,9 @@
 id: item_pojun_sword
 name: 破军斩魔剑
 category: item
+item_category: artifact
+item_sub_category: offensive
+bound_item_def_ids: [art_pojun_sword]
 description: 十二战术法器之一 · 破甲斩杀无视护盾
 palette: { primary: "#991B1B", secondary: "#FEE2E2", accent: "#F5C242", weapon_glow: "#FF6B35" }
 item: { type: sword, rarity: grade_s, scale: 1.18 }

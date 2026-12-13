@@ -1,6 +1,9 @@
 id: item_xuanjia_shield
 name: 玄甲固元盾
 category: item
+item_category: artifact
+item_sub_category: stat_mod
+bound_item_def_ids: [art_xuanjia_shield]
 description: 二十四战术法器之一 · 己方单体常驻增物防玄铁六棱护盾
 tags: [item, artifact, stat_mod]
 palette: { primary: "#334155", secondary: "#CBD5E1", accent: "#EAB308", weapon_glow: "#60A5FA" }

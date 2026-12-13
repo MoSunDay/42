@@ -11,23 +11,24 @@ use shared_proto::GameErrorCode;
 fn enlightenment_preview_keep_or_replace_and_stone_a_plus_tradable_redline() {
     let data = GameData::load_embedded().unwrap();
     let mut rng = DeterministicRng::new(2026);
-    let mut eq = generate_equipment(&data, 1, EquipSlot::Weapon, Grade::A, &mut rng).unwrap();
+    let mut eq = generate_equipment(&data, 1, EquipSlot::Weapon, Grade::Yi, &mut rng).unwrap();
     let mut stones = EnlightenmentStoneInventory::new();
 
-    // Stone A+ tradability redline
+    // Stone Bing+ (丙/乙/甲) tradability redline: Wu & Ding bound, Bing/Yi/Jia tradable
     assert_eq!(
-        assert_enlightenment_stone_tradable(Grade::C).unwrap_err().error_code(),
+        assert_enlightenment_stone_tradable(Grade::Wu).unwrap_err().error_code(),
         GameErrorCode::GradeBelowATradeForbidden
     );
     assert_eq!(
-        assert_enlightenment_stone_tradable(Grade::B).unwrap_err().error_code(),
+        assert_enlightenment_stone_tradable(Grade::Ding).unwrap_err().error_code(),
         GameErrorCode::GradeBelowATradeForbidden
     );
-    assert!(assert_enlightenment_stone_tradable(Grade::A).is_ok());
-    assert!(assert_enlightenment_stone_tradable(Grade::S).is_ok());
+    assert!(assert_enlightenment_stone_tradable(Grade::Bing).is_ok());
+    assert!(assert_enlightenment_stone_tradable(Grade::Yi).is_ok());
+    assert!(assert_enlightenment_stone_tradable(Grade::Jia).is_ok());
 
-    stones.add(EnlightenmentSchool::Yanyang, Grade::S, 1);
-    stones.add(EnlightenmentSchool::Jifeng, Grade::C, 1);
+    stones.add(EnlightenmentSchool::Yanyang, Grade::Jia, 1);
+    stones.add(EnlightenmentSchool::Jifeng, Grade::Ding, 1);
 
     // 1. Roll S-grade Yanyang and ACCEPT
     let p1 = roll_enlightenment_preview(
@@ -35,7 +36,7 @@ fn enlightenment_preview_keep_or_replace_and_stone_a_plus_tradable_redline() {
         &eq,
         &mut stones,
         EnlightenmentSchool::Yanyang,
-        Grade::S,
+        Grade::Jia,
         &mut rng,
     )
     .unwrap();
@@ -49,13 +50,13 @@ fn enlightenment_preview_keep_or_replace_and_stone_a_plus_tradable_redline() {
         &eq,
         &mut stones,
         EnlightenmentSchool::Jifeng,
-        Grade::C,
+        Grade::Ding,
         &mut rng,
     )
     .unwrap();
     assert!(!resolve_enlightenment_preview(&mut eq, p2, false).unwrap());
     assert_eq!(eq.enlightenment, Some(p1.candidate));
-    assert_eq!(stones.count(EnlightenmentSchool::Jifeng, Grade::C), 0);
+    assert_eq!(stones.count(EnlightenmentSchool::Jifeng, Grade::Ding), 0);
 }
 
 #[test]
@@ -63,18 +64,18 @@ fn resonance_2_4_6_withdraws_immediately_on_unequip_or_war_potential_destruction
     let data = GameData::load_embedded().unwrap();
     let mut rng = DeterministicRng::new(333);
     let mut stones = EnlightenmentStoneInventory::new();
-    stones.add(EnlightenmentSchool::Jifeng, Grade::A, 6);
+    stones.add(EnlightenmentSchool::Jifeng, Grade::Yi, 6);
 
     let mut gear = Vec::new();
     for (idx, slot) in EquipSlot::all().into_iter().enumerate() {
-        let mut eq = generate_equipment(&data, idx as u64 + 1, slot, Grade::A, &mut rng).unwrap();
+        let mut eq = generate_equipment(&data, idx as u64 + 1, slot, Grade::Yi, &mut rng).unwrap();
         eq.equipped = true;
         let p = roll_enlightenment_preview(
             &data,
             &eq,
             &mut stones,
             EnlightenmentSchool::Jifeng,
-            Grade::A,
+            Grade::Yi,
             &mut rng,
         )
         .unwrap();

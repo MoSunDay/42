@@ -1,4 +1,4 @@
-//! Authoritative production CLI entrypoint for `game-server` (《仙盟问道》).
+//! Authoritative production CLI entrypoint for `game-server` (《仙盟斩道》).
 //!
 //! Supports:
 //! - `game-server serve --config server.toml` (default when no subcommand is passed)
@@ -17,7 +17,7 @@ use game_server::net::RunningGateway;
 #[command(
     name = "game-server",
     version,
-    about = "《仙盟问道》纯 Rust 权威 MMO 服务端（WebSocket 二进制网关 + SQLite WAL + WASM 静态托管）"
+    about = "《仙盟斩道》纯 Rust 权威 MMO 服务端（WebSocket 二进制网关 + SQLite WAL + WASM 静态托管）"
 )]
 struct Cli {
     /// Path to `server.toml` configuration file (used when running directly or with `serve`).

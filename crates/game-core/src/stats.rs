@@ -88,6 +88,34 @@ pub fn potential_bonus_pct(data: &GameData, potential_active: bool, gem_level: u
         .unwrap_or(0.0)
 }
 
+/// Compute a naked un-sected wanderer's (`散修`) neutral baseline stats (fixed aptitude 100, 1.0 weights, zero sect passive).
+pub fn compute_wanderer_base_stats(data: &GameData) -> CombatStats {
+    let c = &data.classes.base_stat_constants;
+    let a = CharAptitude::FIXED_100;
+    CombatStats {
+        hp: (c.hp_per_aptitude * a.vit as f32).round() as u32,
+        mp: (c.mp_per_aptitude * a.mag as f32).round() as u32,
+        patk: (c.patk_per_aptitude * a.str_ as f32).round() as u32,
+        pdef: (c.pdef_per_aptitude * a.end as f32).round() as u32,
+        matk: (c.matk_per_aptitude * a.mag as f32).round() as u32,
+        mdef: (c.mdef_per_aptitude * a.end as f32).round() as u32,
+        spd: (c.spd_per_aptitude * a.agi as f32).round() as u32,
+        crit_pct: 0,
+        seal_hit_pct: 0,
+        seal_resist_pct: 0,
+        heal_pct: 0,
+    }
+}
+
+/// Compute an un-sected wanderer's (`散修`) full combat stats (fixed aptitude 100 + equipped gear/gems/burn/enlightenment).
+pub fn compute_wanderer_stats(
+    data: &GameData,
+    equipped: &[EquipSnapshot],
+) -> Result<CombatStats, CoreError> {
+    let base = compute_wanderer_base_stats(data);
+    apply_equipped_gear_to_stats(data, base, 0.0, equipped)
+}
+
 /// Compute a character's full combat stats: fixed aptitude 100 + class weights + equipped gear
 /// (primary/secondary + random affixes + gems + potential activation bonus + enlightenment & 2/4/6 resonance).
 pub fn compute_character_stats(
@@ -96,11 +124,20 @@ pub fn compute_character_stats(
     equipped: &[EquipSnapshot],
 ) -> Result<CombatStats, CoreError> {
     let cls = data.class(class_id).ok_or(CoreError::UnknownClass(class_id))?;
-    let mut stats = compute_character_base_stats(data, class_id)?;
+    let base = compute_character_base_stats(data, class_id)?;
+    apply_equipped_gear_to_stats(data, base, cls.passive.speed_bonus_pct, equipped)
+}
+
+fn apply_equipped_gear_to_stats(
+    data: &GameData,
+    mut stats: CombatStats,
+    speed_bonus_pct: f32,
+    equipped: &[EquipSnapshot],
+) -> Result<CombatStats, CoreError> {
     let mut flat_spd_from_gear: u32 = 0;
     let mut school_counts: HashMap<EnlightenmentSchool, u8> = HashMap::new();
 
-    for item in equipped.iter().filter(|e| e.equipped) {
+    for item in equipped.iter().filter(|e| e.equipped && e.identified) {
         let slot_spec = data
             .equipment
             .slots
@@ -108,9 +145,15 @@ pub fn compute_character_stats(
             .find(|s| s.slot == item.slot)
             .ok_or(CoreError::UnknownEquipSlot(item.slot))?;
 
-        let pot_mult = 1.0 + potential_bonus_pct(data, item.potential_active, item.gem_level) / 100.0;
-        let prim_val = (item.primary_value as f32 * pot_mult).round() as u32;
-        let sec_val = (item.secondary_value as f32 * pot_mult).round() as u32;
+        let burn_pct = if item.burn_active {
+            data.equipment.burn_rules.burn_stat_bonus_pct
+        } else {
+            0.0
+        };
+        let total_mult =
+            1.0 + (potential_bonus_pct(data, item.potential_active, item.gem_level) + burn_pct) / 100.0;
+        let prim_val = (item.primary_value as f32 * total_mult).round() as u32;
+        let sec_val = (item.secondary_value as f32 * total_mult).round() as u32;
 
         if slot_spec.primary_stat == StatKind::Spd {
             flat_spd_from_gear += prim_val;
@@ -190,7 +233,7 @@ pub fn compute_character_stats(
 
     // Apply class speed passive consistently to gear speed as well
     let scaled_gear_spd =
-        (flat_spd_from_gear as f32 * (1.0 + cls.passive.speed_bonus_pct / 100.0)).round() as u32;
+        (flat_spd_from_gear as f32 * (1.0 + speed_bonus_pct / 100.0)).round() as u32;
     stats.spd = stats.spd.saturating_add(scaled_gear_spd);
 
     Ok(stats)
@@ -231,4 +274,45 @@ pub fn compute_pet_stats(
         }
     }
     Ok(stats)
+}
+
+/// Compute a summon pet's full combat stats including structured passive pet skills (<= 9 slots)
+/// and optional World-Guild-War Burn (`+10%` across all 7 base stats).
+pub fn compute_pet_stats_full(
+    data: &GameData,
+    archetype_id: &str,
+    aptitude: u16,
+    skills: &[String],
+    burn_active: bool,
+) -> Result<CombatStats, CoreError> {
+    let arch = data
+        .pet(archetype_id)
+        .ok_or_else(|| CoreError::UnknownPetArchetype(archetype_id.to_string()))?;
+    let c = &data.pets.stat_constants;
+    let rm = &arch.role_multipliers;
+    let apt = aptitude as f32;
+
+    let base = CombatStats {
+        hp: (c.hp_per_aptitude * apt * rm.hp).round() as u32,
+        mp: (c.mp_per_aptitude * apt * rm.mp).round() as u32,
+        patk: (c.patk_per_aptitude * apt * rm.patk).round() as u32,
+        pdef: (c.pdef_per_aptitude * apt * rm.pdef).round() as u32,
+        matk: (c.matk_per_aptitude * apt * rm.matk).round() as u32,
+        mdef: (c.mdef_per_aptitude * apt * rm.mdef).round() as u32,
+        spd: (c.spd_per_aptitude * apt * rm.spd).round() as u32,
+        crit_pct: 0,
+        seal_hit_pct: 0,
+        seal_resist_pct: 0,
+        heal_pct: 0,
+    };
+
+    if skills.is_empty() && !burn_active {
+        return compute_pet_stats(data, archetype_id, aptitude);
+    }
+    Ok(crate::pet_rating::apply_pet_passive_skills_and_burn(
+        data,
+        base,
+        skills,
+        burn_active,
+    ))
 }

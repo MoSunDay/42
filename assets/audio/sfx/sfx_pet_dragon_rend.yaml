@@ -1,0 +1,33 @@
+id: sfx_pet_dragon_rend
+name: 灵兽 · 苍龙爪裂破空
+category: audio
+tags: [sfx, combat, pet, physical]
+audio:
+  kind: sfx
+  duration: 0.46
+  reverb: 0.18
+  stereo_width: 0.40
+  master_gain: 0.95
+  variants: 3
+  seed: 432
+  layers:
+    - type: transient_crack
+      snap_ms: 9
+      center_hz: 4300
+      q: 2.3
+      ring_mod: 0.64
+      carrier_hz: 1640
+      mod_hz: 2320
+      duration: 0.20
+      gain: 0.92
+    - type: sub_boom
+      start_hz: 96
+      end_hz: 37
+      drop_sec: 0.065
+      drive: 0.48
+      duration: 0.32
+      gain: 0.88
+    - type: wind_whoosh
+      cutoff_hz: 3800
+      duration: 0.20
+      gain: 0.60

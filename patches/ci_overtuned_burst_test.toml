@@ -1,0 +1,28 @@
+id = "ci_overtuned_burst_test"
+name = "回归反例：过度爆发/极速膨胀补丁（CI 红线必拦）"
+description = "刻意将天剑三连斩、武器主属性与流风石速度大幅拔高并削弱防御与锁魂铃怒耗，用于验证强模型+Exploiter 平衡 CI 门禁能精准捕获失衡与高段位超模。"
+
+[[equipment_slots]]
+slot = "weapon"
+primary_mult = 1.45
+
+[[gems]]
+kind = "liufeng"
+value_mult = 1.50
+
+[[gems]]
+kind = "chiyang"
+value_mult = 1.40
+
+[[hero_skills]]
+skill_id = "tianjian_triple_slash"
+power_mult = 1.55
+ignore_def_pct = 35.0
+
+[[hero_skills]]
+skill_id = "tianjian_frost_blades"
+power_mult = 1.45
+
+[[artifacts]]
+artifact_id = "art_suohun_bell"
+rage_cost = 15

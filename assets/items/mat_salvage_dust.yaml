@@ -1,0 +1,12 @@
+id: mat_salvage_dust
+name: 熔炼灵尘
+category: item
+item_category: material
+item_sub_category: salvage_dust
+bound_item_def_ids: [mat_salvage_dust]
+description: 分解绑定戊丁品装备与点化石回收的星辉灵尘
+tags: [item, material, salvage_dust]
+palette: { primary: "#475569", secondary: "#F1F5F9", accent: "#E2B969", ribbon: "#94A3B8", weapon_glow: "#FDE047" }
+item: { type: salvage_dust, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

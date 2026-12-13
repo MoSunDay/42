@@ -1,0 +1,31 @@
+id: pet_chiyu_phoenix
+name: 赤羽丹凰
+category: creature
+description: 赤焰浴火丹凰仙禽，赤金长羽与涅槃灵焰
+tags:
+- pet
+- catalog_v2
+- avian
+palette:
+  primary: '#EA580C'
+  secondary: '#FEF3C7'
+  accent: '#F59E0B'
+  eye: '#431407'
+  blush: '#FB7185'
+  glow: '#FB923C'
+creature:
+  archetype: avian
+  wing_scale: 1.25
+  tail_count: 5
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

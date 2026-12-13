@@ -1,0 +1,29 @@
+id: pet_youming_serpent
+name: 幽冥玄蛇
+category: creature
+description: 幽冥裂谷毒雾玄蛇，墨绿鳞环与幽紫毒冠
+tags:
+- pet
+- catalog_v2
+- serpent
+palette:
+  primary: '#15803D'
+  secondary: '#DCFCE7'
+  accent: '#A855F7'
+  eye: '#052E16'
+  blush: '#86EFAC'
+  glow: '#C084FC'
+creature:
+  archetype: serpent
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

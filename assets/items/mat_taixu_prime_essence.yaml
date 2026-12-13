@@ -1,0 +1,12 @@
+id: mat_taixu_prime_essence
+name: 太虚先天灵魄
+category: item
+item_category: material
+item_sub_category: apex_essence
+bound_item_def_ids: [mat_taixu_prime_essence]
+description: 太虚秘境与六十四卦凝聚的双环先天灵魄
+tags: [item, material, apex_essence]
+palette: { primary: "#1E40AF", secondary: "#EFF6FF", accent: "#F5C242", ribbon: "#60A5FA", weapon_glow: "#38BDF8" }
+item: { type: spirit_essence, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

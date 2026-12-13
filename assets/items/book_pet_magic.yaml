@@ -1,0 +1,11 @@
+id: book_pet_magic
+name: 灵兽法术灵诀典籍
+category: item
+item_category: pet_book
+item_sub_category: book_magic
+bound_item_def_ids: [book_pet_p_magic_amp_low,book_pet_p_magic_combo_low,book_pet_p_magic_crit_low,book_pet_p_magic_flux_low,book_pet_p_aoe_thunder_low,book_pet_p_aoe_flame_low,book_pet_p_single_frost_low,book_pet_p_single_rock_low]
+description: 紫霄星纹线装灵兽法术灵诀
+palette: { primary: "#5B21B6", secondary: "#F3E8FF", accent: "#EAB308", ribbon: "#7C3AED", weapon_glow: "#60A5FA" }
+item: { type: skill_book, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

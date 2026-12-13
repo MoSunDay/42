@@ -110,3 +110,351 @@ bgm_asset_id = "bgm_guild_war_battle"
 map_grid_id = "map_youming_pvp"
 landmark_asset_ids = ["scene_youming_rift_altar", "scene_guild_banner", "scene_tile_volcanic_obsidian"]
 featured_drops = ["art_suohun_bell", "art_guixu_gourd", "taixu_spirit_anchor_jade", "enlighten_youming"]
+
+# ============================================================================
+# 24 Dedicated Launch Expansion Maps (Tier-2 On-Demand Streamed, Total = 34)
+# Preserves exact 50% PVP ratio on World Maps (M01-M10) while covering all
+# Sects, Guild/Social/Economy, Five Peaks, Taixu, Tower, GuildWar & Boss Domains
+# ============================================================================
+
+# --- A. 4 Sect Sanctuaries (S01-S04) ---
+[[expansion_maps]]
+id = "S01"
+name = "灵虚仙宫·云海观星台"
+category = "sect"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_mozhu_manor"
+map_grid_id = "map_sect_lingxu"
+parent_hub_id = "M01"
+binding_key = "sect:lingxu"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[expansion_maps]]
+id = "S02"
+name = "天剑问道峰·绝壁剑坪"
+category = "sect"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_sect_tianjian"
+parent_hub_id = "M01"
+binding_key = "sect:tianjian"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[expansion_maps]]
+id = "S03"
+name = "玄雷紫霄殿·雷池天坛"
+category = "sect"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_sect_xuanlei"
+parent_hub_id = "M01"
+binding_key = "sect:xuanlei"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[expansion_maps]]
+id = "S04"
+name = "济世悬壶谷·灵泉药圃"
+category = "sect"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_taolin_yaowang"
+map_grid_id = "map_sect_jishi"
+parent_hub_id = "M01"
+binding_key = "sect:jishi"
+min_width = 44
+min_height = 32
+status = "ready"
+
+# --- B. 3 Guild, Bazaar & Sparring Social Maps (G01-G03) ---
+[[expansion_maps]]
+id = "G01"
+name = "仙盟聚义山庄"
+category = "social"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_changan_city"
+map_grid_id = "map_guild_manor"
+parent_hub_id = "M01"
+binding_key = "social:guild_manor"
+min_width = 44
+min_height = 34
+status = "ready"
+
+[[expansion_maps]]
+id = "G02"
+name = "天京万宝坊市"
+category = "social"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_changan_city"
+map_grid_id = "map_changan_grand_bazaar"
+parent_hub_id = "M01"
+binding_key = "social:bazaar_auction"
+min_width = 44
+min_height = 34
+status = "ready"
+
+[[expansion_maps]]
+id = "G03"
+name = "天京论道演武台"
+category = "social"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_changan_city"
+map_grid_id = "map_dao_sparring_arena"
+parent_hub_id = "M01"
+binding_key = "activity:dao_sparring"
+min_width = 44
+min_height = 34
+status = "ready"
+
+# --- C. 5 Five Peaks Purge Dungeon Maps (D01-D05) ---
+[[expansion_maps]]
+id = "D01"
+name = "东岳泰山·冰火双极坛"
+category = "dungeon_five_peaks"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_kunlun_huoshan"
+map_grid_id = "map_five_peaks_taishan"
+parent_hub_id = "M01"
+binding_key = "five_peaks:stage_1"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "D02"
+name = "西岳华山·阴阳悬崖剑阵"
+category = "dungeon_five_peaks"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_five_peaks_huashan"
+parent_hub_id = "M01"
+binding_key = "five_peaks:stage_2"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "D03"
+name = "南岳衡山·朱雀赤霄祭坛"
+category = "dungeon_five_peaks"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_kunlun_huoshan"
+map_grid_id = "map_five_peaks_hengshan"
+parent_hub_id = "M01"
+binding_key = "five_peaks:stage_3"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "D04"
+name = "北岳恒山·玄冥封脉冰窟"
+category = "dungeon_five_peaks"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_kunlun_huoshan"
+map_grid_id = "map_five_peaks_hengshan_n"
+parent_hub_id = "M01"
+binding_key = "five_peaks:stage_4"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "D05"
+name = "中岳嵩山·五岳镇厄魔殿"
+category = "dungeon_five_peaks"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_guild_war_battle"
+map_grid_id = "map_five_peaks_songshan"
+parent_hub_id = "M01"
+binding_key = "five_peaks:stage_5"
+min_width = 42
+min_height = 30
+status = "ready"
+
+# --- D. 3 Taixu Roguelike Biomes (T01-T03) & 3 Nine Heavens Tower Tiers (W01-W03) ---
+[[expansion_maps]]
+id = "T01"
+name = "太虚秘境·星海迷廊"
+category = "roguelike_taixu"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_longgong_palace"
+map_grid_id = "map_taixu_starlight"
+parent_hub_id = "M01"
+binding_key = "taixu:biome_0"
+min_width = 40
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "T02"
+name = "太虚秘境·古仙遗窟"
+category = "roguelike_taixu"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_taixu_ancient_tomb"
+parent_hub_id = "M01"
+binding_key = "taixu:biome_1"
+min_width = 40
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "T03"
+name = "太虚秘境·幻雾灵林"
+category = "roguelike_taixu"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_taolin_yaowang"
+map_grid_id = "map_taixu_spirit_forest"
+parent_hub_id = "M02"
+binding_key = "taixu:biome_2"
+min_width = 40
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "W01"
+name = "九重问道塔·凡尘剑阁"
+category = "tower"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_mozhu_manor"
+map_grid_id = "map_tower_mortal_hall"
+parent_hub_id = "M01"
+binding_key = "tower:tier_1_15"
+min_width = 40
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "W02"
+name = "九重问道塔·凌霄云台"
+category = "tower"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_longgong_palace"
+map_grid_id = "map_tower_cloud_sanctum"
+parent_hub_id = "M01"
+binding_key = "tower:tier_16_35"
+min_width = 40
+min_height = 30
+status = "ready"
+
+[[expansion_maps]]
+id = "W03"
+name = "九重问道塔·九重天极巅"
+category = "tower"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_guild_war_battle"
+map_grid_id = "map_tower_celestial_apex"
+parent_hub_id = "M01"
+binding_key = "tower:tier_36_50"
+min_width = 40
+min_height = 30
+status = "ready"
+
+# --- E. 4 Guild War Staging & Territory Battlegrounds (P01-P04) ---
+[[expansion_maps]]
+id = "P01"
+name = "仙盟演武集结营"
+category = "guild_war"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_changan_city"
+map_grid_id = "map_guild_war_staging"
+parent_hub_id = "M01"
+binding_key = "guild_war:staging"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[expansion_maps]]
+id = "P02"
+name = "九霄天关·攻防主战场"
+category = "guild_war"
+load_tier = "on_demand_stream"
+is_pvp = true
+bgm_asset_id = "bgm_guild_war_battle"
+map_grid_id = "map_guild_war_citadel"
+parent_hub_id = "M06"
+binding_key = "guild_war:citadel"
+min_width = 52
+min_height = 38
+status = "ready"
+
+[[expansion_maps]]
+id = "P03"
+name = "昆仑浮空灵岛·冰火战场"
+category = "guild_war"
+load_tier = "on_demand_stream"
+is_pvp = true
+bgm_asset_id = "bgm_kunlun_huoshan"
+map_grid_id = "map_guild_war_sky_isle"
+parent_hub_id = "M08"
+binding_key = "guild_war:sky_isle"
+min_width = 50
+min_height = 36
+status = "ready"
+
+[[expansion_maps]]
+id = "P04"
+name = "幽冥鬼门关·裂谷决战"
+category = "guild_war"
+load_tier = "on_demand_stream"
+is_pvp = true
+bgm_asset_id = "bgm_guild_war_battle"
+map_grid_id = "map_guild_war_abyss_rift"
+parent_hub_id = "M10"
+binding_key = "guild_war:abyss_rift"
+min_width = 50
+min_height = 36
+status = "ready"
+
+# --- F. 2 High-Tier Challenge Domains (B01-B02) ---
+[[expansion_maps]]
+id = "B01"
+name = "四象星宿天坛"
+category = "boss_domain"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_jianzhong_leize"
+map_grid_id = "map_star_mansion_observatory"
+parent_hub_id = "M01"
+binding_key = "activity:star_mansions"
+min_width = 44
+min_height = 34
+status = "ready"
+
+[[expansion_maps]]
+id = "B02"
+name = "太极六十四卦域"
+category = "boss_domain"
+load_tier = "on_demand_stream"
+is_pvp = true
+bgm_asset_id = "bgm_guild_war_battle"
+map_grid_id = "map_hexagram_sovereign_domain"
+parent_hub_id = "M10"
+binding_key = "activity:hexagram_trials"
+min_width = 44
+min_height = 34
+status = "ready"

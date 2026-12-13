@@ -1,0 +1,7 @@
+id: vfx_pet_karma_duality
+name: 灵兽特技 · 阴阳判生双极阵
+category: vfx
+description: 稀有特殊技阴阳判生 · 阳金阴紫太极双极法阵特效
+palette: { primary: "#FACC15", secondary: "#A855F7", core: "#FFFBEB", accent: "#312E81" }
+vfx: { type: pet_karma_duality, frames: 18, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

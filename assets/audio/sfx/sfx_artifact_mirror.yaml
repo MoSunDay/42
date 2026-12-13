@@ -1,0 +1,31 @@
+id: sfx_artifact_mirror
+name: 法器 · 太极玉镜折光
+category: audio
+tags: [sfx, combat, artifact, mirror]
+audio:
+  kind: sfx
+  duration: 0.54
+  reverb: 0.28
+  stereo_width: 0.48
+  master_gain: 0.92
+  variants: 3
+  seed: 422
+  layers:
+    - type: bell_modal
+      base_hz: 1480
+      duration: 0.44
+      brightness: 0.96
+      gain: 0.76
+    - type: chime_arp
+      root_midi: 81
+      scale: pentatonic_gong
+      notes: 5
+      delay: 0.03
+      duration: 0.38
+      gain: 0.62
+    - type: sweep
+      start_hz: 660
+      end_hz: 1980
+      waveform: sine
+      duration: 0.32
+      gain: 0.36

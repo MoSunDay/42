@@ -232,11 +232,114 @@ mod tests {
         let mut ctx = CuiContext::new(root.join("assets"), root.join("dist"));
         assert!(ctx.execute_line("use hero_jianxiake").ok);
         assert!(ctx.execute_line("set weapon.type spear").ok);
+        assert!(ctx.execute_line("tier S ignited").ok);
+        assert!(ctx.execute_line("tier B off").ok);
         assert!(ctx.execute_line("dye zhuque").ok);
         assert!(ctx.execute_line("add-part jade_orb crystal torso #67E8F9").ok);
         assert!(ctx.execute_line("undo").ok);
         assert!(ctx.execute_line("redo").ok);
         assert!(ctx.execute_line("validate all").ok);
+    }
+
+    #[test]
+    fn test_weapon_tier_c_b_a_s_and_ignited_visual_progression() {
+        let root = resolve_workspace_root();
+        let assets_dir = root.join("assets");
+        let cell = 180u32;
+        let configs: &[(&str, i64, bool)] = &[
+            ("C", 1, false),
+            ("B", 2, false),
+            ("A", 3, false),
+            ("S", 4, false),
+            ("S+IGNITED", 4, true),
+        ];
+        let heroes = ["hero_jianxiake", "hero_longtaizi"];
+        let mut sheet = render::RgbaImage::new(cell * configs.len() as u32, cell * heroes.len() as u32);
+        sheet.fill_rect(0, 0, sheet.width as i32, sheet.height as i32, [22, 26, 38, 255]);
+
+        for (row, (id, wtype)) in [("hero_jianxiake", "sword"), ("hero_longtaizi", "staff")].iter().enumerate() {
+            let (base_bp, _) = load_blueprint(id, &assets_dir).expect("load hero");
+            let mut prev_pixels: Option<Vec<u8>> = None;
+            for (col, &(_, tier, ignited)) in configs.iter().enumerate() {
+                let mut bp = base_bp.clone();
+                bp.set_path("weapon.type", core::data::Value::Str((*wtype).into())).unwrap();
+                bp.set_path("weapon.tier", core::data::Value::Int(tier)).unwrap();
+                bp.set_path("weapon.ignited", core::data::Value::Bool(ignited)).unwrap();
+                let model = compile_blueprint(&bp).expect("compile tiered hero");
+                let framing = compute_camera_framing(&model, 25.0);
+                let img = render_model_frame(
+                    &model,
+                    Some("idle"),
+                    0,
+                    framing,
+                    RenderOptions { width: cell, height: cell, yaw_deg: 22.0, pitch_deg: 25.0, ssaa: 2, outline_px: 1.1, shadow: true, bloom: true },
+                );
+                assert!(img.non_transparent_pixels() > 1500);
+                if let Some(prev) = &prev_pixels {
+                    let changed = prev
+                        .as_chunks::<4>().0.iter()
+                        .zip(img.data.as_chunks::<4>().0.iter())
+                        .filter(|(a, b)| {
+                            u16::from(a[0].abs_diff(b[0]))
+                                + u16::from(a[1].abs_diff(b[1]))
+                                + u16::from(a[2].abs_diff(b[2]))
+                                > 24
+                        })
+                        .count();
+                    assert!(changed > 40, "{id} tier {tier} (ignited={ignited}) must visibly differ from previous tier, changed={changed}");
+                }
+                prev_pixels = Some(img.data.clone());
+                sheet.blit(&img, (col as i32) * (cell as i32), (row as i32) * (cell as i32));
+            }
+        }
+        if let Ok(out_path) = std::env::var("XIANFORGE_DUMP_TIERS_PNG") {
+            let _ = sheet.save_png(std::path::Path::new(&out_path));
+        }
+    }
+
+    #[test]
+    fn test_3d_physics_and_border_audit_gate_passes_all_heroes_creatures_and_mounts() {
+        let root = resolve_workspace_root();
+        let assets_dir = root.join("assets");
+
+        let targets = [
+            ("hero_jianxiake", "character"),
+            ("hero_longtaizi", "character"),
+            ("hero_xuancaie", "character"),
+            ("hero_lingxugong", "character"),
+            ("boss_star_mansion", "character"),
+            ("boss_hexagram_sovereign", "character"),
+            ("pet_paopao", "creature"),
+            ("pet_dahaigui", "creature"),
+            ("pet_linghu", "creature"),
+            ("pet_xiaoshenlong", "creature"),
+            ("mob_rune_golem", "creature"),
+            ("boss_five_peaks_demon", "creature"),
+            ("mount_flying_sword", "mount"),
+            ("mount_spirit_gourd", "mount"),
+            ("mount_cloud_crane", "mount"),
+            ("mount_jade_qilin", "mount"),
+        ];
+        for (id, cat) in targets {
+            let res = render::physics_audit::audit_blueprint_3d_physics(id, cat, &assets_dir);
+            assert!(res.checked, "3D physics gate must evaluate '{id}'");
+            assert!(
+                res.errors.is_empty(),
+                "3D physics gate failed for '{id}': {:?}",
+                res.errors
+            );
+        }
+
+        // Verify per-cell sprite border detector catches severe edge clipping and passes clean frames
+        let mut clean = render::RgbaImage::new(64, 64);
+        clean.fill_rect(16, 16, 32, 32, [255, 255, 255, 255]);
+        assert_eq!(render::physics_audit::audit_sheet_cell_borders(&clean, 64, 64).0, 0);
+
+        let mut clipped = render::RgbaImage::new(64, 64);
+        clipped.fill_rect(0, 0, 64, 64, [255, 255, 255, 255]);
+        let (n_clip, worst) = render::physics_audit::audit_sheet_cell_borders(&clipped, 64, 64);
+        assert_eq!(n_clip, 1);
+        assert!(worst > 0.90);
     }
 
     #[test]
@@ -317,7 +420,7 @@ mod tests {
         let root = resolve_workspace_root();
         let (base_bp, _) = load_blueprint("hero_jianxiake", &root.join("assets")).expect("load");
         let base_model = compile_blueprint(&base_bp).expect("compile base");
-        let base_crown = base_model.parts.iter().find(|p| p.name == "hair_crown").expect("crown");
+        let base_crown = base_model.parts.iter().find(|p| p.name == "hair_cap").expect("hair_cap");
         let bbox = |verts: &[core::math3d::Vec3]| {
             let mut mn = [f32::INFINITY; 3];
             let mut mx = [f32::NEG_INFINITY; 3];
@@ -332,22 +435,22 @@ mod tests {
         let w0 = bmax0[0] - bmin0[0];
 
         let mut mod_bp = base_bp.clone();
-        mod_bp.set_path("part_edits.hair_crown.scale", core::data::Value::Float(2.0)).unwrap();
-        mod_bp.set_path("part_edits.headband.hidden", core::data::Value::Bool(true)).unwrap();
+        mod_bp.set_path("part_edits.hair_cap.scale", core::data::Value::Float(2.0)).unwrap();
+        mod_bp.set_path("part_edits.plain_hair_tie.hidden", core::data::Value::Bool(true)).unwrap();
         mod_bp.set_path("bone_edits.weapon_r.scale", core::data::Value::Float(1.4)).unwrap();
 
         let mod_model = compile_blueprint(&mod_bp).expect("compile mod");
-        let mod_crown = mod_model.parts.iter().find(|p| p.name == "hair_crown").expect("mod crown");
+        let mod_crown = mod_model.parts.iter().find(|p| p.name == "hair_cap").expect("mod hair_cap");
         let (bmin1, bmax1) = bbox(&mod_crown.vertices);
         let c1 = [(bmin1[0] + bmax1[0]) * 0.5, (bmin1[1] + bmax1[1]) * 0.5, (bmin1[2] + bmax1[2]) * 0.5];
         let w1 = bmax1[0] - bmin1[0];
 
-        // Width doubled cleanly IN-PLACE around the crown's own centroid!
+        // Width doubled cleanly IN-PLACE around the hair_top's own centroid!
         assert!((w1 - w0 * 2.0).abs() < 1e-4, "Expected 2x width: {w0} -> {w1}");
         assert!((c1[0] - c0[0]).abs() < 1e-4 && (c1[1] - c0[1]).abs() < 1e-4 && (c1[2] - c0[2]).abs() < 1e-4, "Centroid drifted!");
         // Hidden part moved out of render parts into hidden_parts
-        assert!(mod_model.parts.iter().all(|p| p.name != "headband"));
-        assert!(mod_model.hidden_parts.iter().any(|(n, _)| n == "headband"));
+        assert!(mod_model.parts.iter().all(|p| p.name != "plain_hair_tie"));
+        assert!(mod_model.hidden_parts.iter().any(|(n, _)| n == "plain_hair_tie"));
         // Bone rest_scale updated
         assert!((mod_model.bones.get("weapon_r").unwrap().rest_scale[0] - 1.4).abs() < 1e-4);
     }
@@ -574,6 +677,7 @@ mod tests {
         let rep = maps::build_map_asset(&m, &tmp_dist).expect("build map");
         assert!(rep.out_dir.join("map.json").is_file());
         assert!(rep.out_dir.join("preview.png").is_file());
+        assert!(rep.out_dir.join("minimap.png").is_file());
         assert!(rep.out_dir.join("collision.png").is_file());
         let audit = render::audit::run_full_quality_audit(&tmp_dist).expect("audit");
         assert!(audit.ok && audit.map_passed == 1);

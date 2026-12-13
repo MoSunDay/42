@@ -5,6 +5,10 @@ edition.workspace = true
 license.workspace = true
 description = "1,000+ online headless pure-Rust client pool & OpenCoder wakeup scheduler"
 
+[features]
+default = []
+dynareason-policy = ["game-ai/dynareason-policy"]
+
 [dependencies]
 shared-proto.workspace = true
 game-data.workspace = true
@@ -13,7 +17,6 @@ game-ai.workspace = true
 game-server = { path = "../game-server" }
 sim-bench = { path = "../sim-bench" }
 xianmeng-cli = { path = "../xianmeng-cli" }
-rusqlite.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 serde.workspace = true

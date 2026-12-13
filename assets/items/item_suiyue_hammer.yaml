@@ -1,6 +1,9 @@
 id: item_suiyue_hammer
 name: 碎岳裂防锤
 category: item
+item_category: artifact
+item_sub_category: stat_mod
+bound_item_def_ids: [art_suiyue_hammer]
 description: 二十四战术法器之一 · 敌方单体常驻破防玄金战锤
 tags: [item, artifact, stat_mod]
 palette: { primary: "#57534E", secondary: "#FEF3C7", accent: "#D97706", weapon_glow: "#F59E0B" }

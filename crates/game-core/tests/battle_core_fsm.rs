@@ -59,9 +59,8 @@ fn identical_init_seed_and_commands_are_byte_identical_across_100_runs() {
     let run_once = || -> Vec<Vec<u8>> {
         let mut engine = BattleEngine::new(init.clone(), &data).unwrap();
         let mut frames = Vec::new();
-        let mut seq = 1u32;
 
-        for turn in 1..=6 {
+        for (seq, turn) in (1u32..).zip(1..=6) {
             if engine.is_finished() {
                 break;
             }
@@ -118,7 +117,6 @@ fn identical_init_seed_and_commands_are_byte_identical_across_100_runs() {
                 snapshot: res.snapshot,
             };
             frames.push(encode_frame(seq, &wire_msg).unwrap());
-            seq += 1;
         }
         frames
     };

@@ -16,21 +16,18 @@ use game_ai::{
     TeamDecisionPlanner,
 };
 use game_core::{
-    compute_character_base_stats, generate_equipment, generate_pet, ArtifactInstance,
-    ArtifactLoadout, BattleEngine, BattleInitState, BattleUnitInit, DeterministicRng,
-    SkillBuild,
+    compute_character_base_stats, generate_pet, ArtifactInstance, ArtifactLoadout, BattleEngine,
+    BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
 };
-use game_data::{ClassId, EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade};
-use rusqlite::params;
+use game_data::{ClassId, FormationPos, GameData, Grade, PartyEffectKind};
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleContext, BattleSide, DailyQuotaEntry, GameErrorCode, UnitRef};
 
-use crate::auth::{equip_slot_to_str, AuthCharService};
-use crate::daily::{
-    grant_artifact_in_tx, grant_enlightenment_stone_in_tx, grant_gems_in_tx, grant_silver_in_tx,
-    next_reward_item_id, DailyQuotaService,
-};
-use crate::db::{grade_str, now_unix_ms, Database, DbError};
+use crate::auth::AuthCharService;
+use crate::daily::DailyQuotaService;
+use crate::db::{Database, DbError};
+use crate::loot::{tx_dispatch_loot_table, LootContext};
+use crate::party::PartyCombatantSpec;
 
 pub const FIVE_PEAKS_TOTAL_STAGES: u8 = 5;
 
@@ -39,6 +36,8 @@ pub struct FivePeaksInstance {
     pub instance_id: u64,
     pub leader_char_id: u64,
     pub party_members: Vec<u64>,
+    #[serde(default)]
+    pub member_formations: Vec<(u64, FormationPos, PartyEffectKind)>,
     pub reset_day: i64,
     pub current_stage: u8,
     pub cleared_stages: Vec<u8>,
@@ -164,6 +163,7 @@ impl FivePeaksManager {
             instance_id,
             leader_char_id,
             party_members,
+            member_formations: Vec::new(),
             reset_day: today,
             current_stage: next_stage,
             cleared_stages: already_paid.into_iter().collect(),
@@ -234,7 +234,7 @@ impl FivePeaksManager {
                     .collect::<Vec<_>>(),
             ),
             None => {
-                let player_squad = build_five_peaks_party_squad(db, data, inst.leader_char_id, seed)?;
+                let player_squad = build_five_peaks_party_squad(db, data, &inst, seed)?;
                 run_boss_script_stage(data, stage, player_squad, boss_units, &boss_script, seed)?
             }
         };
@@ -254,14 +254,35 @@ impl FivePeaksManager {
             });
         }
 
-        // Check anti-farm payout guard for `(leader_char_id, reset_day, stage)`
-        let should_pay_stage = {
+        // Anti-farm payout guard per real DB-backed member `(member_cid, reset_day, stage)`
+        let mut real_members: Vec<u64> = inst
+            .party_members
+            .iter()
+            .copied()
+            .filter(|&cid| {
+                cid > 0
+                    && (cid == inst.leader_char_id
+                        || db.get_character(cid as i64).ok().flatten().is_some())
+            })
+            .collect();
+        if !real_members.contains(&inst.leader_char_id) {
+            real_members.insert(0, inst.leader_char_id);
+        }
+        let mut eligible_pay_members: Vec<u64> = Vec::new();
+        {
             let mut st = self.inner.lock().unwrap();
-            st.paid_stages_today
-                .entry((inst.leader_char_id, inst.reset_day))
-                .or_default()
-                .insert(stage)
-        };
+            for &mcid in &real_members {
+                if st
+                    .paid_stages_today
+                    .entry((mcid, inst.reset_day))
+                    .or_default()
+                    .insert(stage)
+                {
+                    eligible_pay_members.push(mcid);
+                }
+            }
+        }
+        let should_pay_stage = eligible_pay_members.contains(&inst.leader_char_id);
 
         let is_final_stage = stage == FIVE_PEAKS_TOTAL_STAGES;
         let today = daily.current_day();
@@ -270,129 +291,51 @@ impl FivePeaksManager {
             let mut rewards = Vec::new();
             let mut s_alert: Option<String> = None;
 
-            if should_pay_stage {
-                let mut rng = DeterministicRng::new(
-                    seed ^ inst.leader_char_id.wrapping_mul(0x55AA_1234) ^ (stage as u64 * 997),
-                );
-                // Stage 1..4 pay 6,000 silver each; Stage 5 pays 18,000 silver -> exact 42,000 total!
-                let stage_silver = if is_final_stage { 18_000i64 } else { 6_000i64 };
-                grant_silver_in_tx(tx, inst.leader_char_id, stage_silver)?;
-                rewards.push(format!("第 {stage} 关银两 +{stage_silver}"));
-
-                // Primary faucet: 4-school Enlightenment Stones (炎阳/幽冥/疾风/青莲)
-                let schools = [
-                    EnlightenmentSchool::Yanyang,
-                    EnlightenmentSchool::Youming,
-                    EnlightenmentSchool::Jifeng,
-                    EnlightenmentSchool::Qinglian,
-                ];
-                let school = schools[(stage as usize + rng.next_u64() as usize) % schools.len()];
-                let stone_grade = if is_final_stage {
-                    match rng.next_u64() % 100 {
-                        0..=14 => Grade::S,
-                        15..=69 => Grade::A,
-                        _ => Grade::B,
-                    }
-                } else if rng.next_u64() % 100 < 35 {
-                    Grade::A
-                } else {
-                    Grade::B
-                };
-                let stone_cnt = if is_final_stage { 2 } else { 1 };
-                grant_enlightenment_stone_in_tx(
+            let table_id = if is_final_stage {
+                "lt_five_peaks_finale"
+            } else {
+                "lt_five_peaks_stage"
+            };
+            let map_ctx = if is_final_stage { "M06" } else { "M01" };
+            for &member_cid in &eligible_pay_members {
+                let is_leader = member_cid == inst.leader_char_id;
+                let member_seed = seed ^ member_cid.wrapping_mul(0x55AA_1234) ^ (stage as u64 * 997);
+                let out = tx_dispatch_loot_table(
                     tx,
-                    inst.leader_char_id,
-                    school,
-                    stone_grade,
-                    stone_cnt,
+                    data,
+                    member_cid,
+                    table_id,
+                    LootContext::new("five_peaks_purge", member_seed).with_map(map_ctx, false),
                 )?;
-                rewards.push(format!("{:?} 级点化灵石 x{stone_cnt}", stone_grade));
-                if stone_grade == Grade::S {
-                    s_alert = Some("五岳诛邪掉落 S 级绝品点化灵石！".into());
+                if is_leader {
+                    rewards.extend(out.summary_lines);
                 }
+                if s_alert.is_none() {
+                    s_alert = out.s_grade_alert;
+                }
+            }
+            let _ = should_pay_stage;
 
-                // Defensive gems on intermediate stages (Xuantie / Biyu)
-                if !is_final_stage {
-                    let gk = if stage % 2 == 1 {
-                        GemKind::Xuantie
-                    } else {
-                        GemKind::Biyu
-                    };
-                    grant_gems_in_tx(tx, data, inst.leader_char_id, gk, 2, 1)?;
-                    rewards.push("2 级防御宝石 x1".into());
-                } else {
-                    // Stage 5 Finale: B~S Equipment Blank + Team Tactic Artifact!
-                    let eq_grade = match rng.next_u64() % 100 {
-                        0..=9 => Grade::S,
-                        10..=49 => Grade::A,
-                        _ => Grade::B,
-                    };
-                    let slots = EquipSlot::all();
-                    let slot = slots[(rng.next_u64() as usize) % slots.len()];
-                    let eq_id = next_reward_item_id();
-                    let eq = generate_equipment(data, eq_id, slot, eq_grade, &mut rng)
-                        .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-                    let affixes_json = serde_json::to_string(&eq.affixes)?;
-                    let trad = if eq.tradable { 1 } else { 0 };
-                    tx.execute(
-                        "INSERT INTO items_equipment (
-                            item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                            affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                            extension_charges, enlightenment_json, tradable, location, version, updated_at
-                         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL, 0, 0, NULL, 0, NULL, ?9, 'bag', 1, ?10)",
-                        params![
-                            eq_id as i64,
-                            inst.leader_char_id as i64,
-                            equip_slot_to_str(slot),
-                            eq.name,
-                            grade_str(eq_grade),
-                            eq.primary_value as i64,
-                            eq.secondary_value as i64,
-                            affixes_json,
-                            trad,
-                            now_unix_ms()
-                        ],
-                    )?;
-                    rewards.push(format!("{:?} 级装备「{}」x1", eq_grade, eq.name));
-                    if eq_grade == Grade::S {
-                        s_alert = Some(format!("五岳魔尊掉落 S 级装备「{}」！", eq.name));
+            let mut leader_quota = None;
+            if is_final_stage {
+                for &member_cid in &real_members {
+                    if let Ok(q) = DailyQuotaService::consume_quota_in_tx(
+                        tx,
+                        data,
+                        member_cid,
+                        "five_peaks_purge",
+                        1,
+                        true,
+                        today,
+                    ) {
+                        if member_cid == inst.leader_char_id {
+                            leader_quota = Some(q);
+                        }
                     }
-
-                    // Tactic artifact from Five Peaks loot pool
-                    let arts = [
-                        "art_fanhun_talisman",
-                        "art_fuyao_flag",
-                        "art_zhoutian_banner",
-                        "art_ganlin_chalice",
-                    ];
-                    let art_id = arts[(rng.next_u64() as usize) % arts.len()];
-                    let spec = data.artifact(art_id).unwrap();
-                    let rolled = if rng.next_u64() % 100 < 40 {
-                        Grade::A
-                    } else {
-                        Grade::B
-                    };
-                    let art_grade = rolled.max(spec.min_grade).min(spec.max_grade);
-                    grant_artifact_in_tx(tx, data, inst.leader_char_id, art_id, art_grade, 4)?;
-                    rewards.push(format!("{:?} 级法器「{}」x1", art_grade, spec.name));
                 }
             }
 
-            let quota = if is_final_stage {
-                Some(DailyQuotaService::consume_quota_in_tx(
-                    tx,
-                    data,
-                    inst.leader_char_id,
-                    "five_peaks_purge",
-                    1,
-                    true,
-                    today,
-                )?)
-            } else {
-                None
-            };
-
-            Ok((rewards, s_alert, quota))
+            Ok((rewards, s_alert, leader_quota))
         })?;
 
         // Advance stage or finalize & destroy instance on Stage 5 completion
@@ -423,7 +366,45 @@ impl FivePeaksManager {
         })
     }
 
+    /// Enter (or resume) and execute all remaining stages `current_stage..=5` of 五岳诛邪
+    /// carrying a live party's real `Following` members, free `FormationPos`, and `PartyEffectKind`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_full_dungeon_with_party(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        leader_char_id: u64,
+        current_map_id: &str,
+        party_specs: Vec<PartyCombatantSpec>,
+        seed: u64,
+    ) -> Result<FivePeaksRunOutcome, DbError> {
+        let mut party_members: Vec<u64> = party_specs.iter().map(|s| s.char_id).collect();
+        while party_members.len() < 3 {
+            party_members.push(0);
+        }
+        let inst = self.enter_or_resume(
+            db,
+            data,
+            daily,
+            leader_char_id,
+            current_map_id,
+            party_members,
+        )?;
+        {
+            let mut st = self.inner.lock().unwrap();
+            if let Some(live) = st.instances.get_mut(&inst.instance_id) {
+                live.member_formations = party_specs
+                    .into_iter()
+                    .map(|s| (s.char_id, s.formation_pos, s.effect))
+                    .collect();
+            }
+        }
+        self.execute_remaining_stages(db, data, daily, inst, seed)
+    }
+
     /// Enter (or resume) and execute all remaining stages `current_stage..=5` of 五岳诛邪.
+    #[allow(clippy::too_many_arguments)]
     pub fn run_full_dungeon(
         &self,
         db: &Database,
@@ -442,6 +423,17 @@ impl FivePeaksManager {
             current_map_id,
             party_members,
         )?;
+        self.execute_remaining_stages(db, data, daily, inst, seed)
+    }
+
+    fn execute_remaining_stages(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        inst: FivePeaksInstance,
+        seed: u64,
+    ) -> Result<FivePeaksRunOutcome, DbError> {
         let mut stages_cleared = Vec::new();
         let mut total_turns = 0u16;
         let mut all_rewards = Vec::new();
@@ -560,56 +552,82 @@ fn run_boss_script_stage(
 fn build_five_peaks_party_squad(
     db: &Database,
     data: &GameData,
-    leader_char_id: u64,
+    inst: &FivePeaksInstance,
     seed: u64,
 ) -> Result<Vec<BattleUnitInit>, DbError> {
-    let snap = AuthCharService::build_char_snapshot(db, data, leader_char_id)?;
     let mut rng = DeterministicRng::new(seed ^ 0x5555_9001);
     let mut out = Vec::with_capacity(5);
 
-    let build0 = SkillBuild::validate_and_create(data, snap.class_id, &snap.talents)
-        .unwrap_or_else(|_| SkillBuild::base_only(snap.class_id));
-    let mut loadout0 = ArtifactLoadout::new();
-    for a in &snap.artifacts {
-        if let Some(s) = a.equipped_slot {
-            if let Ok(inst) =
-                ArtifactInstance::new(data, a.item_id, a.artifact_id.clone(), a.grade, a.charges)
-            {
-                let _ = loadout0.equip(data, inst, s as usize);
+    let mut real_ids: Vec<u64> = inst
+        .party_members
+        .iter()
+        .copied()
+        .filter(|&cid| {
+            cid > 0
+                && (cid == inst.leader_char_id
+                    || db.get_character(cid as i64).ok().flatten().is_some())
+        })
+        .take(5)
+        .collect();
+    if !real_ids.contains(&inst.leader_char_id) {
+        real_ids.insert(0, inst.leader_char_id);
+        real_ids.truncate(5);
+    }
+
+    for (slot, cid) in real_ids.iter().copied().enumerate() {
+        let snap = AuthCharService::build_char_snapshot(db, data, cid)?;
+        let (fpos, peff) = inst
+            .member_formations
+            .iter()
+            .find(|(id, _, _)| *id == cid)
+            .map(|&(_, p, e)| (p, e))
+            .unwrap_or((FormationPos::default_for_slot(slot as u8), PartyEffectKind::Balanced));
+        let build = SkillBuild::validate_and_create(data, snap.class_id, &snap.talents)
+            .unwrap_or_else(|_| SkillBuild::base_only(snap.class_id));
+        let mut loadout = ArtifactLoadout::new();
+        for a in &snap.artifacts {
+            if let Some(s) = a.equipped_slot {
+                if let Ok(inst_a) =
+                    ArtifactInstance::new(data, a.item_id, a.artifact_id.clone(), a.grade, a.charges)
+                {
+                    let _ = loadout.equip(data, inst_a, s as usize);
+                }
             }
         }
-    }
-    // Equip a PvE-free 锁魂镇岳铃 on slot 9 if free so Stage 4 rage-interrupt mechanic is counterable!
-    if loadout0.get(9).is_none() && !loadout0.contains_template("art_suohun_bell") {
-        if let Ok(bell) = ArtifactInstance::new(data, 790_000, "art_suohun_bell", Grade::A, 10) {
-            let _ = loadout0.equip(data, bell, 9);
+        if slot == 0 && loadout.get(9).is_none() && !loadout.contains_template("art_suohun_bell") {
+            if let Ok(bell) = ArtifactInstance::new(data, 790_000, "art_suohun_bell", Grade::Yi, 10)
+            {
+                let _ = loadout.equip(data, bell, 9);
+            }
         }
-    }
-    let pet0 = generate_pet(data, 790_100, "pet_yunling", Grade::A, &mut rng).unwrap();
-    let mut stats0 = snap.stats;
-    // Ensure a fresh C-starter player matched with a full dungeon team has safe-set baseline parity
-    stats0.hp = stats0.hp.max(4600);
-    stats0.patk = stats0.patk.max(1200);
-    stats0.matk = stats0.matk.max(1200);
-    stats0.pdef = stats0.pdef.max(850);
-    stats0.mdef = stats0.mdef.max(850);
-    stats0.spd = stats0.spd.max(620);
+        let pet = generate_pet(data, 790_100 + slot as u64, "pet_yunling", Grade::Yi, &mut rng).unwrap();
+        let mut stats = snap.stats;
+        stats.hp = stats.hp.max(4600);
+        stats.patk = stats.patk.max(1200);
+        stats.matk = stats.matk.max(1200);
+        stats.pdef = stats.pdef.max(850);
+        stats.mdef = stats.mdef.max(850);
+        stats.spd = stats.spd.max(620);
 
-    let mut lead = BattleUnitInit::hero(
-        UnitRef {
-            side: BattleSide::TeamA,
-            slot: 0,
-        },
-        snap.name,
-        snap.class_id,
-        snap.hero_asset_id,
-        stats0,
-    )
-    .with_build(build0)
-    .with_artifacts(loadout0)
-    .with_pet_roster(vec![pet0]);
-    lead.initial_rage = 90;
-    out.push(lead);
+        let hero_apps = shared_proto::extract_equipped_appearances(&snap.equipment);
+        let mut hero = BattleUnitInit::hero(
+            UnitRef {
+                side: BattleSide::TeamA,
+                slot: slot as u8,
+            },
+            snap.name,
+            snap.class_id,
+            snap.hero_asset_id,
+            stats,
+        )
+        .with_build(build)
+        .with_artifacts(loadout)
+        .with_pet_roster(vec![pet])
+        .with_formation(fpos, peff)
+        .with_equipped_appearances(hero_apps);
+        hero.initial_rage = 90;
+        out.push(hero);
+    }
 
     let teammates = [
         (ClassId::Lingxu, "五岳队友·灵虚", "pet_yunling", &["art_suohun_bell", "art_taiqing_vase"][..]),
@@ -618,6 +636,10 @@ fn build_five_peaks_party_squad(
         (ClassId::Jishi, "五岳队友·济世", "pet_xuanjia_turtle", &["art_taiqing_vase", "art_ganlin_chalice"][..]),
     ];
     for (idx, (cid, name, pet_arch, arts)) in teammates.into_iter().enumerate() {
+        let next_slot = idx + 1;
+        if next_slot < out.len() {
+            continue;
+        }
         let cls = data.class(cid).unwrap();
         let mut st = compute_character_base_stats(data, cid).unwrap();
         st.hp = (st.hp as f32 * 2.3) as u32;
@@ -632,13 +654,13 @@ fn build_five_peaks_party_squad(
                 data,
                 790_200 + (idx * 10 + aidx) as u64,
                 *aid,
-                Grade::A,
+                Grade::Yi,
                 10,
             ) {
                 let _ = lo.equip(data, inst, aidx);
             }
         }
-        let pet = generate_pet(data, 790_101 + idx as u64, pet_arch, Grade::A, &mut rng).unwrap();
+        let pet = generate_pet(data, 790_101 + idx as u64, pet_arch, Grade::Yi, &mut rng).unwrap();
         let mut u = BattleUnitInit::hero(
             UnitRef {
                 side: BattleSide::TeamA,

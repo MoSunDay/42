@@ -1,6 +1,9 @@
 id: item_fanhun_talisman
 name: 返魂招灵篆
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_fanhun_talisman]
 description: 二十四战术法器之一 · 单体强力复活鎏金灵篆卷轴
 tags: [item, artifact, major_tactic]
 palette: { primary: "#B45309", secondary: "#FEF3C7", accent: "#F59E0B", ribbon: "#DC2626", weapon_glow: "#FDE047" }

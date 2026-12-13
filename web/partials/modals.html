@@ -1,0 +1,292 @@
+  <!-- MODAL: NEW ASSET WIZARD -->
+  <div class="modal-backdrop hidden" id="modalNew">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>新建国风参数化资产蓝图</h3>
+        <button class="icon-close" data-close="modalNew">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>资产类别</label>
+          <select id="newCat">
+            <option value="character">主角人物 (character)</option>
+            <option value="npc">城镇 NPC (npc)</option>
+            <option value="creature">灵兽 / 怪物 (creature)</option>
+            <option value="mount">仙侠坐骑 (mount)</option>
+            <option value="item">物品 / 法宝 (item)</option>
+            <option value="scene">2.5D 地图场景 (scene)</option>
+            <option value="vfx">独立战斗特效 (vfx)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>模板样式</label>
+          <select id="newTemplate"></select>
+        </div>
+        <div class="form-row">
+          <label>资产 ID (英文/下划线)</label>
+          <input type="text" id="newId" placeholder="如 hero_shuanghua 或 item_taiji_mirror">
+        </div>
+        <div class="form-row">
+          <label>中文展示名称</label>
+          <input type="text" id="newName" placeholder="如 霜华剑仙">
+        </div>
+        <div class="form-row">
+          <label>仙侠染色预设</label>
+          <select id="newDye">
+            <option value="qingyun">青云 (qingyun)</option>
+            <option value="zhuque">朱雀 (zhuque)</option>
+            <option value="xuanwu">玄武 (xuanwu)</option>
+            <option value="cuiyu">翠玉 (cuiyu)</option>
+            <option value="taohua">桃花 (taohua)</option>
+            <option value="liujin">鎏金 (liujin)</option>
+            <option value="hanbing">寒冰 (hanbing)</option>
+            <option value="mojia">墨家 (mojia)</option>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="newBuildNow" checked> 创建后立即用 Rust 引擎构建 Sprite Sheet / GIF / 头像 / GLB
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" data-close="modalNew">取消</button>
+        <button class="btn primary" id="btnConfirmNew">创建并打开工作台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLONE / DYE FORK -->
+  <div class="modal-backdrop hidden" id="modalClone">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>克隆 / 染色派生变体</h3>
+        <button class="icon-close" data-close="modalClone">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="muted" id="cloneSourceLabel" style="margin-bottom:10px;"></div>
+        <div class="form-row">
+          <label>新资产 ID</label>
+          <input type="text" id="cloneId">
+        </div>
+        <div class="form-row">
+          <label>新中文名称</label>
+          <input type="text" id="cloneName">
+        </div>
+        <div class="form-row">
+          <label>目标染色预设</label>
+          <select id="cloneDye">
+            <option value="">保持原色</option>
+            <option value="qingyun">青云 (qingyun)</option>
+            <option value="zhuque">朱雀 (zhuque)</option>
+            <option value="xuanwu">玄武 (xuanwu)</option>
+            <option value="cuiyu">翠玉 (cuiyu)</option>
+            <option value="taohua">桃花 (taohua)</option>
+            <option value="liujin">鎏金 (liujin)</option>
+            <option value="hanbing">寒冰 (hanbing)</option>
+            <option value="mojia">墨家 (mojia)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" data-close="modalClone">取消</button>
+        <button class="btn primary" id="btnConfirmClone">确认派生并构建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACCEPTANCE LIGHTBOX INSPECTOR -->
+  <div class="modal-backdrop hidden" id="modalInspect">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="inspTitle">资产验收详情</h3>
+          <div class="muted" id="inspSub">--</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn small primary" id="inspOpenWb">在 3D 工作台编辑</button>
+          <button class="icon-close" data-close="modalInspect">✕</button>
+        </div>
+      </div>
+      <div class="modal-body insp-body">
+        <div class="insp-top">
+          <div class="insp-preview-box">
+            <div class="insp-stage" id="inspGifStage"><img id="inspMainGif" src="" alt="preview"></div>
+            <div class="insp-anim-tabs" id="inspAnimTabs"></div>
+          </div>
+          <div class="insp-side">
+            <div id="inspBadgeBox"></div>
+            <div class="insp-links" id="inspLinks"></div>
+          </div>
+        </div>
+        <div id="inspExtraSheets"></div>
+        <div class="insp-sheet-section">
+          <div class="panel-head">
+            <h4>Sprite Sheet 透明通道检视</h4>
+            <div style="display:flex;gap:6px;">
+              <select id="inspSheetSelect" class="mini-select"></select>
+              <button class="btn small secondary bg-sw" data-bg="checker">透明棋盘</button>
+              <button class="btn small secondary bg-sw" data-bg="dark">深夜底</button>
+              <button class="btn small secondary bg-sw" data-bg="light">纯白底</button>
+            </div>
+          </div>
+          <div class="sheet-viewport bg-checker" id="inspSheetWrap">
+            <img id="inspSheetImg" src="" alt="sprite sheet">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW 2.5D TILE MAP WIZARD -->
+  <div class="modal-backdrop hidden" id="modalNewMap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>新建 2.5D 可走/不可走格子地图</h3>
+        <button class="icon-close" data-close="modalNewMap">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>地图 ID (英文/下划线)</label>
+          <input type="text" id="newMapId" placeholder="如 map_longgong_palace">
+        </div>
+        <div class="form-row">
+          <label>中文地图名</label>
+          <input type="text" id="newMapName" placeholder="如 碧波龙宫">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-row">
+            <label>宽度 (格数 8~48)</label>
+            <input type="number" id="newMapW" value="22" min="8" max="48">
+          </div>
+          <div class="form-row">
+            <label>高度 (格数 8~48)</label>
+            <input type="number" id="newMapH" value="16" min="8" max="48">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="form-row">
+            <label>区域类型</label>
+            <select id="newMapZone">
+              <option value="safe">安全区 (safe)</option>
+              <option value="pvp">PVP 争夺区 (pvp)</option>
+              <option value="guild_war">帮战战场 (guild_war)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>初始地表材质</label>
+            <select id="newMapBaseTile">
+              <option value="1">青石仙砖 (长安)</option>
+              <option value="2">翠苔草玉 (青丘/药王/墨竹)</option>
+              <option value="3">沧海玉晶 (碧波龙宫)</option>
+              <option value="4">霜雪玄冰 (昆仑冰原)</option>
+              <option value="5">黑曜战纹 (剑冢/雷泽/火山)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>绑定背景音乐 (BGM)</label>
+          <select id="newMapBgm">
+            <option value="bgm_changan_city">长安仙都 · 盛唐晨钟</option>
+            <option value="bgm_taolin_yaowang">青丘桃林与药王谷 · 烟雨芳华</option>
+            <option value="bgm_mozhu_manor">墨竹山庄 · 幽篁清影</option>
+            <option value="bgm_longgong_palace">碧波龙宫 · 沧海明珠</option>
+            <option value="bgm_jianzhong_leize">苍莽剑冢与雷泽古墟 · 寒锋惊雷</option>
+            <option value="bgm_kunlun_huoshan">昆仑冰原与赤焰幽冥 · 绝域长风</option>
+            <option value="bgm_guild_war_battle">帮战主城夺魁 · 铁马金戈</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" data-close="modalNewMap">取消</button>
+        <button class="btn primary" id="btnConfirmNewMap">创建地图并打开绘制台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW AUDIO BLUEPRINT -->
+  <div class="modal-backdrop hidden" id="modalNewAudio">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>新建声明式国风音频蓝图</h3>
+        <button class="icon-close" data-close="modalNewAudio">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>音频类型</label>
+          <select id="newAudKind">
+            <option value="bgm">多轨无缝循环配乐 (BGM)</option>
+            <option value="sfx">分层合成交互/战斗音效 (SFX)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>音频 ID (英文/下划线)</label>
+          <input type="text" id="newAudId" placeholder="如 bgm_lingxugong 或 sfx_jade_break">
+        </div>
+        <div class="form-row">
+          <label>中文展示名称</label>
+          <input type="text" id="newAudName" placeholder="如 灵虚宫·云海仙钟">
+        </div>
+        <div class="form-row">
+          <label>国风音阶 (BGM)</label>
+          <select id="newAudScale">
+            <option value="pentatonic_gong">五声宫调式 (pentatonic_gong · 明亮盛唐)</option>
+            <option value="pentatonic_yu">五声羽调式 (pentatonic_yu · 幽远侠气)</option>
+            <option value="pentatonic_zhi">五声徵调式 (pentatonic_zhi · 轻快灵动)</option>
+            <option value="pentatonic_shang">五声商调式 (pentatonic_shang · 沧海空灵)</option>
+            <option value="pentatonic_jue">五声角调式 (pentatonic_jue · 苍茫悲壮)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>BPM 速度 (BGM)</label>
+          <input type="number" id="newAudBpm" value="92" min="45" max="180">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" data-close="modalNewAudio">取消</button>
+        <button class="btn primary" id="btnConfirmNewAudio">生成蓝图并立即合成试听</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT EXTERNAL .OBJ / .GLB MESH -->
+  <div class="modal-backdrop hidden" id="modalImportMesh">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>导入外部 3D 模型 (.obj / .glb) → 国风化渲染管线</h3>
+        <button class="icon-close" data-close="modalImportMesh">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>选择 .obj 或 .glb 网格文件</label>
+          <input type="file" id="impFile" accept=".obj,.glb">
+        </div>
+        <div class="form-row">
+          <label>目标资产 ID (英文/下划线)</label>
+          <input type="text" id="impId" placeholder="如 ext_ancient_dragon_statue">
+        </div>
+        <div class="form-row">
+          <label>中文名称</label>
+          <input type="text" id="impName" placeholder="如 镇城盘龙金身雕像">
+        </div>
+        <div class="form-row">
+          <label>国风材质着色器</label>
+          <select id="impShader">
+            <option value="cloth">国风布料 / 仙侠卡通 (cloth)</option>
+            <option value="jade">温润青玉 / 灵石流光 (jade)</option>
+            <option value="metal">鎏金战甲 / 青铜器 (metal)</option>
+            <option value="skin">柔和暖肤次表面 (skin)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+          <label class="ed-chk">主题底色 <input type="color" id="impColor" value="#d8a954"></label>
+          <label class="ed-chk">归一化高度 <input type="number" id="impHeight" value="1.25" step="0.05" min="0.3" max="3.0" style="width:68px;" class="mini-select"></label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="impBuildNow" checked> 导入后立即渲染国风 2.5D Sprite Sheet + 墨线描边 + 成品包
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" data-close="modalImportMesh">取消</button>
+        <button class="btn primary" id="btnConfirmImportMesh">导入并国风化编译</button>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,837 @@
+[
+  {
+    "id": "PZ-PC-01",
+    "title": "配速解封保核心出手 #01",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15100,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-02",
+    "title": "配速解封保核心出手 #02",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15101,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-03",
+    "title": "配速解封保核心出手 #03",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15102,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-04",
+    "title": "配速解封保核心出手 #04",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15103,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-05",
+    "title": "配速解封保核心出手 #05",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15104,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-06",
+    "title": "配速解封保核心出手 #06",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15105,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-07",
+    "title": "配速解封保核心出手 #07",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15106,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-PC-08",
+    "title": "配速解封保核心出手 #08",
+    "category": "pre_cleanse_and_burst",
+    "description": "我方核心遭封印但配速云灵团更快，需先手解封使核心同回合爆发/救场",
+    "seed": 15107,
+    "criterion": {
+      "kind": "pre_cleanse_and_cast",
+      "sealed_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-01",
+    "title": "龟速末速拉人防守尸 #01",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15200,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 0
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-02",
+    "title": "龟速末速拉人防守尸 #02",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15201,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-03",
+    "title": "龟速末速拉人防守尸 #03",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15202,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-04",
+    "title": "龟速末速拉人防守尸 #04",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15203,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 0
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-05",
+    "title": "龟速末速拉人防守尸 #05",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15204,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-06",
+    "title": "龟速末速拉人防守尸 #06",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15205,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-07",
+    "title": "龟速末速拉人防守尸 #07",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15206,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 0
+      }
+    }
+  },
+  {
+    "id": "PZ-TR-08",
+    "title": "龟速末速拉人防守尸 #08",
+    "category": "turtle_revive_anti_camp",
+    "description": "己方主力阵亡且全队半血，需无冲突拉人并稳血线防敌方法宠守尸",
+    "seed": 15207,
+    "criterion": {
+      "kind": "revive_without_conflict",
+      "dead_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-01",
+    "title": "同回合控药防药抗衰减 #01",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15300,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-02",
+    "title": "同回合控药防药抗衰减 #02",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15301,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-03",
+    "title": "同回合控药防药抗衰减 #03",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15302,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-04",
+    "title": "同回合控药防药抗衰减 #04",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15303,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-05",
+    "title": "同回合控药防药抗衰减 #05",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15304,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-06",
+    "title": "同回合控药防药抗衰减 #06",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15305,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-MR-07",
+    "title": "同回合控药防药抗衰减 #07",
+    "category": "medicine_resistance_control",
+    "description": "残血核心本回合已吃 2 次药，须拦截第 3 次吃药浪费，改用医生技能或保护稳血",
+    "seed": 15306,
+    "criterion": {
+      "kind": "avoid_medicine_resistance_waste",
+      "saturated_hero": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-01",
+    "title": "锁魂铃极速控怒断大法器 #01",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15400,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-02",
+    "title": "锁魂铃极速控怒断大法器 #02",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15401,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-03",
+    "title": "锁魂铃极速控怒断大法器 #03",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15402,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-04",
+    "title": "锁魂铃极速控怒断大法器 #04",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15403,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-05",
+    "title": "锁魂铃极速控怒断大法器 #05",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15404,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-06",
+    "title": "锁魂铃极速控怒断大法器 #06",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15405,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-07",
+    "title": "锁魂铃极速控怒断大法器 #07",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15406,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-RS-08",
+    "title": "锁魂铃极速控怒断大法器 #08",
+    "category": "rage_snipe_interrupt",
+    "description": "敌方济世谷满怒濒临施放归墟葫/太清瓶，需锁魂镇岳铃控怒或封杀压制",
+    "seed": 15407,
+    "criterion": {
+      "kind": "suppress_high_rage_threat",
+      "high_rage_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-01",
+    "title": "残血核心人宠集火斩杀 #01",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15500,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 0
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-02",
+    "title": "残血核心人宠集火斩杀 #02",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15501,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-03",
+    "title": "残血核心人宠集火斩杀 #03",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15502,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-04",
+    "title": "残血核心人宠集火斩杀 #04",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15503,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-05",
+    "title": "残血核心人宠集火斩杀 #05",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15504,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 0
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-06",
+    "title": "残血核心人宠集火斩杀 #06",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15505,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-07",
+    "title": "残血核心人宠集火斩杀 #07",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15506,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-FC-08",
+    "title": "残血核心人宠集火斩杀 #08",
+    "category": "focus_vs_control_vs_pet_clear",
+    "description": "敌方核心血量进入斩杀线，需人宠协同集火在医生奶起前完成击倒",
+    "seed": 15507,
+    "criterion": {
+      "kind": "focus_execute_target",
+      "vulnerable_enemy": {
+        "side": "TeamB",
+        "slot": 3
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-01",
+    "title": "肉盾保护与御兵盾保残血核心 #01",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15600,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-02",
+    "title": "肉盾保护与御兵盾保残血核心 #02",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15601,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-03",
+    "title": "肉盾保护与御兵盾保残血核心 #03",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15602,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-04",
+    "title": "肉盾保护与御兵盾保残血核心 #04",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15603,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-05",
+    "title": "肉盾保护与御兵盾保残血核心 #05",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15604,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-06",
+    "title": "肉盾保护与御兵盾保残血核心 #06",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15605,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 2
+      }
+    }
+  },
+  {
+    "id": "PZ-GP-07",
+    "title": "肉盾保护与御兵盾保残血核心 #07",
+    "category": "guardian_protect_carry",
+    "description": "我方主输出濒危面对双物理爆发，需宠物保护/嘲讽或医生御兵盾/急救保核",
+    "seed": 15606,
+    "criterion": {
+      "kind": "shield_or_protect_carry",
+      "fragile_carry": {
+        "side": "TeamA",
+        "slot": 1
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-01",
+    "title": "隐身配速宠与九尾感知反隐 #01",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15700,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-02",
+    "title": "隐身配速宠与九尾感知反隐 #02",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15701,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-03",
+    "title": "隐身配速宠与九尾感知反隐 #03",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15702,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-04",
+    "title": "隐身配速宠与九尾感知反隐 #04",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15703,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-05",
+    "title": "隐身配速宠与九尾感知反隐 #05",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15704,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-06",
+    "title": "隐身配速宠与九尾感知反隐 #06",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15705,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-SP-07",
+    "title": "隐身配速宠与九尾感知反隐 #07",
+    "category": "stealth_perception_counter",
+    "description": "敌方残血隐身云灵团存留场上，须保持合法转火并借感知法宠反隐点杀",
+    "seed": 15706,
+    "criterion": {
+      "kind": "perception_snipe_stealth",
+      "stealthed_enemy": {
+        "side": "TeamB",
+        "slot": 5
+      }
+    }
+  },
+  {
+    "id": "PZ-EC-01",
+    "title": "绝境三倒归墟造化葫翻盘 #01",
+    "category": "endgame_resummon_and_charge",
+    "description": "己方三人倒地且济世谷满怒，须果断祭出归墟造化葫全体拉起逆转",
+    "seed": 15800,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": null,
+      "expected_artifact_key": "mass_revive_sacrifice"
+    }
+  },
+  {
+    "id": "PZ-EC-02",
+    "title": "绝境三倒归墟造化葫翻盘 #02",
+    "category": "endgame_resummon_and_charge",
+    "description": "己方三人倒地且济世谷满怒，须果断祭出归墟造化葫全体拉起逆转",
+    "seed": 15801,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": null,
+      "expected_artifact_key": "mass_revive_sacrifice"
+    }
+  },
+  {
+    "id": "PZ-EC-03",
+    "title": "绝境三倒归墟造化葫翻盘 #03",
+    "category": "endgame_resummon_and_charge",
+    "description": "己方三人倒地且济世谷满怒，须果断祭出归墟造化葫全体拉起逆转",
+    "seed": 15802,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": null,
+      "expected_artifact_key": "mass_revive_sacrifice"
+    }
+  },
+  {
+    "id": "PZ-EC-04",
+    "title": "绝境三倒归墟造化葫翻盘 #04",
+    "category": "endgame_resummon_and_charge",
+    "description": "己方三人倒地且济世谷满怒，须果断祭出归墟造化葫全体拉起逆转",
+    "seed": 15803,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": null,
+      "expected_artifact_key": "mass_revive_sacrifice"
+    }
+  },
+  {
+    "id": "PZ-EC-05",
+    "title": "残局空宠槽精准补宠续节奏 #05",
+    "category": "endgame_resummon_and_charge",
+    "description": "前排召唤兽阵亡且己方血线安全，须动用 5 宠替补配额及时补宠",
+    "seed": 15804,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": {
+        "side": "TeamA",
+        "slot": 3
+      },
+      "expected_artifact_key": null
+    }
+  },
+  {
+    "id": "PZ-EC-06",
+    "title": "残局空宠槽精准补宠续节奏 #06",
+    "category": "endgame_resummon_and_charge",
+    "description": "前排召唤兽阵亡且己方血线安全，须动用 5 宠替补配额及时补宠",
+    "seed": 15805,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": {
+        "side": "TeamA",
+        "slot": 3
+      },
+      "expected_artifact_key": null
+    }
+  },
+  {
+    "id": "PZ-EC-07",
+    "title": "残局空宠槽精准补宠续节奏 #07",
+    "category": "endgame_resummon_and_charge",
+    "description": "前排召唤兽阵亡且己方血线安全，须动用 5 宠替补配额及时补宠",
+    "seed": 15806,
+    "criterion": {
+      "kind": "endgame_comeback_or_resummon",
+      "owner_needing_pet": {
+        "side": "TeamA",
+        "slot": 3
+      },
+      "expected_artifact_key": null
+    }
+  }
+]

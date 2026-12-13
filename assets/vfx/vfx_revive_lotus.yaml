@@ -1,7 +1,7 @@
 id: vfx_revive_lotus
-name: 济世谷 · 九转金莲起死回生
+name: 济世谷 · 玄元甘露
 category: vfx
-description: 济世谷起死回生核心复活技能特效 · 碧金仙莲与冲天圣光柱
+description: 济世谷复活特效 · 十四瓣九转金莲破土与冲天甘露接引光柱
 palette: { primary: "#34D399", secondary: "#FDE047", core: "#FFFBEB", accent: "#10B981" }
-vfx: { type: revive_lotus, frames: 8, fps: 10 }
+vfx: { type: revive_lotus, frames: 20, fps: 16 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

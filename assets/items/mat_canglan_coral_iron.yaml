@@ -1,0 +1,12 @@
+id: mat_canglan_coral_iron
+name: 沧澜海晶铁
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_canglan_coral_iron]
+description: 沧澜水府深海灵晶矿坯
+tags: [item, material, regional_forge]
+palette: { primary: "#1D4E89", secondary: "#DBEAFE", accent: "#E8C56C", ribbon: "#38BDF8", weapon_glow: "#67E8F9" }
+item: { type: ore_ingot, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

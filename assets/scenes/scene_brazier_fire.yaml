@@ -1,0 +1,19 @@
+id: scene_brazier_fire
+name: 玄铁战火盆
+category: scene
+description: 帮派争夺战玄铁三足火盆与烈焰
+palette:
+  primary: '#DC2626'
+  secondary: '#3B404F'
+  accent: '#EAB308'
+  stone: '#525B6B'
+  foliage: '#9A3412'
+  glow: '#FF8524'
+scene:
+  type: brazier_fire
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

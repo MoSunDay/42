@@ -1,0 +1,25 @@
+id: sfx_immune_deflect
+name: 机制 · 免疫光穹偏折
+category: audio
+tags: [sfx, combat, immune]
+audio:
+  kind: sfx
+  duration: 0.38
+  reverb: 0.22
+  stereo_width: 0.42
+  master_gain: 0.91
+  variants: 3
+  seed: 408
+  layers:
+    - type: bell_modal
+      base_hz: 1760
+      duration: 0.30
+      brightness: 0.95
+      gain: 0.72
+    - type: sweep
+      start_hz: 880
+      end_hz: 2200
+      waveform: sine
+      duration: 0.22
+      gain: 0.42
+      filter: { type: peak, cutoff_hz: 2000, q: 2.4, gain_db: 6 }

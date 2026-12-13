@@ -1,0 +1,7 @@
+id: vfx_xuanlei_mana_drain
+name: 玄雷殿 · 雷霆震魂
+category: vfx
+description: 玄雷殿炸蓝控怒特效 · 三叉链式苍紫雷弧抽离法力战意光珠
+palette: { primary: "#6366F1", secondary: "#38BDF8", core: "#EEF2FF", accent: "#C084FC" }
+vfx: { type: thunder_siphon, frames: 18, fps: 18 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

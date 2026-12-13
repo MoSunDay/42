@@ -27,48 +27,106 @@ fi
 
 if command -v wasm-bindgen >/dev/null 2>&1; then
   echo "[3/4] Generating ES module JS bindings via wasm-bindgen..."
-  wasm-bindgen --target web --out-dir "${OUT_DIR}" "${OUT_DIR}/game_client.wasm"
+  wasm-bindgen --target web --remove-name-section --remove-producers-section --out-dir "${OUT_DIR}" "${OUT_DIR}/game_client.wasm"
 else
   echo "[3/4] wasm-bindgen CLI not installed; copying raw WASM + HTML/Worker static shell."
 fi
 
 cp "${ROOT_DIR}/web-client/index.html" "${OUT_DIR}/index.html"
+cp "${ROOT_DIR}/web-client/boot_shell.js" "${OUT_DIR}/boot_shell.js"
+cp "${ROOT_DIR}/web-client/audio_engine.js" "${OUT_DIR}/audio_engine.js"
 cp "${ROOT_DIR}/web-client/audio_worker.js" "${OUT_DIR}/audio_worker.js"
+rm -rf "${OUT_DIR}/styles" "${OUT_DIR}/ui"
+rm -rf "${OUT_DIR}/fonts"
+if [[ -d "${ROOT_DIR}/web-client/fonts" ]]; then
+  cp -R "${ROOT_DIR}/web-client/fonts" "${OUT_DIR}/fonts"
+fi
 
-echo "[4/4] Packing single-file declarative blueprint bundle (< 100 KB gzip) & verifying size budget..."
+echo "[4/4] Packing Tier-1 core blueprint bundle (< 100 KB gzip) + Tier-2 streamed map chunks & verifying size budget..."
 python3 - <<'PY' "${ROOT_DIR}" "${OUT_DIR}"
 import gzip, json, pathlib, sys
 
 root = pathlib.Path(sys.argv[1])
 out_dir = pathlib.Path(sys.argv[2])
 assets = root / "assets"
+maps_out = out_dir / "maps"
+maps_out.mkdir(parents=True, exist_ok=True)
 
-visuals, maps, audios = {}, {}, {}
+def fnv1a64(data: bytes) -> str:
+    h = 0xcbf29ce484222325
+    for b in data:
+        h ^= b
+        h = (h * 0x100000001b3) & 0xffffffffffffffff
+    return f"{h:016x}"
+
+visuals, maps, audios, ui_bps = {}, {}, {}, {}
+streamed_manifest = []
+
 for p in sorted(assets.rglob("*")):
     if not p.is_file() or p.name.startswith("batch_"):
         continue
     rel = p.relative_to(assets).as_posix()
     text = p.read_text(encoding="utf-8")
+    raw_bytes = text.encode("utf-8")
     stem = p.stem
-    if rel.startswith("maps/"):
+    if rel.startswith("maps_ext/"):
+        # Tier-2 On-Demand Streamed Expansion Maps: emitted as individual static + gzipped chunks (NOT in boot bundle!)
+        (maps_out / f"{stem}.json").write_bytes(raw_bytes)
+        gz_bytes = gzip.compress(raw_bytes, compresslevel=9)
+        (maps_out / f"{stem}.json.gz").write_bytes(gz_bytes)
+        streamed_manifest.append({
+            "map_grid_id": stem,
+            "tier": "on_demand_stream",
+            "url": f"./maps/{stem}.json",
+            "raw_bytes": len(raw_bytes),
+            "gzip_bytes": len(gz_bytes),
+            "fnv1a64": fnv1a64(raw_bytes),
+        })
+    elif rel.startswith("maps/"):
+        # Tier-1 Core World Maps: included in boot bundle AND also published individually for direct lookup
         maps[stem] = text
+        (maps_out / f"{stem}.json").write_bytes(raw_bytes)
+        gz_bytes = gzip.compress(raw_bytes, compresslevel=9)
+        (maps_out / f"{stem}.json.gz").write_bytes(gz_bytes)
+        streamed_manifest.append({
+            "map_grid_id": stem,
+            "tier": "core_embedded",
+            "url": f"./maps/{stem}.json",
+            "raw_bytes": len(raw_bytes),
+            "gzip_bytes": len(gz_bytes),
+            "fnv1a64": fnv1a64(raw_bytes),
+        })
     elif rel.startswith("audio/"):
         audios[stem] = text
+    elif rel.startswith("ui/"):
+        ui_bps[stem] = text
     else:
         visuals[stem] = text
 
 bundle = {
-    "schema_version": 1,
-    "total_blueprints": len(visuals) + len(maps) + len(audios),
+    "schema_version": 2,
+    "total_blueprints": len(visuals) + len(maps) + len(audios) + len(ui_bps),
     "fnv1a64_digest": "packed-by-build-wasm",
     "visuals": visuals,
     "maps": maps,
     "audios": audios,
+    "ui": ui_bps,
 }
 bundle_bytes = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 (out_dir / "blueprints.bundle.json").write_bytes(bundle_bytes)
 bundle_gz = gzip.compress(bundle_bytes, compresslevel=9)
 (out_dir / "blueprints.bundle.json.gz").write_bytes(bundle_gz)
+
+manifest_obj = {
+    "schema_version": 2,
+    "core_maps": sum(1 for m in streamed_manifest if m["tier"] == "core_embedded"),
+    "streamed_expansion_maps": sum(1 for m in streamed_manifest if m["tier"] == "on_demand_stream"),
+    "maps": streamed_manifest,
+}
+(out_dir / "maps_manifest.json").write_text(
+    json.dumps(manifest_obj, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+)
 
 wasm_path = out_dir / "game_client_bg.wasm"
 if not wasm_path.exists():
@@ -77,12 +135,25 @@ wasm_bytes = wasm_path.read_bytes()
 wasm_gz = gzip.compress(wasm_bytes, compresslevel=9)
 (out_dir / "game_client.wasm.gz").write_bytes(wasm_gz)
 
-total_gz = len(wasm_gz) + len(bundle_gz)
-print(f"Blueprint bundle : {len(bundle_bytes):>8} B raw | {len(bundle_gz):>7} B gzip ({len(bundle_gz)/1024:.1f} KiB) [budget < 100 KiB]")
+ui_raw = 0
+ui_gz = 0
+for p in sorted(out_dir.rglob("*")):
+    if p.is_file() and p.suffix in {".html", ".css", ".js"}:
+        raw = p.read_bytes()
+        ui_raw += len(raw)
+        ui_gz += len(gzip.compress(raw, compresslevel=9))
+
+core_gz = len(wasm_gz) + len(bundle_gz)
+total_gz = core_gz + ui_gz
+print(f"Core blueprint   : {len(bundle_bytes):>8} B raw | {len(bundle_gz):>7} B gzip ({len(bundle_gz)/1024:.1f} KiB) [budget < 100 KiB]")
+print(f"Map chunks       : {manifest_obj['core_maps']} core + {manifest_obj['streamed_expansion_maps']} on-demand streamed -> dist/maps_manifest.json")
+print(f"Minimal shell    : {ui_raw:>8} B raw | {ui_gz:>7} B gzip ({ui_gz/1024:.1f} KiB)")
 print(f"WASM binary      : {len(wasm_bytes):>8} B raw | {len(wasm_gz):>7} B gzip ({len(wasm_gz)/1024/1024:.2f} MiB)")
-print(f"Total transfer   : {total_gz:>8} B gzip ({total_gz/1024/1024:.2f} MiB) [budget < 3.00 MiB]")
+print(f"Core WASM+Bundle : {core_gz:>8} B gzip ({core_gz/1024/1024:.2f} MiB) [budget < 3.00 MiB]")
+print(f"Total transfer   : {total_gz:>8} B gzip ({total_gz/1024/1024:.2f} MiB) [hard redline < 3.00 MiB]")
 
 assert len(bundle_gz) < 100 * 1024, f"Blueprint bundle gzip exceeded 100 KiB: {len(bundle_gz)}"
-assert total_gz < 3 * 1024 * 1024, f"Total WASM + bundle gzip exceeded 3 MiB: {total_gz}"
+assert core_gz < 3 * 1024 * 1024, f"Core WASM + bundle gzip exceeded 3.00 MiB: {core_gz}"
+assert total_gz < 3 * 1024 * 1024, f"Total WASM + bundle + minimal shell gzip exceeded 3.00 MiB: {total_gz}"
 PY
 echo "WASM browser build & size budget checks PASSED!"

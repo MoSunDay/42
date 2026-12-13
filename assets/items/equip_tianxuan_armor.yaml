@@ -1,7 +1,10 @@
 id: equip_tianxuan_armor
 name: 天玄战甲
 category: item
-description: 仙盟问道六大装备槽之一（铠甲 · B品绑定玄蓝框）
+item_category: equipment
+item_sub_category: armor
+bound_item_def_ids: [eq_armor_qingyun_robe, eq_armor_xuantie_plate, eq_armor_zixiao_vestment, eq_armor_chiyan_raiment, eq_armor_mozhu_tunic, eq_armor_bingxue_gown]
+description: 仙盟斩道六大装备槽之一（铠甲 · B品绑定玄蓝框）
 palette:
   primary: "#2C4F82"
   secondary: "#D7E6F8"

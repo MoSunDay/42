@@ -1,33 +1,37 @@
 id: sfx_crit_burst
-name: 会心暴击震响
+name: 战斗 · 暴击裂空重炮
 category: audio
 tags: [sfx, combat, crit]
 audio:
   kind: sfx
-  duration: 0.56
-  reverb: 0.22
-  master_gain: 0.94
+  duration: 0.48
+  reverb: 0.20
+  stereo_width: 0.38
+  master_gain: 0.96
   variants: 3
-  seed: 210
+  seed: 208
   layers:
-    - type: impact
-      base_hz: 120
-      duration: 0.42
-      gain: 0.98
-    - type: bell_modal
-      base_hz: 1320
-      duration: 0.48
-      brightness: 0.95
-      gain: 0.78
-      pan: 0.16
-    - type: sweep
-      start_hz: 1400
-      end_hz: 190
-      waveform: saw
-      duration: 0.25
-      gain: 0.54
-      pan: -0.16
-    - type: noise_burst
-      cutoff_hz: 4800
+    - type: transient_crack
+      snap_ms: 11
+      center_hz: 4600
+      q: 2.5
+      ring_mod: 0.72
+      carrier_hz: 1860
+      mod_hz: 2630
       duration: 0.22
-      gain: 0.66
+      gain: 0.94
+    - type: sub_boom
+      start_hz: 110
+      end_hz: 34
+      drop_sec: 0.075
+      drive: 0.58
+      punch_click: 0.30
+      duration: 0.38
+      gain: 1.00
+    - type: gong
+      base_hz: 245
+      delay: 0.015
+      duration: 0.36
+      brightness: 0.88
+      gain: 0.48
+      filter: { type: hp, cutoff_hz: 620, q: 0.9 }

@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use game_core::TradeCheckInput;
 use game_data::{ClassId, EnlightenmentSchool, GameData, GemKind, Grade};
 use game_server::auth::AuthCharService;
 use game_server::daily::{
@@ -8,8 +9,8 @@ use game_server::daily::{
 };
 use game_server::db::Database;
 use game_server::market::{
-    assert_tradeable, MarketCategory, MarketService, P2pOfferItem, P2pTradeManager, StallManager,
-    TradeAssetKind,
+    assert_item_tradeable, assert_pet_tradeable, MarketCategory, MarketService, P2pOfferItem,
+    P2pTradeManager, StallManager,
 };
 use game_server::net::{GatewayConfig, RunningGateway, WsBinaryClient};
 use shared_proto::{ClientMsg, GameErrorCode, MarketItemPayload, ServerMsg};
@@ -23,7 +24,7 @@ fn temp_db_path(tag: &str) -> std::path::PathBuf {
 }
 
 fn seed_equipment(db: &Database, item_id: i64, owner_char_id: u64, grade: &str, name: &str) {
-    let tradable = if matches!(grade, "A" | "S") { 1 } else { 0 };
+    let tradable = if matches!(grade, "Bing" | "Yi" | "Jia" | "B" | "A" | "S") { 1 } else { 0 };
     db.with_immediate_tx(|tx| {
         tx.execute(
             "INSERT INTO items_equipment (
@@ -31,7 +32,7 @@ fn seed_equipment(db: &Database, item_id: i64, owner_char_id: u64, grade: &str, 
                 affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
                 extension_charges, enlightenment_json, tradable, location, version, updated_at
              ) VALUES (?1, ?2, 'weapon', ?3, ?4, 300, 120, '[]', NULL, 0, 0, NULL, 0, NULL, ?5, 'bag', 1, 1000)",
-            rusqlite::params![item_id, owner_char_id as i64, name, grade, tradable],
+            game_server::db::params![item_id, owner_char_id as i64, name, grade, tradable],
         )?;
         Ok(())
     })
@@ -39,14 +40,14 @@ fn seed_equipment(db: &Database, item_id: i64, owner_char_id: u64, grade: &str, 
 }
 
 fn seed_pet(db: &Database, pet_id: i64, owner_char_id: u64, grade: &str, name: &str) {
-    let tradable = if matches!(grade, "A" | "S") { 1 } else { 0 };
+    let tradable = if matches!(grade, "Bing" | "Yi" | "Jia" | "B" | "A" | "S") { 1 } else { 0 };
     db.with_immediate_tx(|tx| {
         tx.execute(
             "INSERT INTO character_pets (
                 pet_id, owner_char_id, archetype_id, name, role, grade, aptitude,
                 traits_json, loadout_slot, locked_for_listing, tradable, version, updated_at
              ) VALUES (?1, ?2, 'pet_cangyuan_chi', ?3, 'physical_burst', ?4, 92, '[]', NULL, 0, ?5, 1, 1000)",
-            rusqlite::params![pet_id, owner_char_id as i64, name, grade, tradable],
+            game_server::db::params![pet_id, owner_char_id as i64, name, grade, tradable],
         )?;
         Ok(())
     })
@@ -57,68 +58,56 @@ fn seed_pet(db: &Database, pet_id: i64, owner_char_id: u64, grade: &str, name: &
 fn universal_a_plus_trade_gate_rejects_all_below_a_across_every_asset_class() {
     let data = GameData::load_embedded().unwrap();
 
-    for bad in [Grade::C, Grade::B] {
+    for bad in [Grade::Wu, Grade::Ding] {
         assert_eq!(
-            assert_tradeable(&data, TradeAssetKind::Equipment { grade: bad })
+            assert_item_tradeable(&data, "eq_weapon_qingfeng_sword", TradeCheckInput::instance(bad, false, false, true))
                 .unwrap_err()
                 .error_code(),
             GameErrorCode::GradeBelowATradeForbidden
         );
         assert_eq!(
-            assert_tradeable(&data, TradeAssetKind::Artifact { grade: bad })
+            assert_item_tradeable(&data, "art_hanyu_pendant", TradeCheckInput::instance(bad, false, false, true))
                 .unwrap_err()
                 .error_code(),
             GameErrorCode::GradeBelowATradeForbidden
         );
         assert_eq!(
-            assert_tradeable(&data, TradeAssetKind::Pet { grade: bad })
+            assert_pet_tradeable(bad, false)
                 .unwrap_err()
                 .error_code(),
             GameErrorCode::GradeBelowATradeForbidden
         );
+        let stone_id = if bad == Grade::Wu { "stone_enlighten_yanyang_wu" } else { "stone_enlighten_yanyang_ding" };
         assert_eq!(
-            assert_tradeable(&data, TradeAssetKind::EnlightenmentStone { grade: bad })
-                .unwrap_err()
-                .error_code(),
-            GameErrorCode::GradeBelowATradeForbidden
-        );
-        assert_eq!(
-            assert_tradeable(&data, TradeAssetKind::Medicine { grade: bad })
+            assert_item_tradeable(&data, stone_id, TradeCheckInput::stack(false))
                 .unwrap_err()
                 .error_code(),
             GameErrorCode::GradeBelowATradeForbidden
         );
     }
+    assert_eq!(
+        assert_item_tradeable(&data, "med_heal_qingyuan_ding", TradeCheckInput::stack(false))
+            .unwrap_err()
+            .error_code(),
+        GameErrorCode::GradeBelowATradeForbidden
+    );
 
     for lvl in 1..=4u8 {
+        let gem_id = format!("gem_chiyang_lv{lvl:02}");
         assert_eq!(
-            assert_tradeable(&data, TradeAssetKind::Gem { level: lvl })
+            assert_item_tradeable(&data, &gem_id, TradeCheckInput::stack(false))
                 .unwrap_err()
                 .error_code(),
             GameErrorCode::GradeBelowATradeForbidden
         );
     }
 
-    assert_eq!(
-        assert_tradeable(&data, TradeAssetKind::Gem { level: 5 }).unwrap(),
-        Grade::A
-    );
-    assert_eq!(
-        assert_tradeable(&data, TradeAssetKind::Gem { level: 7 }).unwrap(),
-        Grade::S
-    );
-    assert_eq!(
-        assert_tradeable(&data, TradeAssetKind::SpiritAnchorJade).unwrap(),
-        Grade::S
-    );
-    assert_eq!(
-        assert_tradeable(&data, TradeAssetKind::Equipment { grade: Grade::A }).unwrap(),
-        Grade::A
-    );
-    assert_eq!(
-        assert_tradeable(&data, TradeAssetKind::Equipment { grade: Grade::S }).unwrap(),
-        Grade::S
-    );
+    assert_eq!(assert_item_tradeable(&data, "gem_chiyang_lv05", TradeCheckInput::stack(false)).unwrap().1, Grade::Yi);
+    assert_eq!(assert_item_tradeable(&data, "gem_chiyang_lv07", TradeCheckInput::stack(false)).unwrap().1, Grade::Jia);
+    assert_eq!(assert_item_tradeable(&data, "treasure_taixu_spirit_anchor_jade", TradeCheckInput::stack(false)).unwrap().1, Grade::Jia);
+    assert_eq!(assert_item_tradeable(&data, "eq_weapon_qingfeng_sword", TradeCheckInput::instance(Grade::Bing, false, false, true)).unwrap().1, Grade::Bing);
+    assert_eq!(assert_item_tradeable(&data, "eq_weapon_qingfeng_sword", TradeCheckInput::instance(Grade::Yi, false, false, true)).unwrap().1, Grade::Yi);
+    assert_eq!(assert_item_tradeable(&data, "eq_weapon_qingfeng_sword", TradeCheckInput::instance(Grade::Jia, false, false, true)).unwrap().1, Grade::Jia);
 }
 
 #[tokio::test]
@@ -169,32 +158,32 @@ async fn ws_market_enforces_a_plus_redline_filtering_tax_and_cancel() {
         other => panic!("expected CharSnapshot, got {other:?}"),
     };
 
-    // Seed B-grade (forbidden) & A/S-grade (allowed) assets onto seller
-    seed_equipment(db, 900_001, seller_cid, "B", "凡铁剑B");
-    seed_equipment(db, 900_002, seller_cid, "A", "青霜名剑A");
-    seed_pet(db, 900_003, seller_cid, "B", "小螭B");
-    seed_pet(db, 900_004, seller_cid, "A", "苍渊灵螭A");
+    // Seed Wu/Ding (bound/forbidden) & Bing/Yi/Jia (tradable) assets onto seller
+    seed_equipment(db, 900_001, seller_cid, "Ding", "凡铁剑·丁");
+    seed_equipment(db, 900_002, seller_cid, "Yi", "青霜名剑·乙");
+    seed_pet(db, 900_003, seller_cid, "Ding", "小螭·丁");
+    seed_pet(db, 900_004, seller_cid, "Yi", "苍渊灵螭·乙");
 
-    let (art_b_id, art_s_id) = db
+    let (art_ding_id, art_s_id) = db
         .with_immediate_tx(|tx| {
-            let b = grant_artifact_in_tx(tx, data, seller_cid, "art_ganlin_chalice", Grade::B, 4)?;
-            let s = grant_artifact_in_tx(tx, data, seller_cid, "art_guixu_gourd", Grade::S, 8)?;
+            let d = grant_artifact_in_tx(tx, data, seller_cid, "art_hanyu_pendant", Grade::Ding, 4)?;
+            let s = grant_artifact_in_tx(tx, data, seller_cid, "art_guixu_gourd", Grade::Jia, 8)?;
             grant_gems_in_tx(tx, data, seller_cid, GemKind::Chiyang, 4, 2)?;
             grant_gems_in_tx(tx, data, seller_cid, GemKind::Chiyang, 5, 2)?;
-            grant_enlightenment_stone_in_tx(tx, seller_cid, EnlightenmentSchool::Yanyang, Grade::B, 1)?;
-            grant_enlightenment_stone_in_tx(tx, seller_cid, EnlightenmentSchool::Yanyang, Grade::A, 1)?;
+            grant_enlightenment_stone_in_tx(tx, seller_cid, EnlightenmentSchool::Yanyang, Grade::Ding, 1)?;
+            grant_enlightenment_stone_in_tx(tx, seller_cid, EnlightenmentSchool::Yanyang, Grade::Yi, 1)?;
             grant_medicine_in_tx(tx, data, seller_cid, "med_heal_c", 2)?;
             grant_medicine_in_tx(tx, data, seller_cid, "med_heal_a", 2)?;
             tx.execute(
                 "UPDATE characters SET spirit_anchor_jades = 1 WHERE char_id = ?1",
                 [seller_cid as i64],
             )?;
-            Ok((b, s))
+            Ok((d, s))
         })
         .unwrap();
 
-    // 1. ALL below-A listings MUST fail with GradeBelowATradeForbidden!
-    for bad_id in [900_001u64, 900_003, art_b_id] {
+    // 1. ALL below-Bing (Wu/Ding) listings MUST fail with GradeBelowATradeForbidden!
+    for bad_id in [900_001u64, 900_003, art_ding_id] {
         seller
             .send_msg(&ClientMsg::MarketListItem {
                 item_id: bad_id,
@@ -222,7 +211,7 @@ async fn ws_market_enforces_a_plus_redline_filtering_tax_and_cancel() {
             data,
             seller_cid,
             EnlightenmentSchool::Yanyang,
-            Grade::B,
+            Grade::Ding,
             1,
             5_000,
         )
@@ -271,7 +260,7 @@ async fn ws_market_enforces_a_plus_redline_filtering_tax_and_cancel() {
         data,
         seller_cid,
         EnlightenmentSchool::Yanyang,
-        Grade::A,
+        Grade::Yi,
         1,
         18_000,
     )
@@ -282,7 +271,7 @@ async fn ws_market_enforces_a_plus_redline_filtering_tax_and_cancel() {
     // 3. Query filtering & price ascending sort via WS
     buyer
         .send_msg(&ClientMsg::MarketQuery {
-            grade_filter: Some(Grade::S),
+            grade_filter: Some(Grade::Jia),
             keyword: None,
         })
         .await
@@ -290,7 +279,7 @@ async fn ws_market_enforces_a_plus_redline_filtering_tax_and_cancel() {
     match buyer.recv_msg().await.unwrap() {
         ServerMsg::MarketListings { listings } => {
             assert_eq!(listings.len(), 2); // art_guixu_gourd (40k) + 太虚定灵玉 (90k)
-            assert!(listings.iter().all(|l| l.grade == Grade::S));
+            assert!(listings.iter().all(|l| l.grade == Grade::Jia));
             assert!(listings[0].price_silver <= listings[1].price_silver);
         }
         other => panic!("expected MarketListings, got {other:?}"),
@@ -377,9 +366,9 @@ fn m01_stall_and_dual_lock_p2p_trade_enforce_a_plus_gate_and_anti_bait_switch() 
     let (cid_b, _) =
         AuthCharService::create_character(&db, &data, acc_b, "求购剑侠", ClassId::Tianjian).unwrap();
 
-    seed_equipment(&db, 910_001, cid_a, "B", "绑定B刀");
-    seed_equipment(&db, 910_002, cid_a, "A", "仙鸣A剑");
-    seed_equipment(&db, 910_003, cid_a, "S", "绝世S枪");
+    seed_equipment(&db, 910_001, cid_a, "Ding", "绑定丁刀");
+    seed_equipment(&db, 910_002, cid_a, "Bing", "仙鸣丙剑");
+    seed_equipment(&db, 910_003, cid_a, "Jia", "绝世甲枪");
     db.with_immediate_tx(|tx| {
         grant_gems_in_tx(tx, &data, cid_b, GemKind::Liufeng, 3, 2)?;
         grant_gems_in_tx(tx, &data, cid_b, GemKind::Liufeng, 6, 1)?;

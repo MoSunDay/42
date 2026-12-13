@@ -1,0 +1,31 @@
+id: pet_hanshuang_crane
+name: 寒霜仙鹤
+category: creature
+description: 昆仑高洁寒霜仙鹤，素雪羽衣与丹顶金冠
+tags:
+- pet
+- catalog_v2
+- avian
+palette:
+  primary: '#F1F5F9'
+  secondary: '#E0F2FE'
+  accent: '#EF4444'
+  eye: '#0F172A'
+  blush: '#FDA4AF'
+  glow: '#93C5FD'
+creature:
+  archetype: avian
+  wing_scale: 1.20
+  tail_count: 3
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

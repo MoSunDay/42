@@ -1,6 +1,9 @@
 id: item_enlightenment_stone
 name: 仙灵点化石
 category: item
+item_category: enlightenment
+item_sub_category: school_yanyang
+bound_item_def_ids: []
 description: 潜能系统核心材料 · 激发装备隐藏仙灵词条
 palette: { primary: "#EA580C", secondary: "#FED7AA", accent: "#FACC15", weapon_glow: "#FB923C" }
 item: { type: crystal, rarity: grade_a }

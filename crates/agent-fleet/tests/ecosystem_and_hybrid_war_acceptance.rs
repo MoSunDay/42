@@ -71,7 +71,7 @@ async fn thousand_agent_active_ecosystem_and_human_agent_hybrid_guild_war_accept
     // 6. Readable Chinese Markdown report contains every required acceptance section
     let md = format_acceptance_report_md(&report);
     for needle in [
-        "《仙盟问道》千人 Agent 生态与算力压测验收报告",
+        "《仙盟斩道》千人 Agent 生态与算力压测验收报告",
         "PASS (符合上线标准)",
         "千人并发网关压测与延迟指标",
         "24 小时加速拟真生态",

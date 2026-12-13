@@ -2,10 +2,11 @@
 //! for accounts, characters, equipment/gems/potential/jade, artifacts, A+ market, and war settlement.
 
 use game_data::{GameData, Grade};
-use rusqlite::{params, OptionalExtension, Transaction};
 use shared_proto::GameErrorCode;
 
-use crate::db::{now_unix_ms, Database, DbError};
+use crate::db::{
+    now_unix_ms, params, Database, DbError, OptionalExtension, TursoTx as Transaction,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CharacterRow {
@@ -13,6 +14,8 @@ pub struct CharacterRow {
     pub account_id: i64,
     pub name: String,
     pub class_id: String,
+    pub sect_chosen: bool,
+    pub appearance_json: String,
     pub talents_json: String,
     pub map_id: String,
     pub pos_x: i64,
@@ -20,6 +23,7 @@ pub struct CharacterRow {
     pub silver: i64,
     pub salvage_dust: i64,
     pub spirit_anchor_jades: i64,
+    pub burn_renewal_elixirs: i64,
     pub wash_pills: i64,
     pub guild_id: Option<i64>,
     pub version: i64,
@@ -32,6 +36,8 @@ pub struct EquipmentRow {
     pub slot: String,
     pub name: String,
     pub grade: String,
+    pub appearance_id: String,
+    pub identified: bool,
     pub primary_value: i64,
     pub secondary_value: i64,
     pub affixes_json: String,
@@ -40,6 +46,10 @@ pub struct EquipmentRow {
     pub potential_active: bool,
     pub activated_war_epoch: Option<i64>,
     pub extension_charges: i64,
+    pub burn_active: bool,
+    pub burn_war_epoch: Option<i64>,
+    pub burn_renewal_charges: i64,
+    pub burn_withered_epoch: Option<i64>,
     pub enlightenment_json: Option<String>,
     pub tradable: bool,
     pub location: String,
@@ -85,24 +95,21 @@ pub struct WarPotentialSettlementSummary {
 }
 
 pub fn parse_grade(s: &str) -> Result<Grade, DbError> {
-    match s {
-        "C" => Ok(Grade::C),
-        "B" => Ok(Grade::B),
-        "A" => Ok(Grade::A),
-        "S" => Ok(Grade::S),
-        other => Err(DbError::rejected(
+    Grade::parse_flex(s).ok_or_else(|| {
+        DbError::rejected(
             GameErrorCode::BadRequest,
-            format!("invalid grade '{other}'"),
-        )),
-    }
+            format!("invalid grade '{s}'"),
+        )
+    })
 }
 
 pub fn grade_str(g: Grade) -> &'static str {
     match g {
-        Grade::C => "C",
-        Grade::B => "B",
-        Grade::A => "A",
-        Grade::S => "S",
+        Grade::Wu => "Wu",
+        Grade::Ding => "Ding",
+        Grade::Bing => "Bing",
+        Grade::Yi => "Yi",
+        Grade::Jia => "Jia",
     }
 }
 
@@ -182,8 +189,8 @@ impl Database {
         self.with_conn(|conn| {
             let row = conn
                 .query_row(
-                    "SELECT char_id, account_id, name, class_id, talents_json, map_id, pos_x, pos_y,
-                            silver, salvage_dust, spirit_anchor_jades, wash_pills, guild_id, version
+                    "SELECT char_id, account_id, name, class_id, sect_chosen, appearance_json, talents_json, map_id, pos_x, pos_y,
+                            silver, salvage_dust, spirit_anchor_jades, burn_renewal_elixirs, wash_pills, guild_id, version
                      FROM characters WHERE char_id = ?1",
                     [char_id],
                     |r| {
@@ -192,16 +199,19 @@ impl Database {
                             account_id: r.get(1)?,
                             name: r.get(2)?,
                             class_id: r.get(3)?,
-                            talents_json: r.get(4)?,
-                            map_id: r.get(5)?,
-                            pos_x: r.get(6)?,
-                            pos_y: r.get(7)?,
-                            silver: r.get(8)?,
-                            salvage_dust: r.get(9)?,
-                            spirit_anchor_jades: r.get(10)?,
-                            wash_pills: r.get(11)?,
-                            guild_id: r.get(12)?,
-                            version: r.get(13)?,
+                            sect_chosen: r.get::<_, i64>(4)? != 0,
+                            appearance_json: r.get(5)?,
+                            talents_json: r.get(6)?,
+                            map_id: r.get(7)?,
+                            pos_x: r.get(8)?,
+                            pos_y: r.get(9)?,
+                            silver: r.get(10)?,
+                            salvage_dust: r.get(11)?,
+                            spirit_anchor_jades: r.get(12)?,
+                            burn_renewal_elixirs: r.get(13)?,
+                            wash_pills: r.get(14)?,
+                            guild_id: r.get(15)?,
+                            version: r.get(16)?,
                         })
                     },
                 )
@@ -234,19 +244,28 @@ impl Database {
 
     /// Insert a newly generated equipment piece inside an ACID transaction.
     pub fn tx_insert_equipment(&self, row: &EquipmentRow) -> Result<(), DbError> {
+        let appearance_id = if row.appearance_id.trim().is_empty() {
+            crate::db::default_appearance_id_for_slot(&row.slot)
+        } else {
+            row.appearance_id.as_str()
+        };
         self.with_immediate_tx(|tx| {
             tx.execute(
                 "INSERT INTO items_equipment (
-                    item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                    affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                    extension_charges, enlightenment_json, tradable, location, destroyed_epoch, version, updated_at
-                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 1, ?18)",
+                    item_id, owner_char_id, slot, name, grade, appearance_id, identified,
+                    primary_value, secondary_value, affixes_json, gem_kind, gem_level,
+                    potential_active, activated_war_epoch, extension_charges,
+                    burn_active, burn_war_epoch, burn_renewal_charges, burn_withered_epoch,
+                    enlightenment_json, tradable, location, destroyed_epoch, version, updated_at
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, 1, ?24)",
                 params![
                     row.item_id,
                     row.owner_char_id,
                     row.slot,
                     row.name,
                     row.grade,
+                    appearance_id,
+                    if row.identified { 1 } else { 0 },
                     row.primary_value,
                     row.secondary_value,
                     row.affixes_json,
@@ -255,6 +274,10 @@ impl Database {
                     if row.potential_active { 1 } else { 0 },
                     row.activated_war_epoch,
                     row.extension_charges,
+                    if row.burn_active { 1 } else { 0 },
+                    row.burn_war_epoch,
+                    row.burn_renewal_charges,
+                    row.burn_withered_epoch,
                     row.enlightenment_json,
                     if row.tradable { 1 } else { 0 },
                     row.location,
@@ -268,36 +291,12 @@ impl Database {
 
     pub fn get_equipment(&self, item_id: i64) -> Result<Option<EquipmentRow>, DbError> {
         self.with_conn(|conn| {
+            let sql = format!(
+                "SELECT {} FROM items_equipment WHERE item_id = ?1",
+                crate::db::EQUIPMENT_SELECT_COLS
+            );
             let row = conn
-                .query_row(
-                    "SELECT item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                            affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                            extension_charges, enlightenment_json, tradable, location, destroyed_epoch, version
-                     FROM items_equipment WHERE item_id = ?1",
-                    [item_id],
-                    |r| {
-                        Ok(EquipmentRow {
-                            item_id: r.get(0)?,
-                            owner_char_id: r.get(1)?,
-                            slot: r.get(2)?,
-                            name: r.get(3)?,
-                            grade: r.get(4)?,
-                            primary_value: r.get(5)?,
-                            secondary_value: r.get(6)?,
-                            affixes_json: r.get(7)?,
-                            gem_kind: r.get(8)?,
-                            gem_level: r.get(9)?,
-                            potential_active: r.get::<_, i64>(10)? != 0,
-                            activated_war_epoch: r.get(11)?,
-                            extension_charges: r.get(12)?,
-                            enlightenment_json: r.get(13)?,
-                            tradable: r.get::<_, i64>(14)? != 0,
-                            location: r.get(15)?,
-                            destroyed_epoch: r.get(16)?,
-                            version: r.get(17)?,
-                        })
-                    },
-                )
+                .query_row(&sql, [item_id], crate::db::equipment_row_from_sql)
                 .optional()?;
             Ok(row)
         })
@@ -373,15 +372,30 @@ impl Database {
             ));
         }
         self.with_immediate_tx(|tx| {
-            let row: Option<(i64, String, String, i64, String, i64)> = tx
+            #[allow(clippy::type_complexity)]
+            let row: Option<(i64, String, String, i64, String, i64, i64, i64, String, String)> = tx
                 .query_row(
-                    "SELECT owner_char_id, name, grade, tradable, location, version
+                    "SELECT owner_char_id, name, grade, tradable, location, version, identified, burn_active, slot, item_def_id
                      FROM items_equipment WHERE item_id = ?1",
                     [equip_id],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)),
+                    |r| {
+                        Ok((
+                            r.get(0)?,
+                            r.get(1)?,
+                            r.get(2)?,
+                            r.get(3)?,
+                            r.get(4)?,
+                            r.get(5)?,
+                            r.get(6)?,
+                            r.get(7)?,
+                            r.get(8)?,
+                            r.get(9)?,
+                        ))
+                    },
                 )
                 .optional()?;
-            let Some((owner, name, grade, tradable, location, ver)) = row else {
+            let Some((owner, name, grade, tradable, location, ver, identified, burn_active, slot, item_def_id)) = row
+            else {
                 return Err(DbError::rejected(
                     GameErrorCode::ItemNotFound,
                     format!("equipment {equip_id} not found"),
@@ -393,12 +407,26 @@ impl Database {
                     "seller does not own this equipment",
                 ));
             }
-            if !parse_grade(&grade)?.is_tradable() || tradable == 0 {
+            if identified == 0 {
                 return Err(DbError::rejected(
-                    GameErrorCode::GradeBelowATradeForbidden,
-                    format!("equipment '{name}' is Grade {grade}; only Grade A/S is tradable"),
+                    GameErrorCode::ItemLockedInTrade,
+                    format!("equipment '{name}' must be identified before trading"),
                 ));
             }
+            if burn_active != 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::ItemLockedInTrade,
+                    format!("burning equipment '{name}' cannot be listed on market"),
+                ));
+            }
+            let parsed_grade = parse_grade(&grade)?;
+            if !parsed_grade.is_tradable() || tradable == 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::GradeBelowATradeForbidden,
+                    format!("equipment '{name}' is Grade {grade}; only Grade Bing+ (丙/乙/甲) is tradable"),
+                ));
+            }
+            let grade = grade_str(parsed_grade);
             if location != "bag" && location != "warehouse" {
                 return Err(DbError::rejected(
                     GameErrorCode::ItemLockedInTrade,
@@ -422,9 +450,9 @@ impl Database {
 
             let payload = format!(r#"{{"item_id":{equip_id},"name":"{name}","grade":"{grade}"}}"#);
             tx.execute(
-                "INSERT INTO market_listings (seller_char_id, item_type, item_ref_id, item_payload_json, grade, price_silver, status, version, created_at)
-                 VALUES (?1, 'equipment', ?2, ?3, ?4, ?5, 'active', 1, ?6)",
-                params![seller_char_id, equip_id, payload, grade, price_silver, now],
+                "INSERT INTO market_listings (seller_char_id, item_type, item_ref_id, item_payload_json, grade, price_silver, status, version, created_at, item_def_id, category, sub_category)
+                 VALUES (?1, 'equipment', ?2, ?3, ?4, ?5, 'active', 1, ?6, ?7, 'equipment', ?8)",
+                params![seller_char_id, equip_id, payload, grade, price_silver, now, item_def_id, slot],
             )?;
             let listing_id = tx.last_insert_rowid();
             write_audit(
@@ -454,9 +482,10 @@ impl Database {
             ));
         }
         self.with_immediate_tx(|tx| {
-            let row: Option<(i64, String, String, Option<i64>, i64, i64, i64, i64)> = tx
+            #[allow(clippy::type_complexity)]
+            let row: Option<(i64, String, String, Option<i64>, i64, i64, i64, i64, String)> = tx
                 .query_row(
-                    "SELECT owner_char_id, artifact_id, grade, equipped_slot, locked_for_listing, consumed, tradable, version
+                    "SELECT owner_char_id, artifact_id, grade, equipped_slot, locked_for_listing, consumed, tradable, version, item_def_id
                      FROM character_artifacts WHERE item_id = ?1",
                     [item_id],
                     |r| {
@@ -469,11 +498,12 @@ impl Database {
                             r.get(5)?,
                             r.get(6)?,
                             r.get(7)?,
+                            r.get(8)?,
                         ))
                     },
                 )
                 .optional()?;
-            let Some((owner, art_id, grade, equipped_slot, locked, consumed, tradable, ver)) = row
+            let Some((owner, art_id, grade, equipped_slot, locked, consumed, tradable, ver, raw_def_id)) = row
             else {
                 return Err(DbError::rejected(
                     GameErrorCode::ItemNotFound,
@@ -498,12 +528,17 @@ impl Database {
                     "artifact is locked or currently equipped",
                 ));
             }
-            if !parse_grade(&grade)?.is_tradable() || tradable == 0 {
+            let parsed_grade = parse_grade(&grade)?;
+            if !parsed_grade.is_tradable() || tradable == 0 {
                 return Err(DbError::rejected(
                     GameErrorCode::GradeBelowATradeForbidden,
-                    format!("artifact '{art_id}' is Grade {grade}; only Grade A/S is tradable"),
+                    format!(
+                        "artifact '{art_id}' is {}; only 丙/乙/甲 is tradable",
+                        parsed_grade.zh_title()
+                    ),
                 ));
             }
+            let grade = grade_str(parsed_grade);
 
             let now = now_unix_ms();
             let updated = tx.execute(
@@ -519,11 +554,12 @@ impl Database {
                 ));
             }
 
+            let resolved_def = if raw_def_id.is_empty() { art_id.as_str() } else { raw_def_id.as_str() };
             let payload = format!(r#"{{"item_id":{item_id},"artifact_id":"{art_id}","grade":"{grade}"}}"#);
             tx.execute(
-                "INSERT INTO market_listings (seller_char_id, item_type, item_ref_id, item_payload_json, grade, price_silver, status, version, created_at)
-                 VALUES (?1, 'artifact', ?2, ?3, ?4, ?5, 'active', 1, ?6)",
-                params![seller_char_id, item_id, payload, grade, price_silver, now],
+                "INSERT INTO market_listings (seller_char_id, item_type, item_ref_id, item_payload_json, grade, price_silver, status, version, created_at, item_def_id, category, sub_category)
+                 VALUES (?1, 'artifact', ?2, ?3, ?4, ?5, 'active', 1, ?6, ?7, 'artifact', '')",
+                params![seller_char_id, item_id, payload, grade, price_silver, now, resolved_def],
             )?;
             let listing_id = tx.last_insert_rowid();
             write_audit(
@@ -1028,6 +1064,8 @@ impl Database {
                     destroyed_count += 1;
                 }
             }
+
+            let _ = crate::equip_forge::settle_war_epoch_burned_equipment_in_tx(tx, war_epoch, now)?;
 
             tx.execute(
                 "INSERT INTO war_epochs (war_epoch, stage, started_at, settled_at)

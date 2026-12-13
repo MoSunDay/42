@@ -128,7 +128,7 @@ fn class_gem_for_slot(class_id: ClassId, slot: EquipSlot) -> GemKind {
     }
 }
 
-fn build_geared_unit(
+pub(crate) fn build_geared_unit(
     data: &GameData,
     side: BattleSide,
     slot: u8,
@@ -139,8 +139,8 @@ fn build_geared_unit(
     let mut rng = DeterministicRng::new(seed);
     let cls = data.class(class_id).expect("valid class");
     let grade = match tier {
-        GearTier::SafeLv6 => Grade::A,
-        GearTier::PotentialLv8 => Grade::S,
+        GearTier::SafeLv6 => Grade::Yi,
+        GearTier::PotentialLv8 => Grade::Jia,
     };
     let target_gem_lv: u8 = match tier {
         GearTier::SafeLv6 => 6,

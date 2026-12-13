@@ -121,6 +121,8 @@ fn concurrent_16_buyers_racing_same_grade_a_listing_conserves_silver_and_single_
         slot: "weapon".into(),
         name: "青锋灵剑".into(),
         grade: "A".into(),
+        appearance_id: "app_weapon_qingfeng_sword".into(),
+        identified: true,
         primary_value: 390,
         secondary_value: 340,
         affixes_json: "[]".into(),
@@ -129,6 +131,10 @@ fn concurrent_16_buyers_racing_same_grade_a_listing_conserves_silver_and_single_
         potential_active: false,
         activated_war_epoch: None,
         extension_charges: 0,
+        burn_active: false,
+        burn_war_epoch: None,
+        burn_renewal_charges: 0,
+        burn_withered_epoch: None,
         enlightenment_json: None,
         tradable: true,
         location: "bag".into(),
@@ -228,6 +234,8 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
             slot: "helmet".into(),
             name: "玄铁冠".into(),
             grade: "B".into(),
+            appearance_id: "app_helmet_xuantie_helm".into(),
+            identified: true,
             primary_value: 200,
             secondary_value: 150,
             affixes_json: "[]".into(),
@@ -236,6 +244,10 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
             potential_active: false,
             activated_war_epoch: None,
             extension_charges: 0,
+            burn_active: false,
+            burn_war_epoch: None,
+            burn_renewal_charges: 0,
+            burn_withered_epoch: None,
             enlightenment_json: None,
             tradable: false,
             location: "bag".into(),
@@ -246,16 +258,21 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
         let err = db.tx_list_equipment_on_market(cid, 9001, 10_000).unwrap_err();
         assert_eq!(err.error_code(), GameErrorCode::GradeBelowATradeForbidden);
 
-        // Even raw SQL INSERT of Grade B into market_listings fails DB CHECK constraint!
-        let sql_check = db.with_conn(|conn| {
-            Ok(conn.execute(
-                "INSERT INTO market_listings (seller_char_id, item_type, item_ref_id, item_payload_json, grade, price_silver, status, version, created_at)
-                 VALUES (?1, 'equipment', 9001, '{}', 'B', 10000, 'active', 1, 1)",
-                [cid],
-            ))
-        })
-        .unwrap();
-        assert!(sql_check.is_err(), "DB CHECK constraint must block Grade B market inserts");
+        // Even raw SQL INSERT of Grade Ding(丁) or Wu(戊) into market_listings fails DB CHECK constraint!
+        for bad_g in ["Wu", "Ding", "C", "D"] {
+            let sql_check = db.with_conn(|conn| {
+                Ok(conn.execute(
+                    "INSERT INTO market_listings (seller_char_id, item_type, item_ref_id, item_payload_json, grade, price_silver, status, version, created_at)
+                     VALUES (?1, 'equipment', 9001, '{}', ?2, 10000, 'active', 1, 1)",
+                    game_server::db::params![cid, bad_g],
+                ))
+            })
+            .unwrap();
+            assert!(
+                sql_check.is_err(),
+                "DB CHECK constraint must block Grade {bad_g} market inserts (only Bing+ 丙/乙/甲 allowed)"
+            );
+        }
 
         // 2. Potential-activated gear across warehouse, market_listing, and equipped (extended x2 with 太虚定灵玉!)
         for (id, loc) in [(9010, "equipped"), (9011, "warehouse"), (9012, "bag")] {
@@ -265,6 +282,8 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
                 slot: "weapon".into(),
                 name: format!("潜能神兵{id}"),
                 grade: "S".into(),
+                appearance_id: "app_weapon_pojun_greatsword".into(),
+                identified: true,
                 primary_value: 520,
                 secondary_value: 460,
                 affixes_json: "[]".into(),
@@ -273,6 +292,10 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
                 potential_active: true,
                 activated_war_epoch: Some(1),
                 extension_charges: 0,
+                burn_active: false,
+                burn_war_epoch: None,
+                burn_renewal_charges: 0,
+                burn_withered_epoch: None,
                 enlightenment_json: Some(r#"{"school":"yanyang","value":60}"#.into()),
                 tradable: true,
                 location: loc.into(),

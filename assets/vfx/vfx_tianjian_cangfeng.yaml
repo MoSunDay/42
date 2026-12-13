@@ -1,0 +1,7 @@
+id: vfx_tianjian_cangfeng
+name: 天剑阁 · 藏锋蓄势
+category: vfx
+description: 天剑阁蓄势先手特效 · 收缩青金剑匣光环与居合一线剑闪
+palette: { primary: "#FACC15", secondary: "#38BDF8", core: "#FFFBEB", accent: "#0284C7" }
+vfx: { type: sheathed_charge, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

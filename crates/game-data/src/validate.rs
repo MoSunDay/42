@@ -14,7 +14,7 @@ pub struct DataValidationError {
 }
 
 impl DataValidationError {
-    fn new(table: &'static str, msg: impl Into<String>) -> Self {
+    pub(crate) fn new(table: &'static str, msg: impl Into<String>) -> Self {
         Self {
             table,
             message: msg.into(),
@@ -22,17 +22,19 @@ impl DataValidationError {
     }
 }
 
-fn check_non_overlapping_grades(
+pub(crate) fn check_non_overlapping_grades(
     table: &'static str,
     label: &str,
     ranges: &GradeStatRanges,
     errors: &mut Vec<DataValidationError>,
 ) {
+    let wu = ranges.wu_range();
     let pairs = [
-        ("C", ranges.c),
-        ("B", ranges.b),
-        ("A", ranges.a),
-        ("S", ranges.s),
+        ("戊(Wu)", wu),
+        ("丁(Ding)", ranges.ding),
+        ("丙(Bing)", ranges.bing),
+        ("乙(Yi)", ranges.yi),
+        ("甲(Jia)", ranges.jia),
     ];
     for (g, r) in pairs {
         if r.min > r.max {
@@ -42,12 +44,16 @@ fn check_non_overlapping_grades(
             ));
         }
     }
-    if !(ranges.c.max < ranges.b.min && ranges.b.max < ranges.a.min && ranges.a.max < ranges.s.min) {
+    if !(wu.max < ranges.ding.min
+        && ranges.ding.max < ranges.bing.min
+        && ranges.bing.max < ranges.yi.min
+        && ranges.yi.max < ranges.jia.min)
+    {
         errors.push(DataValidationError::new(
             table,
             format!(
-                "{label} grade inversion detected: C={:?}, B={:?}, A={:?}, S={:?}",
-                ranges.c, ranges.b, ranges.a, ranges.s
+                "{label} grade inversion detected: 戊={:?}, 丁={:?}, 丙={:?}, 乙={:?}, 甲={:?}",
+                wu, ranges.ding, ranges.bing, ranges.yi, ranges.jia
             ),
         ));
     }
@@ -65,7 +71,7 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     }
     let total_maps = data.maps.maps.len();
     let pvp_maps = data.maps.maps.iter().filter(|m| m.is_pvp).count();
-    if total_maps == 0 || total_maps % 2 != 0 || pvp_maps * 2 != total_maps {
+    if total_maps == 0 || !total_maps.is_multiple_of(2) || pvp_maps * 2 != total_maps {
         errors.push(DataValidationError::new(
             "maps.toml",
             format!("PVP maps must be exactly 50% of total maps (got {pvp_maps}/{total_maps})"),
@@ -82,6 +88,40 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
             errors.push(DataValidationError::new(
                 "maps.toml",
                 format!("Main city {} must be non-PVP", m.id),
+            ));
+        }
+    }
+    let mut all_map_ids = map_ids.clone();
+    let mut all_grid_ids: HashSet<&str> = data.maps.maps.iter().map(|m| m.map_grid_id.as_str()).collect();
+    for em in &data.maps.expansion_maps {
+        if !all_map_ids.insert(em.id.as_str()) {
+            errors.push(DataValidationError::new(
+                "maps.toml",
+                format!("Duplicate expansion map ID '{}'", em.id),
+            ));
+        }
+        if em.map_grid_id.is_empty() || !all_grid_ids.insert(em.map_grid_id.as_str()) {
+            errors.push(DataValidationError::new(
+                "maps.toml",
+                format!("Invalid or duplicate expansion map_grid_id '{}'", em.map_grid_id),
+            ));
+        }
+        if em.bgm_asset_id.is_empty() {
+            errors.push(DataValidationError::new(
+                "maps.toml",
+                format!("Expansion map '{}' missing bgm_asset_id", em.id),
+            ));
+        }
+        if !map_ids.contains(em.parent_hub_id.as_str()) {
+            errors.push(DataValidationError::new(
+                "maps.toml",
+                format!("Expansion map '{}' references unknown parent_hub_id '{}'", em.id, em.parent_hub_id),
+            ));
+        }
+        if em.min_width < 32 || em.min_height < 24 {
+            errors.push(DataValidationError::new(
+                "maps.toml",
+                format!("Expansion map '{}' below launch minimum dimensions ({}x{})", em.id, em.min_width, em.min_height),
             ));
         }
     }
@@ -159,6 +199,7 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     }
     let mut total_core_skills = 0usize;
     let mut seen_skills = HashSet::new();
+    let mut seen_skill_vfx = HashSet::new();
     let mut seen_talents = HashSet::new();
     for cls in &data.classes.classes {
         let core_count = cls
@@ -250,6 +291,20 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
                     format!("Skill {} must have mp_cost > 0", s.id),
                 ));
             }
+            if s.vfx_asset_id.trim().is_empty() {
+                errors.push(DataValidationError::new(
+                    "classes.toml",
+                    format!("Skill {} must specify a non-empty vfx_asset_id", s.id),
+                ));
+            } else if !seen_skill_vfx.insert(s.vfx_asset_id.as_str()) {
+                errors.push(DataValidationError::new(
+                    "classes.toml",
+                    format!(
+                        "Skill {} reuses duplicate vfx_asset_id '{}' (all 26 active skills must have unique VFX)",
+                        s.id, s.vfx_asset_id
+                    ),
+                ));
+            }
         }
     }
     if total_core_skills != 24 {
@@ -260,43 +315,15 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     }
 
     // ------------------------------------------------------------------------
-    // 4. Equipment: 6 slots, strictly separated C < B < A < S ranges
+    // 4. Equipment: level-free, 6 slots, strictly fixed 戊 < 丁 < 丙 < 乙 < 甲 stats,
+    //    craft+identify only, +10% burn renewal rules, and 36+ distinct 3D appearances
     // ------------------------------------------------------------------------
-    if data.equipment.slots.len() != 6 {
-        errors.push(DataValidationError::new(
-            "equipment.toml",
-            format!("Expected 6 equipment slots, got {}", data.equipment.slots.len()),
-        ));
-    }
-    let ac = data.equipment.grade_affix_counts;
-    if !(ac.c < ac.b && ac.b < ac.a && ac.a < ac.s) {
-        errors.push(DataValidationError::new(
-            "equipment.toml",
-            "grade_affix_counts must strictly increase C < B < A < S",
-        ));
-    }
-    for slot in &data.equipment.slots {
-        check_non_overlapping_grades(
-            "equipment.toml",
-            &format!("{:?}.primary", slot.slot),
-            &slot.primary_ranges,
-            &mut errors,
-        );
-        check_non_overlapping_grades(
-            "equipment.toml",
-            &format!("{:?}.secondary", slot.slot),
-            &slot.secondary_ranges,
-            &mut errors,
-        );
-    }
-    for afx in &data.equipment.affix_pool {
-        check_non_overlapping_grades(
-            "equipment.toml",
-            &format!("affix.{}", afx.id),
-            &afx.ranges,
-            &mut errors,
-        );
-    }
+    crate::validate_equipment::validate_equipment_and_appearances(
+        data,
+        &map_ids,
+        &activity_ids,
+        &mut errors,
+    );
 
     // ------------------------------------------------------------------------
     // 5. Gems, 6-level safe gate, 7-10 potential, S-grade Taixu Spirit Anchor Jade
@@ -336,10 +363,10 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
             }
         }
     }
-    if data.gems.spirit_anchor_jade.grade != Grade::S {
+    if data.gems.spirit_anchor_jade.grade != Grade::Jia {
         errors.push(DataValidationError::new(
             "gems.toml",
-            "Taixu Spirit Anchor Jade must be Grade::S",
+            "Taixu Spirit Anchor Jade must be Grade::Jia (甲品)",
         ));
     }
     if data.gems.spirit_anchor_jade.max_extensions.is_some() {
@@ -461,65 +488,17 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     // ------------------------------------------------------------------------
     // 8. Pets: 5 archetypes, 5 battle summons, pure aptitude, STRICTLY < geared human
     // ------------------------------------------------------------------------
-    if data.pets.max_loadout_slots != 5 || data.pets.max_battle_summons != 5 {
-        errors.push(DataValidationError::new(
-            "pets.toml",
-            "Pets must allow 5 loadout slots and 5 battle summons",
-        ));
-    }
-    if data.pets.archetypes.len() != 5 {
-        errors.push(DataValidationError::new(
-            "pets.toml",
-            format!("Expected 5 pet archetypes, got {}", data.pets.archetypes.len()),
-        ));
-    }
-
-    // Compute reference 6-gem A-grade geared character benchmark (average across the 4 classes)
+    // ------------------------------------------------------------------------
+    // 8. Pets: >= 30 archetypes (32), 5 roles, 10 special carriers, rating_formula & <= 82% ceiling
+    // ------------------------------------------------------------------------
     let (ref_human_hp, ref_human_offense, ref_human_defense) = compute_reference_geared_human(data);
-    let cap_ratio = data.pets.max_ratio_vs_geared_human;
-
-    for pet in &data.pets.archetypes {
-        check_non_overlapping_grades("pets.toml", &pet.id, &pet.aptitude_ranges, &mut errors);
-        let s_apt = pet.aptitude_ranges.s.max as f32 / 100.0;
-        let sc = &data.pets.stat_constants;
-        let rm = &pet.role_multipliers;
-        let max_hp = sc.hp_per_aptitude * 100.0 * s_apt * rm.hp;
-        let max_off = (sc.patk_per_aptitude * 100.0 * s_apt * rm.patk)
-            .max(sc.matk_per_aptitude * 100.0 * s_apt * rm.matk);
-        let max_def = (sc.pdef_per_aptitude * 100.0 * s_apt * rm.pdef)
-            .max(sc.mdef_per_aptitude * 100.0 * s_apt * rm.mdef);
-
-        if max_hp > ref_human_hp * cap_ratio {
-            errors.push(DataValidationError::new(
-                "pets.toml",
-                format!(
-                    "Pet {} S-max HP ({max_hp:.0}) exceeds {:.0}% of geared human HP ({ref_human_hp:.0})",
-                    pet.id,
-                    cap_ratio * 100.0
-                ),
-            ));
-        }
-        if max_off > ref_human_offense * cap_ratio {
-            errors.push(DataValidationError::new(
-                "pets.toml",
-                format!(
-                    "Pet {} S-max offense ({max_off:.0}) exceeds {:.0}% of geared human offense ({ref_human_offense:.0})",
-                    pet.id,
-                    cap_ratio * 100.0
-                ),
-            ));
-        }
-        if max_def > ref_human_defense * cap_ratio {
-            errors.push(DataValidationError::new(
-                "pets.toml",
-                format!(
-                    "Pet {} S-max defense ({max_def:.0}) exceeds {:.0}% of geared human defense ({ref_human_defense:.0})",
-                    pet.id,
-                    cap_ratio * 100.0
-                ),
-            ));
-        }
-    }
+    crate::validate_pets::validate_pets(
+        data,
+        ref_human_hp,
+        ref_human_offense,
+        ref_human_defense,
+        &mut errors,
+    );
 
     // ------------------------------------------------------------------------
     // 9. Medicines: 4 categories, 10/battle cap, exact [0, 0, 25, 50, 75, 100] decay
@@ -595,13 +574,23 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
         ));
     }
     let sc = &econ.salvage_and_craft;
-    let weight_sum = sc.craft_grade_weight_c + sc.craft_grade_weight_b + sc.craft_grade_weight_a + sc.craft_grade_weight_s;
+    let weight_sum = sc.craft_grade_weight_wu
+        + sc.craft_grade_weight_ding
+        + sc.craft_grade_weight_bing
+        + sc.craft_grade_weight_yi
+        + sc.craft_grade_weight_jia;
     if weight_sum != 100 {
         errors.push(DataValidationError::new(
             "economy_model.toml",
             format!("Craft grade weights must sum to 100, got {weight_sum}"),
         ));
     }
+
+    // 10. Party & Free Formation bidirectional trade-off redlines + Master ItemCatalog integrity
+    crate::validate_party::validate_party_formation(&data.party_formation, &mut errors);
+    crate::validate_pet_skills::validate_pet_skills(data, &mut errors);
+    crate::validate_items::validate_item_catalog(data, &all_map_ids, &activity_ids, &mut errors);
+    crate::validate_loot::validate_loot_tables(data, &all_map_ids, &mut errors);
 
     if errors.is_empty() {
         Ok(())
@@ -645,8 +634,8 @@ fn compute_reference_geared_human(data: &GameData) -> (f32, f32, f32) {
     let mut eq_off = 0.0f32;
     let mut eq_def = 0.0f32;
     for s in &data.equipment.slots {
-        let p_mid = (s.primary_ranges.a.min + s.primary_ranges.a.max) as f32 * 0.5;
-        let s_mid = (s.secondary_ranges.a.min + s.secondary_ranges.a.max) as f32 * 0.5;
+        let p_mid = (s.primary_ranges.yi.min + s.primary_ranges.yi.max) as f32 * 0.5;
+        let s_mid = (s.secondary_ranges.yi.min + s.secondary_ranges.yi.max) as f32 * 0.5;
         for (stat, val) in [(s.primary_stat, p_mid), (s.secondary_stat, s_mid)] {
             match stat {
                 StatKind::Hp => eq_hp += val,

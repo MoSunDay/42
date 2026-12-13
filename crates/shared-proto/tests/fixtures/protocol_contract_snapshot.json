@@ -1,0 +1,19 @@
+{
+  "protocol_version_v1": 1,
+  "protocol_version_v2": 2,
+  "frame_v2_header_len": 50,
+  "max_frame_payload_bytes": 524288,
+  "schema_fingerprint": "75084106097da4548109a2fd05066ee1c2e878b9a5afc3ee440d2b051313c84c",
+  "schema_short_id": "75084106097da454",
+  "v1_vectors": [
+    {"name": "c2s_ping", "seq": 1, "frame_hex": "0000000a00010000000100fd001700109b010000"},
+    {"name": "c2s_move_to", "seq": 2, "frame_hex": "000000030001000000020a1812"},
+    {"name": "s2c_pong", "seq": 1, "frame_hex": "0000000a00010000000100fd2a1700109b010000"}
+  ],
+  "v2_vectors": [
+    {"name": "c2s_ping_v2", "flags": 1, "seq": 1, "key_epoch": 1, "auth_tag_hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5", "payload_hex": "00fd001700109b010000", "frame_hex": "0000000a0002000100000000000000010001a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500fd001700109b010000"},
+    {"name": "c2s_move_idem_v2", "flags": 17, "seq": 42, "key_epoch": 2, "auth_tag_hex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a", "payload_hex": "0a1812", "frame_hex": "0000000300020011000000000000002a00025a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0a1812"},
+    {"name": "ctrl_keepalive_v2", "flags": 4, "seq": 99, "key_epoch": 3, "auth_tag_hex": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c", "payload_hex": "6b656570616c697665", "frame_hex": "0000000900020004000000000000006300033c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c6b656570616c697665"}
+  ],
+  "s2c_pong_payload_hex": "00fd2a1700109b010000"
+}

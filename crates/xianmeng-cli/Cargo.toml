@@ -9,7 +9,6 @@ description = "Structured single-JSON automation CLI & Playbook Runner for OpenC
 shared-proto.workspace = true
 game-data.workspace = true
 game-core.workspace = true
-game-ai.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -17,4 +16,3 @@ tokio.workspace = true
 
 [dev-dependencies]
 game-server = { path = "../game-server" }
-rusqlite.workspace = true

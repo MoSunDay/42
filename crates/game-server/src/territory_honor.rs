@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use game_data::{ClassId, GameData};
-use rusqlite::{params, OptionalExtension, Transaction};
+use crate::db::{params, OptionalExtension, TursoTx as Transaction};
 use serde::{Deserialize, Serialize};
 
 use crate::auth::parse_class_id;

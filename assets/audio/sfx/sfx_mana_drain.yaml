@@ -1,0 +1,31 @@
+id: sfx_mana_drain
+name: 雷霆震魂 · 噬灵电弧
+category: audio
+tags: [sfx, combat, lightning, drain]
+audio:
+  kind: sfx
+  duration: 0.66
+  reverb: 0.22
+  master_gain: 0.90
+  variants: 3
+  seed: 225
+  layers:
+    - type: sweep
+      start_hz: 1600
+      end_hz: 260
+      waveform: saw
+      duration: 0.36
+      gain: 0.58
+      pan: -0.18
+    - type: sweep
+      start_hz: 420
+      end_hz: 1380
+      waveform: triangle
+      delay: 0.12
+      duration: 0.38
+      gain: 0.54
+      pan: 0.18
+    - type: noise_burst
+      cutoff_hz: 4400
+      duration: 0.26
+      gain: 0.56

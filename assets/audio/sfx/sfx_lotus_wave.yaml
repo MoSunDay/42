@@ -1,0 +1,32 @@
+id: sfx_lotus_wave
+name: 青莲业浪 · 碧涛翻涌
+category: audio
+tags: [sfx, combat, lotus, wave]
+audio:
+  kind: sfx
+  duration: 0.76
+  reverb: 0.30
+  master_gain: 0.90
+  variants: 3
+  seed: 229
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 2400
+      duration: 0.46
+      gain: 0.80
+      pan: -0.16
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_shang
+      notes: 5
+      descending: false
+      instrument: guzheng
+      delay: 0.04
+      duration: 0.54
+      gain: 0.68
+      pan: 0.16
+    - type: impact
+      base_hz: 148
+      delay: 0.12
+      duration: 0.34
+      gain: 0.64

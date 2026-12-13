@@ -103,7 +103,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "def_down_major"
 status_turns = 3
-vfx_asset_id = "vfx_buff_antiheal"
+vfx_asset_id = "vfx_lingxu_shigu"
 description = "大幅降低目标物防与法防，持续 3 回合"
 
 [[classes.skills]]
@@ -120,7 +120,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "seal_immune"
 status_turns = 1
-vfx_asset_id = "vfx_heal_aura"
+vfx_asset_id = "vfx_lingxu_chengxin"
 description = "解除己方单体所有封印并附加 1 回合抗封"
 
 [[classes.skills]]
@@ -137,7 +137,7 @@ rest_after_use = false
 ignore_def_pct = 15.0
 status_effect = "bonus_vs_sealed"
 status_turns = 0
-vfx_asset_id = "vfx_lightning_strike"
+vfx_asset_id = "vfx_lingxu_taiyi"
 description = "固定与灵力混合单体补刀，对被封目标伤害提升"
 
 [[classes.talents]]
@@ -244,7 +244,7 @@ speed_factor = 1.02
 rest_after_use = false
 ignore_def_pct = 30.0
 status_turns = 0
-vfx_asset_id = "vfx_triple_slash"
+vfx_asset_id = "vfx_tianjian_pierce_star"
 description = "无视目标 30% 物防的单体点杀，无休息惩罚"
 
 [[classes.skills]]
@@ -261,7 +261,7 @@ rest_after_use = false
 ignore_def_pct = 10.0
 status_effect = "delayed_strike"
 status_turns = 1
-vfx_asset_id = "vfx_buff_atk_def"
+vfx_asset_id = "vfx_tianjian_cangfeng"
 description = "本回合大幅增防，下回合极速先手重创单体"
 
 [[classes.skills]]
@@ -278,7 +278,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "anti_heal"
 status_turns = 2
-vfx_asset_id = "vfx_buff_antiheal"
+vfx_asset_id = "vfx_tianjian_antiheal"
 description = "单体物理点杀并附加 2 回合重伤禁疗"
 
 [[classes.skills]]
@@ -295,7 +295,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "counter_stance"
 status_turns = 1
-vfx_asset_id = "vfx_buff_shield"
+vfx_asset_id = "vfx_tianjian_counter"
 description = "进入防反姿态，减免受击伤害并反震近战攻击"
 
 [[classes.talents]]
@@ -407,7 +407,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "drain_mp_and_rage"
 status_turns = 0
-vfx_asset_id = "vfx_lightning_strike"
+vfx_asset_id = "vfx_xuanlei_mana_drain"
 description = "攻击 3 名敌方并同步削减其法力值 MP 与战意值"
 
 [[classes.skills]]
@@ -424,7 +424,7 @@ rest_after_use = false
 ignore_def_pct = 20.0
 status_effect = "double_vs_shield"
 status_turns = 0
-vfx_asset_id = "vfx_lightning_strike"
+vfx_asset_id = "vfx_xuanlei_shield_break"
 description = "单体法术伤害，对持有护盾的目标造成双倍伤害"
 
 [[classes.skills]]
@@ -441,7 +441,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "mdef_down"
 status_turns = 2
-vfx_asset_id = "vfx_buff_burn"
+vfx_asset_id = "vfx_xuanlei_karma_flame"
 description = "攻击敌方 3 目标并附加 2 回合法防降低"
 
 [[classes.skills]]
@@ -458,7 +458,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "matk_crit_up"
 status_turns = 2
-vfx_asset_id = "vfx_buff_atk_def"
+vfx_asset_id = "vfx_xuanlei_spirit_focus"
 description = "蓄力 1 回合，提升自身下 2 回合法攻与法暴"
 
 [[classes.talents]]
@@ -569,7 +569,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "shield"
 status_turns = 2
-vfx_asset_id = "vfx_buff_shield"
+vfx_asset_id = "vfx_jishi_shield_heal"
 description = "为己方单体大幅回血并附加 2 回合吸收护盾"
 
 [[classes.skills]]
@@ -586,7 +586,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "cleanse_all"
 status_turns = 0
-vfx_asset_id = "vfx_heal_aura"
+vfx_asset_id = "vfx_jishi_lotus_cleanse"
 description = "解除己方 2 名目标封印与异常减益并微额回血"
 
 [[classes.skills]]
@@ -603,7 +603,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "patk_pdef_up"
 status_turns = 4
-vfx_asset_id = "vfx_buff_atk_def"
+vfx_asset_id = "vfx_jishi_panshi"
 description = "为己方 4 目标提升物攻与物防，持续 4 回合"
 
 [[classes.skills]]
@@ -620,7 +620,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_effect = "matk_mdef_up"
 status_turns = 4
-vfx_asset_id = "vfx_buff_atk_def"
+vfx_asset_id = "vfx_jishi_qiming"
 description = "为己方 4 目标提升法攻与法防，持续 4 回合"
 
 [[classes.skills]]
@@ -638,7 +638,7 @@ ignore_def_pct = 0.0
 status_effect = "phys_immune"
 status_turns = 1
 required_talent = "js_phys_immune_ward"
-vfx_asset_id = "vfx_buff_shield"
+vfx_asset_id = "vfx_jishi_phys_ward"
 description = "专精分支技：高速为己方目标施加 1 回合物理免疫护体（2 点可保 2 名队友）"
 
 [[classes.skills]]
@@ -655,7 +655,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_turns = 0
 required_talent = "js_magic_aoe_wrath"
-vfx_asset_id = "vfx_fire_lotus"
+vfx_asset_id = "vfx_jishi_lotus_wrath"
 description = "专精分支技：化药灵为法术面伤，攻击敌方 3 名目标（2 点增至 4 目标并提升伤害）"
 
 [[classes.talents]]

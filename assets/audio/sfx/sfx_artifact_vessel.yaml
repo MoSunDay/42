@@ -1,0 +1,30 @@
+id: sfx_artifact_vessel
+name: 法器 · 宝瓶甘露倾泻
+category: audio
+tags: [sfx, combat, artifact, vessel]
+audio:
+  kind: sfx
+  duration: 0.58
+  reverb: 0.28
+  stereo_width: 0.44
+  master_gain: 0.91
+  variants: 3
+  seed: 423
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 2800
+      duration: 0.36
+      gain: 0.56
+      filter: { type: bp, start_hz: 900, end_hz: 2600, q: 1.6 }
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 6
+      delay: 0.04
+      duration: 0.44
+      gain: 0.74
+    - type: xiao
+      base_hz: 523.25
+      delay: 0.08
+      duration: 0.40
+      gain: 0.44

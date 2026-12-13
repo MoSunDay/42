@@ -64,7 +64,7 @@ assets:
     frame_size: 128
   - asset: item_donghuang_bell
     frame_size: 128
-  # 《仙盟问道》6大装备槽(C/B/A/S+潜能火焰框) + 6宝石 + 点化石 + 太虚定灵玉 + 10法器 (23)
+  # 《仙盟斩道》6大装备槽(C/B/A/S+潜能火焰框) + 6宝石 + 点化石 + 太虚定灵玉 + 10法器 (23)
   - asset: equip_xuanjia_helmet
     frame_size: 128
   - asset: equip_tianxuan_armor
@@ -153,8 +153,120 @@ assets:
     frame_size: 192
   - asset: scene_guild_banner
     frame_size: 192
+  # 专项 6 新增 25 套上线级国风建筑与自然生态场景蓝图
+  - asset: scene_city_gate
+    frame_size: 192
+  - asset: scene_city_wall
+    frame_size: 192
+  - asset: scene_palace_hall
+    frame_size: 192
+  - asset: scene_stone_bridge
+    frame_size: 192
+  - asset: scene_wood_bridge
+    frame_size: 192
+  - asset: scene_jade_railing
+    frame_size: 160
+  - asset: scene_stone_stairs
+    frame_size: 160
+  - asset: scene_inn_house
+    frame_size: 192
+  - asset: scene_bell_tower
+    frame_size: 192
+  - asset: scene_incense_burner
+    frame_size: 160
+  - asset: scene_pine_ancient
+    frame_size: 192
+  - asset: scene_willow_tree
+    frame_size: 192
+  - asset: scene_dead_tree
+    frame_size: 192
+  - asset: scene_rock_mountain
+    frame_size: 192
+  - asset: scene_waterfall_cliff
+    frame_size: 192
+  - asset: scene_lotus_pond
+    frame_size: 160
+  - asset: scene_flower_bush
+    frame_size: 160
+  - asset: scene_crystal_cluster
+    frame_size: 160
+  - asset: scene_volcanic_vent
+    frame_size: 192
+  - asset: scene_ice_arch
+    frame_size: 192
+  - asset: scene_bone_gate
+    frame_size: 192
+  - asset: scene_brazier_fire
+    frame_size: 160
+  - asset: scene_sword_rack
+    frame_size: 192
+  - asset: scene_stone_torii
+    frame_size: 192
+  - asset: scene_waystone
+    frame_size: 160
+  # 专项 7 新增 30 项专属门派/坊市/五岳/太虚/帮战/星宿地标
+  - asset: scene_lingxu_armillary
+    frame_size: 192
+  - asset: scene_lingxu_pagoda
+    frame_size: 192
+  - asset: scene_tianjian_monolith
+    frame_size: 192
+  - asset: scene_tianjian_forge
+    frame_size: 192
+  - asset: scene_xuanlei_tower
+    frame_size: 192
+  - asset: scene_xuanlei_conduit
+    frame_size: 192
+  - asset: scene_jishi_pavilion
+    frame_size: 192
+  - asset: scene_jishi_herb_rack
+    frame_size: 192
+  - asset: scene_bazaar_dome
+    frame_size: 192
+  - asset: scene_bazaar_podium
+    frame_size: 192
+  - asset: scene_treasure_case
+    frame_size: 192
+  - asset: scene_guild_hall
+    frame_size: 192
+  - asset: scene_guild_beast_altar
+    frame_size: 192
+  - asset: scene_arena_banner_set
+    frame_size: 192
+  - asset: scene_frostfire_pillar
+    frame_size: 192
+  - asset: scene_yinyang_stele
+    frame_size: 192
+  - asset: scene_vermilion_brazier
+    frame_size: 192
+  - asset: scene_ice_chain_pillar
+    frame_size: 192
+  - asset: scene_wuxing_obelisk
+    frame_size: 192
+  - asset: scene_starlight_bridge
+    frame_size: 192
+  - asset: scene_bronze_mech_door
+    frame_size: 192
+  - asset: scene_taixu_merchant_tent
+    frame_size: 192
+  - asset: scene_dragon_pillar
+    frame_size: 192
+  - asset: scene_celestial_gate
+    frame_size: 192
+  - asset: scene_war_drum_stage
+    frame_size: 192
+  - asset: scene_citadel_gatehouse
+    frame_size: 192
+  - asset: scene_leyline_crystal_flag
+    frame_size: 192
+  - asset: scene_azure_dragon_statue
+    frame_size: 192
+  - asset: scene_vermilion_phoenix_statue
+    frame_size: 192
+  - asset: scene_hexagram_wheel
+    frame_size: 192
 
-  # 6. 独立回合制战斗技能特效 & 战斗状态 Buff (13)
+  # 6. 独立回合制战斗技能特效、门派被动与状态 Buff (34 — 26 主动技零复用 + 4 被动 + 4 状态)
   - asset: vfx_fire_lotus
     frame_size: 160
   - asset: vfx_sword_rain
@@ -173,6 +285,48 @@ assets:
     frame_size: 160
   - asset: vfx_revive_lotus
     frame_size: 160
+  - asset: vfx_lingxu_shigu
+    frame_size: 160
+  - asset: vfx_lingxu_chengxin
+    frame_size: 160
+  - asset: vfx_lingxu_taiyi
+    frame_size: 160
+  - asset: vfx_tianjian_pierce_star
+    frame_size: 160
+  - asset: vfx_tianjian_cangfeng
+    frame_size: 160
+  - asset: vfx_tianjian_antiheal
+    frame_size: 160
+  - asset: vfx_tianjian_counter
+    frame_size: 160
+  - asset: vfx_xuanlei_mana_drain
+    frame_size: 160
+  - asset: vfx_xuanlei_shield_break
+    frame_size: 160
+  - asset: vfx_xuanlei_karma_flame
+    frame_size: 160
+  - asset: vfx_xuanlei_spirit_focus
+    frame_size: 160
+  - asset: vfx_jishi_shield_heal
+    frame_size: 160
+  - asset: vfx_jishi_lotus_cleanse
+    frame_size: 160
+  - asset: vfx_jishi_panshi
+    frame_size: 160
+  - asset: vfx_jishi_qiming
+    frame_size: 160
+  - asset: vfx_jishi_phys_ward
+    frame_size: 160
+  - asset: vfx_jishi_lotus_wrath
+    frame_size: 160
+  - asset: vfx_passive_lingxu
+    frame_size: 144
+  - asset: vfx_passive_tianjian
+    frame_size: 144
+  - asset: vfx_passive_xuanlei
+    frame_size: 144
+  - asset: vfx_passive_jishi
+    frame_size: 144
   - asset: vfx_buff_shield
     frame_size: 144
   - asset: vfx_buff_burn

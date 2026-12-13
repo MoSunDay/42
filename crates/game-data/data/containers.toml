@@ -1,0 +1,60 @@
+# 宝箱 / 礼袋 / 自选匣开启规则表 (`containers.toml`)
+# 每条 container_id 与 ItemCatalog 中 domain_ref.kind == "container" 的规范物品严格 1:1 双向校验。
+
+[[containers]]
+container_id = "box_gem_pouch_lv1_3"
+description = "初阶宝石灵囊：开启随机获得 1~3 级六大属性镶嵌宝石"
+max_batch_open = 50
+mode = { kind = "random_pool", loot_table_id = "lt_box_gem_pouch_lv1_3" }
+
+[[containers]]
+container_id = "box_forge_material_satchel"
+description = "十方锻材百宝囊：开启随机获得 2~4 份区域或秘境锻造主材"
+max_batch_open = 50
+mode = { kind = "random_pool", loot_table_id = "lt_box_forge_material_satchel" }
+
+[[containers]]
+container_id = "box_guild_war_spoils"
+description = "仙盟帮战凯旋宝箱（收编 item_treasure_chest）：必得银两并随机开出续燃灵药/化灵丹/先天灵魄/极稀有定灵玉"
+max_batch_open = 50
+mode = { kind = "random_pool", loot_table_id = "lt_box_guild_war_spoils" }
+
+[[containers]]
+container_id = "box_minor_artifact_choice"
+description = "百兵小法器自选匣：从 10 件常规战术法器中自选 1 件丙品本体（4 充能）"
+max_batch_open = 50
+[containers.mode]
+kind = "player_choice"
+options = [
+  { item_def_id = "art_chengfeng_seal", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_xuanshuang_seal", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_hanyu_pendant", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_songfeng_fan", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_cangqiong_drum", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_zhenyue_seal", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_xuanjia_shield", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_suiyue_hammer", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_guanri_cone", qty = 1, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_jinglei_drum", qty = 1, grade = "Bing", initial_charges = 4 },
+]
+
+[[containers]]
+container_id = "box_pet_book_choice"
+description = "百兽灵诀自选秘卷：从 12 本核心一般灵兽灵诀典籍中自选 1 本"
+max_batch_open = 50
+[containers.mode]
+kind = "player_choice"
+options = [
+  { item_def_id = "book_pet_p_phys_crit_low", qty = 1 },
+  { item_def_id = "book_pet_p_phys_combo_low", qty = 1 },
+  { item_def_id = "book_pet_p_lifesteal_low", qty = 1 },
+  { item_def_id = "book_pet_p_might_low", qty = 1 },
+  { item_def_id = "book_pet_p_momentum_low", qty = 1 },
+  { item_def_id = "book_pet_p_magic_amp_low", qty = 1 },
+  { item_def_id = "book_pet_p_magic_combo_low", qty = 1 },
+  { item_def_id = "book_pet_p_magic_crit_low", qty = 1 },
+  { item_def_id = "book_pet_p_revive_lotus_low", qty = 1 },
+  { item_def_id = "book_pet_p_last_stand_low", qty = 1 },
+  { item_def_id = "book_pet_p_vitality_low", qty = 1 },
+  { item_def_id = "book_pet_p_iron_guard_low", qty = 1 },
+]

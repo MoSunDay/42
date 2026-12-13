@@ -1,0 +1,7 @@
+id: vfx_passive_jishi
+name: 被动 · 悬壶济世
+category: vfx
+description: 济世谷致命1血神佑保命特效 · 护心金莲圣辉光罩
+palette: { primary: "#34D399", secondary: "#FDE047", core: "#FFFBEB", accent: "#10B981" }
+vfx: { type: passive_mercy_lotus, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

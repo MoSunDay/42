@@ -1,0 +1,19 @@
+id: scene_bell_tower
+name: 仙都钟鼓观星楼
+category: scene
+description: 双层八角琉璃钟楼，青铜大钟与悬浮星环
+palette:
+  primary: '#AE3636'
+  secondary: '#255978'
+  accent: '#F0C04E'
+  stone: '#D6DDE6'
+  foliage: '#4F9A6E'
+  glow: '#66E0FF'
+scene:
+  type: bell_tower
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

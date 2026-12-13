@@ -244,7 +244,7 @@ pub fn parse_glb_bytes(data: &[u8]) -> Result<RawMeshData, String> {
                     }
                     _ => {}
                 }
-                for tri in idxs.chunks_exact(3) {
+                for tri in idxs.as_chunks::<3>().0 {
                     if (tri[0] as usize) < added_n && (tri[1] as usize) < added_n && (tri[2] as usize) < added_n {
                         all_faces.push([base_v + tri[0], base_v + tri[1], base_v + tri[2]]);
                     }
@@ -397,7 +397,7 @@ pub fn build_external_asset(bp: &Value) -> Result<AssetModel, String> {
         map.insert("mesh_root".into(), BonePose { pos: [0.0, ph.sin() * 0.018, 0.0], rot: [0.0, ph.sin() * 3.0, 0.0], scale: [1.0; 3] });
         idle_poses.push(map);
     }
-    model.animations.insert("idle".into(), AnimationClip { name: "idle".into(), frames: 6, fps: 8, loop_anim: true, frame_poses: idle_poses });
+    model.animations.insert("idle".into(), AnimationClip::new("idle", 8, true, idle_poses));
 
     let mut spin_poses = Vec::new();
     for f in 0..8 {
@@ -405,7 +405,7 @@ pub fn build_external_asset(bp: &Value) -> Result<AssetModel, String> {
         map.insert("mesh_root".into(), BonePose { pos: [0.0; 3], rot: [0.0, f as f32 * 45.0, 0.0], scale: [1.0; 3] });
         spin_poses.push(map);
     }
-    model.animations.insert("showcase".into(), AnimationClip { name: "showcase".into(), frames: 8, fps: 8, loop_anim: true, frame_poses: spin_poses });
+    model.animations.insert("showcase".into(), AnimationClip::new("showcase", 8, true, spin_poses));
 
     Ok(model)
 }

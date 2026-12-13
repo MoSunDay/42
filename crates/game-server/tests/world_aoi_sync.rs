@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use game_data::{ClassId, EquipSlot, GemKind};
+use game_data::{ClassId, GemKind};
 use game_server::auth::AuthCharService;
 use game_server::net::{GatewayConfig, RunningGateway, WsBinaryClient};
 use shared_proto::{ClientMsg, GameErrorCode, ServerMsg};
@@ -330,15 +330,15 @@ async fn oob_move_rejected_potential_aura_broadcasts_and_position_persists_acros
         }
     ));
 
-    // Socket Lv1..6 gem then activate potential on p1's equipped weapon -> p2 sees has_potential_aura == true immediately!
-    let snap1 =
-        AuthCharService::build_char_snapshot(&gw.state.db, &gw.state.data, cid1).unwrap();
-    let weapon_id = snap1
-        .equipment
-        .iter()
-        .find(|e| e.slot == EquipSlot::Weapon)
-        .unwrap()
-        .item_id;
+    // Forge -> Identify -> Equip weapon, socket Lv1..6 gem then activate potential -> p2 sees has_potential_aura == true immediately!
+    let (weapon_id, _) = game_server::equip_forge::craft_identify_and_equip(
+        &gw.state.db,
+        &gw.state.data,
+        cid1,
+        "app_weapon_qingfeng_sword",
+        301,
+    )
+    .unwrap();
     for lvl in 1..=6u8 {
         AuthCharService::grant_gems(
             &gw.state.db,

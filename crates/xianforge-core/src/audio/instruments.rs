@@ -247,10 +247,10 @@ fn synth_bronze_bell(p: NoteParams, decay_mul: f32) -> Vec<f32> {
     out
 }
 
-/// Chinese War/Hall Drum (`tanggu` 堂鼓): pitch-dropping membrane + leather snap.
+/// Chinese War/Hall Drum (`tanggu` 堂鼓): pitch-dropping membrane (down to 36Hz sub-bass!) + leather snap.
 fn synth_tanggu(p: NoteParams) -> Vec<f32> {
     let sr = SAMPLE_RATE as f32;
-    let base = (p.freq_hz * 0.35).clamp(58.0, 160.0);
+    let base = (p.freq_hz * 0.35).clamp(36.0, 160.0);
     let n = ((0.65f32).max(p.duration_sec) * sr) as usize;
     let mut rng = Rng::new(p.seed ^ 0xD800_1234);
     let mut out = Vec::with_capacity(n);
@@ -293,7 +293,7 @@ fn synth_gong(p: NoteParams) -> Vec<f32> {
     let base = (p.freq_hz * 0.5).clamp(75.0, 380.0);
     let dur = (p.duration_sec + 2.2).min(5.0);
     let n = (dur * sr) as usize;
-    let ratios = [1.0f32, 1.41, 1.73, 2.24, 2.87, 3.46, 4.19, 5.12, 6.28, 7.61];
+    let ratios = [1.0f32, 1.41, 1.73, 2.24, 2.87, 3.46, 4.19, 5.12, std::f32::consts::TAU, 7.61];
     let mut rng = Rng::new(p.seed ^ 0x6066_0001);
     let mut out = Vec::with_capacity(n);
     for i in 0..n {

@@ -1,0 +1,18 @@
+id: scene_hexagram_wheel
+name: 先天六十四卦悬空玉轮
+category: scene
+palette:
+  primary: '#14B8A6'
+  secondary: '#1E293B'
+  accent: '#F5C451'
+  stone: '#475569'
+  foliage: '#4F9A6E'
+  glow: '#5EEAD4'
+scene:
+  type: hexagram_wheel
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

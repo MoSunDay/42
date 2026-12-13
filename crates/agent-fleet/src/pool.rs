@@ -298,7 +298,7 @@ impl HeadlessClientPool {
         }
 
         // 4. Drain priority-ordered `WakeupScheduler` with bounded concurrent workers honoring QPS cap!
-        let workers = self.config.max_concurrent_llm_sessions.min(8).max(1);
+        let workers = self.config.max_concurrent_llm_sessions.clamp(1, 8);
         let mut sched_handles = Vec::with_capacity(workers);
         for _ in 0..workers {
             let sched_c = Arc::clone(&self.scheduler);
@@ -443,7 +443,7 @@ async fn run_single_agent_ws_step(
 
     // 3. Execute a lightweight activity macro on M01 agents (`dao_sparring` / `nine_heavens_tower`)
     //    or roam on outdoor safe/PVP maps!
-    let act_tag = if target_map == "M01" && agent_id % 2 == 0 {
+    let act_tag = if target_map == "M01" && agent_id.is_multiple_of(2) {
         ws.send_msg(&ClientMsg::Activity(ActivityCommand::StartDaoSparring))
             .await?;
         let _ = ws.recv_msg_timeout(timeout).await?;
@@ -506,7 +506,7 @@ fn run_fast_5v5_ai_battle(data: &GameData, battle_id: u64) {
             war_epoch: 1,
             map_id: "M06".into(),
         },
-        battle_id ^ 0x5EED_48,
+        battle_id ^ 0x5EED48,
         units,
     );
     let mut engine = BattleEngine::new(init, data).expect("init 5v5 battle");

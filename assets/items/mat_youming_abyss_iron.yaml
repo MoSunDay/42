@@ -1,0 +1,12 @@
+id: mat_youming_abyss_iron
+name: 幽冥玄煞铁
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_youming_abyss_iron]
+description: 幽冥裂谷阴煞寒铁精坯
+tags: [item, material, regional_forge]
+palette: { primary: "#312E81", secondary: "#E0E7FF", accent: "#C084FC", ribbon: "#6366F1", weapon_glow: "#A855F7" }
+item: { type: ore_ingot, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

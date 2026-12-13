@@ -1,6 +1,9 @@
 id: item_guanri_cone
 name: 贯日裂甲锥
 category: item
+item_category: artifact
+item_sub_category: offensive
+bound_item_def_ids: [art_guanri_cone]
 description: 二十四战术法器之一 · 高破防单体物理贯日破甲灵锥
 tags: [item, artifact, offensive]
 palette: { primary: "#B91C1C", secondary: "#FDE68A", accent: "#F59E0B", weapon_glow: "#FB923C" }

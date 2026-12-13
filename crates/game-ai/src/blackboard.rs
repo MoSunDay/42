@@ -24,6 +24,10 @@ pub enum ActionIntent {
     MedicineCleanse { target: UnitRef },
     MedicineRevive { target: UnitRef },
     SummonPet,
+    SpeedMod(UnitRef),
+    TeamSpeedBuff,
+    StatMod(UnitRef),
+    TeamStatBuff,
     Support,
     Defend,
 }
@@ -44,6 +48,11 @@ pub struct TeamBlackboard {
     pub planned_phys_immune_targets: Vec<UnitRef>,
     pub planned_rage_drain_targets: Vec<UnitRef>,
     pub planned_medicine_feeds: BTreeMap<(u8, u8), u8>,
+    pub planned_pet_summons: u8,
+    pub planned_speed_mod_targets: Vec<UnitRef>,
+    pub planned_team_speed_buff: bool,
+    pub planned_stat_mod_targets: Vec<UnitRef>,
+    pub planned_team_stat_buff: bool,
 }
 
 impl TeamBlackboard {
@@ -86,6 +95,14 @@ impl TeamBlackboard {
             .get(&unit_key(target))
             .copied()
             .unwrap_or(0)
+    }
+
+    pub fn is_speed_mod_planned(&self, target: UnitRef) -> bool {
+        self.planned_speed_mod_targets.contains(&target)
+    }
+
+    pub fn is_stat_mod_planned(&self, target: UnitRef) -> bool {
+        self.planned_stat_mod_targets.contains(&target)
     }
 
     /// Commit an ally's chosen tactical intent so slower teammates coordinate cleanly around it.
@@ -178,10 +195,26 @@ impl TeamBlackboard {
                     .or_insert(0);
                 *entry = entry.saturating_add(1);
             }
-            ActionIntent::AoEDamage
-            | ActionIntent::SummonPet
-            | ActionIntent::Support
-            | ActionIntent::Defend => {}
+            ActionIntent::SummonPet => {
+                self.planned_pet_summons = self.planned_pet_summons.saturating_add(1);
+            }
+            ActionIntent::SpeedMod(t) => {
+                if !self.planned_speed_mod_targets.contains(t) {
+                    self.planned_speed_mod_targets.push(*t);
+                }
+            }
+            ActionIntent::TeamSpeedBuff => {
+                self.planned_team_speed_buff = true;
+            }
+            ActionIntent::StatMod(t) => {
+                if !self.planned_stat_mod_targets.contains(t) {
+                    self.planned_stat_mod_targets.push(*t);
+                }
+            }
+            ActionIntent::TeamStatBuff => {
+                self.planned_team_stat_buff = true;
+            }
+            ActionIntent::AoEDamage | ActionIntent::Support | ActionIntent::Defend => {}
         }
     }
 }

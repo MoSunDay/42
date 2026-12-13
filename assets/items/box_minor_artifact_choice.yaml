@@ -1,0 +1,12 @@
+id: box_minor_artifact_choice
+name: 百兵小法器自选匣
+category: item
+item_category: container
+item_sub_category: choice_box
+bound_item_def_ids: [box_minor_artifact_choice]
+description: 紫檀鎏金百兵战术法器自选宝匣
+tags: [item, container, choice_box]
+palette: { primary: "#581C87", secondary: "#F3E8FF", accent: "#F5C242", ribbon: "#9333EA", weapon_glow: "#C084FC" }
+item: { type: chest, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

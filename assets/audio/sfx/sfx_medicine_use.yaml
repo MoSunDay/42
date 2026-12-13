@@ -1,0 +1,29 @@
+id: sfx_medicine_use
+name: 机制 · 服丹化元
+category: audio
+tags: [sfx, combat, medicine]
+audio:
+  kind: sfx
+  duration: 0.46
+  reverb: 0.20
+  stereo_width: 0.36
+  master_gain: 0.90
+  variants: 3
+  seed: 405
+  layers:
+    - type: muyu
+      base_hz: 680
+      duration: 0.16
+      gain: 0.58
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_gong
+      notes: 4
+      delay: 0.03
+      duration: 0.34
+      gain: 0.72
+    - type: xiao
+      base_hz: 587.33
+      delay: 0.06
+      duration: 0.30
+      gain: 0.38

@@ -15,6 +15,12 @@ pub struct NetworkSection {
     pub reconnect_grace_secs: u64,
     pub rate_limit_burst: f64,
     pub rate_limit_per_sec: f64,
+    pub max_conns_per_ip: usize,
+    pub http_header_timeout_secs: u64,
+    pub unauth_first_frame_timeout_secs: u64,
+    pub trusted_proxies: Vec<String>,
+    pub require_tls: bool,
+    pub enforce_map_walkable: bool,
 }
 
 impl Default for NetworkSection {
@@ -24,6 +30,12 @@ impl Default for NetworkSection {
             reconnect_grace_secs: 120,
             rate_limit_burst: 60.0,
             rate_limit_per_sec: 40.0,
+            max_conns_per_ip: 64,
+            http_header_timeout_secs: 5,
+            unauth_first_frame_timeout_secs: 10,
+            trusted_proxies: Vec::new(),
+            require_tls: false,
+            enforce_map_walkable: true,
         }
     }
 }
@@ -33,6 +45,8 @@ impl Default for NetworkSection {
 pub struct StorageSection {
     pub db_path: String,
     pub backup_dir: String,
+    /// Pure-Rust Turso journal/concurrency mode: `"mvcc"` (default) or `"wal"`.
+    pub journal_mode: String,
 }
 
 impl Default for StorageSection {
@@ -40,6 +54,7 @@ impl Default for StorageSection {
         Self {
             db_path: "data/xianmeng.sqlite".into(),
             backup_dir: "backups".into(),
+            journal_mode: "mvcc".into(),
         }
     }
 }
@@ -76,7 +91,7 @@ impl Default for GuildWarSection {
             schedule_cron: "0 20 * * 6".into(),
             war_epoch_days: 7,
             allow_manual_admin_trigger: true,
-            admin_token: "xianmeng-local-admin".into(),
+            admin_token: String::new(),
         }
     }
 }
@@ -99,12 +114,37 @@ impl Default for LoggingSection {
 #[serde(default)]
 pub struct AuthSection {
     pub allow_auto_register_on_login: bool,
+    pub rotate_token_on_resume: bool,
 }
 
 impl Default for AuthSection {
     fn default() -> Self {
         Self {
             allow_auto_register_on_login: true,
+            rotate_token_on_resume: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AnticheatSection {
+    /// Rollout mode: `"off"` | `"audit_only"` | `"enforce_cli"` | `"enforce_all"`.
+    pub mode: String,
+    pub challenge_interval_min_secs: u64,
+    pub challenge_interval_max_secs: u64,
+    pub challenge_timeout_secs: u64,
+    pub revoked_build_ids: Vec<String>,
+}
+
+impl Default for AnticheatSection {
+    fn default() -> Self {
+        Self {
+            mode: "audit_only".into(),
+            challenge_interval_min_secs: 12,
+            challenge_interval_max_secs: 28,
+            challenge_timeout_secs: 6,
+            revoked_build_ids: Vec::new(),
         }
     }
 }
@@ -118,6 +158,7 @@ pub struct ServerConfig {
     pub guild_war: GuildWarSection,
     pub logging: LoggingSection,
     pub auth: AuthSection,
+    pub anticheat: AnticheatSection,
 }
 
 impl ServerConfig {
@@ -158,25 +199,74 @@ impl ServerConfig {
         let backup_dir = resolve(&self.storage.backup_dir).unwrap_or_else(|| base_dir.join("backups"));
         let web_root = resolve(&self.hosting.web_root);
         let assets_root = resolve(&self.hosting.assets_root);
-        let admin_token = if self.guild_war.allow_manual_admin_trigger
-            && !self.guild_war.admin_token.trim().is_empty()
-        {
-            Some(self.guild_war.admin_token.trim().to_string())
+        let env_admin_token = std::env::var("XIANMENG_ADMIN_TOKEN")
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+        let cfg_admin_token = (!self.guild_war.admin_token.trim().is_empty())
+            .then(|| self.guild_war.admin_token.trim().to_string());
+        let admin_token = if self.guild_war.allow_manual_admin_trigger {
+            env_admin_token.or(cfg_admin_token)
         } else {
             None
         };
+
+        let mut trusted_proxies = Vec::with_capacity(self.network.trusted_proxies.len());
+        for raw in &self.network.trusted_proxies {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            let ip: std::net::IpAddr = trimmed
+                .parse()
+                .map_err(|e| format!("invalid trusted_proxies IP '{trimmed}': {e}"))?;
+            trusted_proxies.push(ip);
+        }
 
         Ok(GatewayConfig {
             bind_addr,
             web_root,
             assets_root,
             db_path,
+            db_journal_mode: crate::db::DbJournalMode::from_str_flex(&self.storage.journal_mode),
             backup_dir,
             admin_token,
             allow_auto_register_on_login: self.auth.allow_auto_register_on_login,
             reconnect_grace: Duration::from_secs(self.network.reconnect_grace_secs.max(5)),
             rate_limit_burst: self.network.rate_limit_burst.max(10.0),
             rate_limit_per_sec: self.network.rate_limit_per_sec.max(5.0),
+            enforce_map_walkable: self.network.enforce_map_walkable,
+            rotate_token_on_resume: self.auth.rotate_token_on_resume,
+            max_conns_per_ip: self.network.max_conns_per_ip,
+            http_header_timeout: Duration::from_secs(self.network.http_header_timeout_secs.max(1)),
+            unauth_first_frame_timeout: Duration::from_secs(
+                self.network.unauth_first_frame_timeout_secs.max(2),
+            ),
+            trusted_proxies,
+            require_tls: self.network.require_tls,
+            shield_mode: parse_shield_mode(&self.anticheat.mode),
+            shield_build_key: xian_shield_wire::SecretKey32::from_env(
+                xian_shield_wire::ENV_BUILD_AUTH_KEY_HEX,
+            )
+            .ok(),
+            shield_challenge_min_ms: self.anticheat.challenge_interval_min_secs.max(1) * 1_000,
+            shield_challenge_max_ms: self
+                .anticheat
+                .challenge_interval_max_secs
+                .max(self.anticheat.challenge_interval_min_secs.max(1))
+                * 1_000,
+            shield_challenge_timeout_ms: self.anticheat.challenge_timeout_secs.max(1) * 1_000,
+            shield_revoked_build_ids: self.anticheat.revoked_build_ids.clone(),
         })
+    }
+}
+
+pub fn parse_shield_mode(raw: &str) -> xian_shield_wire::ShieldPolicyMode {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "off" | "disabled" => xian_shield_wire::ShieldPolicyMode::Off,
+        "audit" | "audit_only" => xian_shield_wire::ShieldPolicyMode::AuditOnly,
+        "enforce_cli" | "cli" => xian_shield_wire::ShieldPolicyMode::EnforceCli,
+        "enforce_all" | "all" => xian_shield_wire::ShieldPolicyMode::EnforceAll,
+        _ => xian_shield_wire::ShieldPolicyMode::AuditOnly,
     }
 }

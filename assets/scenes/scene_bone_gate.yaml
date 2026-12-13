@@ -1,0 +1,19 @@
+id: scene_bone_gate
+name: 幽冥鬼火石门
+category: scene
+description: 玄紫冥界巨石牌门与双悬青幽鬼火
+palette:
+  primary: '#5B3B8C'
+  secondary: '#2E1B4D'
+  accent: '#9F7AEA'
+  stone: '#3C324F'
+  foliage: '#4C1D95'
+  glow: '#5EEAD4'
+scene:
+  type: bone_gate
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

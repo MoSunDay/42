@@ -1,0 +1,18 @@
+id: scene_jishi_herb_rack
+name: 百草琉璃药架
+category: scene
+palette:
+  primary: '#78350F'
+  secondary: '#15803D'
+  accent: '#F0C04E'
+  stone: '#CBD5E1'
+  foliage: '#34D399'
+  glow: '#5EEAD4'
+scene:
+  type: herb_rack
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

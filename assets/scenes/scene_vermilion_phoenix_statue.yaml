@@ -1,0 +1,18 @@
+id: scene_vermilion_phoenix_statue
+name: 四象朱雀玄武神雕
+category: scene
+palette:
+  primary: '#DC2626'
+  secondary: '#7F1D1D'
+  accent: '#F59E0B'
+  stone: '#94A3B8'
+  foliage: '#4F9A6E'
+  glow: '#FB923C'
+scene:
+  type: phoenix_statue
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

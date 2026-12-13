@@ -1,6 +1,9 @@
 id: item_qingdi_lotus
 name: 青帝回春莲
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_qingdi_lotus]
 description: 二十四战术法器之一 · 单体高比例急救青玉灵莲
 tags: [item, artifact, major_tactic]
 palette: { primary: "#10B981", secondary: "#D1FAE5", accent: "#F5C242", weapon_glow: "#6EE7B7" }

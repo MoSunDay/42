@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use game_data::{ClassId, GameData, Grade};
+use game_data::{ClassId, GameData};
 use game_server::auth::AuthCharService;
 use game_server::challenges::{SpawnState, WorldChallengeManager, WorldSpawnKind};
 use game_server::daily::DailyQuotaService;
@@ -144,7 +144,7 @@ fn daily_limits_3_and_2_failure_free_conqueror_bonus_and_ultra_rare_jade_drop() 
     );
 
     // 2. Win 3 二十八宿 spawns -> 4th rejected with DailyQuotaExhausted!
-    for i in 0..3 {
+    for (i, spawn) in star_spawns.iter().enumerate().take(3) {
         let ok = mgr
             .execute_challenge(
                 &db,
@@ -153,8 +153,8 @@ fn daily_limits_3_and_2_failure_free_conqueror_bonus_and_ultra_rare_jade_drop() 
                 &world,
                 cid,
                 "star_mansions",
-                &star_spawns[i].map_id,
-                star_spawns[i].spawn_id,
+                &spawn.map_id,
+                spawn.spawn_id,
                 5,
                 Some(true),
                 200 + i as u64,
@@ -251,15 +251,21 @@ fn daily_limits_3_and_2_failure_free_conqueror_bonus_and_ultra_rare_jade_drop() 
         .unwrap_err();
     assert_eq!(hex3.error_code(), GameErrorCode::DailyQuotaExhausted);
 
-    // Verify Hexagram drops include Grade A/S tradable equipment & major artifacts!
+    // Verify Hexagram drops regional crafting materials + 九转续燃灵药 (ZERO direct equipment drop!)
     let snap = AuthCharService::build_char_snapshot_at_day(&db, &data, cid, 700).unwrap();
     assert!(snap.silver > init_snap.silver);
-    assert!(snap
-        .equipment
-        .iter()
-        .filter(|e| matches!(e.grade, Grade::A | Grade::S) && e.tradable)
-        .count()
-        >= 2);
+    assert!(
+        snap.equipment.is_empty(),
+        "Hexagram clears must NOT directly drop equipment (Craft -> Identify ONLY)"
+    );
+    assert!(
+        !snap.crafting_materials.is_empty(),
+        "Hexagram clears must drop regional crafting materials"
+    );
+    assert!(
+        snap.burn_renewal_elixirs >= 2,
+        "Hexagram clears must drop 九转续燃灵药 (burn_renewal_elixirs)"
+    );
 
     // 4. Verify ultra-rare 0.35% S-grade 「太虚定灵玉」 drop works across waves (1000 days sample -> ~3-4 jades)
     let mut jades_dropped = 0u32;

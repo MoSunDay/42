@@ -1,6 +1,9 @@
 id: item_shehun_bell
 name: 摄魂夺魄铃
 category: item
+item_category: artifact
+item_sub_category: control_cleanse
+bound_item_def_ids: [art_suohun_bell]
 description: 十二战术法器之一 · 惊魂慑魄降低敌方封印抗性
 palette: { primary: "#5B21B6", secondary: "#EDE9FE", accent: "#EAB308", weapon_glow: "#C084FC" }
 item: { type: bell_spirit, rarity: grade_a }

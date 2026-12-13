@@ -1,0 +1,12 @@
+id: med_cleanse_debuff_chengyuan_yi
+name: 澄源涤秽散
+category: item
+item_category: medicine
+item_sub_category: cleanse_debuff
+bound_item_def_ids: [med_cleanse_debuff_chengyuan_yi]
+description: 乙品涤秽回血翡翠净露瓶
+tags: [item, medicine, cleanse_debuff]
+palette: { primary: "#059669", secondary: "#D1FAE5", accent: "#F5C242", ribbon: "#047857", weapon_glow: "#34D399" }
+item: { type: elixir_vial, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

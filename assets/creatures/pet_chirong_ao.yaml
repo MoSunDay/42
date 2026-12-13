@@ -1,0 +1,29 @@
+id: pet_chirong_ao
+name: 赤熔玄鳌
+category: creature
+description: 赤焰火山熔岩铸甲玄鳌，玄黑岩甲与裂隙炎光
+tags:
+- pet
+- catalog_v2
+- turtle
+palette:
+  primary: '#7F1D1D'
+  secondary: '#FDBA74'
+  accent: '#F59E0B'
+  eye: '#450A0A'
+  blush: '#FB923C'
+  glow: '#EF4444'
+creature:
+  archetype: turtle
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -11,21 +11,19 @@ use game_ai::{
     TeamDecisionPlanner,
 };
 use game_core::{
-    compute_character_base_stats, generate_equipment, generate_pet, ArtifactInstance,
-    ArtifactLoadout, BattleEngine, BattleInitState, BattleUnitInit, DeterministicRng,
-    SkillBuild,
+    compute_character_base_stats, generate_pet, ArtifactInstance, ArtifactLoadout, BattleEngine,
+    BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
 };
-use game_data::{ClassId, EquipSlot, GameData, GemKind, Grade};
-use rusqlite::params;
+use game_data::{ClassId, GameData, GemKind, Grade};
+use crate::db::params;
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleContext, BattleSide, BattleSnapshot, DailyQuotaEntry, GameErrorCode, UnitRef};
 
-use crate::auth::{equip_slot_to_str, AuthCharService};
-use crate::daily::{
-    grant_artifact_in_tx, grant_gems_in_tx, grant_medicine_in_tx, grant_silver_in_tx,
-    next_reward_item_id, DailyQuotaService,
-};
-use crate::db::{grade_str, now_unix_ms, Database, DbError};
+use crate::auth::AuthCharService;
+use crate::daily::DailyQuotaService;
+use crate::db::{now_unix_ms, Database, DbError};
+use crate::inventory::ItemGrant;
+use crate::loot::{tx_dispatch_loot_table, tx_grant_structured_rewards, LootContext};
 use crate::net::session::SessionManager;
 use crate::pvp::{evaluate_wild_pvp_challenge, PvpBattleManager};
 use crate::world::WorldManager;
@@ -154,29 +152,22 @@ impl NineHeavensTowerManager {
 
         let today = daily.current_day();
         let (rewards_summary, updated_quota) = db.with_immediate_tx(|tx| {
-            let mut rng = DeterministicRng::new(
-                seed ^ char_id.wrapping_mul(0x9999_1234) ^ (floor as u64 * 257),
-            );
             let mut rewards = Vec::new();
             let mut quota_opt = None;
 
             if is_first_clear {
                 // One-time First-Clear reward (does NOT consume daily 10-floor quota!)
-                let first_silver = (3_500 + floor as i64 * 350) as i64;
-                grant_silver_in_tx(tx, char_id, first_silver)?;
-                rewards.push(format!("首通银两 +{first_silver}（不占每日 10 层上限）"));
-
+                let first_silver = 3_500u32 + u32::from(floor) * 350;
                 let gem_lvl = match floor {
                     1..=15 => 2,
                     16..=35 => 3,
                     _ => 4,
                 };
-                let gk = tower_gem_for_floor(floor);
-                grant_gems_in_tx(tx, data, char_id, gk, gem_lvl, 1)?;
-                rewards.push(format!("首通 {gem_lvl} 级宝石 x1"));
-
-                if floor % 5 == 0 {
-                    // Milestone Guardian Floor bonus: minor/medium tactic artifact!
+                let mut grants = vec![
+                    ItemGrant::new("cur_silver", first_silver),
+                    ItemGrant::new(gem_def_id(tower_gem_for_floor(floor), gem_lvl), 1),
+                ];
+                if floor.is_multiple_of(5) {
                     let milestone_arts = [
                         "art_chengfeng_seal",
                         "art_xuanshuang_seal",
@@ -186,12 +177,13 @@ impl NineHeavensTowerManager {
                     ];
                     let aid = milestone_arts[((floor / 5) as usize) % milestone_arts.len()];
                     let spec = data.artifact(aid).unwrap();
-                    let g = if floor >= 30 { Grade::A } else { Grade::B }
+                    let g = if floor >= 30 { Grade::Yi } else { Grade::Bing }
                         .max(spec.min_grade)
                         .min(spec.max_grade);
-                    grant_artifact_in_tx(tx, data, char_id, aid, g, 4)?;
-                    rewards.push(format!("守关首通 {:?} 级法器「{}」x1", g, spec.name));
+                    grants.push(ItemGrant::new(aid, 1).with_grade(g).with_initial_charges(4));
                 }
+                let out = tx_grant_structured_rewards(tx, data, char_id, "nine_heavens_tower", &grants)?;
+                rewards.extend(out.summary_lines);
 
                 tx.execute(
                     "INSERT INTO audit_logs (action_type, actor_char_id, entity_id, detail_json, created_at)
@@ -216,64 +208,37 @@ impl NineHeavensTowerManager {
                 )?;
                 quota_opt = Some(q);
 
-                let silver = data.economy.silver_faucets_per_clear.nine_heavens_tower_per_floor as i64;
-                grant_silver_in_tx(tx, char_id, silver)?;
-                rewards.push(format!("银两 +{silver}"));
-
-                let gem_lvl = if floor >= 35 {
-                    3
-                } else if floor >= 15 {
-                    2
-                } else {
-                    1
-                };
-                grant_gems_in_tx(tx, data, char_id, tower_gem_for_floor(floor), gem_lvl, 1)?;
-                rewards.push(format!("{gem_lvl} 级基础宝石 x1"));
-
-                // Bound C/B equipment salvage fodder
-                let eq_grade = if floor >= 25 && rng.next_u64() % 100 < 40 {
-                    Grade::B
-                } else {
-                    Grade::C
-                };
-                let slots = EquipSlot::all();
-                let slot = slots[(rng.next_u64() as usize) % slots.len()];
-                let eq_id = next_reward_item_id();
-                let eq = generate_equipment(data, eq_id, slot, eq_grade, &mut rng)
-                    .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-                let affixes_json = serde_json::to_string(&eq.affixes)?;
-                tx.execute(
-                    "INSERT INTO items_equipment (
-                        item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                        affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                        extension_charges, enlightenment_json, tradable, location, version, updated_at
-                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL, 0, 0, NULL, 0, NULL, 0, 'bag', 1, ?9)",
-                    params![
-                        eq_id as i64,
-                        char_id as i64,
-                        equip_slot_to_str(slot),
-                        eq.name,
-                        grade_str(eq_grade),
-                        eq.primary_value as i64,
-                        eq.secondary_value as i64,
-                        affixes_json,
-                        now_unix_ms()
-                    ],
+                let farm_out = tx_dispatch_loot_table(
+                    tx,
+                    data,
+                    char_id,
+                    "lt_nine_heavens_tower_farm",
+                    LootContext::new("nine_heavens_tower", seed ^ u64::from(floor))
+                        .with_map("M04", false),
                 )?;
-                rewards.push(format!("{:?} 级绑定胚子「{}」x1（可分解灵尘）", eq_grade, eq.name));
+                rewards.extend(farm_out.summary_lines);
 
-                if floor % 5 == 0 {
-                    let minor_arts = [
-                        "art_chengfeng_seal",
-                        "art_xuanshuang_seal",
-                        "art_cangqiong_drum",
-                        "art_zhenyue_seal",
-                    ];
-                    let aid = minor_arts[(rng.next_u64() as usize) % minor_arts.len()];
-                    grant_artifact_in_tx(tx, data, char_id, aid, Grade::C, 3)?;
-                    rewards.push(format!("C 级充能小法器「{aid}」x1"));
+                let gem_lvl = if floor >= 35 { 3 } else if floor >= 15 { 2 } else { 1 };
+                let gem_out = tx_grant_structured_rewards(
+                    tx,
+                    data,
+                    char_id,
+                    "nine_heavens_tower",
+                    &[ItemGrant::new(gem_def_id(tower_gem_for_floor(floor), gem_lvl), 1)],
+                )?;
+                rewards.extend(gem_out.summary_lines);
+
+                if floor.is_multiple_of(5) {
+                    let ms_out = tx_dispatch_loot_table(
+                        tx,
+                        data,
+                        char_id,
+                        "lt_nine_heavens_tower_milestone",
+                        LootContext::new("nine_heavens_tower", seed ^ (u64::from(floor) * 257))
+                            .with_map("M01", false),
+                    )?;
+                    rewards.extend(ms_out.summary_lines);
                 }
-                grant_medicine_in_tx(tx, data, char_id, "med_heal_c", 1)?;
             }
 
             Ok((rewards, quota_opt))
@@ -340,7 +305,8 @@ fn run_tower_floor_battle(
     st0.spd = st0.spd.max(640);
     let build0 = SkillBuild::validate_and_create(data, snap.class_id, &snap.talents)
         .unwrap_or_else(|_| SkillBuild::base_only(snap.class_id));
-    let pet0 = generate_pet(data, 780_000, "pet_yunling", Grade::A, &mut rng).unwrap();
+    let pet0 = generate_pet(data, 780_000, "pet_yunling", Grade::Yi, &mut rng).unwrap();
+    let lead_apps = shared_proto::extract_equipped_appearances(&snap.equipment);
     let mut lead = BattleUnitInit::hero(
         UnitRef {
             side: BattleSide::TeamA,
@@ -352,7 +318,8 @@ fn run_tower_floor_battle(
         st0,
     )
     .with_build(build0)
-    .with_pet_roster(vec![pet0]);
+    .with_pet_roster(vec![pet0])
+    .with_equipped_appearances(lead_apps);
     lead.initial_rage = 80;
     player_units.push(lead);
 
@@ -375,11 +342,11 @@ fn run_tower_floor_battle(
         st.spd = (st.spd as f32 * 1.8) as u32;
         let mut lo = ArtifactLoadout::new();
         if cid == ClassId::Lingxu {
-            if let Ok(b) = ArtifactInstance::new(data, 780_050, "art_suohun_bell", Grade::A, 10) {
+            if let Ok(b) = ArtifactInstance::new(data, 780_050, "art_suohun_bell", Grade::Yi, 10) {
                 let _ = lo.equip(data, b, 0);
             }
         }
-        let pet = generate_pet(data, 780_001 + idx as u64, parch, Grade::A, &mut rng).unwrap();
+        let pet = generate_pet(data, 780_001 + idx as u64, parch, Grade::Yi, &mut rng).unwrap();
         let mut u = BattleUnitInit::hero(
             UnitRef {
                 side: BattleSide::TeamA,
@@ -396,7 +363,7 @@ fn run_tower_floor_battle(
         player_units.push(u);
     }
 
-    let (enemy_units, boss_script_opt) = if floor % 5 == 0 {
+    let (enemy_units, boss_script_opt) = if floor.is_multiple_of(5) {
         let (u, sc) = build_tower_guardian_encounter(data, floor, BattleSide::TeamB, seed);
         (u, Some(sc))
     } else {
@@ -720,26 +687,34 @@ impl SpiritConvoyManager {
         };
 
         let (escort_cid, raider_cid, map_id) = convoy_info;
-        let base_silver = data.economy.silver_faucets_per_clear.spirit_convoy_pvp as i64;
+        let base_silver = data.economy.silver_faucets_per_clear.spirit_convoy_pvp as u32;
         let raider_cut = (base_silver * 40) / 100; // 19,200
         let escort_cut = base_silver - raider_cut; // 28,800
-        let gem_kind = convoy_exclusive_gem(&map_id);
+        let gem_id = gem_def_id(convoy_exclusive_gem(&map_id), 3);
 
-        db.with_immediate_tx(|tx| {
-            grant_silver_in_tx(tx, raider_cid, raider_cut)?;
-            grant_gems_in_tx(tx, data, raider_cid, gem_kind, 3, 1)?;
-            grant_silver_in_tx(tx, escort_cid, escort_cut)?;
-            Ok(())
+        let (raider_rewards, escort_rewards) = db.with_immediate_tx(|tx| {
+            let r_out = tx_grant_structured_rewards(
+                tx,
+                data,
+                raider_cid,
+                "spirit_convoy_raid",
+                &[ItemGrant::new("cur_silver", raider_cut), ItemGrant::new(gem_id.clone(), 1)],
+            )?;
+            let e_out = tx_grant_structured_rewards(
+                tx,
+                data,
+                escort_cid,
+                "spirit_convoy_raid",
+                &[ItemGrant::new("cur_silver", escort_cut)],
+            )?;
+            Ok((r_out.summary_lines, e_out.summary_lines))
         })?;
 
         Ok(Some(ConvoySettlement {
             convoy_id,
             map_id,
-            escort_rewards: vec![format!("劫舟残余银两 +{escort_cut}")],
-            raider_rewards: vec![
-                format!("劫舟掠夺银两 +{raider_cut}"),
-                "掠夺区域 3 级宝石 x1".into(),
-            ],
+            escort_rewards,
+            raider_rewards,
             s_grade_alert: None,
         }))
     }
@@ -783,52 +758,23 @@ impl SpiritConvoyManager {
             .and_then(|m| m.owner_guild_id)
             .is_some_and(|gid| convoy.escort_guild_id == Some(gid));
 
-        let mut rng = DeterministicRng::new(seed ^ convoy.escort_char_id ^ convoy.convoy_id);
-        let (escort_rewards, s_grade_alert) = db.with_immediate_tx(|tx| {
-            let mut rewards = Vec::new();
-            let mut s_alert = None;
-
-            let base_silver = data.economy.silver_faucets_per_clear.spirit_convoy_pvp as i64;
-            let silver = if is_map_owner {
-                base_silver * (100 + data.economy.guild_owner_daily_bonus_pct as i64) / 100
-            } else {
-                base_silver
-            };
-            grant_silver_in_tx(tx, convoy.escort_char_id, silver)?;
-            rewards.push(format!("护航流通银两 +{silver}"));
-
-            let gk = convoy_exclusive_gem(&convoy.map_id);
-            let gem_lvl = if rng.next_u64() % 100 < 20 { 5 } else { 4 };
-            grant_gems_in_tx(tx, data, convoy.escort_char_id, gk, gem_lvl, 1)?;
-            rewards.push(format!("{} 专属 {gem_lvl} 级宝石 x1", convoy.map_id));
-
-            grant_medicine_in_tx(tx, data, convoy.escort_char_id, "med_heal_a", 1)?;
-            rewards.push("A 级可交易回血药 x1".into());
-
-            // M10 幽冥裂谷 ultra-rare 0.08% (8/10_000) 太虚定灵玉 drop roll!
-            if convoy.map_id == "M10" {
-                let bps = (data.economy.spirit_anchor_jade_budget.convoy_m10_drop_rate_pct * 100.0)
-                    .round() as u64;
-                if (rng.next_u64() % 10_000) < bps {
-                    tx.execute(
-                        "UPDATE characters SET spirit_anchor_jades = spirit_anchor_jades + 1, version = version + 1
-                         WHERE char_id = ?1",
-                        [convoy.escort_char_id as i64],
-                    )?;
-                    rewards.push("【S 级至宝】太虚定灵玉 x1！".into());
-                    s_alert = Some("幽冥裂谷灵舟护航奇遇爆出 S 级「太虚定灵玉」！".into());
-                }
-            }
-
-            Ok((rewards, s_alert))
+        let loot_out = db.with_immediate_tx(|tx| {
+            tx_dispatch_loot_table(
+                tx,
+                data,
+                convoy.escort_char_id,
+                "lt_spirit_convoy",
+                LootContext::new("spirit_convoy", seed ^ convoy.convoy_id)
+                    .with_map(&convoy.map_id, is_map_owner),
+            )
         })?;
 
         Ok(ConvoySettlement {
             convoy_id,
             map_id: convoy.map_id,
-            escort_rewards,
+            escort_rewards: loot_out.summary_lines,
             raider_rewards: vec![],
-            s_grade_alert,
+            s_grade_alert: loot_out.s_grade_alert,
         })
     }
 
@@ -846,6 +792,18 @@ impl SpiritConvoyManager {
         }
         expired
     }
+}
+
+fn gem_def_id(kind: GemKind, level: u8) -> String {
+    let prefix = match kind {
+        GemKind::Chiyang => "chiyang",
+        GemKind::Xuanling => "xuanling",
+        GemKind::Xuantie => "xuantie",
+        GemKind::Biyu => "biyu",
+        GemKind::Liufeng => "liufeng",
+        GemKind::Changsheng => "changsheng",
+    };
+    format!("gem_{prefix}_lv{level:02}")
 }
 
 fn convoy_exclusive_gem(map_id: &str) -> GemKind {

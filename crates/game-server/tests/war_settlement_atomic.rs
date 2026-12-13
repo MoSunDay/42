@@ -41,12 +41,28 @@ fn activate_potential_on_slot(
     war_epoch: u32,
 ) -> u64 {
     let snap = AuthCharService::build_char_snapshot(&gw.state.db, &gw.state.data, cid).unwrap();
-    let eq_id = snap
-        .equipment
-        .iter()
-        .find(|e| e.slot == slot)
-        .unwrap()
-        .item_id;
+    let eq_id = match snap.equipment.iter().find(|e| e.slot == slot) {
+        Some(e) => e.item_id,
+        None => {
+            let app_id = match slot {
+                EquipSlot::Weapon => "app_weapon_qingfeng_sword",
+                EquipSlot::Helmet => "app_helmet_qingyun_crown",
+                EquipSlot::Armor => "app_armor_qingyun_robe",
+                EquipSlot::Necklace => "app_neck_qingyun_ribbon",
+                EquipSlot::Belt => "app_belt_qingyun_sash",
+                EquipSlot::Boots => "app_boots_qingyun_cloud",
+            };
+            game_server::equip_forge::craft_identify_and_equip(
+                &gw.state.db,
+                &gw.state.data,
+                cid,
+                app_id,
+                cid ^ (war_epoch as u64),
+            )
+            .unwrap()
+            .0
+        }
+    };
     for lvl in 1..=6u8 {
         AuthCharService::grant_gems(&gw.state.db, &gw.state.data, cid, gk, lvl, 1).unwrap();
         AuthCharService::socket_gem_and_sync(&gw.state.db, &gw.state.data, cid, eq_id, gk, lvl)
@@ -192,7 +208,7 @@ async fn atomic_war_settlement_switches_territory_pvp_privilege_destroys_vs_exte
         1,
         &winners,
         100,
-        2026_35,
+        20_26_35,
     )
     .unwrap();
     assert!(!settled.already_settled);
@@ -292,7 +308,7 @@ async fn atomic_war_settlement_switches_territory_pvp_privilege_destroys_vs_exte
         1,
         &winners,
         100,
-        2026_35,
+        20_26_35,
     )
     .unwrap();
     assert!(retry.already_settled);

@@ -2,23 +2,93 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Deterministic 4-tier quality rating (`C < B < A < S`).
+use crate::equipment_appearance_schema::{BurnRulesConfig, CraftRulesConfig, CraftingMaterialSpec};
+
+/// Deterministic 5-tier Guofeng quality rating (`戊 Wu < 丁 Ding < 丙 Bing < 乙 Yi < 甲 Jia`).
+///
+/// Core economic redline: **Bing (丙), Yi (乙), and Jia (甲)** are tradable;
+/// **Wu (戊) and Ding (丁)** are bound and non-tradable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Grade {
-    C,
-    B,
-    A,
-    S,
+    #[serde(alias = "戊", alias = "wu", alias = "D", alias = "d")]
+    Wu,
+    #[serde(alias = "丁", alias = "ding", alias = "C", alias = "c")]
+    Ding,
+    #[serde(alias = "丙", alias = "bing", alias = "B", alias = "b")]
+    Bing,
+    #[serde(alias = "乙", alias = "yi", alias = "A", alias = "a")]
+    Yi,
+    #[serde(alias = "甲", alias = "jia", alias = "S", alias = "s")]
+    Jia,
 }
 
 impl Grade {
-    /// Core economic redline: only Grade A and Grade S items are tradable.
+    /// Core economic redline: tradable starting from Bing (丙) upward (`丙 / 乙 / 甲`).
     pub const fn is_tradable(self) -> bool {
-        matches!(self, Self::A | Self::S)
+        matches!(self, Self::Bing | Self::Yi | Self::Jia)
     }
 
-    pub const fn all() -> [Grade; 4] {
-        [Grade::C, Grade::B, Grade::A, Grade::S]
+    pub const fn all() -> [Grade; 5] {
+        [Grade::Wu, Grade::Ding, Grade::Bing, Grade::Yi, Grade::Jia]
+    }
+
+    pub const fn zh_name(self) -> &'static str {
+        match self {
+            Self::Wu => "戊",
+            Self::Ding => "丁",
+            Self::Bing => "丙",
+            Self::Yi => "乙",
+            Self::Jia => "甲",
+        }
+    }
+
+    pub const fn zh_title(self) -> &'static str {
+        match self {
+            Self::Wu => "戊品",
+            Self::Ding => "丁品",
+            Self::Bing => "丙品",
+            Self::Yi => "乙品",
+            Self::Jia => "甲品",
+        }
+    }
+
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Wu => "wu",
+            Self::Ding => "ding",
+            Self::Bing => "bing",
+            Self::Yi => "yi",
+            Self::Jia => "jia",
+        }
+    }
+
+    pub const fn rank_index(self) -> usize {
+        match self {
+            Self::Wu => 0,
+            Self::Ding => 1,
+            Self::Bing => 2,
+            Self::Yi => 3,
+            Self::Jia => 4,
+        }
+    }
+
+    /// Flexibly parse Chinese tier (`甲/乙/丙/丁/戊`), pinyin (`Jia/Yi/Bing/Ding/Wu`),
+    /// or legacy English grade (`S/A/B/C/D`).
+    pub fn parse_flex(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "wu" | "戊" | "戊品" | "d" => Some(Self::Wu),
+            "ding" | "丁" | "丁品" | "c" => Some(Self::Ding),
+            "bing" | "丙" | "丙品" | "b" => Some(Self::Bing),
+            "yi" | "乙" | "乙品" | "a" => Some(Self::Yi),
+            "jia" | "甲" | "甲品" | "s" => Some(Self::Jia),
+            _ => None,
+        }
+    }
+}
+
+impl std::fmt::Display for Grade {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.zh_name())
     }
 }
 
@@ -216,45 +286,75 @@ impl EquipSlot {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EquipmentConfig {
+    pub no_equip_level: bool,
     pub grade_affix_counts: GradeAffixCounts,
+    pub burn_rules: BurnRulesConfig,
+    pub craft_rules: CraftRulesConfig,
     pub slots: Vec<EquipSlotSpec>,
+    pub crafting_materials: Vec<CraftingMaterialSpec>,
     pub affix_pool: Vec<AffixSpec>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct GradeAffixCounts {
-    pub c: u8,
-    pub b: u8,
-    pub a: u8,
-    pub s: u8,
+    #[serde(default)]
+    pub wu: u8,
+    #[serde(alias = "c")]
+    pub ding: u8,
+    #[serde(alias = "b")]
+    pub bing: u8,
+    #[serde(alias = "a")]
+    pub yi: u8,
+    #[serde(alias = "s")]
+    pub jia: u8,
 }
 
 impl GradeAffixCounts {
     pub const fn for_grade(self, grade: Grade) -> u8 {
         match grade {
-            Grade::C => self.c,
-            Grade::B => self.b,
-            Grade::A => self.a,
-            Grade::S => self.s,
+            Grade::Wu => self.wu,
+            Grade::Ding => self.ding,
+            Grade::Bing => self.bing,
+            Grade::Yi => self.yi,
+            Grade::Jia => self.jia,
         }
     }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GradeStatRanges {
-    pub c: IntRange,
-    pub b: IntRange,
-    pub a: IntRange,
-    pub s: IntRange,
+    #[serde(default)]
+    pub wu: Option<IntRange>,
+    #[serde(alias = "c")]
+    pub ding: IntRange,
+    #[serde(alias = "b")]
+    pub bing: IntRange,
+    #[serde(alias = "a")]
+    pub yi: IntRange,
+    #[serde(alias = "s")]
+    pub jia: IntRange,
 }
 
 impl GradeStatRanges {
+    pub const fn wu_range(&self) -> IntRange {
+        match self.wu {
+            Some(r) => r,
+            None => {
+                let span = self.ding.max.saturating_sub(self.ding.min);
+                let max = self.ding.min.saturating_sub(1);
+                let min = max.saturating_sub(span);
+                IntRange { min, max }
+            }
+        }
+    }
+
     pub const fn for_grade(&self, grade: Grade) -> IntRange {
         match grade {
-            Grade::C => self.c,
-            Grade::B => self.b,
-            Grade::A => self.a,
-            Grade::S => self.s,
+            Grade::Wu => self.wu_range(),
+            Grade::Ding => self.ding,
+            Grade::Bing => self.bing,
+            Grade::Yi => self.yi,
+            Grade::Jia => self.jia,
         }
     }
 }
@@ -268,6 +368,18 @@ pub struct EquipSlotSpec {
     pub secondary_stat: StatKind,
     pub primary_ranges: GradeStatRanges,
     pub secondary_ranges: GradeStatRanges,
+}
+
+impl EquipSlotSpec {
+    /// Fixed deterministic primary stat value for `(self.slot, grade)` — zero RNG within a tier.
+    pub const fn fixed_primary(&self, grade: Grade) -> u32 {
+        self.primary_ranges.for_grade(grade).min
+    }
+
+    /// Fixed deterministic secondary stat value for `(self.slot, grade)` — zero RNG within a tier.
+    pub const fn fixed_secondary(&self, grade: Grade) -> u32 {
+        self.secondary_ranges.for_grade(grade).min
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -397,21 +509,32 @@ pub struct ArtifactsConfig {
     pub artifacts: Vec<ArtifactSpec>,
 }
 
+const fn default_wu_recharge() -> u16 {
+    1
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct GradeRechargeValues {
-    pub c: u16,
-    pub b: u16,
-    pub a: u16,
-    pub s: u16,
+    #[serde(default = "default_wu_recharge")]
+    pub wu: u16,
+    #[serde(alias = "c")]
+    pub ding: u16,
+    #[serde(alias = "b")]
+    pub bing: u16,
+    #[serde(alias = "a")]
+    pub yi: u16,
+    #[serde(alias = "s")]
+    pub jia: u16,
 }
 
 impl GradeRechargeValues {
     pub const fn for_grade(self, g: Grade) -> u16 {
         match g {
-            Grade::C => self.c,
-            Grade::B => self.b,
-            Grade::A => self.a,
-            Grade::S => self.s,
+            Grade::Wu => self.wu,
+            Grade::Ding => self.ding,
+            Grade::Bing => self.bing,
+            Grade::Yi => self.yi,
+            Grade::Jia => self.jia,
         }
     }
 }
@@ -439,9 +562,35 @@ pub struct ArtifactSpec {
 // 6. World Maps (`maps.toml`) — 10 maps, strictly 50% PVP
 // ============================================================================
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MapCategory {
+    WorldSafe,
+    WorldPvp,
+    Sect,
+    Social,
+    DungeonFivePeaks,
+    RoguelikeTaixu,
+    Tower,
+    GuildWar,
+    BossDomain,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MapLoadTier {
+    CoreEmbedded,
+    OnDemandStream,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MapsConfig {
+    /// Canonical 10 World Maps (`M01`–`M10`, strictly 5 Safe + 5 Conquerable PVP = 50% PVP).
     pub maps: Vec<MapSpec>,
+    /// Extended 24 dedicated Sect / Social / Dungeon / Roguelike / Tower / GuildWar / BossDomain maps
+    /// streamed on demand so initial WASM boot stays well under 100 KiB gzip.
+    #[serde(default)]
+    pub expansion_maps: Vec<ExpansionMapSpec>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -455,6 +604,28 @@ pub struct MapSpec {
     pub map_grid_id: String,
     pub landmark_asset_ids: Vec<String>,
     pub featured_drops: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExpansionMapSpec {
+    pub id: String,
+    pub name: String,
+    pub category: MapCategory,
+    pub load_tier: MapLoadTier,
+    pub is_pvp: bool,
+    pub bgm_asset_id: String,
+    pub map_grid_id: String,
+    pub parent_hub_id: String,
+    pub binding_key: String,
+    pub min_width: u16,
+    pub min_height: u16,
+    /// `"planned"` while queued for authoring, `"ready"` once its JSON is built in `assets/maps_ext/`.
+    #[serde(default = "default_map_status")]
+    pub status: String,
+}
+
+fn default_map_status() -> String {
+    "ready".to_string()
 }
 
 // ============================================================================
@@ -487,7 +658,9 @@ pub struct ActivitySpec {
     pub pvp_maps_only: bool,
     pub npc_ai_tier: ActivityNpcTier,
     pub allowed_maps: Vec<String>,
-    pub reward_pool: Vec<String>,
+    pub loot_table_id: String,
+    #[serde(default)]
+    pub bonus_loot_table_ids: Vec<String>,
     pub description: String,
 }
 
@@ -510,8 +683,24 @@ pub struct PetsConfig {
     pub max_loadout_slots: usize,
     pub max_battle_summons: u8,
     pub max_ratio_vs_geared_human: f32,
+    #[serde(default = "default_min_pet_archetypes")]
+    pub min_archetypes: usize,
+    #[serde(default = "default_burn_stat_bonus_pct")]
+    pub burn_stat_bonus_pct: f32,
+    #[serde(default)]
+    pub burn_allow_jade_extension: bool,
+    #[serde(default)]
+    pub rating_formula: crate::pet_catalog_schema::PetRatingFormulaConfig,
     pub stat_constants: BaseStatConstants,
     pub archetypes: Vec<PetArchetypeSpec>,
+}
+
+const fn default_min_pet_archetypes() -> usize {
+    30
+}
+
+const fn default_burn_stat_bonus_pct() -> f32 {
+    10.0
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -526,12 +715,74 @@ pub struct PetRoleMultipliers {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PetSkillSpec {
+    pub id: String,
+    pub name: String,
+    pub kind: SkillKind,
+    pub target: TargetScope,
+    pub max_targets: u8,
+    pub mp_cost: u32,
+    #[serde(default)]
+    pub cooldown_turns: u8,
+    pub power_pct: f32,
+    pub hits: u8,
+    pub speed_factor: f32,
+    pub ignore_def_pct: f32,
+    pub status_effect: Option<String>,
+    pub status_turns: u8,
+    #[serde(default)]
+    pub semantic_tags: Vec<String>,
+    pub vfx_asset_id: String,
+    pub description: String,
+}
+
+impl PetSkillSpec {
+    /// Convert into a unified `SkillSpec` view for shared combat execution & damage estimation.
+    pub fn to_skill_spec(&self) -> SkillSpec {
+        SkillSpec {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            kind: self.kind,
+            target: self.target,
+            max_targets: self.max_targets,
+            mp_cost: self.mp_cost,
+            power_pct: self.power_pct,
+            hits: self.hits,
+            speed_factor: self.speed_factor,
+            rest_after_use: false,
+            ignore_def_pct: self.ignore_def_pct,
+            status_effect: self.status_effect.clone(),
+            status_turns: self.status_turns,
+            required_talent: None,
+            vfx_asset_id: self.vfx_asset_id.clone(),
+            description: self.description.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PetArchetypeSpec {
     pub id: String,
     pub name: String,
     pub role: PetRole,
     pub asset_id: String,
+    #[serde(default)]
+    pub planned_asset_id: Option<String>,
+    #[serde(default)]
+    pub skeleton_family: String,
+    #[serde(default)]
+    pub source_maps: Vec<String>,
+    #[serde(default)]
+    pub source_activities: Vec<String>,
     pub traits: Vec<String>,
+    #[serde(default)]
+    pub innate_special_skill: Option<String>,
+    #[serde(default)]
+    pub innate_general_pool: Vec<String>,
+    #[serde(default)]
+    pub lore: String,
+    #[serde(default)]
+    pub active_skills: Vec<PetSkillSpec>,
     pub aptitude_ranges: GradeStatRanges,
     pub role_multipliers: PetRoleMultipliers,
 }
@@ -613,16 +864,30 @@ pub struct ArtifactChargeBudget {
     pub weekly_minor_artifact_recharge_supply: u16,
 }
 
+const fn default_salvage_wu_dust() -> u32 {
+    5
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SalvageCraftConfig {
-    pub salvage_c_dust: u32,
-    pub salvage_b_dust: u32,
+    #[serde(default = "default_salvage_wu_dust")]
+    pub salvage_wu_dust: u32,
+    #[serde(alias = "salvage_c_dust")]
+    pub salvage_ding_dust: u32,
+    #[serde(alias = "salvage_b_dust")]
+    pub salvage_bing_dust: u32,
     pub craft_cost_dust: u32,
     pub craft_cost_silver: u64,
-    pub craft_grade_weight_c: u16,
-    pub craft_grade_weight_b: u16,
-    pub craft_grade_weight_a: u16,
-    pub craft_grade_weight_s: u16,
+    #[serde(default)]
+    pub craft_grade_weight_wu: u16,
+    #[serde(alias = "craft_grade_weight_c")]
+    pub craft_grade_weight_ding: u16,
+    #[serde(alias = "craft_grade_weight_b")]
+    pub craft_grade_weight_bing: u16,
+    #[serde(alias = "craft_grade_weight_a")]
+    pub craft_grade_weight_yi: u16,
+    #[serde(alias = "craft_grade_weight_s")]
+    pub craft_grade_weight_jia: u16,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

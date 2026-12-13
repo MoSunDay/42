@@ -7,16 +7,15 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use game_core::DeterministicRng;
-use game_data::{EnlightenmentSchool, GameData, GemKind, Grade};
-use rusqlite::params;
+use game_data::GameData;
+use crate::db::params;
 use serde::{Deserialize, Serialize};
 use shared_proto::{DailyQuotaEntry, GameErrorCode};
 
-use crate::daily::{
-    grant_artifact_in_tx, grant_enlightenment_stone_in_tx, grant_gems_in_tx, grant_silver_in_tx,
-    DailyQuotaService,
-};
+use crate::daily::DailyQuotaService;
 use crate::db::{now_unix_ms, Database, DbError};
+use crate::inventory::ItemGrant;
+use crate::loot::{tx_dispatch_loot_table, tx_grant_structured_rewards, LootContext};
 
 pub const TAIXU_GRID_SIZE: usize = 12;
 pub const TAIXU_MAX_STEPS: u8 = 25;
@@ -92,7 +91,7 @@ impl TaixuBoard {
         while (cx as u8, cy as u8) != boss_pos {
             let can_x = (cx as u8) < boss_pos.0;
             let can_y = (cy as u8) < boss_pos.1;
-            if can_x && (!can_y || rng.next_u64() % 2 == 0) {
+            if can_x && (!can_y || rng.next_u64().is_multiple_of(2)) {
                 cx += 1;
             } else if can_y {
                 cy += 1;
@@ -660,88 +659,62 @@ fn choose_heuristic_next_step(run: &TaixuRun) -> Option<(u8, u8)> {
 }
 
 /// Atomic SQLite reward settlement for a finished 「太虚秘境」 exploration run:
-/// Primary server faucet for minor/medium tactical artifact recharge copies + gems + wash pills!
+/// Dispatches validated `lt_taixu_labyrinth` + boss/chest rewards via `InventoryService::tx_grant_items`.
 fn settle_taixu_rewards(
     db: &Database,
     data: &GameData,
     run: &TaixuRun,
 ) -> Result<Vec<String>, DbError> {
-    let mut rng = DeterministicRng::new(
-        run.seed ^ run.char_id.wrapping_mul(0x7A18_5555) ^ run.run_id.wrapping_mul(131),
-    );
+    let base_seed =
+        run.seed ^ run.char_id.wrapping_mul(0x7A18_5555) ^ run.run_id.wrapping_mul(131);
+    let extra_rolls =
+        u8::from(run.boss_defeated) + (run.merchant_pouches.min(2) as u8);
+    let artifact_rolls = 2usize + usize::from(extra_rolls);
+    let mut ctx = LootContext::new("taixu_labyrinth", base_seed)
+        .with_map("M02", false)
+        .with_extra_rolls(extra_rolls);
+    if !run.boss_defeated {
+        let partial_silver =
+            10_000u32 + (u32::from(run.chests_opened) * 2_000) + (u32::from(run.elites_defeated) * 1_500);
+        ctx = ctx.with_silver_override(partial_silver);
+    }
+
     db.with_immediate_tx(|tx| {
         let mut summary = Vec::new();
+        let main_out = tx_dispatch_loot_table(tx, data, run.char_id, "lt_taixu_labyrinth", ctx)?;
+        summary.extend(main_out.summary_lines);
 
-        // 1. Silver faucet (full Boss clear hits exact 26,000 silver target in economy_model.toml)
-        let base_silver = if run.boss_defeated {
-            data.economy.silver_faucets_per_clear.taixu_labyrinth as i64
+        // Chest-scaled Lv1 gem bundle (Liufeng or Changsheng)
+        let gem_id = if base_seed.is_multiple_of(2) {
+            "gem_liufeng_lv01"
         } else {
-            10_000 + (run.chests_opened as i64 * 2_000) + (run.elites_defeated as i64 * 1_500)
+            "gem_changsheng_lv01"
         };
-        grant_silver_in_tx(tx, run.char_id, base_silver)?;
-        summary.push(format!("银两 +{base_silver}"));
+        let gem_cnt = 2 + u32::from(run.chests_opened.min(4));
+        let gem_out = tx_grant_structured_rewards(
+            tx,
+            data,
+            run.char_id,
+            "taixu_labyrinth",
+            &[ItemGrant::new(gem_id, gem_cnt)],
+        )?;
+        summary.extend(gem_out.summary_lines);
 
-        // 2. Primary faucet: Minor / Medium Tactic Artifact Recharge Copies!
-        //    (2 base + 1 on Boss kill + merchant pouches -> feeds same-artifact PVP recharge loop!)
-        let minor_pool = [
-            "art_hanyu_pendant",
-            "art_chengfeng_seal",
-            "art_xuanshuang_seal",
-            "art_xuanjia_shield",
-            "art_suiyue_hammer",
-            "art_cangqiong_drum",
-            "art_zhenyue_seal",
-            "art_guanri_cone",
-            "art_songfeng_fan",
-        ];
-        let artifact_rolls =
-            2 + if run.boss_defeated { 1 } else { 0 } + run.merchant_pouches.min(2) as usize;
-        for _ in 0..artifact_rolls {
-            let aid = minor_pool[(rng.next_u64() as usize) % minor_pool.len()];
-            let spec = data.artifact(aid).unwrap();
-            let rolled = match rng.next_u64() % 100 {
-                0..=19 => Grade::A,
-                20..=59 => Grade::B,
-                _ => Grade::C,
-            };
-            let grade = rolled.max(spec.min_grade).min(spec.max_grade);
-            grant_artifact_in_tx(tx, data, run.char_id, aid, grade, 3)?;
-            summary.push(format!("{:?} 级充能法器「{}」x1", grade, spec.name));
-        }
-
-        // 3. Random Gem pouch (Liufeng / Changsheng Lv1-2)
-        let gem_kind = if rng.next_u64() % 2 == 0 {
-            GemKind::Liufeng
+        // Boss-clear bonus (wash pill + Bing/Yi enlightenment stone + optional upgrade pill/pouch)
+        // vs non-boss Bing enlightenment stone
+        let bonus_tbl = if run.boss_defeated {
+            "lt_taixu_boss_bonus"
         } else {
-            GemKind::Changsheng
+            "lt_sub_enlighten_bing_only"
         };
-        let gem_cnt = 2 + (run.chests_opened.min(4) as u32);
-        grant_gems_in_tx(tx, data, run.char_id, gem_kind, 1, gem_cnt)?;
-        summary.push(format!("太虚随机宝石袋（1 级宝石 x{gem_cnt}）"));
-
-        // 4. Enlightenment Stone + Pet Wash Pill on Boss defeat
-        let schools = [
-            EnlightenmentSchool::Yanyang,
-            EnlightenmentSchool::Youming,
-            EnlightenmentSchool::Jifeng,
-            EnlightenmentSchool::Qinglian,
-        ];
-        let school = schools[(rng.next_u64() as usize) % schools.len()];
-        let st_grade = if run.boss_defeated && (rng.next_u64() % 100) < 35 {
-            Grade::A
-        } else {
-            Grade::B
-        };
-        grant_enlightenment_stone_in_tx(tx, run.char_id, school, st_grade, 1)?;
-        summary.push(format!("{:?} 级点化石 x1", st_grade));
-
-        if run.boss_defeated {
-            tx.execute(
-                "UPDATE characters SET wash_pills = wash_pills + 1, version = version + 1 WHERE char_id = ?1",
-                [run.char_id as i64],
-            )?;
-            summary.push("灵兽洗髓丹 x1".into());
-        }
+        let bonus_out = tx_dispatch_loot_table(
+            tx,
+            data,
+            run.char_id,
+            bonus_tbl,
+            LootContext::new("taixu_labyrinth", base_seed ^ 0x9E37_79B9).with_map("M02", false),
+        )?;
+        summary.extend(bonus_out.summary_lines);
 
         tx.execute(
             "INSERT INTO audit_logs (action_type, actor_char_id, entity_id, detail_json, created_at)

@@ -1,0 +1,31 @@
+id: pet_qingluan_finch
+name: 青鸾灵雀
+category: creature
+description: 青丘风灵千速青鸾，翡翠仙羽与流风彩尾
+tags:
+- pet
+- catalog_v2
+- avian
+palette:
+  primary: '#10B981'
+  secondary: '#ECFDF5'
+  accent: '#FBBF24'
+  eye: '#064E3B'
+  blush: '#F9A8D4'
+  glow: '#34D399'
+creature:
+  archetype: avian
+  wing_scale: 1.15
+  tail_count: 4
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

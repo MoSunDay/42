@@ -1,0 +1,445 @@
+{
+  "model_path": "/home/m/42/data/models/pretrained_v1/model_fp32.xamodel",
+  "total_probes": 16,
+  "probes_passed": 16,
+  "probe_pass_rate_pct": 100.0,
+  "probes": [
+    {
+      "probe_id": "SP-SB-01",
+      "family": "破盾技能理解",
+      "title": "高护盾目标优先风雷破盾/集火 #01",
+      "passed": true,
+      "latency_us": 10629,
+      "observed_action_summary": "slot0 -> lingxu_suomai_seal(1)"
+    },
+    {
+      "probe_id": "SP-SB-02",
+      "family": "破盾技能理解",
+      "title": "高护盾目标优先风雷破盾/集火 #02",
+      "passed": true,
+      "latency_us": 8054,
+      "observed_action_summary": "slot0 -> lingxu_suomai_seal(1)"
+    },
+    {
+      "probe_id": "SP-FC-01",
+      "family": "九尾残血守尸",
+      "title": "敌方拉起残血精准守尸补刀 #01",
+      "passed": true,
+      "latency_us": 8082,
+      "observed_action_summary": "slot5 camps enemy slot2"
+    },
+    {
+      "probe_id": "SP-FC-02",
+      "family": "九尾残血守尸",
+      "title": "敌方拉起残血精准守尸补刀 #02",
+      "passed": true,
+      "latency_us": 8064,
+      "observed_action_summary": "slot5 camps enemy slot2"
+    },
+    {
+      "probe_id": "SP-PZ-PC-01",
+      "family": "配速预解封爆发",
+      "title": "配速解封保核心出手 #01",
+      "passed": true,
+      "latency_us": 8218,
+      "observed_action_summary": "neural_pv(macro:SpeedPetPreCleanseAndCast:precleanse_s5_to_s1)"
+    },
+    {
+      "probe_id": "SP-PZ-PC-02",
+      "family": "配速预解封爆发",
+      "title": "配速解封保核心出手 #02",
+      "passed": true,
+      "latency_us": 12828,
+      "observed_action_summary": "neural_pv(macro:SpeedPetPreCleanseAndCast:precleanse_s5_to_s2)"
+    },
+    {
+      "probe_id": "SP-PZ-TR-01",
+      "family": "龟速防尸拉人",
+      "title": "龟速末速拉人防守尸 #01",
+      "passed": true,
+      "latency_us": 10474,
+      "observed_action_summary": "neural_pv(softmax_joint_14)"
+    },
+    {
+      "probe_id": "SP-PZ-TR-02",
+      "family": "龟速防尸拉人",
+      "title": "龟速末速拉人防守尸 #02",
+      "passed": true,
+      "latency_us": 5044,
+      "observed_action_summary": "neural_pv(softmax_joint_13)"
+    },
+    {
+      "probe_id": "SP-PZ-MR-01",
+      "family": "同回合药抗规避",
+      "title": "同回合控药防药抗衰减 #01",
+      "passed": true,
+      "latency_us": 5328,
+      "observed_action_summary": "neural_pv(softmax_joint_15)"
+    },
+    {
+      "probe_id": "SP-PZ-MR-02",
+      "family": "同回合药抗规避",
+      "title": "同回合控药防药抗衰减 #02",
+      "passed": true,
+      "latency_us": 5253,
+      "observed_action_summary": "neural_pv(focus_role:Tianjian)"
+    },
+    {
+      "probe_id": "SP-PZ-RS-01",
+      "family": "锁魂铃控怒断大",
+      "title": "锁魂铃极速控怒断大法器 #01",
+      "passed": true,
+      "latency_us": 5095,
+      "observed_action_summary": "neural_pv(focus_role:Jishi)"
+    },
+    {
+      "probe_id": "SP-PZ-RS-02",
+      "family": "锁魂铃控怒断大",
+      "title": "锁魂铃极速控怒断大法器 #02",
+      "passed": true,
+      "latency_us": 5407,
+      "observed_action_summary": "neural_pv(focus_role:Jishi)"
+    },
+    {
+      "probe_id": "SP-PZ-GP-01",
+      "family": "御兵/肉盾保核",
+      "title": "肉盾保护与御兵盾保残血核心 #01",
+      "passed": true,
+      "latency_us": 5514,
+      "observed_action_summary": "neural_pv(softmax_joint_11)"
+    },
+    {
+      "probe_id": "SP-PZ-GP-02",
+      "family": "御兵/肉盾保核",
+      "title": "肉盾保护与御兵盾保残血核心 #02",
+      "passed": true,
+      "latency_us": 5495,
+      "observed_action_summary": "neural_pv(softmax_joint_14)"
+    },
+    {
+      "probe_id": "SP-PZ-EC-01",
+      "family": "残局补宠/绝境大特技",
+      "title": "绝境三倒归墟造化葫翻盘 #01",
+      "passed": true,
+      "latency_us": 4788,
+      "observed_action_summary": "neural_pv(focus_role:Lingxu)"
+    },
+    {
+      "probe_id": "SP-PZ-EC-02",
+      "family": "残局补宠/绝境大特技",
+      "title": "绝境三倒归墟造化葫翻盘 #02",
+      "passed": true,
+      "latency_us": 4838,
+      "observed_action_summary": "neural_pv(focus_role:Lingxu)"
+    }
+  ],
+  "baseline_unpatched_winrate_pct": 81.25,
+  "patch_transfers": [
+    {
+      "patch_id": "unseen_burst_plus15",
+      "patch_name": "武器/项链+15% & 双核心输出技倍率+15%",
+      "battles": 32,
+      "semantic_winrate_pct": 56.25,
+      "blind_id_winrate_pct": 59.38,
+      "semantic_advantage_over_blind_pct": -3.13,
+      "winrate_vs_legacy_delta_pct": 6.25,
+      "avg_turn_us": 8567
+    },
+    {
+      "patch_id": "unseen_tank_minus15",
+      "patch_name": "武器-15% / 护甲+15% & 太清瓶怒气降耗至130",
+      "battles": 32,
+      "semantic_winrate_pct": 59.38,
+      "blind_id_winrate_pct": 75.0,
+      "semantic_advantage_over_blind_pct": -15.63,
+      "winrate_vs_legacy_delta_pct": 9.38,
+      "avg_turn_us": 6878
+    },
+    {
+      "patch_id": "unseen_pet_overdrive_15",
+      "patch_name": "召唤兽攻速+15% & 九尾/苍渊主动技倍率+15%",
+      "battles": 32,
+      "semantic_winrate_pct": 65.63,
+      "blind_id_winrate_pct": 68.75,
+      "semantic_advantage_over_blind_pct": -3.13,
+      "winrate_vs_legacy_delta_pct": 15.63,
+      "avg_turn_us": 7138
+    },
+    {
+      "patch_id": "unseen_speed_rage_shift",
+      "patch_name": "战靴速度+15% & 锁魂铃怒气降至30 / 封神玄篆提速",
+      "battles": 32,
+      "semantic_winrate_pct": 75.0,
+      "blind_id_winrate_pct": 65.63,
+      "semantic_advantage_over_blind_pct": 9.38,
+      "winrate_vs_legacy_delta_pct": 25.0,
+      "avg_turn_us": 7784
+    }
+  ],
+  "mean_unseen_patch_winrate_pct": 64.07,
+  "min_unseen_patch_winrate_pct": 56.25,
+  "mean_semantic_vs_blind_delta_pct": -3.13,
+  "interpretability": {
+    "entity_attention_profiles": [
+      {
+        "entity_row": 0,
+        "unit_label": "TeamA_0_灵虚宫 (slot 0)",
+        "attention_sum": 0.9999998,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.030489296
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.030489296
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.030489296
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.030489296
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.030489296
+          }
+        ]
+      },
+      {
+        "entity_row": 1,
+        "unit_label": "TeamA_1_天剑阁 (slot 1)",
+        "attention_sum": 1.0,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.029946977
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.029946977
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.029946977
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.029946977
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.029946977
+          }
+        ]
+      },
+      {
+        "entity_row": 2,
+        "unit_label": "TeamA_2_玄雷殿 (slot 2)",
+        "attention_sum": 1.0000001,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.0193996
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.0193996
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.0193996
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.0193996
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.0193996
+          }
+        ]
+      },
+      {
+        "entity_row": 3,
+        "unit_label": "TeamA_3_济世谷 (slot 3)",
+        "attention_sum": 0.9999998,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.035260677
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.035260677
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.035260677
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.035260677
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.035260677
+          }
+        ]
+      },
+      {
+        "entity_row": 4,
+        "unit_label": "TeamA_4_玄雷殿 (slot 4)",
+        "attention_sum": 1.0,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.03034154
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.03034154
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.03034154
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.03034154
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.03034154
+          }
+        ]
+      },
+      {
+        "entity_row": 5,
+        "unit_label": "云灵团 (slot 5)",
+        "attention_sum": 1.0000001,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.034433834
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.034433834
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.034433834
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.034433834
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.034433834
+          }
+        ]
+      },
+      {
+        "entity_row": 6,
+        "unit_label": "苍渊幼螭 (slot 6)",
+        "attention_sum": 1.0000001,
+        "top_skills": [
+          {
+            "token_id": "core:summon_slot_0",
+            "weight": 0.02853508
+          },
+          {
+            "token_id": "core:summon_slot_1",
+            "weight": 0.02853508
+          },
+          {
+            "token_id": "core:summon_slot_2",
+            "weight": 0.02853508
+          },
+          {
+            "token_id": "core:summon_slot_3",
+            "weight": 0.02853508
+          },
+          {
+            "token_id": "core:summon_slot_4",
+            "weight": 0.02853508
+          }
+        ]
+      }
+    ],
+    "counterfactual_probes": [
+      {
+        "probe_name": "敌方护盾遮蔽归因",
+        "perturbation": "enemy_slot1.shield -> 0.0",
+        "target_actor_slot": 2,
+        "tracked_token_id": "skill:xuanlei_shield_breaker",
+        "base_logit": 6.163754,
+        "perturbed_logit": 6.154711,
+        "delta_logit": -0.009043217,
+        "delta_value_partial": -0.007160589,
+        "responsive": true
+      },
+      {
+        "probe_name": "己方封印状态遮蔽归因",
+        "perturbation": "ally_slot1.seal_both -> 0.0",
+        "target_actor_slot": 5,
+        "tracked_token_id": "pet_skill:pet_yunling_swift_cleanse",
+        "base_logit": 5.0780334,
+        "perturbed_logit": 5.0689216,
+        "delta_logit": -0.009111881,
+        "delta_value_partial": 0.027736314,
+        "responsive": true
+      },
+      {
+        "probe_name": "语义库技能倍率热更新归因",
+        "perturbation": "tianjian_triple_slash.power_pct +70%",
+        "target_actor_slot": 1,
+        "tracked_token_id": "skill:tianjian_triple_slash",
+        "base_logit": 1.7500324,
+        "perturbed_logit": 2.3108447,
+        "delta_logit": 0.56081223,
+        "delta_value_partial": -0.00003390014,
+        "responsive": true
+      },
+      {
+        "probe_name": "语义库法器怒气热更新归因",
+        "perturbation": "art_taiqing_vase.rage_cost -30",
+        "target_actor_slot": 3,
+        "tracked_token_id": "artifact:art_taiqing_vase",
+        "base_logit": 3.9160714,
+        "perturbed_logit": 4.319918,
+        "delta_logit": 0.40384674,
+        "delta_value_partial": 0.00009407848,
+        "responsive": true
+      },
+      {
+        "probe_name": "同回合药抗档位遮蔽归因",
+        "perturbation": "ally_slot2.turn_medicines_taken -> 0",
+        "target_actor_slot": 6,
+        "tracked_token_id": "medicine:med_heal_a",
+        "base_logit": 0.7256691,
+        "perturbed_logit": 0.72297126,
+        "delta_logit": -0.0026978254,
+        "delta_value_partial": 0.052767538,
+        "responsive": true
+      },
+      {
+        "probe_name": "敌方残血斩杀线归因",
+        "perturbation": "enemy_slot0.hp_pct -> 10%",
+        "target_actor_slot": 1,
+        "tracked_token_id": "skill:tianjian_triple_slash",
+        "base_logit": 1.7500324,
+        "perturbed_logit": 1.5192131,
+        "delta_logit": -0.23081934,
+        "delta_value_partial": -0.12885407,
+        "responsive": true
+      }
+    ],
+    "responsive_counterfactual_count": 6,
+    "total_counterfactual_count": 6
+  }
+}

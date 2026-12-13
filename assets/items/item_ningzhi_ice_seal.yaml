@@ -1,6 +1,9 @@
 id: item_ningzhi_ice_seal
 name: 凝滞寒冰印
 category: item
+item_category: artifact
+item_sub_category: speed_mod
+bound_item_def_ids: [art_xuanshuang_seal]
 description: 十二战术法器之一 · 压制敌方封系核心速度
 palette: { primary: "#1D4ED8", secondary: "#E0F2FE", accent: "#93C5FD", weapon_glow: "#38BDF8" }
 item: { type: seal, rarity: grade_a }

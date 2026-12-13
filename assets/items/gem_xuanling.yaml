@@ -1,6 +1,9 @@
 id: gem_xuanling
 name: 玄灵珠
 category: item
+item_category: gem
+item_sub_category: gem_matk
+bound_item_def_ids: [gem_xuanling_lv01, gem_xuanling_lv02, gem_xuanling_lv03, gem_xuanling_lv04, gem_xuanling_lv05, gem_xuanling_lv06, gem_xuanling_lv07, gem_xuanling_lv08, gem_xuanling_lv09, gem_xuanling_lv10]
 description: 六大镶嵌宝石 · 法术灵力紫霄灵石
 palette: { primary: "#7C3AED", secondary: "#DDD6FE", accent: "#EAB308", weapon_glow: "#C084FC" }
 item: { type: gem, rarity: grade_a }

@@ -1,4 +1,4 @@
-# Trunk configuration for 《仙盟问道》 Zero-Huge-Image Pure Rust WASM Browser Client
+# Trunk configuration for 《仙盟斩道》 Zero-Huge-Image Pure Rust WASM Browser Client
 [build]
 target = "index.html"
 dist = "dist"
@@ -6,7 +6,7 @@ release = true
 public_url = "/"
 
 [watch]
-watch = ["index.html", "audio_worker.js", "../crates/game-client/src", "../assets"]
+watch = ["index.html", "audio_worker.js", "styles", "ui", "../crates/game-client/src", "../assets"]
 
 [serve]
 addresses = ["127.0.0.1"]

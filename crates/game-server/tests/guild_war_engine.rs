@@ -1,4 +1,4 @@
-use game_data::{ClassId, EquipSlot, GemKind};
+use game_data::{ClassId, GemKind};
 use game_server::auth::AuthCharService;
 use game_server::net::{GatewayConfig, RunningGateway, WsBinaryClient};
 use shared_proto::{
@@ -189,7 +189,7 @@ async fn two_guilds_two_5v5_squads_each_complete_full_registration_prep_battle_s
                         item_id, owner_char_id, artifact_id, grade, charges, max_charges,
                         equipped_slot, locked_for_listing, consumed, tradable, version, updated_at
                      ) VALUES (?1, ?2, ?3, 'A', 6, 30, 2, 0, 0, 1, 1, 1000)",
-                    rusqlite::params![item_id, cid as i64, art_id],
+                    game_server::db::params![item_id, cid as i64, art_id],
                 )?;
                 Ok(())
             })
@@ -198,13 +198,14 @@ async fn two_guilds_two_5v5_squads_each_complete_full_registration_prep_battle_s
 
     // Guild 1 invests Lv7 Potential weapons onto its Squad 1 frontline during prep window!
     for &cid in &g1_members[0..5] {
-        let snap = AuthCharService::build_char_snapshot(&gw.state.db, &gw.state.data, cid).unwrap();
-        let w_id = snap
-            .equipment
-            .iter()
-            .find(|e| e.slot == EquipSlot::Weapon)
-            .unwrap()
-            .item_id;
+        let (w_id, _) = game_server::equip_forge::craft_identify_and_equip(
+            &gw.state.db,
+            &gw.state.data,
+            cid,
+            "app_weapon_qingfeng_sword",
+            cid,
+        )
+        .unwrap();
         for lvl in 1..=7u8 {
             AuthCharService::grant_gems(
                 &gw.state.db,

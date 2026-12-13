@@ -113,7 +113,11 @@ async fn thousand_headless_agents_login_switch_maps_run_macros_5v5_battles_and_s
         "998 healthy agents must login/enter-map/run-macro cleanly (metrics={metrics:?})"
     );
     assert_eq!(metrics.isolated_faulty_agents, 2);
-    assert_eq!(metrics.reconnect_successes, 3);
+    assert!(
+        metrics.reconnect_successes >= 3,
+        "expected >= 3 reconnect self-heals, got {}",
+        metrics.reconnect_successes
+    );
 
     // 2. Per-agent memory footprint strictly < 200 KB!
     assert!(

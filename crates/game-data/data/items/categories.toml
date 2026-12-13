@@ -1,0 +1,171 @@
+# 《仙盟问道》 XianItem 正交二级物品分类树（10 大一级类 × 43 细分子类）
+# 驱动：统一背包页签、仙府仓库筛选、全品类自由交易行类目树、XianForge 物品资产工坊与经济审计报表
+# 原则：物品主键 ItemDefId 与分类正交解耦，分类元数据唯一来源于本文件
+
+# ==================== 43 细分子类（严格归属唯一一级分类） ====================
+sub_categories = [
+  # 装备 (6)
+  { id = "weapon", parent = "equipment", zh_name = "武器", sort_order = 101, market_visible = true },
+  { id = "helmet", parent = "equipment", zh_name = "头盔", sort_order = 102, market_visible = true },
+  { id = "armor", parent = "equipment", zh_name = "铠甲", sort_order = 103, market_visible = true },
+  { id = "necklace", parent = "equipment", zh_name = "项链", sort_order = 104, market_visible = true },
+  { id = "belt", parent = "equipment", zh_name = "腰带", sort_order = 105, market_visible = true },
+  { id = "boots", parent = "equipment", zh_name = "靴子", sort_order = 106, market_visible = true },
+  # 法器 (5)
+  { id = "major_tactic", parent = "artifact", zh_name = "高阶逆转法器", sort_order = 201, market_visible = true },
+  { id = "offensive", parent = "artifact", zh_name = "进攻点杀法器", sort_order = 202, market_visible = true },
+  { id = "control_cleanse", parent = "artifact", zh_name = "控场净化法器", sort_order = 203, market_visible = true },
+  { id = "speed_mod", parent = "artifact", zh_name = "调速先手法器", sort_order = 204, market_visible = true },
+  { id = "stat_mod", parent = "artifact", zh_name = "攻防增益法器", sort_order = 205, market_visible = true },
+  # 宝石 (6)
+  { id = "gem_patk", parent = "gem", zh_name = "赤阳石 · 物攻", sort_order = 301, market_visible = true },
+  { id = "gem_matk", parent = "gem", zh_name = "玄灵珠 · 法攻", sort_order = 302, market_visible = true },
+  { id = "gem_pdef", parent = "gem", zh_name = "玄铁晶 · 物防", sort_order = 303, market_visible = true },
+  { id = "gem_mdef", parent = "gem", zh_name = "碧玉髓 · 法防", sort_order = 304, market_visible = true },
+  { id = "gem_spd", parent = "gem", zh_name = "流风石 · 速度", sort_order = 305, market_visible = true },
+  { id = "gem_hp", parent = "gem", zh_name = "长生琥珀 · 气血", sort_order = 306, market_visible = true },
+  # 点化石 (4)
+  { id = "school_yanyang", parent = "enlightenment", zh_name = "炎阳流派", sort_order = 401, market_visible = true },
+  { id = "school_jifeng", parent = "enlightenment", zh_name = "疾风流派", sort_order = 402, market_visible = true },
+  { id = "school_qinglian", parent = "enlightenment", zh_name = "青莲流派", sort_order = 403, market_visible = true },
+  { id = "school_youming", parent = "enlightenment", zh_name = "幽冥流派", sort_order = 404, market_visible = true },
+  # 丹药 (4)
+  { id = "heal_hp", parent = "medicine", zh_name = "回血复生", sort_order = 501, market_visible = true },
+  { id = "restore_mp", parent = "medicine", zh_name = "回蓝聚灵", sort_order = 502, market_visible = true },
+  { id = "cleanse_seal", parent = "medicine", zh_name = "解封醒神", sort_order = 503, market_visible = true },
+  { id = "cleanse_debuff", parent = "medicine", zh_name = "涤秽净络", sort_order = 504, market_visible = true },
+  # 材料 (3)
+  { id = "regional_forge", parent = "material", zh_name = "区域锻造主材", sort_order = 601, market_visible = true },
+  { id = "apex_essence", parent = "material", zh_name = "先天秘境灵魄", sort_order = 602, market_visible = true },
+  { id = "salvage_dust", parent = "material", zh_name = "熔炼灵尘", sort_order = 603, market_visible = false },
+  # 至宝 (3)
+  { id = "potential_anchor", parent = "treasure", zh_name = "潜能定灵至宝", sort_order = 701, market_visible = true },
+  { id = "burn_renewal", parent = "treasure", zh_name = "续燃延契灵药", sort_order = 702, market_visible = true },
+  { id = "pet_elixir", parent = "treasure", zh_name = "灵兽破境灵丹", sort_order = 703, market_visible = true },
+  # 灵诀 (5)
+  { id = "book_phys", parent = "pet_book", zh_name = "物理灵诀", sort_order = 801, market_visible = true },
+  { id = "book_magic", parent = "pet_book", zh_name = "法术灵诀", sort_order = 802, market_visible = true },
+  { id = "book_defense", parent = "pet_book", zh_name = "防御生存灵诀", sort_order = 803, market_visible = true },
+  { id = "book_utility", parent = "pet_book", zh_name = "辅助克制灵诀", sort_order = 804, market_visible = true },
+  { id = "book_special", parent = "pet_book", zh_name = "稀世特技秘卷", sort_order = 805, market_visible = true },
+  # 宝箱 (4)
+  { id = "loot_chest", parent = "container", zh_name = "战利品宝箱", sort_order = 901, market_visible = true },
+  { id = "choice_box", parent = "container", zh_name = "自选宝匣", sort_order = 902, market_visible = true },
+  { id = "gem_pouch", parent = "container", zh_name = "宝石灵囊", sort_order = 903, market_visible = true },
+  { id = "pet_egg", parent = "container", zh_name = "灵兽元灵蛋", sort_order = 904, market_visible = true },
+  # 货币 (3)
+  { id = "silver", parent = "currency", zh_name = "银两", sort_order = 1001, market_visible = false },
+  { id = "guild_contrib", parent = "currency", zh_name = "帮派功勋", sort_order = 1002, market_visible = false },
+  { id = "honor_token", parent = "currency", zh_name = "荣耀凭证", sort_order = 1003, market_visible = false },
+]
+
+# ==================== 10 大一级分类 ====================
+[[categories]]
+id = "equipment"
+zh_name = "装备"
+bag_tab_order = 10
+market_visible = true
+market_group_key = "market_equipment"
+default_storage_mode = "unique_instance"
+default_max_stack = 1
+allow_warehouse = true
+description = "无等级天干五品六大部位外装（唯一产出：产材→打造→鉴定；丙品起自由交易）"
+
+[[categories]]
+id = "artifact"
+zh_name = "法器"
+bag_tab_order = 20
+market_visible = true
+market_group_key = "market_artifact"
+default_storage_mode = "unique_instance"
+default_max_stack = 1
+allow_warehouse = true
+description = "24 件原创战术法器（10 槽装配、PVP -1 充能、同本体充能、丙品起可交易）"
+
+[[categories]]
+id = "gem"
+zh_name = "宝石"
+bag_tab_order = 30
+market_visible = true
+market_group_key = "market_gem"
+default_storage_mode = "stackable"
+default_max_stack = 999
+allow_warehouse = true
+description = "六大属性镶嵌宝石（1~6 级安全，7~10 级引燃潜能，5 级起可自由交易）"
+
+[[categories]]
+id = "enlightenment"
+zh_name = "点化石"
+bag_tab_order = 40
+market_visible = true
+market_group_key = "market_enlightenment"
+default_storage_mode = "stackable"
+default_max_stack = 999
+allow_warehouse = true
+description = "四大流派点化灵石（炎阳/疾风/青莲/幽冥，激活 2/4/6 件共鸣，丙品起可交易）"
+
+[[categories]]
+id = "medicine"
+zh_name = "丹药"
+bag_tab_order = 50
+market_visible = true
+market_group_key = "market_medicine"
+default_storage_mode = "stackable"
+default_max_stack = 999
+allow_warehouse = true
+description = "四大类战斗丹药（回血/回蓝/解封/去异常，单场 10 次上限与同回合阶梯药抗）"
+
+[[categories]]
+id = "material"
+zh_name = "材料"
+bag_tab_order = 60
+market_visible = true
+market_group_key = "market_material"
+default_storage_mode = "stackable"
+default_max_stack = 9999
+allow_warehouse = true
+description = "十方地图与挑战玩法专属锻造主材及绑定回收熔炼灵尘"
+
+[[categories]]
+id = "treasure"
+zh_name = "至宝"
+bag_tab_order = 70
+market_visible = true
+market_group_key = "market_treasure"
+default_storage_mode = "stackable"
+default_max_stack = 999
+allow_warehouse = true
+description = "太虚定灵玉、九转续燃灵药、化灵丹与洗宠丹等高阶养成续契至宝"
+
+[[categories]]
+id = "pet_book"
+zh_name = "灵诀"
+bag_tab_order = 80
+market_visible = true
+market_group_key = "market_pet_book"
+default_storage_mode = "stackable"
+default_max_stack = 999
+allow_warehouse = true
+description = "灵兽一般灵诀典籍与特技秘卷（支持打书垫书与化灵丹低转高破境）"
+
+[[categories]]
+id = "container"
+zh_name = "宝箱"
+bag_tab_order = 90
+market_visible = true
+market_group_key = "market_container"
+default_storage_mode = "stackable"
+default_max_stack = 99
+allow_warehouse = true
+description = "玩法战利品宝箱、宝石袋、法器自选箱与灵兽元灵蛋"
+
+[[categories]]
+id = "currency"
+zh_name = "货币"
+bag_tab_order = 100
+market_visible = false
+market_group_key = "market_currency"
+default_storage_mode = "currency_ledger"
+default_max_stack = 1
+allow_warehouse = false
+description = "银两、帮派功勋与荣誉凭证（主字典统一登记、底层走高性能原子账本）"

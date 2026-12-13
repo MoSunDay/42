@@ -1,0 +1,47 @@
+id = "ci_balanced_tuning_v1"
+name = "调优补丁 v1：双视角数据驱动四职业均衡修调"
+description = "基于强模型与规则AI双视角在 Pet V2 战斗动力学下重校准：大幅回落玄雷法爆与天剑点杀系数，补强济世续航与灵虚太乙惊雷/封神玄篆，实现四职业强模型胜率收敛至 [41.7%, 62.5%] 且规则极差收敛至 54.2%."
+
+[[equipment_slots]]
+slot = "armor"
+primary_mult = 1.05
+
+[[gems]]
+kind = "changsheng"
+value_mult = 1.05
+
+[[hero_skills]]
+skill_id = "xuanlei_sky_thunder"
+power_mult = 0.60
+
+[[hero_skills]]
+skill_id = "xuanlei_chiyang_lotus"
+power_mult = 0.62
+
+[[hero_skills]]
+skill_id = "jishi_spring_rain"
+power_mult = 1.75
+
+[[hero_skills]]
+skill_id = "jishi_shield_heal"
+power_mult = 1.75
+
+[[hero_skills]]
+skill_id = "jishi_lotus_wrath"
+power_mult = 1.85
+
+[[hero_skills]]
+skill_id = "lingxu_taiyi_thunder"
+power_mult = 1.75
+
+[[hero_skills]]
+skill_id = "lingxu_fengshen_seal"
+power_mult = 1.25
+
+[[hero_skills]]
+skill_id = "tianjian_triple_slash"
+power_mult = 0.65
+
+[[hero_skills]]
+skill_id = "tianjian_frost_blades"
+power_mult = 0.65

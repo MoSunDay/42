@@ -1,0 +1,27 @@
+id: sfx_antiheal_cut
+name: 斩魂绝刃 · 裂血重斩
+category: audio
+tags: [sfx, combat, slash, antiheal]
+audio:
+  kind: sfx
+  duration: 0.54
+  reverb: 0.20
+  master_gain: 0.92
+  variants: 3
+  seed: 228
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 3200
+      duration: 0.26
+      gain: 0.82
+    - type: sweep
+      start_hz: 1180
+      end_hz: 190
+      waveform: saw
+      duration: 0.30
+      gain: 0.62
+    - type: impact
+      base_hz: 110
+      delay: 0.06
+      duration: 0.36
+      gain: 0.86

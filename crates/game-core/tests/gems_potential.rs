@@ -43,7 +43,7 @@ fn gem_2_to_1_synthesis_and_tradable_threshold() {
 fn hard_blocks_gem_above_6_until_potential_activated_and_potential_is_irreversible() {
     let data = GameData::load_embedded().unwrap();
     let mut rng = DeterministicRng::new(999);
-    let mut weapon = generate_equipment(&data, 1001, EquipSlot::Weapon, Grade::A, &mut rng).unwrap();
+    let mut weapon = generate_equipment(&data, 1001, EquipSlot::Weapon, Grade::Yi, &mut rng).unwrap();
     weapon.equipped = true;
 
     let mut inv = GemInventory::new();

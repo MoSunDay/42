@@ -1,0 +1,18 @@
+id: scene_arena_banner_set
+name: 论道四象擂台旗
+category: scene
+palette:
+  primary: '#B91C1C'
+  secondary: '#0284C7'
+  accent: '#F5C451'
+  stone: '#CBD5E1'
+  foliage: '#4F9A6E'
+  glow: '#FDE047'
+scene:
+  type: arena_banner
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

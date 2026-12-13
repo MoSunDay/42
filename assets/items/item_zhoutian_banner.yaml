@@ -1,6 +1,9 @@
 id: item_zhoutian_banner
 name: 周天玄盾幡
 category: item
+item_category: artifact
+item_sub_category: stat_mod
+bound_item_def_ids: [art_zhoutian_banner]
 description: 二十四战术法器之一 · 己方全体常驻增物防周天八卦阵幡
 tags: [item, artifact, stat_mod]
 palette: { primary: "#1E3A8A", secondary: "#DBEAFE", accent: "#F5C242", weapon_glow: "#93C5FD" }

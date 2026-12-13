@@ -2,8 +2,10 @@
 
 use std::collections::BTreeMap;
 
+use super::anim_events::{anim_events_to_value, default_events_for_clip, AnimEvent};
 use super::data::Value;
 use super::math3d::{compute_vertex_normals, transform_normal_mat3, Mat4, Vec3};
+use super::motion_spec::{combat_motion_spec_to_value, CombatMotionSpec};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -28,6 +30,7 @@ impl ShaderType {
         }
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Self {
         match s.to_lowercase().as_str() {
             "skin" => ShaderType::Skin,
@@ -195,6 +198,7 @@ impl MeshPart {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn make_mesh_part(
     name: impl Into<String>,
     bone: impl Into<String>,
@@ -288,7 +292,7 @@ impl Bone {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BonePose {
     pub pos: [f32; 3],
     pub rot: [f32; 3],
@@ -324,9 +328,28 @@ pub struct AnimationClip {
     pub fps: u32,
     pub loop_anim: bool,
     pub frame_poses: Vec<BTreeMap<String, BonePose>>,
+    pub events: Vec<AnimEvent>,
 }
 
 impl AnimationClip {
+    pub fn new(
+        name: impl Into<String>,
+        fps: u32,
+        loop_anim: bool,
+        frame_poses: Vec<BTreeMap<String, BonePose>>,
+    ) -> Self {
+        let name_str = name.into();
+        let frames = frame_poses.len();
+        let events = default_events_for_clip(&name_str, frames);
+        Self { name: name_str, frames, fps, loop_anim, frame_poses, events }
+    }
+
+    pub fn with_events(mut self, mut events: Vec<AnimEvent>) -> Self {
+        events.sort_by(|a, b| a.norm_t.total_cmp(&b.norm_t));
+        self.events = events;
+        self
+    }
+
     pub fn to_value(&self) -> Value {
         let mut m = Value::empty_map();
         m.insert("name", Value::Str(self.name.clone()));
@@ -345,6 +368,7 @@ impl AnimationClip {
             })
             .collect();
         m.insert("frame_poses", Value::Seq(fps_seq));
+        m.insert("events", anim_events_to_value(&self.events));
         m
     }
 }
@@ -364,6 +388,7 @@ pub struct AssetModel {
     pub animations: BTreeMap<String, AnimationClip>,
     pub palette: BTreeMap<String, String>,
     pub render_meta: Value,
+    pub motion_spec: Option<CombatMotionSpec>,
 }
 
 impl AssetModel {
@@ -382,6 +407,7 @@ impl AssetModel {
             animations: BTreeMap::new(),
             palette: BTreeMap::new(),
             render_meta: Value::empty_map(),
+            motion_spec: None,
         }
     }
 
@@ -462,6 +488,13 @@ impl AssetModel {
             if let Some((t0, t1)) = p.visible_phase {
                 if anim_name.is_some() && !(phase >= t0 && phase <= t1) {
                     continue;
+                }
+            }
+            if let Some(pose) = pose_ref {
+                if let Some(bp) = pose.get(&p.bone) {
+                    if bp.scale[0].abs() < 1e-4 && bp.scale[1].abs() < 1e-4 && bp.scale[2].abs() < 1e-4 {
+                        continue;
+                    }
                 }
             }
             let mat = mats.get(&p.bone).copied().unwrap_or_else(Mat4::identity);
@@ -556,6 +589,9 @@ impl AssetModel {
             am.insert(k.clone(), v.to_value());
         }
         m.insert("animations", am);
+        if let Some(spec) = &self.motion_spec {
+            m.insert("motion_spec", combat_motion_spec_to_value(spec));
+        }
         m
     }
 }

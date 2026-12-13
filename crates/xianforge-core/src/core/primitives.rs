@@ -165,6 +165,7 @@ pub fn make_lathe(
     (verts, faces)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn make_cylinder(
     r_bot: f32,
     r_top: f32,
@@ -475,6 +476,7 @@ pub fn make_extruded_polygon(poly_xy: &[(f32, f32)], depth: f32, z_center: f32) 
 /// Curved elliptical or almond-shaped patch hugging an ellipsoid head surface (outward +Z CCW winding).
 /// `almond`: 0.0 = pure ellipse, 0.35 = graceful pointed almond eye corners!
 /// `tilt`: slight angular slant (positive lifts outer corner for heroic gaze).
+#[allow(clippy::too_many_arguments)]
 pub fn make_almond_patch(
     rx: f32,
     ry: f32,
@@ -519,6 +521,7 @@ pub fn make_almond_patch(
 }
 
 /// Curved thin ribbon arc hugging a head surface (ideal for graceful upper eyelashes, eyebrows, smiles!).
+#[allow(clippy::too_many_arguments)]
 pub fn make_face_arc(
     rx: f32,
     ry: f32,

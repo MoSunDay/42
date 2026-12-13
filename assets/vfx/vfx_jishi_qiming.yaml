@@ -1,0 +1,7 @@
+id: vfx_jishi_qiming
+name: 济世谷 · 玄灵启明阵
+category: vfx
+description: 济世谷法攻法防增益特效 · 天青星辰八卦启灵阵与升腾星芒
+palette: { primary: "#38BDF8", secondary: "#34D399", core: "#F0F9FF", accent: "#818CF8" }
+vfx: { type: starlight_enlighten, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

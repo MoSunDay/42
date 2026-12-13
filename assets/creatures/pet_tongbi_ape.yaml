@@ -1,0 +1,29 @@
+id: pet_tongbi_ape
+name: 通臂石猿
+category: creature
+description: 五岳灵石通臂战猿，紫金紧箍与鎏金战棍
+tags:
+- pet
+- catalog_v2
+- monkey_warrior
+palette:
+  primary: '#78716C'
+  secondary: '#FDE68A'
+  accent: '#EAB308'
+  eye: '#1C1917'
+  blush: '#F59E0B'
+  glow: '#FBBF24'
+creature:
+  archetype: monkey_warrior
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

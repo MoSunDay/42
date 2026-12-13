@@ -1,0 +1,31 @@
+id: pet_jiuxiao_roc
+name: 九霄雷鹏
+category: creature
+description: 御风掣电九霄雷鹏，靛蓝羽翼与雷光顶冠
+tags:
+- pet
+- catalog_v2
+- avian
+palette:
+  primary: '#2563EB'
+  secondary: '#DBEAFE'
+  accent: '#FACC15'
+  eye: '#172554'
+  blush: '#60A5FA'
+  glow: '#38BDF8'
+creature:
+  archetype: avian
+  wing_scale: 1.30
+  tail_count: 3
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

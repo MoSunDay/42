@@ -1,0 +1,7 @@
+id: vfx_jishi_panshi
+name: 济世谷 · 磐石护道印
+category: vfx
+description: 济世谷物攻物防增益特效 · 四面古铜鎏金岩盾方印护道阵
+palette: { primary: "#D97706", secondary: "#FDE047", core: "#FFFBEB", accent: "#34D399" }
+vfx: { type: rock_ward_seal, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

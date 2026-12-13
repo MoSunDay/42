@@ -1,0 +1,31 @@
+id: pet_shuangya_wolf
+name: 霜牙玄狼
+category: creature
+description: 昆仑雪原极速隐攻玄狼，霜白皮毛与冰晶灵尾
+tags:
+- pet
+- catalog_v2
+- beast_quad
+palette:
+  primary: '#94A3B8'
+  secondary: '#F1F5F9'
+  accent: '#38BDF8'
+  eye: '#0F172A'
+  blush: '#93C5FD'
+  glow: '#7DD3FC'
+creature:
+  archetype: beast_quad
+  bulk: 0.92
+  horn_style: ears
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

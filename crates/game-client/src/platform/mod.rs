@@ -12,6 +12,9 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use shared_proto::{ClientMsg, ServerMsg};
 
+use crate::assets::item_blueprints::ITEM_BLUEPRINTS;
+use crate::assets::pet_blueprints::EXPANDED_PET_BLUEPRINTS;
+use crate::assets::ui_blueprints::UI_BLUEPRINTS;
 use crate::catalog::{AssetCatalog, AUDIO_BLUEPRINTS, MAP_BLUEPRINTS, VISUAL_BLUEPRINTS};
 
 /// Active graphics backend chosen by `wgpu` at runtime.
@@ -91,6 +94,8 @@ pub struct BlueprintBundle {
     pub visuals: BTreeMap<String, String>,
     pub maps: BTreeMap<String, String>,
     pub audios: BTreeMap<String, String>,
+    #[serde(default)]
+    pub ui: BTreeMap<String, String>,
 }
 
 fn fnv1a64_hex(parts: &[&str]) -> String {
@@ -112,11 +117,22 @@ impl BlueprintBundle {
         let mut visuals = BTreeMap::new();
         let mut maps = BTreeMap::new();
         let mut audios = BTreeMap::new();
+        let mut ui = BTreeMap::new();
         let mut hash_inputs: Vec<&str> = Vec::with_capacity(
-            (VISUAL_BLUEPRINTS.len() + MAP_BLUEPRINTS.len() + AUDIO_BLUEPRINTS.len()) * 2,
+            (VISUAL_BLUEPRINTS.len()
+                + ITEM_BLUEPRINTS.len()
+                + EXPANDED_PET_BLUEPRINTS.len()
+                + MAP_BLUEPRINTS.len()
+                + AUDIO_BLUEPRINTS.len()
+                + UI_BLUEPRINTS.len())
+                * 2,
         );
 
-        for bp in VISUAL_BLUEPRINTS {
+        for bp in VISUAL_BLUEPRINTS
+            .iter()
+            .chain(ITEM_BLUEPRINTS.iter())
+            .chain(EXPANDED_PET_BLUEPRINTS.iter())
+        {
             visuals.insert(bp.id.to_string(), bp.source.to_string());
             hash_inputs.push(bp.id);
             hash_inputs.push(bp.source);
@@ -131,17 +147,23 @@ impl BlueprintBundle {
             hash_inputs.push(bp.id);
             hash_inputs.push(bp.source);
         }
+        for bp in UI_BLUEPRINTS {
+            ui.insert(bp.id.to_string(), bp.source.to_string());
+            hash_inputs.push(bp.id);
+            hash_inputs.push(bp.source);
+        }
 
-        let total_blueprints = visuals.len() + maps.len() + audios.len();
+        let total_blueprints = visuals.len() + maps.len() + audios.len() + ui.len();
         let fnv1a64_digest = fnv1a64_hex(&hash_inputs);
 
         Self {
-            schema_version: 1,
+            schema_version: 2,
             total_blueprints,
             fnv1a64_digest,
             visuals,
             maps,
             audios,
+            ui,
         }
     }
 
@@ -154,7 +176,7 @@ impl BlueprintBundle {
     }
 
     pub fn into_catalog(&self) -> Result<AssetCatalog, String> {
-        AssetCatalog::from_raw_maps(&self.visuals, &self.maps, &self.audios)
+        AssetCatalog::from_raw_maps_with_ui(&self.visuals, &self.maps, &self.audios, &self.ui)
     }
 }
 

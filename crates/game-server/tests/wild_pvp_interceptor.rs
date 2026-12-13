@@ -389,7 +389,7 @@ async fn e2e_ws_wild_pvp_interceptor_conqueror_privilege_and_live_pvp_charge_ded
     let mut b_hero_alive = true;
     while !finished && current_turn <= 45 {
         let target_slot = if b_hero_alive { 0 } else { 5 };
-        let hero_cmd = if current_turn <= 6 && current_turn % 2 == 0 {
+        let hero_cmd = if current_turn <= 6 && current_turn.is_multiple_of(2) {
             TurnCommand::UseSkill {
                 skill_id: "tianjian_sword_triple".into(),
                 target: UnitRef {

@@ -1,0 +1,26 @@
+id: sfx_daze_stun
+name: 状态 · 眩晕震脑嗡鸣
+category: audio
+tags: [sfx, combat, status, daze]
+audio:
+  kind: sfx
+  duration: 0.44
+  reverb: 0.22
+  stereo_width: 0.44
+  master_gain: 0.90
+  variants: 3
+  seed: 411
+  layers:
+    - type: gong
+      base_hz: 310
+      duration: 0.38
+      brightness: 0.62
+      gain: 0.62
+      filter: { type: bp, start_hz: 1100, end_hz: 460, q: 2.5 }
+    - type: sweep
+      start_hz: 740
+      end_hz: 380
+      waveform: sine
+      duration: 0.36
+      gain: 0.46
+      adsr: { attack: 0.02, decay: 0.10, sustain: 0.55, release: 0.16 }

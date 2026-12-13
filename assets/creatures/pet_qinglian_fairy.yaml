@@ -1,0 +1,29 @@
+id: pet_qinglian_fairy
+name: 青莲花仙
+category: creature
+description: 百草青莲灵魄所化花仙，六瓣青莲座与翠露顶冠
+tags:
+- pet
+- catalog_v2
+- wisp_lotus
+palette:
+  primary: '#14B8A6'
+  secondary: '#F0FDFA'
+  accent: '#FACC15'
+  eye: '#115E59'
+  blush: '#F9A8D4'
+  glow: '#5EEAD4'
+creature:
+  archetype: wisp_lotus
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

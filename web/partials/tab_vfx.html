@@ -1,0 +1,139 @@
+      <!-- TAB VFX: MOTION DOJO & SKILL VFX WORKBENCH -->
+      <section class="tab-panel" id="tab-vfx">
+        <div class="vfx-layout">
+          <!-- Left: 39 Skill/Passive/Status/Pet VFX Selector -->
+          <div class="vfx-left panel">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <h3>⚡ 动效演武特效库</h3>
+              <button class="btn small primary" id="btnVfxExportIcons">🎨 导出62图标</button>
+            </div>
+            <div class="cat-pills" id="vfxSchoolPills" style="margin-bottom:8px;">
+              <button class="cat-pill active" data-vschool="all">全部</button>
+              <button class="cat-pill" data-vschool="lingxu">灵虚宫</button>
+              <button class="cat-pill" data-vschool="tianjian">天剑阁</button>
+              <button class="cat-pill" data-vschool="xuanlei">玄雷殿</button>
+              <button class="cat-pill" data-vschool="jishi">济世谷</button>
+              <button class="cat-pill" data-vschool="pet">灵兽</button>
+              <button class="cat-pill" data-vschool="status">状态</button>
+            </div>
+            <input type="text" class="search-input" id="vfxSearch" placeholder="搜索技能/VFX ID..." style="width:100%;margin-bottom:8px;">
+            <div class="vfx-list" id="vfxSkillList"></div>
+          </div>
+
+          <!-- Center: Dual-Actor WebGL2 Bloom Stage + 4-Track Interactive Timeline -->
+          <div class="vfx-center panel">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img id="vfxActiveIcon" class="vfx-stage-icon" src="" alt="" style="display:none;">
+                <div>
+                  <h3 id="vfxStageTitle">⚡ 动效演武工坊 — 选择左侧技能开始编排</h3>
+                  <div class="muted" id="vfxStageSub" style="font-size:11px;">双人攻防演武 · Additive+Bloom · 四轨时间轴 · 音画同步试放</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="btn small primary" id="btnVfxReplay">▶ 音画演武</button>
+                <button class="btn small secondary" id="btnVfxPlayPause">⏸ 暂停</button>
+                <button class="btn small secondary" id="btnVfxStepPrev" title="上一帧 (←)">⏮</button>
+                <button class="btn small secondary" id="btnVfxStepNext" title="下一帧 (→)">⏭</button>
+                <button class="btn small secondary" id="btnVfxOpenWb">建模台 ↗</button>
+              </div>
+            </div>
+
+            <!-- Dual-Actor Formation & Render Toggle Bar -->
+            <div class="dojo-actor-bar">
+              <label>施法者 <select id="dojoCasterSelect"><option value="hero_jianxiake">剑侠客</option></select></label>
+              <label>受击者 <select id="dojoTargetSelect"><option value="boss_star_mansion">星宿魔将</option></select></label>
+              <button class="chip active" id="btnDojo1v1" data-formation="1v1">1v1 单体</button>
+              <button class="chip" id="btnDojo1v5" data-formation="1v5">1v5 群攻</button>
+              <span style="flex:1;"></span>
+              <label><input type="checkbox" id="chkDojoBloom" checked> ✨ Bloom</label>
+              <label><input type="checkbox" id="chkDojoAudio" checked> 🔊 音画同步</label>
+            </div>
+
+            <div class="vfx-canvas-wrap">
+              <canvas id="vfxStageCanvas"></canvas>
+              <div class="vfx-speed-bar" id="vfxSpeedBar">
+                <span class="muted" style="font-size:11px;">慢放审帧</span>
+                <button class="chip" data-vspeed="0.25">0.25x</button>
+                <button class="chip" data-vspeed="0.5">0.5x</button>
+                <button class="chip active" data-vspeed="1">1.0x</button>
+                <button class="chip" data-vspeed="2">2.0x</button>
+                <span style="flex:1;"></span>
+                <span id="vfxFrameBadge" class="pill gold">0.00s / 1.20s · Windup</span>
+              </div>
+            </div>
+
+            <!-- 4-Stage Choreography Buttons & Interactive 4-Track Multi-Track Timeline -->
+            <div class="vfx-timeline-box">
+              <div class="vfx-stages-row" id="vfxStagesRow">
+                <div class="vfx-stage-pill active" data-stage="0">1. 蓄势 Windup</div>
+                <div class="vfx-stage-pill" data-stage="1">2. 弹道 Approach</div>
+                <div class="vfx-stage-pill" data-stage="2">3. 爆发 Impact</div>
+                <div class="vfx-stage-pill" data-stage="3">4. 余韵 Recovery</div>
+              </div>
+              <input type="range" id="vfxFrameScrub" min="0" max="1000" value="0" style="width:100%;">
+              <div class="dojo-timeline" id="dojoMultiTimeline"></div>
+            </div>
+
+            <div id="vfxIconSheetWrap" class="hidden" style="margin-top:8px;">
+              <div class="panel-head" style="margin-bottom:4px;">
+                <span class="muted" style="font-size:11px;">62 枚程序化技能/被动/状态图标导出总览（零外部 PNG）</span>
+                <a id="vfxIconSheetLink" href="/dist/skill_icons/skill_icons_contact_sheet.png" target="_blank" class="btn small secondary">打开原图 ↗</a>
+              </div>
+              <img id="vfxIconSheetImg" src="" alt="Skill Icons Contact Sheet" style="width:100%;max-height:170px;object-fit:contain;border-radius:8px;border:1px solid var(--border);background:#0b101e;">
+            </div>
+          </div>
+
+          <!-- Right: Real-Time Palette / MotionSpec Sliders & YAML Write-Back -->
+          <div class="vfx-right panel">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <h3>🎛️ CombatMotionSpec 精调</h3>
+              <span class="pill" id="vfxTrisBadge">-- tris</span>
+            </div>
+            <div class="vfx-tune-form">
+              <div class="vfx-color-row">
+                <label>主色调 <input type="color" id="vfxColPrimary" value="#60a5fa"></label>
+                <label>辅色调 <input type="color" id="vfxColSecondary" value="#f5c964"></label>
+                <label>点缀色 <input type="color" id="vfxColAccent" value="#fff8e1"></label>
+              </div>
+              <label class="vfx-slider-row">
+                <span>动画帧数 (12~32) <strong id="vfxValFrames">18</strong></span>
+                <input type="range" id="vfxSlFrames" min="12" max="32" step="1" value="18">
+              </label>
+              <label class="vfx-slider-row">
+                <span>持续时长 (s) <strong id="vfxValDur">0.68</strong></span>
+                <input type="range" id="vfxSlDur" min="0.30" max="1.80" step="0.02" value="0.68">
+              </label>
+              <label class="vfx-slider-row">
+                <span>辉光强度 (Bloom) <strong id="vfxValGlow">1.25</strong></span>
+                <input type="range" id="vfxSlGlow" min="0.50" max="2.40" step="0.05" value="1.25">
+              </label>
+              <label class="vfx-slider-row">
+                <span>粒子密度 <strong id="vfxValParticles">1.00</strong></span>
+                <input type="range" id="vfxSlParticles" min="0.50" max="2.20" step="0.05" value="1.00">
+              </label>
+              <label class="vfx-slider-row">
+                <span>特效缩放 <strong id="vfxValScale">1.00</strong></span>
+                <input type="range" id="vfxSlScale" min="0.60" max="2.00" step="0.05" value="1.00">
+              </label>
+              <label class="vfx-slider-row">
+                <span>镜头震屏幅度 <strong id="vfxValShake">0.08</strong></span>
+                <input type="range" id="vfxSlShake" min="0.00" max="0.22" step="0.01" value="0.08">
+              </label>
+              <label class="vfx-slider-row">
+                <span>局部顿帧 Hitstop (ms) <strong id="vfxValHitstop">40</strong></span>
+                <input type="range" id="vfxSlHitstop" min="0" max="120" step="4" value="40">
+              </label>
+              <label class="vfx-slider-row">
+                <span>打击帧偏移 (s) <strong id="vfxValHitOffset">0.00</strong></span>
+                <input type="range" id="vfxSlHitOffset" min="-0.18" max="0.22" step="0.01" value="0.00">
+              </label>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <button class="btn secondary" id="btnVfxApplyPreview" style="flex:1;">⚡ 实时编译预览</button>
+                <button class="btn primary" id="btnVfxSaveYaml" style="flex:1;">💾 写回 YAML</button>
+              </div>
+            </div>
+            <div class="wb-status" id="vfxTuneStatus" style="margin-top:10px;">就绪 — 拖拽时间轴/打击帧或微调滑块，实时热生效并写回 CombatMotionSpec YAML</div>
+          </div>
+        </div>
+      </section>

@@ -1,0 +1,19 @@
+id: scene_flower_bush
+name: 灵花灌木丛
+category: scene
+description: 繁茂翠绿灌木丛与微光灵花
+palette:
+  primary: '#F284B6'
+  secondary: '#2F6E4E'
+  accent: '#F5C85B'
+  stone: '#8A96A3'
+  foliage: '#3E9963'
+  glow: '#FFF08A'
+scene:
+  type: flower_bush
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

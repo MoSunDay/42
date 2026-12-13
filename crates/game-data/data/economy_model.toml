@@ -26,14 +26,16 @@ expected_war_matches_per_epoch = 3
 weekly_minor_artifact_recharge_supply = 16
 
 [salvage_and_craft]
-salvage_c_dust = 10
-salvage_b_dust = 28
+salvage_wu_dust = 5
+salvage_ding_dust = 10
+salvage_bing_dust = 28
 craft_cost_dust = 100
 craft_cost_silver = 15000
-craft_grade_weight_c = 55
-craft_grade_weight_b = 30
-craft_grade_weight_a = 13
-craft_grade_weight_s = 2
+craft_grade_weight_wu = 20
+craft_grade_weight_ding = 35
+craft_grade_weight_bing = 30
+craft_grade_weight_yi = 13
+craft_grade_weight_jia = 2
 
 [silver_faucets_per_clear]
 star_mansions = 18000

@@ -1,0 +1,52 @@
+id: hero_plain_female
+name: 素衣女侠
+category: character
+description: 无门派散修女侠素体底模 — 素白交领襦裙中衣，支持创角自由切换发型、肤色、瞳色与精细捏脸，入城后再择四大仙门
+tags:
+- hero
+- human
+- wanderer
+- starter
+- plain_underrobe
+dye_preset: taohua
+palette:
+  skin: '#FDE2CC'
+  blush: '#F499B2'
+  hair: '#2B1F33'
+  eye: '#6D3B8E'
+  metal: '#E2ECF5'
+proportions:
+  scale: 0.96
+  head_scale: 1.03
+  torso_width: 0.90
+appearance:
+  gender: female
+  hair_style: flowing_long
+  face_shape: slender
+  eye_style: bright
+  brow_style: gentle
+  mouth_style: smile
+  beard: none
+outfit:
+  style: plain_underrobe
+  pauldrons: false
+  wide_sleeves: false
+  back_accessory: none
+weapon:
+  type: none
+  stance: fan
+  scale: 1.05
+  glow: 0.0
+animations:
+- idle
+- walk
+- attack
+- cast
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -1,0 +1,31 @@
+id: sfx_pet_nirvana_ember
+name: 灵兽 · 涅槃浴火凤鸣
+category: audio
+tags: [sfx, combat, pet, fire]
+audio:
+  kind: sfx
+  duration: 0.64
+  reverb: 0.28
+  stereo_width: 0.46
+  master_gain: 0.94
+  variants: 3
+  seed: 434
+  layers:
+    - type: dizi
+      base_hz: 1174.66
+      duration: 0.42
+      brightness: 0.92
+      vibrato: 0.75
+      gain: 0.66
+      filter: { type: peak, cutoff_hz: 2400, q: 1.8, gain_db: 5 }
+    - type: wind_whoosh
+      cutoff_hz: 2800
+      duration: 0.44
+      gain: 0.68
+    - type: sub_boom
+      start_hz: 88
+      end_hz: 40
+      drop_sec: 0.075
+      drive: 0.36
+      duration: 0.34
+      gain: 0.74

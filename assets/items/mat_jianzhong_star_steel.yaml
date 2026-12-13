@@ -1,0 +1,12 @@
+id: mat_jianzhong_star_steel
+name: 剑冢星纹钢
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_jianzhong_star_steel]
+description: 苍莽剑冢百炼星纹寒钢矿锭
+tags: [item, material, regional_forge]
+palette: { primary: "#3B4252", secondary: "#E5E9F0", accent: "#E5B84B", ribbon: "#94A3B8", weapon_glow: "#A5F3FC" }
+item: { type: ore_ingot, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

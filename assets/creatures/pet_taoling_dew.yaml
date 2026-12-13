@@ -1,0 +1,29 @@
+id: pet_taoling_dew
+name: 桃灵露珠
+category: creature
+description: 桃花晨露凝成慢速萌团，嫩粉水光与碧叶小冠
+tags:
+- pet
+- catalog_v2
+- paopao
+palette:
+  primary: '#F472B6'
+  secondary: '#FDF2F8'
+  accent: '#4ADE80'
+  eye: '#4A044E'
+  blush: '#FB7185'
+  glow: '#F9A8D4'
+creature:
+  archetype: paopao
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

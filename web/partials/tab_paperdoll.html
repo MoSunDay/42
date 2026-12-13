@@ -1,0 +1,73 @@
+      <!-- TAB: Paper-Doll Dressing Room (素衣底模 + 6 部位自由混搭试衣台) -->
+      <section class="tab-panel" id="tab-paperdoll">
+        <div class="workbench-grid" style="grid-template-columns: 330px 1fr 290px;">
+          <!-- Left Column: Hero Selector + Presets + 6-Slot Mix & Match -->
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+            <div class="panel-header">
+              <div class="panel-title">👘 素衣底模 & 6 部位混搭</div>
+              <button class="btn secondary btn-sm" id="pdBtnStripPlain">一键脱衣</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:12px;opacity:.85;">1. 选择主角素衣底模</label>
+              <div id="pdHeroBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:12px;opacity:.85;">2. 一键整套国风外观预设</label>
+              <div id="pdStylePresets" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:12px;opacity:.85;">3. 天干五品材质质感 & +10% 燃烧特效</label>
+              <div id="pdTierBtns" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-top:4px;cursor:pointer;">
+                <input type="checkbox" id="pdBurnToggle" />
+                <span>🔥 开启全套燃烧特效（+10% 属性 · 赤金烈焰与余烬光环）</span>
+              </label>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label style="font-size:12px;opacity:.85;">4. 6 部位独立自由混搭（每部位 6 款 + 素衣空位）</label>
+              <div id="pdSlotPickers" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </div>
+          </div>
+
+          <!-- Center Stage: Real-Time 60 FPS WebGL2 3D Viewport -->
+          <div class="panel" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="panel-header">
+              <div class="panel-title" id="pdStageTitle">实时 3D 纸娃娃试衣视口（拖拽 360° 旋转）</div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="pdAnimSelect" class="input" style="width:120px;padding:4px 6px;font-size:12px;">
+                  <option value="idle">待机 idle</option>
+                  <option value="walk">行走 walk</option>
+                  <option value="attack">普攻 attack</option>
+                  <option value="cast">施法 cast</option>
+                  <option value="defend">防御 defend</option>
+                  <option value="victory">胜利 victory</option>
+                </select>
+                <button class="btn secondary btn-sm" id="pdBtnFlipBack">180° 背面</button>
+                <button class="btn primary btn-sm" id="pdBtnExportPng">📷 导出 2xSSAA 图</button>
+              </div>
+            </div>
+            <div style="position:relative;flex:1;min-height:460px;background:#0a0f1d;border-radius:8px;overflow:hidden;border:1px solid rgba(223,179,84,.28);">
+              <canvas id="pdWebglCanvas" style="width:100%;height:100%;display:block;"></canvas>
+              <div id="pdOverlayStats" style="position:absolute;left:10px;bottom:10px;padding:4px 8px;border-radius:6px;background:rgba(10,15,29,.78);font-size:11px;color:#e2e8f0;pointer-events:none;">
+                等待加载试衣台...
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Composed Cache Key, Part Telemetry & Snapshot Preview -->
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+            <div class="panel-header">
+              <div class="panel-title">📋 拼装诊断与实景快照</div>
+            </div>
+            <div style="font-size:11.5px;line-height:1.55;opacity:.9;">
+              <div><strong>缓存键（LRU Key）：</strong></div>
+              <code id="pdCacheKey" style="display:block;word-break:break-all;background:rgba(0,0,0,.35);padding:6px;border-radius:6px;margin-top:4px;font-size:10.5px;">hero_jianxiake</code>
+            </div>
+            <div id="pdLoadoutSummary" style="font-size:11.5px;display:flex;flex-direction:column;gap:4px;"></div>
+            <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:8px;">
+              <div style="font-size:12px;margin-bottom:6px;opacity:.85;">2x SSAA 离线国风实景快照预览：</div>
+              <img id="pdSnapshotImg" alt="点击导出生成实景快照" style="width:100%;border-radius:8px;border:1px solid rgba(223,179,84,.3);background:#0a0f1d;min-height:220px;object-fit:contain;" />
+            </div>
+          </div>
+        </div>
+      </section>

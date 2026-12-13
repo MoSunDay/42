@@ -4,14 +4,16 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
-use game_data::{ClassId, EnlightenmentSchool, GemKind, Grade};
-use shared_proto::{AgentEventKind, AutoCombatPreset, GuildRank, TalentAllocation};
+use game_data::{ClassId, EnlightenmentSchool, GemKind, Grade, PartyEffectKind};
+use shared_proto::{
+    AgentEventKind, AutoCombatPreset, GuildRank, PartyGoalTag, TalentAllocation,
+};
 
 #[derive(Debug, Parser)]
 #[command(
     name = "xianmeng-cli",
     version,
-    about = "Structured single-JSON automation CLI for 《仙盟问道》 OpenCoder Agents"
+    about = "Structured single-JSON automation CLI for 《仙盟斩道》 OpenCoder Agents"
 )]
 pub struct CliArgs {
     /// Game server address (host:port or ws://host:port/ws)
@@ -53,6 +55,18 @@ pub enum CliCommand {
     State {
         #[command(subcommand)]
         action: StateAction,
+    },
+
+    /// Unified single-JSON status & canonical `inventory` perception (`status --json`)
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+
+    /// Unified `ItemDefId`-driven item inspection, usage, bag/warehouse & box opening
+    Item {
+        #[command(subcommand)]
+        action: crate::cli_item::ItemAction,
     },
 
     /// Inventory inspection with optional Grade filter (e.g. `--grade A,S`)
@@ -123,7 +137,7 @@ pub enum CliCommand {
         action: ArtifactAction,
     },
 
-    /// 5-slot summon pet loadout & pure-aptitude wash pill management
+    /// 20-slot carried summon pet loadout (max 5 battle summons) & pure-aptitude wash pill management
     Pet {
         #[command(subcommand)]
         action: PetAction,
@@ -139,6 +153,12 @@ pub enum CliCommand {
     Guild {
         #[command(subcommand)]
         action: GuildAction,
+    },
+
+    /// 5-member Party, leader trail follow, and free 5×3 formation + 5-effect management
+    Party {
+        #[command(subcommand)]
+        action: PartyAction,
     },
 
     /// Guild war live epoch, stage, and M06..M10 territory standings
@@ -235,6 +255,12 @@ pub enum MarketAction {
         #[arg(long)]
         price: u64,
     },
+    /// List unbound Bing+ stackable items by per-unit price (`market list-stack <item_def_id> <qty> <price>`)
+    ListStack {
+        item_def_id: String,
+        qty: u32,
+        price: u64,
+    },
     Buy {
         #[arg(long)]
         listing_id: u64,
@@ -315,6 +341,37 @@ pub enum PetAction {
         slot: u8,
     },
     Wash {
+        #[arg(long)]
+        pet_id: u64,
+    },
+    /// Fuse two unburned pets (65% main / 35% sub, max 9 skills / 2 specials, 25,000 silver)
+    Fuse {
+        #[arg(long)]
+        main_pet_id: u64,
+        #[arg(long)]
+        sub_pet_id: u64,
+    },
+    /// Consume 1 化灵丹 to randomly upgrade 1 Low general skill to High (+7 rating)
+    UpgradePill {
+        #[arg(long)]
+        pet_id: u64,
+    },
+    /// Teach a Low general skill book (低级灵诀) to an unburned pet
+    LearnBook {
+        #[arg(long)]
+        pet_id: u64,
+        #[arg(long)]
+        skill_id: String,
+    },
+    /// Ignite Pet Burn (+10% all 7 base stats; permanently disappears after World Guild War)
+    Burn {
+        #[arg(long)]
+        pet_id: u64,
+        #[arg(long, default_value_t = false)]
+        confirm: bool,
+    },
+    /// Release an unburned pet for 化灵丹 fragments
+    Release {
         #[arg(long)]
         pet_id: u64,
     },
@@ -504,13 +561,8 @@ pub fn parse_class_id(s: &str) -> Result<ClassId, String> {
 }
 
 pub fn parse_grade(s: &str) -> Result<Grade, String> {
-    match s.trim().to_uppercase().as_str() {
-        "C" => Ok(Grade::C),
-        "B" => Ok(Grade::B),
-        "A" => Ok(Grade::A),
-        "S" => Ok(Grade::S),
-        other => Err(format!("unknown grade '{other}' (use C|B|A|S)")),
-    }
+    Grade::parse_flex(s)
+        .ok_or_else(|| format!("unknown grade '{s}' (use 甲|乙|丙|丁|戊 or Jia|Yi|Bing|Ding|Wu)"))
 }
 
 pub fn parse_grades_csv(s: &str) -> Result<Vec<Grade>, String> {
@@ -627,4 +679,118 @@ pub fn parse_talent_allocs(s: &str) -> Result<Vec<TalentAllocation>, String> {
         });
     }
     Ok(out)
+}
+
+#[derive(Debug, Subcommand)]
+pub enum PartyAction {
+    /// Query current party snapshot, member positions & 5-effect assignments
+    Status,
+    /// List open parties on the current map
+    List,
+    /// Create a new 1..=5 member party (all slots default to Balanced)
+    Create {
+        #[arg(long, default_value = "free_roam")]
+        goal: String,
+        #[arg(long, default_value_t = false)]
+        auto_approve: bool,
+    },
+    /// Invite a player by character ID (leader only)
+    Invite {
+        #[arg(long)]
+        char_id: u64,
+    },
+    /// Accept an incoming party invitation
+    Accept {
+        #[arg(long)]
+        party_id: u64,
+    },
+    /// Decline an incoming party invitation
+    Decline {
+        #[arg(long)]
+        party_id: u64,
+    },
+    /// Apply to join an existing party
+    Apply {
+        #[arg(long)]
+        party_id: u64,
+    },
+    /// Approve or reject a pending application (leader only)
+    Approve {
+        #[arg(long)]
+        char_id: u64,
+        #[arg(long, default_value_t = false)]
+        reject: bool,
+    },
+    /// Leave the current party
+    Leave,
+    /// Kick a member from the party (leader only)
+    Kick {
+        #[arg(long)]
+        char_id: u64,
+    },
+    /// Transfer leadership to another member (leader only)
+    Transfer {
+        #[arg(long)]
+        char_id: u64,
+    },
+    /// Disband the entire party (leader only)
+    Disband,
+    /// Step away ("暂离"): stop following leader while keeping slot
+    Away,
+    /// Return to following the leader ("归队", auto-transfers across maps if needed)
+    Return,
+    /// Move a member to any cell `(col 0..5, row 0..3)` (auto-swaps if occupied; leader only)
+    SetPos {
+        #[arg(long)]
+        char_id: u64,
+        #[arg(long)]
+        col: u8,
+        #[arg(long)]
+        row: u8,
+    },
+    /// Assign one of the 5 balanced party effects to a hero member (leader only)
+    SetEffect {
+        #[arg(long)]
+        char_id: u64,
+        #[arg(long)]
+        effect: String,
+    },
+    /// Apply the same party effect to all current party members (leader only)
+    ApplyAllEffect {
+        #[arg(long)]
+        effect: String,
+    },
+    /// Apply a named `5×3` coordinate preset from `party_formation.toml` (leader only)
+    ApplyPreset {
+        #[arg(long)]
+        preset: String,
+    },
+}
+
+pub fn parse_party_effect(s: &str) -> Result<PartyEffectKind, String> {
+    match s.trim().to_lowercase().as_str() {
+        "balanced" | "balance" | "均衡" => Ok(PartyEffectKind::Balanced),
+        "offense" | "atk" | "输出" => Ok(PartyEffectKind::Offense),
+        "damage_reduction" | "dr" | "def" | "减伤" => Ok(PartyEffectKind::DamageReduction),
+        "speed" | "spd" | "速度" => Ok(PartyEffectKind::Speed),
+        "vitality" | "vit" | "hp" | "血牛" => Ok(PartyEffectKind::Vitality),
+        other => Err(format!(
+            "unknown party effect '{other}' (use balanced|offense|damage_reduction|speed|vitality)"
+        )),
+    }
+}
+
+pub fn parse_party_goal(s: &str) -> Result<PartyGoalTag, String> {
+    match s.trim().to_lowercase().as_str() {
+        "free_roam" | "roam" => Ok(PartyGoalTag::FreeRoam),
+        "daily_activities" | "daily" => Ok(PartyGoalTag::DailyActivities),
+        "five_peaks" => Ok(PartyGoalTag::FivePeaks),
+        "star_mansion" => Ok(PartyGoalTag::StarMansion),
+        "hexagram_trial" | "hexagram" => Ok(PartyGoalTag::HexagramTrial),
+        "guild_war" | "war" => Ok(PartyGoalTag::GuildWar),
+        "wild_pvp" | "pvp" => Ok(PartyGoalTag::WildPvp),
+        other => Err(format!(
+            "unknown party goal '{other}' (use free_roam|daily_activities|five_peaks|star_mansion|hexagram_trial|guild_war|wild_pvp)"
+        )),
+    }
 }

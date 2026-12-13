@@ -1,6 +1,9 @@
 id: item_jade_pendant
 name: 玲珑仙佩
 category: item
+item_category: currency
+item_sub_category: guild_contrib
+bound_item_def_ids: [cur_guild_contrib]
 description: 仙品灵玉饰品 — 翡翠雕玉环、鎏金边饰与朱红平安穗
 tags:
 - item

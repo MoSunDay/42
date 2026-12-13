@@ -1,0 +1,45 @@
+# 宝箱与礼袋专属掉落表（模块化拆分，与 loot_tables.toml 合并校验）
+
+[[tables]]
+id = "lt_box_gem_pouch_lv1_3"
+description = "初阶宝石灵囊随机池（六大属性 1级55% / 2级35% / 3级10%）"
+rolls = 1
+weighted = [
+  { item_def_id = "gem_chiyang_lv01", weight = 55 }, { item_def_id = "gem_chiyang_lv02", weight = 35 }, { item_def_id = "gem_chiyang_lv03", weight = 10 },
+  { item_def_id = "gem_xuanling_lv01", weight = 55 }, { item_def_id = "gem_xuanling_lv02", weight = 35 }, { item_def_id = "gem_xuanling_lv03", weight = 10 },
+  { item_def_id = "gem_xuantie_lv01", weight = 55 }, { item_def_id = "gem_xuantie_lv02", weight = 35 }, { item_def_id = "gem_xuantie_lv03", weight = 10 },
+  { item_def_id = "gem_biyu_lv01", weight = 55 }, { item_def_id = "gem_biyu_lv02", weight = 35 }, { item_def_id = "gem_biyu_lv03", weight = 10 },
+  { item_def_id = "gem_liufeng_lv01", weight = 55 }, { item_def_id = "gem_liufeng_lv02", weight = 35 }, { item_def_id = "gem_liufeng_lv03", weight = 10 },
+  { item_def_id = "gem_changsheng_lv01", weight = 55 }, { item_def_id = "gem_changsheng_lv02", weight = 35 }, { item_def_id = "gem_changsheng_lv03", weight = 10 },
+]
+
+[[tables]]
+id = "lt_box_forge_material_satchel"
+description = "十方锻材百宝囊随机池（2~4 份区域与秘境锻造主材）"
+rolls = 1
+weighted = [
+  { item_def_id = "mat_qingqiu_spirit_wood", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_baicao_cloud_silk", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_mozhu_ink_jade", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_canglan_coral_iron", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_jianzhong_star_steel", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_leize_thunder_amber", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_kunlun_frost_marrow", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_huoshan_crimson_gold", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_youming_abyss_iron", min_qty = 2, max_qty = 4, weight = 10 },
+  { item_def_id = "mat_taixu_prime_essence", min_qty = 2, max_qty = 3, weight = 10 },
+]
+
+[[tables]]
+id = "lt_box_guild_war_spoils"
+description = "仙盟帮战凯旋宝箱（收编 item_treasure_chest：银两 + 战利品至宝随机池）"
+rolls = 1
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 15000, max_qty = 15000 },
+]
+weighted = [
+  { item_def_id = "elixir_burn_renewal", min_qty = 1, max_qty = 2, weight = 36 },
+  { item_def_id = "elixir_pet_upgrade", min_qty = 1, max_qty = 2, weight = 32 },
+  { item_def_id = "mat_taixu_prime_essence", min_qty = 3, max_qty = 5, weight = 30 },
+  { item_def_id = "treasure_taixu_spirit_anchor_jade", min_qty = 1, max_qty = 1, weight = 2, s_grade_alert = true },
+]

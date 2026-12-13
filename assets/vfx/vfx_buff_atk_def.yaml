@@ -1,7 +1,7 @@
 id: vfx_buff_atk_def
 name: 状态环绕 · 战鼓攻防增幅环
 category: vfx
-description: 5v5 战斗攻防增幅 Buff 特效 · 盘旋升腾的鎏金战意箭纹光环
+description: 战斗攻防增幅 Buff 特效 · 盘旋升腾的鎏金战意箭纹光环
 palette: { primary: "#F59E0B", secondary: "#FEF08A", core: "#FFFFFF", accent: "#EA580C" }
-vfx: { type: buff_atk_def, frames: 8, fps: 10 }
+vfx: { type: buff_atk_def, frames: 16, fps: 14 }
 render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

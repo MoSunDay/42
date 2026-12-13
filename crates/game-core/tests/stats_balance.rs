@@ -47,9 +47,15 @@ fn make_geared_set(
             });
             EquipSnapshot {
                 item_id: (i + 1) as u64,
+                item_def_id: String::new(),
                 slot: s.slot,
                 name: s.name.clone(),
                 grade,
+                appearance_id: data
+                    .default_appearance_for_slot(s.slot)
+                    .map(|a| a.id.clone())
+                    .unwrap_or_default(),
+                identified: true,
                 primary_value: (pr.min + pr.max) / 2,
                 secondary_value: (sr.min + sr.max) / 2,
                 affixes: vec![AffixRoll {
@@ -61,9 +67,14 @@ fn make_geared_set(
                 potential_active,
                 activated_war_epoch: potential_active.then_some(1),
                 extension_charges: 0,
+                burn_active: false,
+                burn_war_epoch: None,
+                burn_renewal_charges: 0,
+                burn_withered_epoch: None,
                 enlightenment,
                 tradable: grade.is_tradable(),
                 equipped: true,
+                container: shared_proto::ItemContainer::Equipped,
             }
         })
         .collect()
@@ -98,8 +109,8 @@ fn s_max_pets_mature_faster_than_naked_humans_but_stay_strictly_weaker_than_gear
     let data = GameData::load_embedded().unwrap();
 
     // Naked vs 6-gem A-grade geared characters across all 4 classes
-    let safe_a_set = make_geared_set(&data, Grade::A, 6, false, Some(EnlightenmentSchool::Qinglian));
-    let pot8_a_set = make_geared_set(&data, Grade::A, 8, true, Some(EnlightenmentSchool::Qinglian));
+    let safe_a_set = make_geared_set(&data, Grade::Yi, 6, false, Some(EnlightenmentSchool::Qinglian));
+    let pot8_a_set = make_geared_set(&data, Grade::Yi, 8, true, Some(EnlightenmentSchool::Qinglian));
 
     let naked_tianjian = compute_character_base_stats(&data, ClassId::Tianjian).unwrap();
     let geared_tianjian = compute_character_stats(&data, ClassId::Tianjian, &safe_a_set).unwrap();
@@ -118,8 +129,8 @@ fn s_max_pets_mature_faster_than_naked_humans_but_stay_strictly_weaker_than_gear
     // 2) Faster early maturity: S-max attack/tank pet beats NAKED human in its specialty
     // 3) Hard ceiling: EVERY S-max pet is strictly weaker than geared 6-gem human in HP, offense, defense!
     for arch in &data.pets.archetypes {
-        let c_stats = compute_pet_stats(&data, &arch.id, arch.aptitude_ranges.c.max as u16).unwrap();
-        let s_stats = compute_pet_stats(&data, &arch.id, arch.aptitude_ranges.s.max as u16).unwrap();
+        let c_stats = compute_pet_stats(&data, &arch.id, arch.aptitude_ranges.ding.max as u16).unwrap();
+        let s_stats = compute_pet_stats(&data, &arch.id, arch.aptitude_ranges.jia.max as u16).unwrap();
         assert!(s_stats.hp > c_stats.hp);
         assert!(s_stats.spd > c_stats.spd);
 
@@ -166,7 +177,7 @@ fn s_max_pets_mature_faster_than_naked_humans_but_stay_strictly_weaker_than_gear
 #[test]
 fn enlightenment_2_4_6_resonance_applies_and_removes_cleanly() {
     let data = GameData::load_embedded().unwrap();
-    let base_set = make_geared_set(&data, Grade::A, 6, false, None);
+    let base_set = make_geared_set(&data, Grade::Yi, 6, false, None);
     let no_enl = compute_character_stats(&data, ClassId::Tianjian, &base_set).unwrap();
 
     // Apply 2, 4, 6 pieces of Yanyang enlightenment
@@ -174,7 +185,7 @@ fn enlightenment_2_4_6_resonance_applies_and_removes_cleanly() {
     for item in set2.iter_mut().take(2) {
         item.enlightenment = Some(EnlightenmentView {
             school: EnlightenmentSchool::Yanyang,
-            grade: Grade::A,
+            grade: Grade::Yi,
             value: 50,
         });
     }
@@ -187,7 +198,7 @@ fn enlightenment_2_4_6_resonance_applies_and_removes_cleanly() {
     for item in set6.iter_mut() {
         item.enlightenment = Some(EnlightenmentView {
             school: EnlightenmentSchool::Yanyang,
-            grade: Grade::A,
+            grade: Grade::Yi,
             value: 50,
         });
     }

@@ -1,0 +1,18 @@
+id: scene_treasure_case
+name: 鉴宝琉璃柜
+category: scene
+palette:
+  primary: '#7C2D12'
+  secondary: '#1E293B'
+  accent: '#F5C451'
+  stone: '#CBD5E1'
+  foliage: '#4F9A6E'
+  glow: '#38BDF8'
+scene:
+  type: treasure_case
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

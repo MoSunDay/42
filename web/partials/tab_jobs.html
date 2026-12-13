@@ -1,0 +1,24 @@
+      <!-- TAB 6: BUILD JOBS & SERVER LOGS -->
+      <section class="tab-panel" id="tab-jobs">
+        <div class="jobs-split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>构建任务历史与进度</h3>
+              <button class="btn small secondary" id="btnRefreshJobs">刷新</button>
+            </div>
+            <div id="jobsListFull"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Rust 引擎运行日志</h3>
+              <select id="logLevelFilter" class="mini-select">
+                <option value="ALL">全部级别</option>
+                <option value="INFO">INFO</option>
+                <option value="WARN">WARN</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+            <div class="log-box tall" id="logsBoxFull"></div>
+          </div>
+        </div>
+      </section>

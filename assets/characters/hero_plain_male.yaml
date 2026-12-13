@@ -1,0 +1,52 @@
+id: hero_plain_male
+name: 素衣男侠
+category: character
+description: 无门派散修男侠素体底模 — 素白交领中衣，支持创角自由切换发型、肤色、瞳色与精细捏脸，入城后再择四大仙门
+tags:
+- hero
+- human
+- wanderer
+- starter
+- plain_underrobe
+dye_preset: qingyun
+palette:
+  skin: '#FBD6B9'
+  blush: '#EB9C98'
+  hair: '#252130'
+  eye: '#2A568C'
+  metal: '#E2ECF5'
+proportions:
+  scale: 1.01
+  head_scale: 1.01
+  torso_width: 1.03
+appearance:
+  gender: male
+  hair_style: high_ponytail
+  face_shape: heroic
+  eye_style: sharp
+  brow_style: heroic
+  mouth_style: calm
+  beard: none
+outfit:
+  style: plain_underrobe
+  pauldrons: false
+  wide_sleeves: false
+  back_accessory: none
+weapon:
+  type: none
+  stance: sword
+  scale: 1.05
+  glow: 0.0
+animations:
+- idle
+- walk
+- attack
+- cast
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

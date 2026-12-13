@@ -27,8 +27,10 @@ pub fn assert_medicine_tradable(data: &GameData, medicine_id: &str) -> Result<()
         return Err(CoreError::rejected(
             GameErrorCode::GradeBelowATradeForbidden,
             format!(
-                "medicine '{}' ({}) is Grade {:?}; only Grade A/S medicines are tradable",
-                spec.id, spec.name, spec.grade
+                "medicine '{}' ({}) is {}; only 丙/乙/甲 medicines are tradable",
+                spec.id,
+                spec.name,
+                spec.grade.zh_title()
             ),
         ));
     }
@@ -65,6 +67,8 @@ pub fn is_debuff_status(status_key: &str) -> bool {
             | "enemy_dmg_down"
             | "enemy_pdef_down"
             | "poison"
+            | "venom_anti_heal"
+            | "dazed"
             | "bleed"
     )
 }

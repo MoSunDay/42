@@ -1,0 +1,7 @@
+id: vfx_jishi_shield_heal
+name: 济世谷 · 圣手护心
+category: vfx
+description: 济世谷单疗护盾特效 · 翡翠护心穹顶与双环金绿回春灵带
+palette: { primary: "#10B981", secondary: "#FDE047", core: "#ECFDF5", accent: "#34D399" }
+vfx: { type: jade_heart_shield, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

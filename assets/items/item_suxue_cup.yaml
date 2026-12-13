@@ -1,6 +1,9 @@
 id: item_suxue_cup
 name: 素雪澄心盏
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_suxue_cup]
 description: 二十四战术法器之一 · 低耗全体净化寒玉仙盏
 tags: [item, artifact, major_tactic]
 palette: { primary: "#E0F2FE", secondary: "#F8FAFC", accent: "#CBD5E1", weapon_glow: "#38BDF8" }

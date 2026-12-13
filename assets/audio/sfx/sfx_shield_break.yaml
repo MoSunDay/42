@@ -1,0 +1,36 @@
+id: sfx_shield_break
+name: 战斗 · 灵盾崩碎
+category: audio
+tags: [sfx, combat, shield_break]
+audio:
+  kind: sfx
+  duration: 0.44
+  reverb: 0.22
+  stereo_width: 0.44
+  master_gain: 0.95
+  variants: 3
+  seed: 219
+  layers:
+    - type: transient_crack
+      snap_ms: 14
+      center_hz: 5200
+      q: 2.8
+      ring_mod: 0.82
+      carrier_hz: 2240
+      mod_hz: 3170
+      duration: 0.26
+      gain: 0.95
+    - type: sub_boom
+      start_hz: 92
+      end_hz: 38
+      drop_sec: 0.060
+      drive: 0.38
+      duration: 0.28
+      gain: 0.82
+    - type: chime_arp
+      root_midi: 86
+      notes: 4
+      descending: true
+      delay: 0.03
+      duration: 0.26
+      gain: 0.45

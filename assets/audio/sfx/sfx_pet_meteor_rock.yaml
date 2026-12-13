@@ -1,0 +1,34 @@
+id: sfx_pet_meteor_rock
+name: 灵兽 · 落岩泰山陨坠
+category: audio
+tags: [sfx, combat, pet, earth]
+audio:
+  kind: sfx
+  duration: 0.58
+  reverb: 0.22
+  stereo_width: 0.36
+  master_gain: 0.96
+  variants: 3
+  seed: 431
+  layers:
+    - type: sub_boom
+      start_hz: 102
+      end_hz: 34
+      drop_sec: 0.090
+      drive: 0.58
+      punch_click: 0.28
+      duration: 0.48
+      gain: 1.00
+    - type: transient_crack
+      snap_ms: 14
+      center_hz: 2400
+      q: 1.6
+      ring_mod: 0.38
+      duration: 0.22
+      gain: 0.86
+    - type: noise_burst
+      cutoff_hz: 960
+      delay: 0.04
+      duration: 0.32
+      gain: 0.62
+      filter: { type: lp, start_hz: 1400, end_hz: 260, q: 1.2 }

@@ -1,11 +1,10 @@
 id: item_qingfeng_sword
 name: 青锋仙剑
 category: item
+item_category: equipment
+item_sub_category: weapon
+bound_item_def_ids: [eq_weapon_qingfeng_sword,eq_weapon_pojun_greatsword,eq_weapon_xuanlei_staff,eq_weapon_chiyan_spear,eq_weapon_mozhu_fan,eq_weapon_jishi_gourd]
 description: 史诗级人族仙剑 — 鎏金翼形剑格、冰青灵纹剑脊与赤色剑穗
-tags:
-- item
-- weapon
-- sword
 palette:
   metal: '#E4F0FB'
   accent: '#F0BF4C'

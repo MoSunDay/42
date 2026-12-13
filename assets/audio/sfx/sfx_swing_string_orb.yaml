@@ -1,0 +1,23 @@
+id: sfx_swing_string_orb
+name: 挥斩 · 古琴弦鸣灵珠气劲
+category: audio
+tags: [sfx, combat, swing, weapon]
+audio:
+  kind: sfx
+  duration: 0.28
+  reverb: 0.18
+  stereo_width: 0.44
+  master_gain: 0.90
+  variants: 3
+  seed: 445
+  layers:
+    - type: pluck
+      instrument: pipa
+      base_hz: 783.99
+      duration: 0.22
+      brightness: 0.90
+      gain: 0.80
+    - type: wind_whoosh
+      cutoff_hz: 3200
+      duration: 0.20
+      gain: 0.46

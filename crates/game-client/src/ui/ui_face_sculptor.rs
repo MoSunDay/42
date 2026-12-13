@@ -1,0 +1,320 @@
+//! Pure-Rust WASM/Native `egui 0.36` Stage 2 Declarative-Skinned 3D Wanderer Creator & Face Sculptor.
+//!
+//! Renders four floating declarative-skinned Guofeng overlays framing the center 3D plain-robe turntable:
+//! - Top camera toolbar (`ui_creator_bar_frame` + jade buttons + procedural dice/reset/rotate emblems)
+//! - Left body rail (`ui_creator_rail_frame` + male/female emblems + active gold chips + pigment swatches)
+//! - Right face rail (`ui_creator_rail_frame` + cloud dividers + 5 fine sliders)
+//! - Bottom confirm bar (`ui_creator_bar_frame` + back emblem + inkstone name input + gilded CTA button)
+//!
+//! Zero static PNGs, zero `?` tofu glyphs!
+
+use shared_proto::{default_appearance_for_gender, ClientMsg, HeroGender};
+
+use crate::assets::catalog::AssetCatalog;
+use crate::ui::ui_auth_creator::{AuthCreatorUiState, AuthStage, DEFAULT_LOGIN_STATUS};
+use crate::ui::ui_face_presets::{
+    chip_grid, parse_hex_rgb, swatch_row, BROW_STYLES, EYE_COLORS, EYE_STYLES, FACE_SHAPES,
+    HAIR_COLORS, HAIR_STYLES, LIP_HUES, MOUTH_STYLES, SKIN_TONES,
+};
+use crate::ui::ui_skin::{
+    paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button,
+    skinned_text_edit,
+};
+use crate::ui::ui_theme::{
+    BG_INSET, BORDER_SUBTLE, GOLD_HI, JADE_HI, PVP_HI, TEXT_PRIMARY, TEXT_SECONDARY,
+};
+
+/// Render all four floating Pure-Rust Stage 2 Plain-Robe Creator overlays using declarative UI skins.
+pub(crate) fn render_creator_overlays(
+    ctx: &egui::Context,
+    state: &mut AuthCreatorUiState,
+    catalog: Option<&AssetCatalog>,
+    ws_connected: bool,
+    showcase_yaw_deg: &mut f32,
+    outbound: &mut Vec<ClientMsg>,
+) {
+    render_top_toolbar(ctx, state, catalog, showcase_yaw_deg);
+    render_left_body_rail(ctx, state, catalog);
+    render_right_face_rail(ctx, state, catalog);
+    render_bottom_confirm_bar(ctx, state, catalog, ws_connected, outbound);
+}
+
+fn render_top_toolbar(
+    ctx: &egui::Context,
+    state: &mut AuthCreatorUiState,
+    catalog: Option<&AssetCatalog>,
+    yaw_deg: &mut f32,
+) {
+    egui::Area::new(egui::Id::new("xm_rust_creator_toolbar"))
+        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 14.0))
+        .show(ctx, |ui| {
+            let mut skin = std::mem::take(&mut state.skin);
+            show_skinned_panel(
+                ui,
+                &mut skin,
+                catalog,
+                "ui_creator_bar_frame",
+                egui::Margin::symmetric(14, 9),
+                |ui, skin| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        let body_bg = if !state.closeup { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
+                        if skinned_button(ui, skin, catalog, body_bg, None, None, "全身素衣", egui::vec2(78.0, 28.0), if !state.closeup { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
+                            state.closeup = false;
+                        }
+                        let face_bg = if state.closeup { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
+                        if skinned_button(ui, skin, catalog, face_bg, None, None, "近景捏脸", egui::vec2(78.0, 28.0), if state.closeup { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
+                            state.closeup = true;
+                            *yaw_deg = 0.0;
+                        }
+                        ui.separator();
+                        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_dice"), "随机捏脸", egui::vec2(92.0, 28.0), TEXT_PRIMARY, 11.5, true).clicked() {
+                            state.randomize_appearance();
+                        }
+                        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_reset"), "重置默认", egui::vec2(92.0, 28.0), TEXT_PRIMARY, 11.5, true).clicked() {
+                            state.appearance = default_appearance_for_gender(state.appearance.gender);
+                        }
+                        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_rotate"), "摆正视角", egui::vec2(92.0, 28.0), TEXT_PRIMARY, 11.5, true).clicked() {
+                            *yaw_deg = 0.0;
+                        }
+                        ui.separator();
+                        ui.label(egui::RichText::new("旋转").size(11.0).color(TEXT_SECONDARY));
+                        ui.add(egui::Slider::new(yaw_deg, -180.0..=180.0).show_value(false));
+                    });
+                },
+            );
+            state.skin = skin;
+        });
+}
+
+fn render_left_body_rail(
+    ctx: &egui::Context,
+    state: &mut AuthCreatorUiState,
+    catalog: Option<&AssetCatalog>,
+) {
+    egui::Area::new(egui::Id::new("xm_rust_creator_left"))
+        .anchor(egui::Align2::LEFT_CENTER, egui::vec2(16.0, 0.0))
+        .show(ctx, |ui| {
+            let mut skin = std::mem::take(&mut state.skin);
+            show_skinned_panel(
+                ui,
+                &mut skin,
+                catalog,
+                "ui_creator_rail_frame",
+                egui::Margin::symmetric(16, 14),
+                |ui, skin| {
+                    ui.set_width(268.0);
+                    ui.horizontal(|ui| {
+                        paint_inline_emblem(ui, skin, catalog, "ui_emblem_lotus", 16.0);
+                        ui.label(egui::RichText::new("素衣塑形 · 性别与发式").size(13.5).strong().color(GOLD_HI));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.label(egui::RichText::new("散修白衣").size(10.5).color(JADE_HI));
+                        });
+                    });
+                    paint_skinned_divider(ui, skin, catalog, 268.0);
+                    ui.label(egui::RichText::new("身姿性别").size(11.5).color(TEXT_SECONDARY));
+                    ui.add_space(2.0);
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.0;
+                        let is_m = state.appearance.gender == HeroGender::Male;
+                        let m_bg = if is_m { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
+                        if skinned_button(ui, skin, catalog, m_bg, None, Some("ui_emblem_gender_male"), "男侠 · 直裰", egui::vec2(131.0, 28.0), if is_m { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
+                            state.switch_gender(HeroGender::Male);
+                        }
+                        let f_bg = if !is_m { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
+                        if skinned_button(ui, skin, catalog, f_bg, None, Some("ui_emblem_gender_female"), "女侠 · 襦裙", egui::vec2(131.0, 28.0), if !is_m { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
+                            state.switch_gender(HeroGender::Female);
+                        }
+                    });
+                    ui.add_space(6.0);
+                    ui.label(egui::RichText::new("国风发式（6 款）").size(11.5).color(TEXT_SECONDARY));
+                    if let Some(h) = chip_grid(ui, skin, catalog, 2, HAIR_STYLES, &state.appearance.hair_style) {
+                        state.appearance.hair_style = h;
+                    }
+                    ui.add_space(6.0);
+                    ui.label(egui::RichText::new("发色染韵").size(11.5).color(TEXT_SECONDARY));
+                    if let Some(c) = swatch_row(ui, HAIR_COLORS, &state.appearance.hair_color) {
+                        state.appearance.hair_color = c;
+                    }
+                    ui.add_space(6.0);
+                    ui.label(egui::RichText::new("肌理肤色").size(11.5).color(TEXT_SECONDARY));
+                    if let Some(s) = swatch_row(ui, SKIN_TONES, &state.appearance.skin_tone) {
+                        state.appearance.skin_tone = s;
+                    }
+                    ui.add_space(8.0);
+                    egui::Frame::new()
+                        .fill(BG_INSET.gamma_multiply(0.92))
+                        .stroke(egui::Stroke::new(0.8, BORDER_SUBTLE))
+                        .corner_radius(egui::CornerRadius::same(5))
+                        .inner_margin(egui::Margin::same(7))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                paint_inline_emblem(ui, skin, catalog, "ui_emblem_sword_crest", 16.0);
+                                ui.label(
+                                    egui::RichText::new("创角不锁门派！素白中衣入城，自由体验后再拜入四大仙门。")
+                                        .size(10.5)
+                                        .color(JADE_HI),
+                                );
+                            });
+                        });
+                },
+            );
+            state.skin = skin;
+        });
+}
+
+fn render_right_face_rail(
+    ctx: &egui::Context,
+    state: &mut AuthCreatorUiState,
+    catalog: Option<&AssetCatalog>,
+) {
+    egui::Area::new(egui::Id::new("xm_rust_creator_right"))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 68.0))
+        .show(ctx, |ui| {
+            let mut skin = std::mem::take(&mut state.skin);
+            show_skinned_panel(
+                ui,
+                &mut skin,
+                catalog,
+                "ui_creator_rail_frame",
+                egui::Margin::symmetric(16, 12),
+                |ui, skin| {
+                    ui.set_width(292.0);
+                    ui.horizontal(|ui| {
+                        paint_inline_emblem(ui, skin, catalog, "ui_emblem_lotus", 16.0);
+                        ui.label(egui::RichText::new("3D 精细捏脸工坊 · 实时渲染").size(13.5).strong().color(GOLD_HI));
+                    });
+                    paint_skinned_divider(ui, skin, catalog, 292.0);
+                    let scroll_h = (ctx.content_rect().height() - 188.0).clamp(340.0, 520.0);
+                    egui::ScrollArea::vertical()
+                        .max_height(scroll_h)
+                        .min_scrolled_height(scroll_h)
+                        .auto_shrink([false, true])
+                        .show(ui, |ui| {
+                        ui.label(egui::RichText::new("脸型轮廓").size(11.0).color(TEXT_SECONDARY));
+                        if let Some(v) = chip_grid(ui, skin, catalog, 4, FACE_SHAPES, &state.appearance.face_shape) {
+                            state.appearance.face_shape = v;
+                        }
+                        ui.add_space(2.0);
+                        ui.label(egui::RichText::new("眼眸神韵").size(11.0).color(TEXT_SECONDARY));
+                        if let Some(v) = chip_grid(ui, skin, catalog, 2, EYE_STYLES, &state.appearance.eye_style) {
+                            state.appearance.eye_style = v;
+                        }
+                        ui.add_space(2.0);
+                        ui.label(egui::RichText::new("灵瞳色泽").size(11.0).color(TEXT_SECONDARY));
+                        if let Some(v) = swatch_row(ui, EYE_COLORS, &state.appearance.eye_color) {
+                            state.appearance.eye_color = v;
+                        }
+                        ui.add_space(2.0);
+                        ui.label(egui::RichText::new("眉形与神情").size(11.0).color(TEXT_SECONDARY));
+                        if let Some(v) = chip_grid(ui, skin, catalog, 4, BROW_STYLES, &state.appearance.brow_style) {
+                            state.appearance.brow_style = v;
+                        }
+                        ui.add_space(2.0);
+                        if let Some(v) = chip_grid(ui, skin, catalog, 3, MOUTH_STYLES, &state.appearance.mouth_style) {
+                            state.appearance.mouth_style = v;
+                        }
+                        ui.add_space(2.0);
+                        ui.label(egui::RichText::new("点绛唇色").size(11.0).color(TEXT_SECONDARY));
+                        ui.horizontal(|ui| {
+                            for &(idx, hex, name) in LIP_HUES {
+                                let sel = state.appearance.lip_hue_idx == idx;
+                                let (rect, resp) = ui.allocate_exact_size(egui::vec2(26.0, 20.0), egui::Sense::click());
+                                ui.painter().rect_filled(rect, 4.0, parse_hex_rgb(hex));
+                                ui.painter().rect_stroke(
+                                    rect,
+                                    4.0,
+                                    egui::Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { GOLD_HI } else { BORDER_SUBTLE }),
+                                    egui::StrokeKind::Inside,
+                                );
+                                if resp.on_hover_text(name).clicked() {
+                                    state.appearance.lip_hue_idx = idx;
+                                }
+                            }
+                        });
+                        ui.add_space(4.0);
+                        ui.label(egui::RichText::new("五官精调滑杆").size(11.0).strong().color(GOLD_HI));
+                        ui.add(egui::Slider::new(&mut state.appearance.face_width_pct, 85..=115).text("脸颊宽窄").suffix("%"));
+                        ui.add(egui::Slider::new(&mut state.appearance.chin_length_pct, 85..=115).text("下颌修长").suffix("%"));
+                        ui.add(egui::Slider::new(&mut state.appearance.eye_scale_pct, 82..=122).text("眼眸大小").suffix("%"));
+                        ui.add(egui::Slider::new(&mut state.appearance.eye_spacing_pct, 85..=115).text("双眸间距").suffix("%"));
+                        ui.add(egui::Slider::new(&mut state.appearance.brow_tilt_pct, 70..=130).text("眉峰扬度").suffix("%"));
+                    });
+                },
+            );
+            state.skin = skin;
+        });
+}
+
+fn render_bottom_confirm_bar(
+    ctx: &egui::Context,
+    state: &mut AuthCreatorUiState,
+    catalog: Option<&AssetCatalog>,
+    ws_connected: bool,
+    outbound: &mut Vec<ClientMsg>,
+) {
+    egui::Area::new(egui::Id::new("xm_rust_creator_bottom"))
+        .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -16.0))
+        .show(ctx, |ui| {
+            let mut skin = std::mem::take(&mut state.skin);
+            show_skinned_panel(
+                ui,
+                &mut skin,
+                catalog,
+                "ui_creator_bar_frame",
+                egui::Margin::symmetric(16, 10),
+                |ui, skin| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 7.0;
+                        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_back"), "返回登录", egui::vec2(92.0, 32.0), TEXT_PRIMARY, 11.5, true).clicked() {
+                            state.stage = AuthStage::Login;
+                            state.pending = None;
+                            state.pending_since_sec = None;
+                            state.closeup = false;
+                            state.status_is_error = false;
+                            state.status_text = DEFAULT_LOGIN_STATUS.to_string();
+                        }
+                        ui.separator();
+                        ui.label(egui::RichText::new("道号").size(12.0).strong().color(GOLD_HI));
+                        let name_resp = skinned_text_edit(
+                            ui,
+                            skin,
+                            catalog,
+                            &mut state.char_name,
+                            176.0,
+                            "起一个仙侠道号",
+                            false,
+                        );
+                        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_dice"), "随机", egui::vec2(72.0, 32.0), TEXT_PRIMARY, 11.5, true).clicked() {
+                            state.char_name = state.generate_random_name();
+                        }
+                        let busy = state.pending == Some("create");
+                        let lbl = if busy { "正在创建角色…" } else { "确认创角 · 素衣入世" };
+                        let cta_btn = skinned_button(
+                            ui,
+                            skin,
+                            catalog,
+                            "ui_btn_cta_gold_9slice",
+                            Some("ui_btn_cta_gold_hover_9slice"),
+                            Some("ui_emblem_sword_crest"),
+                            lbl,
+                            egui::vec2(196.0, 34.0),
+                            GOLD_HI,
+                            12.5,
+                            !busy,
+                        );
+                        let enter = name_resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                        if cta_btn.clicked() || (enter && !busy) {
+                            state.submit_create_wanderer(ws_connected, outbound);
+                        }
+                    });
+                    if !state.status_text.is_empty() {
+                        ui.add_space(3.0);
+                        let c = if state.status_is_error { PVP_HI } else { TEXT_SECONDARY };
+                        ui.label(egui::RichText::new(&state.status_text).size(10.5).color(c));
+                    }
+                },
+            );
+            state.skin = skin;
+        });
+}

@@ -1,0 +1,30 @@
+id: pet_taixu_bagua
+name: 太虚八卦灵
+category: creature
+description: 太虚八卦灵阵器灵，玄金星轮与双仪浮刃
+tags:
+- pet
+- catalog_v2
+- sword_spirit
+palette:
+  primary: '#1E3A8A'
+  secondary: '#E0E7FF'
+  accent: '#F59E0B'
+  eye: '#0F172A'
+  blush: '#818CF8'
+  glow: '#60A5FA'
+creature:
+  archetype: sword_spirit
+  spirit_form: blade
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

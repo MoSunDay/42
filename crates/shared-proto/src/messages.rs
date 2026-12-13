@@ -1,20 +1,29 @@
 //! Top-level C2S (`ClientMsg`) and S2C (`ServerMsg`) wire protocol enums.
 
-use game_data::{ClassId, EnlightenmentSchool, GemKind, Grade};
+use game_data::{ClassId, EnlightenmentSchool, EquipSlot, GemKind, Grade, ItemCategory, ItemSubCategory};
 use serde::{Deserialize, Serialize};
 
+use crate::appearance::HeroAppearance;
 use crate::battle::*;
 use crate::errors::GameErrorCode;
+use crate::inventory::{InventoryAction, InventoryView};
+use crate::party::*;
 use crate::types::*;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AgentEventKind {
+    #[serde(alias = "JiaGradeDrop")]
     SGradeDrop,
     Ambush,
     WarCountdown,
     ChargeLow,
     GuildPing,
     QuotaDone,
+}
+
+impl AgentEventKind {
+    /// Canonical Tiangan alias for top-tier 「甲品」 rare drop alert.
+    pub const JIA_GRADE_DROP: Self = Self::SGradeDrop;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,6 +51,8 @@ pub enum ActivityCommand {
     StartSpiritConvoy { map_id: String },
     CompleteSpiritConvoy { convoy_id: u64 },
     StartDaoSparring,
+    /// Launch a real-time interactive turn-based PVE battle (`dao_sparring` | `star_mansion` | `tower_trial` | `hexagram_boss`).
+    StartInteractiveBattle { encounter: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,6 +63,13 @@ pub enum ClientMsg {
     Login { username: String, password: String },
     ResumeSession { token: String },
     CreateChar { name: String, class_id: ClassId },
+    /// Create a plain-robed wanderer (`素白中衣 · 散修`) with custom gender, hairstyle & face sculpting;
+    /// sect (`ClassId`) is chosen later inside the game world via `SelectSect`.
+    CreateWanderer { name: String, appearance: HeroAppearance },
+    /// Pledge allegiance to one of the Four Sects in-game, unlocking its passive, 6 core skills & 6 talent points.
+    SelectSect { class_id: ClassId },
+    /// Live-update customizable hairstyle/face appearance.
+    UpdateAppearance { appearance: HeroAppearance },
     AllocateTalents { allocations: Vec<TalentAllocation> },
 
     // World & 50% PVP
@@ -60,8 +78,13 @@ pub enum ClientMsg {
     InitiatePvp { target_char_id: u64 },
     Activity(ActivityCommand),
 
-    // Equipment, Gems (>6 potential), Taixu Spirit Anchor Jade, Enlightenment
+    // Equipment, Craft -> Identify, Burn (+10% / Elixir Renewal), Gems (>6 potential), Taixu Jade, Enlightenment
     EquipItem { item_id: u64 },
+    UnequipItem { slot: EquipSlot },
+    CraftEquipment { appearance_id: String },
+    IdentifyEquipment { item_id: u64 },
+    BurnEquipment { item_id: u64, confirmed: bool },
+    RenewEquipmentBurn { item_id: u64 },
     SynthGem { gem_kind: GemKind, level: u8 },
     SocketGem { equip_id: u64, gem_kind: GemKind, target_level: u8 },
     ActivatePotential { equip_id: u64, confirmed: bool },
@@ -74,19 +97,38 @@ pub enum ClientMsg {
     UnequipArtifact { slot_idx: u8 },
     RechargeArtifact { target_slot_idx: u8, sacrifice_item_id: u64 },
 
-    // 5-slot Summon Pets
+    // 5-slot Summon Pets & Pet System v2 (Fusion / Upgrade Pill / Skill Book / Burn / Release)
     SetPetLoadout { pet_id: u64, loadout_slot: u8 },
     WashPetAptitude { pet_id: u64 },
+    FusePets { main_pet_id: u64, sub_pet_id: u64 },
+    UsePetUpgradePill { pet_id: u64 },
+    LearnPetBook { pet_id: u64, skill_id: String },
+    IgnitePetBurn { pet_id: u64, confirmed: bool },
+    ReleasePet { pet_id: u64 },
 
-    // A+ Market & Trading
+    // Tiangan (丙/乙/甲) Free Market & Trading
     MarketQuery { grade_filter: Option<Grade>, keyword: Option<String> },
+    MarketQueryFiltered {
+        category: Option<ItemCategory>,
+        sub_category: Option<ItemSubCategory>,
+        item_def_id: Option<String>,
+        grade_filter: Option<Grade>,
+        min_price: Option<u64>,
+        max_price: Option<u64>,
+        keyword: Option<String>,
+    },
     MarketListItem { item_id: u64, price_silver: u64 },
+    MarketListStack { item_def_id: String, count: u32, unit_price_silver: u64 },
     MarketBuy { listing_id: u64 },
+    MarketBuyQty { listing_id: u64, qty: Option<u32> },
     MarketCancel { listing_id: u64 },
 
     // Guild & Guild War
     Guild(GuildCommand),
     QueryGuildWar,
+
+    // 5-member Party, Leader Trail Follow & Free Formation
+    Party(PartyCommand),
 
     // Turn-Based Battle
     SubmitTurnCommand {
@@ -95,9 +137,34 @@ pub enum ClientMsg {
         char_cmd: TurnCommand,
         pet_cmd: Option<TurnCommand>,
     },
+    /// Submit commands for multiple player-controlled units (hero, active pet, and PVE allies) in one turn.
+    SubmitTeamTurnCommands {
+        battle_id: u64,
+        turn: u16,
+        commands: Vec<(UnitRef, TurnCommand)>,
+    },
     SetAutoCombat {
         preset: AutoCombatPreset,
     },
+    /// Set, update, or clear a team-only battle tactical command mark (broadcast strictly within caller's side).
+    SetBattleCommandMark {
+        battle_id: u64,
+        /// `None` clears all marks on the caller's side; `Some(unit)` targets one battlefield unit.
+        target: Option<UnitRef>,
+        /// `None` clears the target's mark; `Some(id)` applies a preset (`focus`/`seal`/`camp`/`pet`/`rage`/`hold`/`protect`/`med`/`cleanse`/`custom`).
+        mark_id: Option<String>,
+        /// Optional custom short tag (truncated server-side to <= 4 Unicode chars).
+        custom_label: Option<String>,
+    },
+    /// Side leader authorizes or revokes a teammate as deputy battle commander.
+    SetBattleDeputyCommander {
+        battle_id: u64,
+        deputy_char_id: u64,
+        authorized: bool,
+    },
+
+    // Unified XianItem Inventory Container Protocol (`bag` / `warehouse` / `use` / `salvage` / `sort` / `open`)
+    Inventory(InventoryAction),
 
     // Agent CLI / Fleet event subscription
     SubscribeAgentEvents {
@@ -131,6 +198,26 @@ pub enum ServerMsg {
         summary: String,
         rewards_summary: Vec<String>,
     },
+    InventoryFeedback {
+        summary: String,
+        inventory: InventoryView,
+    },
+
+    // Pet System v2 feedback events
+    PetFusionResult {
+        new_pet: PetSnapshot,
+        consumed_ids: [u64; 2],
+        silver_balance: u64,
+    },
+    PetSkillUpgraded {
+        pet_id: u64,
+        from_skill_id: String,
+        to_skill_id: String,
+        old_grade: Grade,
+        new_grade: Grade,
+        new_rating_score: u16,
+        remaining_pills: u32,
+    },
 
     // Market
     MarketListings {
@@ -155,6 +242,16 @@ pub enum ServerMsg {
     },
     WarSettlement(WarSettlementReport),
 
+    // 5-member Party & Free Formation
+    PartySnapshot(Option<PartySnapshot>),
+    PartyInviteReceived(PartyInviteView),
+    PartyList {
+        parties: Vec<PartySummaryView>,
+    },
+    PartyEventNotice {
+        message: String,
+    },
+
     // Battle
     BattleStart(BattleSnapshot),
     BattleReconnect(BattleSnapshot),
@@ -168,6 +265,13 @@ pub enum ServerMsg {
         battle_id: u64,
         winner: Option<BattleSide>,
         rewards_summary: Vec<String>,
+    },
+    /// Team-private tactical command mark update (STRICTLY sent only to teammates on `side`, NEVER to opponents).
+    BattleCommandMarkUpdated {
+        battle_id: u64,
+        side: BattleSide,
+        marks: Vec<BattleCommandMarkEntry>,
+        deputy_char_ids: Vec<u64>,
     },
 
     // High-value wakeup alert for OpenCoder Agent Loop

@@ -282,12 +282,14 @@ async fn redline_02_gem_safe_lv6_gate_and_potential_lv7_to_10_bonus() {
     let (mut client, init_snap) =
         spawn_ws_player(gw.local_addr, "rl2_gem", "炼器剑修", ClassId::Tianjian).await;
     let cid = init_snap.char_id;
-    let weapon_id = init_snap
-        .equipment
-        .iter()
-        .find(|e| e.slot == EquipSlot::Weapon)
-        .unwrap()
-        .item_id;
+    let (weapon_id, _) = game_server::equip_forge::craft_identify_and_equip(
+        &gw.state.db,
+        &gw.state.data,
+        cid,
+        "app_weapon_qingfeng_sword",
+        202,
+    )
+    .unwrap();
 
     // Grant Lv1..=10 Chiyang (+PATK) gems
     for lv in 1..=10u8 {
@@ -425,15 +427,15 @@ async fn redline_03_a_plus_only_trading_market_stall_p2p_and_acid_consistency() 
     let sid = s_snap.char_id;
     let bid = b_snap.char_id;
 
-    // Seed C/B (bound) and A/S (tradable) equipment, artifacts, gems, stones, Taixu Jade
-    let (art_c_id, art_b_id, art_a_id) = db
+    // Seed Wu/Ding (bound) and Bing/Yi/Jia (tradable) equipment, artifacts, gems, stones, Taixu Jade
+    let (art_wu_id, art_ding_id, art_a_id) = db
         .with_immediate_tx(|tx| {
             for (iid, grade, name, trad) in [
-                (810_001i64, "C", "凡铁C剑", 0i64),
-                (810_002, "B", "灵钢B刀", 0),
-                (810_003, "A", "仙鸣A剑", 1),
-                (810_004, "A", "青霜A刃", 1),
-                (810_005, "S", "绝世S枪", 1),
+                (810_001i64, "Wu", "粗铁戊剑", 0i64),
+                (810_002, "Ding", "凡铁丁刀", 0),
+                (810_003, "Bing", "灵钢丙剑", 1),
+                (810_004, "Yi", "青霜乙刃", 1),
+                (810_005, "Jia", "绝世甲枪", 1),
             ] {
                 tx.execute(
                     "INSERT INTO items_equipment (
@@ -441,17 +443,17 @@ async fn redline_03_a_plus_only_trading_market_stall_p2p_and_acid_consistency() 
                         affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
                         extension_charges, enlightenment_json, tradable, location, version, updated_at
                      ) VALUES (?1, ?2, 'weapon', ?3, ?4, 300, 120, '[]', NULL, 0, 0, NULL, 0, NULL, ?5, 'bag', 1, 1000)",
-                    rusqlite::params![iid, sid as i64, name, grade, trad],
+                    game_server::db::params![iid, sid as i64, name, grade, trad],
                 )?;
             }
-            let ac = grant_artifact_in_tx(tx, data, sid, "art_hanyu_pendant", Grade::C, 5)?;
-            let ab = grant_artifact_in_tx(tx, data, sid, "art_pojun_sword", Grade::B, 5)?;
-            let aa = grant_artifact_in_tx(tx, data, sid, "art_taiqing_vase", Grade::A, 8)?;
+            let aw = grant_artifact_in_tx(tx, data, sid, "art_xuanjia_shield", Grade::Ding, 2)?;
+            let ad = grant_artifact_in_tx(tx, data, sid, "art_hanyu_pendant", Grade::Ding, 5)?;
+            let aa = grant_artifact_in_tx(tx, data, sid, "art_taiqing_vase", Grade::Yi, 8)?;
             grant_gems_in_tx(tx, data, sid, GemKind::Chiyang, 4, 2)?;
             grant_gems_in_tx(tx, data, sid, GemKind::Chiyang, 5, 2)?;
-            grant_enlightenment_stone_in_tx(tx, sid, EnlightenmentSchool::Yanyang, Grade::C, 1)?;
-            grant_enlightenment_stone_in_tx(tx, sid, EnlightenmentSchool::Yanyang, Grade::B, 1)?;
-            grant_enlightenment_stone_in_tx(tx, sid, EnlightenmentSchool::Yanyang, Grade::A, 1)?;
+            grant_enlightenment_stone_in_tx(tx, sid, EnlightenmentSchool::Yanyang, Grade::Wu, 1)?;
+            grant_enlightenment_stone_in_tx(tx, sid, EnlightenmentSchool::Yanyang, Grade::Ding, 1)?;
+            grant_enlightenment_stone_in_tx(tx, sid, EnlightenmentSchool::Yanyang, Grade::Yi, 1)?;
             tx.execute(
                 "UPDATE characters SET spirit_anchor_jades = 1, silver = 50000 WHERE char_id = ?1",
                 [sid as i64],
@@ -460,12 +462,12 @@ async fn redline_03_a_plus_only_trading_market_stall_p2p_and_acid_consistency() 
                 "UPDATE characters SET silver = 500000 WHERE char_id = ?1",
                 [bid as i64],
             )?;
-            Ok((ac, ab, aa))
+            Ok((aw, ad, aa))
         })
         .unwrap();
 
-    // 3a. Market strictly rejects C/B equipment, C/B artifacts, Lv4 gems, C/B stones
-    for bad_item_id in [810_001u64, 810_002, art_c_id, art_b_id] {
+    // 3a. Market strictly rejects Wu/Ding equipment, Wu/Ding artifacts, Lv4 gems, Wu/Ding stones (Bing+ tradable!)
+    for bad_item_id in [810_001u64, 810_002, art_wu_id, art_ding_id] {
         seller
             .send_msg(&ClientMsg::MarketListItem {
                 item_id: bad_item_id,
@@ -486,7 +488,7 @@ async fn redline_03_a_plus_only_trading_market_stall_p2p_and_acid_consistency() 
             .error_code(),
         GameErrorCode::GradeBelowATradeForbidden
     );
-    for bad_grade in [Grade::C, Grade::B] {
+    for bad_grade in [Grade::Wu, Grade::Ding] {
         assert_eq!(
             MarketService::list_enlightenment_stones(
                 db,
@@ -540,7 +542,7 @@ async fn redline_03_a_plus_only_trading_market_stall_p2p_and_acid_consistency() 
         data,
         sid,
         EnlightenmentSchool::Yanyang,
-        Grade::A,
+        Grade::Yi,
         1,
         18_000,
     )
@@ -785,9 +787,9 @@ async fn redline_05_ten_slot_artifacts_pvp_charge_decay_zero_block_pve_free_and_
                 let g = data.artifact(aid).unwrap().max_grade;
                 ids.push(grant_artifact_in_tx(tx, data, cid, aid, g, 3)?);
             }
-            let eleventh = grant_artifact_in_tx(tx, data, cid, "art_hanyu_pendant", Grade::A, 3)?;
-            let same_copy = grant_artifact_in_tx(tx, data, cid, "art_pojun_sword", Grade::A, 1)?;
-            let mismatch = grant_artifact_in_tx(tx, data, cid, "art_chengfeng_seal", Grade::A, 1)?;
+            let eleventh = grant_artifact_in_tx(tx, data, cid, "art_hanyu_pendant", Grade::Yi, 3)?;
+            let same_copy = grant_artifact_in_tx(tx, data, cid, "art_pojun_sword", Grade::Yi, 1)?;
+            let mismatch = grant_artifact_in_tx(tx, data, cid, "art_chengfeng_seal", Grade::Yi, 1)?;
             Ok((ids, eleventh, same_copy, mismatch))
         })
         .unwrap();
@@ -859,7 +861,7 @@ async fn redline_05_ten_slot_artifacts_pvp_charge_decay_zero_block_pve_free_and_
     // BattleEngine verification: PVP consumes 1 charge & blocks at 0; PVE consumes 0 charges!
     let mk_unit = |side: BattleSide, charges: u16| {
         let mut loadout = ArtifactLoadout::new();
-        let inst = ArtifactInstance::new(data, 7001, "art_pojun_sword", Grade::A, charges).unwrap();
+        let inst = ArtifactInstance::new(data, 7001, "art_pojun_sword", Grade::Yi, charges).unwrap();
         loadout.equip(data, inst, 0).unwrap();
         let mut u = BattleUnitInit::hero(
             uref(side, 0),
@@ -1000,12 +1002,14 @@ async fn redline_06_war_settlement_atomic_destruction_including_market_warehouse
         .unwrap();
 
     // Safe Lv6 helmet MUST survive every epoch untouched
-    let safe_helmet = snap
-        .equipment
-        .iter()
-        .find(|e| e.slot == EquipSlot::Helmet)
-        .unwrap()
-        .item_id;
+    let (safe_helmet, _) = game_server::equip_forge::craft_identify_and_equip(
+        db,
+        data,
+        cid,
+        "app_helmet_qingyun_crown",
+        601,
+    )
+    .unwrap();
     for lv in 1..=6u8 {
         AuthCharService::grant_gems(db, data, cid, GemKind::Xuantie, lv, 1).unwrap();
         AuthCharService::socket_gem_and_sync(db, data, cid, safe_helmet, GemKind::Xuantie, lv)
@@ -1013,12 +1017,14 @@ async fn redline_06_war_settlement_atomic_destruction_including_market_warehouse
     }
 
     // Equipped potential weapon (0 jade -> destroyed Epoch 1)
-    let pot_weapon = snap
-        .equipment
-        .iter()
-        .find(|e| e.slot == EquipSlot::Weapon)
-        .unwrap()
-        .item_id;
+    let (pot_weapon, _) = game_server::equip_forge::craft_identify_and_equip(
+        db,
+        data,
+        cid,
+        "app_weapon_qingfeng_sword",
+        602,
+    )
+    .unwrap();
     for lv in 1..=6u8 {
         AuthCharService::grant_gems(db, data, cid, GemKind::Chiyang, lv, 1).unwrap();
         AuthCharService::socket_gem_and_sync(db, data, cid, pot_weapon, GemKind::Chiyang, lv)
@@ -1084,7 +1090,7 @@ async fn redline_06_war_settlement_atomic_destruction_including_market_warehouse
         1,
         &winner,
         100,
-        2026_601,
+        2_026_601,
     )
     .unwrap();
     assert!(!s1.already_settled);
@@ -1106,7 +1112,7 @@ async fn redline_06_war_settlement_atomic_destruction_including_market_warehouse
         1,
         &winner,
         100,
-        2026_601,
+        2_026_601,
     )
     .unwrap();
     assert!(s1_dup.already_settled);
@@ -1157,7 +1163,7 @@ async fn redline_06_war_settlement_atomic_destruction_including_market_warehouse
             epoch,
             &winner,
             100,
-            2026_600 + epoch as u64,
+            2_026_600 + epoch as u64,
         )
         .unwrap();
         assert_eq!(se.destroyed_count, 0);
@@ -1191,7 +1197,7 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
     let mut rng = DeterministicRng::new(2026_5007);
     let mut safe_a_set = Vec::new();
     for (i, slot) in EquipSlot::all().into_iter().enumerate() {
-        let mut eq = generate_equipment(data, 700 + i as u64, slot, Grade::A, &mut rng).unwrap();
+        let mut eq = generate_equipment(data, 700 + i as u64, slot, Grade::Yi, &mut rng).unwrap();
         eq.equipped = true;
         eq.gem_kind = Some(match slot {
             EquipSlot::Weapon | EquipSlot::Helmet => GemKind::Chiyang,
@@ -1209,8 +1215,8 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
     let geared_lingxu = compute_character_stats(data, ClassId::Lingxu, &safe_a_set).unwrap();
 
     for arch in &data.pets.archetypes {
-        let c_pet = compute_pet_stats(data, &arch.id, arch.aptitude_ranges.c.max as u16).unwrap();
-        let max_s_pet = compute_pet_stats(data, &arch.id, arch.aptitude_ranges.s.max as u16)
+        let c_pet = compute_pet_stats(data, &arch.id, arch.aptitude_ranges.ding.max as u16).unwrap();
+        let max_s_pet = compute_pet_stats(data, &arch.id, arch.aptitude_ranges.jia.max as u16)
             .expect("compute pure-aptitude pet stats");
         // Pure aptitude monotonic scaling (zero growth rate multiplier!)
         assert!(max_s_pet.hp > c_pet.hp && max_s_pet.spd > c_pet.spd);
@@ -1245,22 +1251,20 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
         );
     }
 
-    // 7b. Live WS 5-slot Pet Loadout enforcement (6th slot rejected!)
+    // 7b. Live WS 20-slot Carried Pet Loadout enforcement (21st slot rejected!)
     let (mut client, snap) =
         spawn_ws_player(gw.local_addr, "rl7_pet", "御灵尊者", ClassId::Jishi).await;
     let cid = snap.char_id;
-    let mut pet_ids = Vec::new();
-    for (idx, aid) in [
+    let archetypes = [
         "pet_yunling",
         "pet_xuanjia_turtle",
         "pet_jiuwei_fox",
         "pet_cangyuan_chi",
         "pet_moyu_golem",
-        "pet_yunling",
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    ];
+    let mut pet_ids = Vec::new();
+    for idx in 0..21usize {
+        let aid = archetypes[idx % archetypes.len()];
         let pid = 770_000 + idx as i64;
         gw.state
             .db
@@ -1269,8 +1273,8 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
                     "INSERT INTO character_pets (
                         pet_id, owner_char_id, archetype_id, name, role, grade, aptitude,
                         traits_json, loadout_slot, locked_for_listing, tradable, version, updated_at
-                     ) VALUES (?1, ?2, ?3, ?4, 'speed_support', 'A', 95, '[]', NULL, 0, 1, 1, 1000)",
-                    rusqlite::params![pid, cid as i64, aid, format!("灵兽{idx}")],
+                     ) VALUES (?1, ?2, ?3, ?4, 'speed_support', 'Yi', 95, '[]', NULL, 0, 1, 1, 1000)",
+                    game_server::db::params![pid, cid as i64, aid, format!("灵兽{idx}")],
                 )?;
                 Ok(())
             })
@@ -1278,7 +1282,7 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
         pet_ids.push(pid as u64);
     }
 
-    for slot in 0..5u8 {
+    for slot in 0..20u8 {
         client
             .send_msg(&ClientMsg::SetPetLoadout {
                 pet_id: pet_ids[slot as usize],
@@ -1293,14 +1297,14 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
     }
     client
         .send_msg(&ClientMsg::SetPetLoadout {
-            pet_id: pet_ids[5],
-            loadout_slot: 5,
+            pet_id: pet_ids[20],
+            loadout_slot: 20,
         })
         .await
         .unwrap();
     match recv_non_aoi(&mut client).await {
         ServerMsg::Error { code, .. } => assert_eq!(code, GameErrorCode::PetLoadoutLimitReached),
-        other => panic!("expected PetLoadoutLimitReached for 6th slot, got {other:?}"),
+        other => panic!("expected PetLoadoutLimitReached for 21st slot, got {other:?}"),
     }
 
     // 7c. BattleEngine 5-summon/battle hard cap (starter + 4 replacements = 5; 6th & dead pet rejected!)
@@ -1313,7 +1317,7 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
     ]
     .into_iter()
     .enumerate()
-    .map(|(i, aid)| generate_pet(data, 950 + i as u64, aid, Grade::A, &mut rng).unwrap())
+    .map(|(i, aid)| generate_pet(data, 950 + i as u64, aid, Grade::Yi, &mut rng).unwrap())
     .collect();
 
     let a0 = uref(BattleSide::TeamA, 0);
@@ -1338,6 +1342,9 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
     );
     enemy_b.stats.patk = 8_000;
     enemy_b.stats.spd = 900;
+    enemy_b
+        .initial_statuses
+        .push(game_core::StatusEffect::new("perception", 99, 1));
 
     let mut eng = BattleEngine::new(
         BattleInitState::new(
@@ -1354,12 +1361,17 @@ async fn redline_07_pet_pure_aptitude_weaker_than_human_and_five_summon_battle_c
     .unwrap();
     assert_eq!(eng.unit(a0).unwrap().summons_used, 1);
 
-    // Enemy defeats starter pet -> re-summoning slot 0 rejected with `PetAlreadyDefeated`!
-    eng.submit_pair_commands(a0, TurnCommand::Defend, Some(TurnCommand::Defend))
-        .unwrap();
-    eng.submit_command(b0, TurnCommand::BasicAttack { target: a0_pet })
-        .unwrap();
-    eng.resolve_turn(data).unwrap();
+    // Enemy defeats starter pet (up to 2 hits if blessed_revive procs once) -> re-summoning slot 0 rejected!
+    for _ in 0..2 {
+        if !eng.unit(a0_pet).unwrap().alive {
+            break;
+        }
+        eng.submit_pair_commands(a0, TurnCommand::Defend, Some(TurnCommand::Defend))
+            .unwrap();
+        eng.submit_command(b0, TurnCommand::BasicAttack { target: a0_pet })
+            .unwrap();
+        eng.resolve_turn(data).unwrap();
+    }
     assert_eq!(
         eng.validate_summon_pet(data, a0, 0).unwrap_err().error_code(),
         GameErrorCode::PetAlreadyDefeated

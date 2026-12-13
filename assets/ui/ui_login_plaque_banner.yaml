@@ -1,0 +1,27 @@
+id: ui_login_plaque_banner
+category: ui
+name: "仙盟斩道·玉檐金匾"
+ui:
+  screen: login
+  kind: plaque_banner
+  width: 256
+  height: 64
+  slice_9: [44, 18, 44, 18]
+  radius: 12.0
+  alpha: 248
+  palette:
+    bg_top: "#1C2646"
+    bg_bot: "#0B1124"
+    border: "#D8A648"
+    highlight: "#FFF0B5"
+    accent: "#2DD4BF"
+    inner_rim: "#5B431B"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: true
+    jade_studs: true
+    top_specular_sheen: true
+    inner_scroll_glow: true
+    inset_shadow: false
+    side_rivets: false
+    glyph: none

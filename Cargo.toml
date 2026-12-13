@@ -12,6 +12,7 @@ members = [
     "crates/xianmeng-cli",
     "crates/agent-fleet",
     "crates/sim-bench",
+    "crates/xianarena",
 ]
 
 [workspace.package]
@@ -42,7 +43,7 @@ rand_chacha = "0.9"
 gif = "0.14"
 png = "0.18"
 rayon = "1.12"
-rusqlite = { version = "0.37", features = ["bundled"] }
+turso = { version = "0.9.0-pre.2", default-features = false }
 
 [profile.release]
 opt-level = 3

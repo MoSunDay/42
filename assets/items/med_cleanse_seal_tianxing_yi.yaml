@@ -1,0 +1,12 @@
+id: med_cleanse_seal_tianxing_yi
+name: 天醒解厄丹
+category: item
+item_category: medicine
+item_sub_category: cleanse_seal
+bound_item_def_ids: [med_cleanse_seal_tianxing_yi]
+description: 乙品解封回血紫金醒神宝盏
+tags: [item, medicine, cleanse_seal]
+palette: { primary: "#6D28D9", secondary: "#EDE9FE", accent: "#F5C242", ribbon: "#8B5CF6", weapon_glow: "#A78BFA" }
+item: { type: jade_censer, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

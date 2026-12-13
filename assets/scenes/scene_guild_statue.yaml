@@ -1,7 +1,7 @@
 id: scene_guild_statue
 name: 帮战主城占领金身雕像
 category: scene
-description: 仙盟问道帮战主城夺魁核心景观 · 占领帮派帮主鎏金雕像与仙盟光轮
+description: 仙盟斩道帮战主城夺魁核心景观 · 占领帮派帮主鎏金雕像与仙盟光轮
 palette: { primary: "#D9A036", secondary: "#F8FAFC", accent: "#F5C242", stone: "#E2E8F0", glow: "#FDE047" }
 scene: { type: guild_statue }
 animations: [idle]

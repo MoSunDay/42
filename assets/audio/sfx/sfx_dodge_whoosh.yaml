@@ -1,0 +1,26 @@
+id: sfx_dodge_whoosh
+name: 机制 · 凌波闪避
+category: audio
+tags: [sfx, combat, dodge]
+audio:
+  kind: sfx
+  duration: 0.28
+  reverb: 0.10
+  stereo_width: 0.42
+  master_gain: 0.90
+  variants: 3
+  seed: 401
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 3400
+      duration: 0.24
+      gain: 0.88
+      pan: -0.3
+      filter: { type: bp, start_hz: 900, end_hz: 3800, q: 1.8 }
+    - type: sweep
+      start_hz: 420
+      end_hz: 1280
+      waveform: sine
+      duration: 0.18
+      gain: 0.35
+      pan: 0.3

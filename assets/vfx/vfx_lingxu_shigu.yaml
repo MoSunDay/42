@@ -1,0 +1,7 @@
+id: vfx_lingxu_shigu
+name: 灵虚宫 · 蚀骨玄印
+category: vfx
+description: 灵虚宫破防减益特效 · 幽紫蚀骨符矛贯穿与裂甲碎纹
+palette: { primary: "#9333EA", secondary: "#F43F5E", core: "#FCE7F3", accent: "#6D28D9" }
+vfx: { type: bone_shred_mark, frames: 18, fps: 18 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -49,12 +49,12 @@ fn build_guild_war_5v5_with_pets(
         art_a
             .equip(
                 data,
-                ArtifactInstance::new(data, 100 + slot as u64, "art_chengfeng_seal", Grade::A, 5)
+                ArtifactInstance::new(data, 100 + slot as u64, "art_chengfeng_seal", Grade::Yi, 5)
                     .unwrap(),
                 0,
             )
             .unwrap();
-        let pet_a = generate_pet(data, 200 + slot as u64, "pet_yunling", Grade::A, &mut pet_rng).unwrap();
+        let pet_a = generate_pet(data, 200 + slot as u64, "pet_yunling", Grade::Yi, &mut pet_rng).unwrap();
         let mut ua = BattleUnitInit::hero(
             uref(BattleSide::TeamA, slot as u8),
             format!("甲队{}", cls.name),
@@ -69,7 +69,7 @@ fn build_guild_war_5v5_with_pets(
         units.push(ua);
 
         let pet_b =
-            generate_pet(data, 300 + slot as u64, "pet_cangyuan_chi", Grade::A, &mut pet_rng)
+            generate_pet(data, 300 + slot as u64, "pet_cangyuan_chi", Grade::Yi, &mut pet_rng)
                 .unwrap();
         let mut ub = BattleUnitInit::hero(
             uref(BattleSide::TeamB, slot as u8),

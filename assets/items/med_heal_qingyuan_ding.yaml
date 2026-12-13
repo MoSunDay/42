@@ -1,0 +1,12 @@
+id: med_heal_qingyuan_ding
+name: 青元活血散
+category: item
+item_category: medicine
+item_sub_category: heal_hp
+bound_item_def_ids: [med_heal_qingyuan_ding]
+description: 丁品基础回血丹瓶（温润青瓷）
+tags: [item, medicine, heal_hp]
+palette: { primary: "#15803D", secondary: "#DCFCE7", accent: "#D9A441", ribbon: "#B91C1C", weapon_glow: "#4ADE80" }
+item: { type: pill_bottle, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

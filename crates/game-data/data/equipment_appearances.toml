@@ -1,0 +1,441 @@
+# 36 Distinct Guofeng 3D Equipment Appearance Styles (6 Slots x 6 Unique Styles)
+# Identical (slot, grade) items share 100% fixed base stats — appearance_id is the SOLE identity difference!
+# Every style is forged from specific regional/challenge materials and swaps live on the plain-robe hero body.
+
+# ==================== 1. 铠甲 / 衣袍 (Armor · 6 款) ====================
+[[appearances]]
+id = "app_armor_qingyun_robe"
+slot = "armor"
+name = "青云流霜道袍"
+style_tag = "qingyun"
+visual_preset = "robe_flowing"
+primary_color = "#2E6A88"
+secondary_color = "#EDF5FA"
+accent_color = "#E0B962"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "青白交襟宽袖仙门道袍，垂坠金边云纹摆袖，清逸脱俗。"
+
+[[appearances]]
+id = "app_armor_xuantie_plate"
+slot = "armor"
+name = "玄铁霸王重甲"
+style_tag = "xuantie"
+visual_preset = "armor_heavy"
+primary_color = "#2C3340"
+secondary_color = "#6E7A8E"
+accent_color = "#D9A441"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 2 }]
+description = "玄黑叠片鳞甲配兽首宽肩甲与鎏金胸铠，威势沉雄。"
+
+[[appearances]]
+id = "app_armor_zixiao_vestment"
+slot = "armor"
+name = "紫霄星纹法衣"
+style_tag = "zixiao"
+visual_preset = "vestment_wide_sleeve"
+primary_color = "#4B2E78"
+secondary_color = "#E6DCF8"
+accent_color = "#89D4FF"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "紫靛星斗大袖法袍，袖口绣电光雷纹，施法间衣袂翻飞。"
+
+[[appearances]]
+id = "app_armor_chiyan_raiment"
+slot = "armor"
+name = "赤焰朱雀战袍"
+style_tag = "chiyan"
+visual_preset = "warrior_flame"
+primary_color = "#9E2424"
+secondary_color = "#2A1E24"
+accent_color = "#F4B942"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "赤霞金焰紧身战袍配凤翎护肩，烈火焚天之姿。"
+
+[[appearances]]
+id = "app_armor_mozhu_tunic"
+slot = "armor"
+name = "墨竹寒林劲装"
+style_tag = "mozhu"
+visual_preset = "tunic_martial"
+primary_color = "#1F4F48"
+secondary_color = "#DCECE6"
+accent_color = "#96D6A8"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "黛绿劲装窄袖护腕，衣襟绣墨竹疏影，轻灵迅捷。"
+
+[[appearances]]
+id = "app_armor_bingxue_gown"
+slot = "armor"
+name = "昆仑素雪仙裳"
+style_tag = "bingxue"
+visual_preset = "gown_celestial"
+primary_color = "#DCECF8"
+secondary_color = "#7EC2E6"
+accent_color = "#F7E29C"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_canglan_coral_iron", count = 2 }]
+description = "霜白冰绡叠层仙裳，裙袂嵌寒玉星屑，清冷出尘。"
+
+# ==================== 2. 头盔 / 发冠 (Helmet · 6 款) ====================
+[[appearances]]
+id = "app_helmet_qingyun_crown"
+slot = "helmet"
+name = "青云白玉道冠"
+style_tag = "qingyun"
+visual_preset = "crown_jade"
+primary_color = "#F0F5F9"
+secondary_color = "#387898"
+accent_color = "#E2BE68"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "莲瓣白玉束发道冠，垂青云丝绦，仙风道骨。"
+
+[[appearances]]
+id = "app_helmet_xuantie_helm"
+slot = "helmet"
+name = "玄铁虎纹战盔"
+style_tag = "xuantie"
+visual_preset = "helm_warlord"
+primary_color = "#323A4A"
+secondary_color = "#8A96AA"
+accent_color = "#E5AE44"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "玄铁双翼护额战盔，盔顶红缨飞扬，威凛阵前。"
+
+[[appearances]]
+id = "app_helmet_zixiao_diadem"
+slot = "helmet"
+name = "紫霄雷纹发冠"
+style_tag = "zixiao"
+visual_preset = "diadem_thunder"
+primary_color = "#54328A"
+secondary_color = "#D8C6FA"
+accent_color = "#7FD4FF"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "紫金星月法冠，额前悬雷晶灵珠，聚气凝神。"
+
+[[appearances]]
+id = "app_helmet_chiyan_headband"
+slot = "helmet"
+name = "赤焰朱羽抹额"
+style_tag = "chiyan"
+visual_preset = "headband_phoenix"
+primary_color = "#B22828"
+secondary_color = "#3A1E22"
+accent_color = "#F6C24A"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "绯红织金抹额配朱雀尾羽发饰，英姿勃发。"
+
+[[appearances]]
+id = "app_helmet_mozhu_hat"
+slot = "helmet"
+name = "墨竹游侠斗笠"
+style_tag = "mozhu"
+visual_preset = "hat_bamboo"
+primary_color = "#2C5E50"
+secondary_color = "#C8B88A"
+accent_color = "#86D4A0"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "青竹编织广檐游侠斗笠，悬墨玉流苏，潇洒孤高。"
+
+[[appearances]]
+id = "app_helmet_bingxue_hairpin"
+slot = "helmet"
+name = "昆仑冰晶步摇冠"
+style_tag = "bingxue"
+visual_preset = "hairpin_frost"
+primary_color = "#E4F2FC"
+secondary_color = "#8CD0F2"
+accent_color = "#F8E6A2"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "寒玉双翼步摇花冠，步履间冰晶珠络轻摇。"
+
+# ==================== 3. 武器 (Weapon · 6 款) ====================
+[[appearances]]
+id = "app_weapon_qingfeng_sword"
+slot = "weapon"
+name = "青锋流霜剑"
+style_tag = "qingyun"
+visual_preset = "sword"
+primary_color = "#D8ECFA"
+secondary_color = "#2F6C8C"
+accent_color = "#E4BC60"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "三尺青锋寒芒如霜，莲花护手镶青云灵玉。"
+
+[[appearances]]
+id = "app_weapon_pojun_greatsword"
+slot = "weapon"
+name = "破军玄铁重剑"
+style_tag = "xuantie"
+visual_preset = "greatsword"
+primary_color = "#3A4252"
+secondary_color = "#9AA6BA"
+accent_color = "#E4A838"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 3 }]
+description = "宽刃玄铁重剑，剑脊铭破军金篆，一剑开山。"
+
+[[appearances]]
+id = "app_weapon_xuanlei_staff"
+slot = "weapon"
+name = "紫霄引雷法杖"
+style_tag = "zixiao"
+visual_preset = "staff"
+primary_color = "#5A3892"
+secondary_color = "#E0D4FA"
+accent_color = "#7AD8FF"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "紫檀雷木长杖，顶嵌悬浮雷晶环，引动九霄天雷。"
+
+[[appearances]]
+id = "app_weapon_chiyan_spear"
+slot = "weapon"
+name = "赤焰龙胆长枪"
+style_tag = "chiyan"
+visual_preset = "spear"
+primary_color = "#B82A24"
+secondary_color = "#382428"
+accent_color = "#F8C446"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "赤金龙纹亮银长枪，红缨烈烈，枪出如游龙破空。"
+
+[[appearances]]
+id = "app_weapon_mozhu_fan"
+slot = "weapon"
+name = "墨竹清风折扇"
+style_tag = "mozhu"
+visual_preset = "fan"
+primary_color = "#245C4E"
+secondary_color = "#F2F4EC"
+accent_color = "#D8B458"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "玄玉扇骨云丝扇面，挥扇起清风剑意，儒雅绝伦。"
+
+[[appearances]]
+id = "app_weapon_jishi_gourd"
+slot = "weapon"
+name = "悬壶碧玉灵杖"
+style_tag = "bingxue"
+visual_preset = "gourd_staff"
+primary_color = "#4EA892"
+secondary_color = "#E6F6F2"
+accent_color = "#F2D272"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 3 }]
+description = "青木雕莲灵杖悬碧玉丹葫芦，生机盎然。"
+
+# ==================== 4. 腰带 (Belt · 6 款) ====================
+[[appearances]]
+id = "app_belt_qingyun_sash"
+slot = "belt"
+name = "青云流苏玉带"
+style_tag = "qingyun"
+visual_preset = "belt_sash"
+primary_color = "#2C6886"
+secondary_color = "#F0F6FA"
+accent_color = "#E4BE64"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "云纹织锦玉扣腰带，垂双股青白流苏。"
+
+[[appearances]]
+id = "app_belt_xuantie_girdle"
+slot = "belt"
+name = "玄铁兽首战带"
+style_tag = "xuantie"
+visual_preset = "belt_plate"
+primary_color = "#2E3644"
+secondary_color = "#7C889C"
+accent_color = "#DFAA42"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "重甲虎首鎏金腰封，厚重护腰。"
+
+[[appearances]]
+id = "app_belt_zixiao_cord"
+slot = "belt"
+name = "紫霄雷纹宫绦"
+style_tag = "zixiao"
+visual_preset = "belt_cord"
+primary_color = "#54328A"
+secondary_color = "#DCD0F8"
+accent_color = "#7DD4FF"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "紫金雷玉双环宫绦，垂曳电光玉佩。"
+
+[[appearances]]
+id = "app_belt_chiyan_waist"
+slot = "belt"
+name = "赤焰金鳞腰封"
+style_tag = "chiyan"
+visual_preset = "belt_flame"
+primary_color = "#A42424"
+secondary_color = "#321C22"
+accent_color = "#F6BE44"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "赤金凤鳞宽腰封，烈焰纹扣光耀夺目。"
+
+[[appearances]]
+id = "app_belt_mozhu_jade"
+slot = "belt"
+name = "墨竹翠玉革带"
+style_tag = "mozhu"
+visual_preset = "belt_leather"
+primary_color = "#225248"
+secondary_color = "#40342C"
+accent_color = "#8ED8A4"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "玄革配竹节翠玉带钩，利落贴身。"
+
+[[appearances]]
+id = "app_belt_bingxue_ribbon"
+slot = "belt"
+name = "昆仑冰蚕仙带"
+style_tag = "bingxue"
+visual_preset = "belt_ribbon"
+primary_color = "#D8ECF8"
+secondary_color = "#7BC0E4"
+accent_color = "#F8E49E"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "冰蚕雪纱双垂仙带，随步生寒雾微光。"
+
+# ==================== 5. 靴子 (Boots · 6 款) ====================
+[[appearances]]
+id = "app_boots_qingyun_cloud"
+slot = "boots"
+name = "青云踏雪云履"
+style_tag = "qingyun"
+visual_preset = "boots_cloud"
+primary_color = "#E8F2F8"
+secondary_color = "#2E6A88"
+accent_color = "#E2BC64"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "青白翘头云纹仙履，踏云无声。"
+
+[[appearances]]
+id = "app_boots_xuantie_greaves"
+slot = "boots"
+name = "玄铁重甲战靴"
+style_tag = "xuantie"
+visual_preset = "boots_plate"
+primary_color = "#2C3442"
+secondary_color = "#748096"
+accent_color = "#DEA63E"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "玄铁护胫包头重靴，步履沉稳如岳。"
+
+[[appearances]]
+id = "app_boots_zixiao_step"
+slot = "boots"
+name = "紫霄御雷法履"
+style_tag = "zixiao"
+visual_preset = "boots_thunder"
+primary_color = "#4C2E7C"
+secondary_color = "#DCD0F8"
+accent_color = "#82D6FF"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "紫金电纹轻履，疾步生雷纹微芒。"
+
+[[appearances]]
+id = "app_boots_chiyan_stride"
+slot = "boots"
+name = "赤焰追风战靴"
+style_tag = "chiyan"
+visual_preset = "boots_flame"
+primary_color = "#9E2424"
+secondary_color = "#2E1C22"
+accent_color = "#F4BC44"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "赤红金边高筒战靴，烈焰护踝。"
+
+[[appearances]]
+id = "app_boots_mozhu_swift"
+slot = "boots"
+name = "墨竹疾行侠靴"
+style_tag = "mozhu"
+visual_preset = "boots_swift"
+primary_color = "#1F4E44"
+secondary_color = "#38302A"
+accent_color = "#8AD6A2"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "墨青绑腿轻便侠靴，身法灵动。"
+
+[[appearances]]
+id = "app_boots_bingxue_silk"
+slot = "boots"
+name = "昆仑霜纹绣履"
+style_tag = "bingxue"
+visual_preset = "boots_silk"
+primary_color = "#DCECF8"
+secondary_color = "#7AC2E6"
+accent_color = "#F8E49E"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "素白冰绡银线绣履，清雅绝尘。"
+
+# ==================== 6. 项链 / 披帛挂饰 (Necklace · 6 款) ====================
+[[appearances]]
+id = "app_neck_qingyun_ribbon"
+slot = "necklace"
+name = "青云灵气披帛"
+style_tag = "qingyun"
+visual_preset = "neck_ribbon"
+primary_color = "#7CD2E2"
+secondary_color = "#EDF8FC"
+accent_color = "#E8C66E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "双肩飘逸灵气仙帛，随风流转青霞。"
+
+[[appearances]]
+id = "app_neck_xuantie_mirror"
+slot = "necklace"
+name = "玄铁护心宝镜"
+style_tag = "xuantie"
+visual_preset = "neck_mirror"
+primary_color = "#3A4254"
+secondary_color = "#D8E4F0"
+accent_color = "#E4AE42"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "悬于胸前的鎏金玄铁护心宝镜，镇邪护体。"
+
+[[appearances]]
+id = "app_neck_zixiao_beads"
+slot = "necklace"
+name = "紫霄雷珠念串"
+style_tag = "zixiao"
+visual_preset = "neck_beads"
+primary_color = "#6A42B2"
+secondary_color = "#E2D4FA"
+accent_color = "#84DCFF"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "十八颗雷珀灵珠串成大珠项环，电韵流转。"
+
+[[appearances]]
+id = "app_neck_chiyan_collar"
+slot = "necklace"
+name = "赤焰金凤项环"
+style_tag = "chiyan"
+visual_preset = "neck_collar"
+primary_color = "#B62A26"
+secondary_color = "#F4BE46"
+accent_color = "#FF8844"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "赤金雕凤璎珞项圈，缀烈焰火晶坠饰。"
+
+[[appearances]]
+id = "app_neck_mozhu_pendant"
+slot = "necklace"
+name = "墨竹翠心玉坠"
+style_tag = "mozhu"
+visual_preset = "neck_pendant"
+primary_color = "#2A6B5A"
+secondary_color = "#96E2B0"
+accent_color = "#E4C268"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "古墨翠玉平安扣配金丝颈绳，清雅温润。"
+
+[[appearances]]
+id = "app_neck_bingxue_shawl"
+slot = "necklace"
+name = "昆仑冰晶仙绫"
+style_tag = "bingxue"
+visual_preset = "neck_shawl"
+primary_color = "#D6EEFC"
+secondary_color = "#88D2F6"
+accent_color = "#FFF0B8"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "半透霜雪云肩仙绫，飘带萦绕周身。"

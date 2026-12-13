@@ -1,0 +1,11 @@
+id: book_pet_defense
+name: 灵兽防御生存灵诀典籍
+category: item
+item_category: pet_book
+item_sub_category: book_defense
+bound_item_def_ids: [book_pet_p_revive_lotus_low,book_pet_p_last_stand_low,book_pet_p_undying_wraith_low,book_pet_p_vitality_low,book_pet_p_regen_low,book_pet_p_iron_guard_low,book_pet_p_fortitude_low,book_pet_p_magic_ward_low,book_pet_p_opening_barrier_low,book_pet_p_thorns_low,book_pet_p_riposte_low]
+description: 玄铁青玉线装灵兽防御与生存灵诀
+palette: { primary: "#1E3A5F", secondary: "#E2E8F0", accent: "#D4AF37", ribbon: "#38BDF8", weapon_glow: "#6EE7B7" }
+item: { type: skill_book, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

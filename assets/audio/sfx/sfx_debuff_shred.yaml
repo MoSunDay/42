@@ -1,0 +1,36 @@
+id: sfx_debuff_shred
+name: 状态 · 蚀骨破甲裂防
+category: audio
+tags: [sfx, combat, debuff]
+audio:
+  kind: sfx
+  duration: 0.40
+  reverb: 0.18
+  stereo_width: 0.36
+  master_gain: 0.93
+  variants: 3
+  seed: 416
+  layers:
+    - type: transient_crack
+      snap_ms: 12
+      center_hz: 3200
+      q: 2.3
+      ring_mod: 0.78
+      carrier_hz: 1240
+      mod_hz: 1755
+      duration: 0.24
+      gain: 0.86
+    - type: sub_boom
+      start_hz: 84
+      end_hz: 36
+      drop_sec: 0.07
+      drive: 0.42
+      duration: 0.28
+      gain: 0.78
+    - type: sweep
+      start_hz: 520
+      end_hz: 140
+      waveform: saw
+      duration: 0.26
+      gain: 0.34
+      filter: { type: lp, cutoff_hz: 1100, q: 1.8 }

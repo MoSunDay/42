@@ -1,0 +1,25 @@
+id: mount_flying_sword
+name: 青冥御剑
+category: mount
+description: 现代国风仙侠飞剑坐骑 — 宽刃玄青仙剑、鎏金飞翼护手、灵玉剑脊与浮空云纹御剑阵环
+tags:
+- mount
+- flying_sword
+- xianxia
+palette:
+  primary: '#2F6C8F'
+  secondary: '#E6F8FF'
+  accent: '#E8BC58'
+  glow: '#67E8F9'
+mount:
+  archetype: flying_sword
+animations:
+- idle
+- walk
+- sprint
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

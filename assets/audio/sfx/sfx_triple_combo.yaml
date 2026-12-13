@@ -1,0 +1,36 @@
+id: sfx_triple_combo
+name: 天剑阁 · 剑气三叠斩爆
+category: audio
+tags: [sfx, combat, tianjiange]
+audio:
+  kind: sfx
+  duration: 0.46
+  reverb: 0.18
+  stereo_width: 0.36
+  master_gain: 0.95
+  variants: 3
+  seed: 214
+  layers:
+    - type: transient_crack
+      snap_ms: 9
+      center_hz: 4200
+      q: 2.3
+      ring_mod: 0.65
+      carrier_hz: 1740
+      mod_hz: 2460
+      duration: 0.18
+      gain: 0.90
+    - type: sub_boom
+      start_hz: 98
+      end_hz: 36
+      drop_sec: 0.065
+      drive: 0.46
+      punch_click: 0.22
+      duration: 0.30
+      gain: 0.88
+    - type: bell_modal
+      base_hz: 1580
+      delay: 0.02
+      duration: 0.34
+      brightness: 0.92
+      gain: 0.56

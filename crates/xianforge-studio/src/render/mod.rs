@@ -3,9 +3,19 @@
 pub mod audit;
 pub mod exporter;
 pub mod glb;
+pub mod glb_skin;
+pub mod glb_validate;
+pub mod item_binding_audit;
+pub mod item_icon_preview;
+pub mod item_scaffold;
+pub mod item_workshop;
 pub mod manifest;
+pub mod motion_audit;
+pub mod paperdoll_audit;
+pub mod physics_audit;
 pub mod rasterizer;
 pub mod ui_gen;
+pub mod vfx_studio;
 
 use std::fs::{self, File};
 use std::io::BufWriter;
@@ -16,6 +26,17 @@ pub use xianforge_core::image::RgbaImage;
 /// Encode a sequence of transparent RGBA frames into a crisp looping animated GIF
 /// using a median-cut-inspired adaptive 255-color palette (index 255 = transparent).
 pub fn save_animated_gif(frames: &[RgbaImage], fps: u32, path: &Path) -> Result<(), String> {
+    save_animated_gif_with_hold(frames, fps, 0, path)
+}
+
+/// Encode RGBA frames into an animated GIF with an optional extra hold duration (in centiseconds)
+/// on the final frame (e.g., holding the knocked-down `dead` pose cleanly before preview replay).
+pub fn save_animated_gif_with_hold(
+    frames: &[RgbaImage],
+    fps: u32,
+    hold_last_cs: u16,
+    path: &Path,
+) -> Result<(), String> {
     if frames.is_empty() {
         return Err("Cannot save GIF with zero frames".into());
     }
@@ -67,9 +88,10 @@ pub fn save_animated_gif(frames: &[RgbaImage], fps: u32, path: &Path) -> Result<
         }
     }
 
-    for img in frames {
+    let last_idx = frames.len() - 1;
+    for (fi, img) in frames.iter().enumerate() {
         let mut indices = Vec::with_capacity((w as usize) * (h as usize));
-        for px in img.data.chunks_exact(4) {
+        for px in img.data.as_chunks::<4>().0 {
             if px[3] < 48 {
                 indices.push(255u8);
             } else {
@@ -82,7 +104,11 @@ pub fn save_animated_gif(frames: &[RgbaImage], fps: u32, path: &Path) -> Result<
             }
         }
         let mut frame = gif::Frame::from_indexed_pixels(w, h, indices, Some(255));
-        frame.delay = delay_cs;
+        frame.delay = if fi == last_idx && hold_last_cs > 0 {
+            delay_cs.max(hold_last_cs)
+        } else {
+            delay_cs
+        };
         frame.dispose = gif::DisposalMethod::Background;
         encoder.write_frame(&frame).map_err(|e| e.to_string())?;
     }
@@ -92,7 +118,7 @@ pub fn save_animated_gif(frames: &[RgbaImage], fps: u32, path: &Path) -> Result<
 fn build_median_cut_palette(frames: &[RgbaImage], max_colors: usize) -> Vec<[u8; 3]> {
     let mut samples: Vec<[u8; 3]> = Vec::new();
     for img in frames {
-        for (idx, px) in img.data.chunks_exact(4).enumerate() {
+        for (idx, px) in img.data.as_chunks::<4>().0.iter().enumerate() {
             if px[3] >= 64 && (idx % 2 == 0) {
                 samples.push([px[0], px[1], px[2]]);
             }

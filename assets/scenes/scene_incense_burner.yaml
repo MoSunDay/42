@@ -1,0 +1,19 @@
+id: scene_incense_burner
+name: 镇城鎏金宝鼎
+category: scene
+description: 三足青铜鎏金仙鼎，青烟灵韵缭绕
+palette:
+  primary: '#7A5B32'
+  secondary: '#3D4C5C'
+  accent: '#F2C44D'
+  stone: '#D7DFE8'
+  foliage: '#4F9A6E'
+  glow: '#6BF2D8'
+scene:
+  type: incense_burner
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

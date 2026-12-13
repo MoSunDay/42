@@ -1,0 +1,29 @@
+id: pet_leiwen_bronze
+name: 雷纹青铜傀
+category: creature
+description: 雷泽古墟青铜古傀，青铜古甲与紫电雷纹核心
+tags:
+- pet
+- catalog_v2
+- golem
+palette:
+  primary: '#0F766E'
+  secondary: '#99F6E4'
+  accent: '#EAB308'
+  eye: '#042F2E'
+  blush: '#5EEAD4'
+  glow: '#A855F7'
+creature:
+  archetype: golem
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -1,5 +1,5 @@
 //! Engine-Ready Asset Manifest (`dist/assets_manifest.json`) & Standard Game-Client Pack Exporter
-//! tailored 1-to-1 for `仙盟问道` (`crates/game-client`'s `XianForgeAssetLoader`), Godot, Unity & Web.
+//! tailored 1-to-1 for `仙盟斩道` (`crates/game-client`'s `XianForgeAssetLoader`), Godot, Unity & Web.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -338,7 +338,7 @@ pub fn export_engine_pack(
     // Target-specific engine hint config (e.g. Godot `xianforge_pack.cfg` or game-client README)
     if target == "game-client" {
         let readme = format!(
-            "# XianForge -> 仙盟问道 (game-client) Standard Asset Pack\n\n- Target Project: `{TARGET_GAME_PROJECT_ID}`\n- Visual Assets : {visual_count}\n- Audio Assets  : {audio_count}\n- Loader Entry  : `assets_manifest.json`\n- Integrity     : `SHA256SUMS.txt`\n"
+            "# XianForge -> 仙盟斩道 (game-client) Standard Asset Pack\n\n- Target Project: `{TARGET_GAME_PROJECT_ID}`\n- Visual Assets : {visual_count}\n- Audio Assets  : {audio_count}\n- Loader Entry  : `assets_manifest.json`\n- Integrity     : `SHA256SUMS.txt`\n"
         );
         let rp = out_dir.join("PACK_README.md");
         fs::write(&rp, readme).map_err(|e| e.to_string())?;

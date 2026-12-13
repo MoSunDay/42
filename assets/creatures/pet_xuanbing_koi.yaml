@@ -1,0 +1,29 @@
+id: pet_xuanbing_koi
+name: 玄冰龙鲤
+category: creature
+description: 昆仑灵池跃龙门所化玄冰龙鲤，冰青龙须
+tags:
+- pet
+- catalog_v2
+- dragon_baby
+palette:
+  primary: '#0284C7'
+  secondary: '#F0F9FF'
+  accent: '#93C5FD'
+  eye: '#0C4A6E'
+  blush: '#FDA4AF'
+  glow: '#7DD3FC'
+creature:
+  archetype: dragon_baby
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

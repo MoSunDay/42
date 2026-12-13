@@ -1,0 +1,12 @@
+id: med_heal_chizhi_yi
+name: 赤芝续脉膏
+category: item
+item_category: medicine
+item_sub_category: heal_hp
+bound_item_def_ids: [med_heal_chizhi_yi]
+description: 乙品高阶回血玉瓶（赤芝绯红鎏金）
+tags: [item, medicine, heal_hp]
+palette: { primary: "#B91C1C", secondary: "#FEE2E2", accent: "#F5C242", ribbon: "#991B1B", weapon_glow: "#FB7185" }
+item: { type: elixir_vial, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

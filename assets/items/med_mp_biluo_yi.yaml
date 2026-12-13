@@ -1,0 +1,12 @@
+id: med_mp_biluo_yi
+name: 碧落回灵露
+category: item
+item_category: medicine
+item_sub_category: restore_mp
+bound_item_def_ids: [med_mp_biluo_yi]
+description: 乙品高阶回蓝湛蓝玉露瓶
+tags: [item, medicine, restore_mp]
+palette: { primary: "#0369A1", secondary: "#E0F2FE", accent: "#F5C242", ribbon: "#0284C7", weapon_glow: "#38BDF8" }
+item: { type: elixir_vial, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

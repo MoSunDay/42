@@ -1,0 +1,25 @@
+id: sfx_stealth_vanish
+name: 状态 · 幽影隐身遁形
+category: audio
+tags: [sfx, combat, status, stealth]
+audio:
+  kind: sfx
+  duration: 0.42
+  reverb: 0.26
+  stereo_width: 0.48
+  master_gain: 0.88
+  variants: 3
+  seed: 412
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 3200
+      duration: 0.36
+      gain: 0.80
+      filter: { type: hp, start_hz: 420, end_hz: 2800, q: 1.4 }
+    - type: xiao
+      base_hz: 659.25
+      delay: 0.03
+      duration: 0.34
+      brightness: 0.55
+      gain: 0.46
+      adsr: { attack: 0.04, decay: 0.08, sustain: 0.35, release: 0.18 }

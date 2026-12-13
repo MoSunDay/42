@@ -1,0 +1,24 @@
+id: sfx_pet_recall
+name: 机制 · 灵兽化光召回
+category: audio
+tags: [sfx, combat, pet]
+audio:
+  kind: sfx
+  duration: 0.40
+  reverb: 0.22
+  stereo_width: 0.40
+  master_gain: 0.90
+  variants: 3
+  seed: 413
+  layers:
+    - type: chime_arp
+      root_midi: 79
+      scale: pentatonic_yu
+      notes: 5
+      descending: true
+      duration: 0.32
+      gain: 0.70
+    - type: wind_whoosh
+      cutoff_hz: 2400
+      duration: 0.26
+      gain: 0.48

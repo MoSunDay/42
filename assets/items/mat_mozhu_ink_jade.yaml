@@ -1,0 +1,12 @@
+id: mat_mozhu_ink_jade
+name: 墨竹玄玉
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_mozhu_ink_jade]
+description: 墨竹山庄淬炼的苍黛翠光玄玉晶核
+tags: [item, material, regional_forge]
+palette: { primary: "#1E5648", secondary: "#D1FAE5", accent: "#D4AF37", ribbon: "#34D399", weapon_glow: "#6EE7B7" }
+item: { type: amber_shard, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

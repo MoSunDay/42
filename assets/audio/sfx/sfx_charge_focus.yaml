@@ -1,0 +1,28 @@
+id: sfx_charge_focus
+name: 藏锋聚灵 · 剑气蓄势
+category: audio
+tags: [sfx, combat, charge, focus]
+audio:
+  kind: sfx
+  duration: 0.68
+  reverb: 0.26
+  master_gain: 0.88
+  variants: 3
+  seed: 226
+  layers:
+    - type: sweep
+      start_hz: 280
+      end_hz: 1240
+      waveform: triangle
+      duration: 0.48
+      gain: 0.62
+    - type: bell_modal
+      base_hz: 1046.5
+      delay: 0.18
+      duration: 0.46
+      brightness: 0.88
+      gain: 0.66
+    - type: wind_whoosh
+      cutoff_hz: 2800
+      duration: 0.34
+      gain: 0.50

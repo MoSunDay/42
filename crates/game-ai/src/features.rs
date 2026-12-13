@@ -41,6 +41,9 @@ pub struct UnitFeature {
     pub is_seal_immune: bool,
     pub is_phys_immune: bool,
     pub is_magic_immune: bool,
+    pub is_stealthed: bool,
+    pub has_perception: bool,
+    pub is_taunting: bool,
     pub has_magic_ward: bool,
     pub has_phys_ward: bool,
     pub has_debuff: bool,
@@ -49,6 +52,8 @@ pub struct UnitFeature {
     pub medicines_used: u8,
     pub turn_medicines_taken: u8,
     pub summons_used: u8,
+    pub pet_skills: Vec<String>,
+    pub pet_burn_active: bool,
     pub threat_score: f32,
 }
 
@@ -150,6 +155,7 @@ impl BattleFeatures {
                         + (eff_patk.max(eff_matk) / 40.0)
                         + if predicted_major_artifact_ready { 22.0 } else { 0.0 }
                         + if is_corpse_camp_priority { 18.0 } else { 0.0 }
+                        + if u.pet_burn_active { 18.0 } else { 0.0 }
                         - if sealed_all || sealed_magic || confused { 25.0 } else { 0.0 }
                 };
 
@@ -182,6 +188,9 @@ impl BattleFeatures {
                     is_seal_immune: is_seal_immune(&u.statuses),
                     is_phys_immune: is_phys_immune(&u.statuses),
                     is_magic_immune: is_magic_immune(&u.statuses),
+                    is_stealthed: u.is_stealthed(),
+                    has_perception: u.has_perception(),
+                    is_taunting: u.is_taunting(),
                     has_magic_ward: has_status(&u.statuses, "magic_dmg_reduce"),
                     has_phys_ward: has_status(&u.statuses, "phys_dmg_reduce_and_shield"),
                     has_debuff,
@@ -190,6 +199,8 @@ impl BattleFeatures {
                     medicines_used: u.medicine_tracker.battle_used,
                     turn_medicines_taken: u.medicine_tracker.turn_used,
                     summons_used: u.summons_used,
+                    pet_skills: u.pet_skills.clone(),
+                    pet_burn_active: u.pet_burn_active,
                     threat_score,
                 };
 
@@ -240,6 +251,15 @@ impl BattleFeatures {
         self.units
             .values()
             .filter(|u| u.side == self.enemy_side && u.alive)
+            .collect()
+    }
+
+    /// Alive enemies legally visible/targetable by `actor` (excluding stealthed foes unless `perception`).
+    pub fn targetable_enemies_for(&self, actor: UnitRef) -> Vec<&UnitFeature> {
+        let perception = self.unit(actor).is_some_and(|u| u.has_perception);
+        self.units
+            .values()
+            .filter(|u| u.side == self.enemy_side && u.alive && (perception || !u.is_stealthed))
             .collect()
     }
 

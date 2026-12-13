@@ -6,8 +6,27 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+use rand::rngs::OsRng;
+use rand::TryRngCore;
 use shared_proto::{BattleSnapshot, GameErrorCode, ServerMsg};
 use tokio::sync::mpsc;
+
+/// Generate a cryptographically unpredictable 256-bit session token (`tok_<64 hex chars>`).
+/// Never embeds account_id, session_id, or deterministic counters.
+pub fn generate_csprng_session_token() -> String {
+    let mut raw = [0u8; 32];
+    OsRng
+        .try_fill_bytes(&mut raw)
+        .expect("OS CSPRNG must be available for session token generation");
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(4 + 64);
+    out.push_str("tok_");
+    for &b in &raw {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
 
 /// Commands routed to an active connection writer task.
 #[derive(Debug, Clone)]
@@ -66,6 +85,7 @@ pub struct SessionRecord {
 pub struct SessionManager {
     next_session_id: AtomicU64,
     reconnect_grace: Duration,
+    rotate_token_on_resume: bool,
     inner: Mutex<SessionState>,
 }
 
@@ -78,9 +98,14 @@ struct SessionState {
 
 impl SessionManager {
     pub fn new(reconnect_grace: Duration) -> Self {
+        Self::new_with_policy(reconnect_grace, false)
+    }
+
+    pub fn new_with_policy(reconnect_grace: Duration, rotate_token_on_resume: bool) -> Self {
         Self {
             next_session_id: AtomicU64::new(1),
             reconnect_grace,
+            rotate_token_on_resume,
             inner: Mutex::new(SessionState::default()),
         }
     }
@@ -88,7 +113,7 @@ impl SessionManager {
     /// Authenticate a connection for `account_id`:
     /// - If `account_id` already has an active connection, sends `DuplicateLogin` kick to old socket!
     /// - Preserves any detached `char_id` & `active_battle` if re-logging in cleanly.
-    /// - Issues a fresh unique session token for future `ResumeSession`.
+    /// - Issues a fresh 256-bit OS CSPRNG unpredictable session token for future `ResumeSession`.
     pub fn bind_login(
         &self,
         account_id: u64,
@@ -97,7 +122,7 @@ impl SessionManager {
         outbound: mpsc::Sender<OutboundCommand>,
     ) -> (u64, String, Option<BattleSnapshot>) {
         let new_id = self.next_session_id.fetch_add(1, Ordering::Relaxed);
-        let token = format!("tok_{account_id}_{new_id}_{:08x}", new_id.wrapping_mul(2654435761));
+        let token = generate_csprng_session_token();
         let now = Instant::now();
 
         let mut old_sender_to_kick: Option<mpsc::Sender<OutboundCommand>> = None;
@@ -141,12 +166,14 @@ impl SessionManager {
     }
 
     /// Re-attach a freshly opened connection using an existing session `token` within grace window.
-    /// Returns `(session_id, account_id, char_id, active_battle_snapshot)` for seamless replay!
+    /// Returns `(session_id, account_id, char_id, active_battle_snapshot, active_token)` for seamless replay!
+    /// When `rotate_token_on_resume` is enabled, invalidates the old token and issues a fresh 256-bit CSPRNG token.
+    #[allow(clippy::type_complexity)]
     pub fn resume_session(
         &self,
         token: &str,
         new_outbound: mpsc::Sender<OutboundCommand>,
-    ) -> Result<(u64, u64, Option<u64>, Option<BattleSnapshot>), GameErrorCode> {
+    ) -> Result<(u64, u64, Option<u64>, Option<BattleSnapshot>, String), GameErrorCode> {
         let old_sender_to_kick;
         let result = {
             let mut st = self.inner.lock().unwrap();
@@ -169,7 +196,20 @@ impl SessionManager {
             old_sender_to_kick = rec.outbound.replace(new_outbound);
             rec.detached_at = None;
             rec.last_seen = Instant::now();
-            (sid, rec.account_id, rec.char_id, rec.active_battle.clone())
+
+            let active_token = if self.rotate_token_on_resume {
+                let fresh = generate_csprng_session_token();
+                rec.token = fresh.clone();
+                fresh
+            } else {
+                rec.token.clone()
+            };
+            let tuple = (sid, rec.account_id, rec.char_id, rec.active_battle.clone(), active_token.clone());
+            if self.rotate_token_on_resume {
+                st.by_token.remove(token);
+                st.by_token.insert(active_token, sid);
+            }
+            tuple
         };
 
         if let Some(old_tx) = old_sender_to_kick {

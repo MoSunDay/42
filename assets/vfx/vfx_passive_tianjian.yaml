@@ -1,0 +1,7 @@
+id: vfx_passive_tianjian
+name: 被动 · 剑意凌霄
+category: vfx
+description: 天剑阁暴击击倒回怒触发特效 · 凌霄金剑翼光爆
+palette: { primary: "#38BDF8", secondary: "#FACC15", core: "#FFFFFF", accent: "#0284C7" }
+vfx: { type: passive_sword_surge, frames: 16, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

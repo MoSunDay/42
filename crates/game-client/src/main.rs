@@ -1,4 +1,4 @@
-//! Native pure-Rust `game-client` launcher for 《仙盟问道》.
+//! Native pure-Rust `game-client` launcher for 《仙盟斩道》.
 //!
 //! Connects to `game-server` over RFC6455 binary WebSocket (`/ws`), initializes the zero-huge-image
 //! procedural `AssetCatalog` (130 embedded pure-text blueprints) & `ProceduralAudioEngine`,
@@ -29,7 +29,7 @@ mod native {
     #[command(
         name = "game-client",
         version,
-        about = "《仙盟问道》纯 Rust 原生客户端（零巨图程序化资产 + RFC6455 二进制联机）"
+        about = "《仙盟斩道》纯 Rust 原生客户端（零巨图程序化资产 + RFC6455 二进制联机）"
     )]
     struct ClientArgs {
         /// Server address (`127.0.0.1:8080`, `192.168.1.10:8080`, or `ws://127.0.0.1:8080/ws`).
@@ -40,9 +40,9 @@ mod native {
         #[arg(long, default_value = "lan_player_1")]
         user: String,
 
-        /// Account password.
-        #[arg(long, default_value = "xianmeng123")]
-        password: String,
+        /// Account password (or set environment variable `XIANMENG_PASSWORD`).
+        #[arg(long)]
+        password: Option<String>,
 
         /// Character name when creating a new character.
         #[arg(long, default_value = "凌云剑侠")]
@@ -217,9 +217,15 @@ mod native {
         let mut world_state = WorldClientState::new(data, catalog);
 
         // 1. Login (auto-registers when server enables LAN auto-register)
+        let password = args
+            .password
+            .clone()
+            .or_else(|| std::env::var("XIANMENG_PASSWORD").ok())
+            .filter(|s| !s.is_empty())
+            .ok_or("missing password: pass --password or set XIANMENG_PASSWORD")?;
         ws.send(&ClientMsg::Login {
             username: args.user.clone(),
-            password: args.password.clone(),
+            password,
         })
         .await?;
 

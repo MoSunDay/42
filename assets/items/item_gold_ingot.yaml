@@ -1,6 +1,9 @@
 id: item_gold_ingot
 name: 鎏金元宝
 category: item
+item_category: currency
+item_sub_category: silver
+bound_item_def_ids: [cur_silver]
 description: 通用硬通货元宝 — 船形翘角金元宝与流光光环
 tags:
 - item

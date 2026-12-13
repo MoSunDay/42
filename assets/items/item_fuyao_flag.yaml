@@ -1,6 +1,9 @@
 id: item_fuyao_flag
 name: 扶摇天风旗
 category: item
+item_category: artifact
+item_sub_category: speed_mod
+bound_item_def_ids: [art_fuyao_flag]
 description: 二十四战术法器之一 · 己方全体常驻提速青霄天风仙旗
 tags: [item, artifact, speed_mod]
 palette: { primary: "#0369A1", secondary: "#E0F2FE", accent: "#EAB308", weapon_glow: "#38BDF8" }

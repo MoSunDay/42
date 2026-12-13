@@ -1,0 +1,12 @@
+id: mat_kunlun_frost_marrow
+name: 昆仑玄冰髓
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_kunlun_frost_marrow]
+description: 昆仑冰原千年凝华的霜蓝玄冰髓
+tags: [item, material, regional_forge]
+palette: { primary: "#0284C7", secondary: "#E0F2FE", accent: "#FDE68A", ribbon: "#7DD3FC", weapon_glow: "#BAE6FD" }
+item: { type: amber_shard, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

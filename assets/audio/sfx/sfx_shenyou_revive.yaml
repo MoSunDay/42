@@ -1,0 +1,32 @@
+id: sfx_shenyou_revive
+name: 机制 · 神佑金钟护命复生
+category: audio
+tags: [sfx, combat, revive]
+audio:
+  kind: sfx
+  duration: 0.72
+  reverb: 0.32
+  stereo_width: 0.46
+  master_gain: 0.95
+  variants: 3
+  seed: 414
+  layers:
+    - type: bell
+      base_hz: 440
+      duration: 0.62
+      brightness: 0.88
+      gain: 0.78
+    - type: sub_boom
+      start_hz: 86
+      end_hz: 42
+      drop_sec: 0.08
+      drive: 0.28
+      duration: 0.34
+      gain: 0.62
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 6
+      delay: 0.06
+      duration: 0.54
+      gain: 0.68

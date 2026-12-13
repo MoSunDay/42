@@ -1,0 +1,12 @@
+id: med_revive_taichu_jia
+name: 太初复生丹
+category: item
+item_category: medicine
+item_sub_category: heal_hp
+bound_item_def_ids: [med_revive_taichu_jia]
+description: 甲品战中复活仙丹（鎏金赤霞宝瓶）
+tags: [item, medicine, heal_hp]
+palette: { primary: "#9F1239", secondary: "#FFF1F2", accent: "#FACC15", ribbon: "#E11D48", weapon_glow: "#FDE047" }
+item: { type: burn_renewal_elixir, rarity: grade_s }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

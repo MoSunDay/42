@@ -1,0 +1,30 @@
+id: pet_xuanye_cat
+name: 玄夜灵猫
+category: creature
+description: 苍莽剑冢幽影灵猫，墨黑绒毛与碧玉灵瞳
+tags:
+- pet
+- catalog_v2
+- linghu
+palette:
+  primary: '#1E293B'
+  secondary: '#CBD5E1'
+  accent: '#22D3EE'
+  eye: '#020617'
+  blush: '#64748B'
+  glow: '#2DD4BF'
+creature:
+  archetype: linghu
+  tail_count: 2
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

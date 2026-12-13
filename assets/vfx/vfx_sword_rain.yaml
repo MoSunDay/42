@@ -1,24 +1,7 @@
 id: vfx_sword_rain
-name: 万剑归宗
+name: 天剑阁 · 千刃飞霜
 category: vfx
-description: 物理/剑修大招特效 — 灵气飞剑从天贯落与青光震荡波
-tags:
-- vfx
-- sword
-- ultimate
-palette:
-  primary: '#38BDF8'
-  secondary: '#F5C445'
-  core: '#E0F7FF'
-  accent: '#0284C7'
-vfx:
-  type: sword_rain
-  frames: 8
-  fps: 12
-render:
-  frame_size: 160
-  directions: 1
-  pitch_deg: 28
-  ssaa: 2
-  outline_px: 0.0
-  shadow: false
+description: 天剑阁群体面伤特效 · 寒霜剑阵九柄冰晶飞剑齐坠与霜裂冲击
+palette: { primary: "#38BDF8", secondary: "#F5C445", core: "#E0F7FF", accent: "#0284C7" }
+vfx: { type: sword_rain, frames: 20, fps: 18 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

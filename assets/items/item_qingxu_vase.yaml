@@ -1,6 +1,9 @@
 id: item_qingxu_vase
 name: 清虚净瓶
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_taiqing_vase]
 description: 十二战术法器之一 · 群体净灵驱散与甘露疗愈
 palette: { primary: "#2DD4BF", secondary: "#F0FDFA", accent: "#EAB308", weapon_glow: "#67E8F9" }
 item: { type: vase, rarity: grade_s }

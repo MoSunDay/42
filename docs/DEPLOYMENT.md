@@ -1,4 +1,4 @@
-# 《仙盟问道》单机 / 局域网 / 公网部署与运维手册
+# 《仙盟斩道》单机 / 局域网 / 公网部署与运维手册
 
 本文档面向本地试玩、局域网双端联机、浏览器 WASM 秒开托管、千人 Agent 生态接入及正式服运维。全栈 100% 纯 Rust 构建，无外部数据库服务依赖（内置 SQLite WAL 权威持久化），解压发布包后 **5 分钟内即可启动开服**。
 
@@ -14,7 +14,7 @@
 ./scripts/package.sh --online
 ```
 
-产物位于 `dist/release/xianmeng-wendao-v0.1.0-linux-x86_64.tar.gz`，内含：
+产物位于 `dist/release/xianmeng-zhandao-v0.1.0-linux-x86_64.tar.gz`，内含：
 
 | 目录 / 文件 | 说明 |
 | :--- | :--- |
@@ -39,8 +39,8 @@
 
 ```bash
 mkdir -p /opt/xianmeng && cd /opt/xianmeng
-tar -xzf /path/to/xianmeng-wendao-v0.1.0-linux-x86_64.tar.gz
-cd xianmeng-wendao-v0.1.0-linux-x86_64
+tar -xzf /path/to/xianmeng-zhandao-v0.1.0-linux-x86_64.tar.gz
+cd xianmeng-zhandao-v0.1.0-linux-x86_64
 
 # 校验二进制完整性和配置红线
 sha256sum -c SHA256SUMS.txt

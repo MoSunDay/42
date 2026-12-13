@@ -1,6 +1,9 @@
 id: item_sihai_chalice
 name: 四海甘露樽
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_ganlin_chalice]
 description: 十二战术法器之一 · 持续回复团队气血与灵力
 palette: { primary: "#0D9488", secondary: "#CCFBF1", accent: "#F5C242", weapon_glow: "#5EEAD4" }
 item: { type: chalice, rarity: grade_a }

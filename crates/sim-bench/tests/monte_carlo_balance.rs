@@ -14,13 +14,13 @@ fn combat_balance_safe_lv6_and_potential_lv8_converge_and_are_deterministic() {
     let data = GameData::load_embedded().expect("load embedded game-data");
 
     // 160 battles = 10 full symmetric rounds across all 16 (comp_a, comp_b) pairings (fast in debug)
-    let safe_a = run_combat_balance_sim(&data, GearTier::SafeLv6, 160, 2026_49);
-    let safe_b = run_combat_balance_sim(&data, GearTier::SafeLv6, 160, 2026_49);
+    let safe_a = run_combat_balance_sim(&data, GearTier::SafeLv6, 160, 20_26_49);
+    let safe_b = run_combat_balance_sim(&data, GearTier::SafeLv6, 160, 20_26_49);
     assert_eq!(safe_a.team_a_wins, safe_b.team_a_wins, "combat sim must be deterministic");
     assert_eq!(safe_a.team_b_wins, safe_b.team_b_wins);
     assert_eq!(safe_a.avg_turns, safe_b.avg_turns);
 
-    let pot8 = run_combat_balance_sim(&data, GearTier::PotentialLv8, 160, 2026_49 ^ 0xA5A5_5A5A);
+    let pot8 = run_combat_balance_sim(&data, GearTier::PotentialLv8, 160, 20_26_49 ^ 0xA5A5_5A5A);
 
     for rep in [&safe_a, &pot8] {
         assert_eq!(rep.battles_simulated, 160);
@@ -126,7 +126,7 @@ fn economy_10_epoch_500_players_no_runaway_inflation() {
 #[test]
 fn markdown_and_json_report_formatters_are_complete() {
     let data = GameData::load_embedded().expect("load embedded game-data");
-    let full = run_full_benchmark(&data, 32, &EconomySimConfig::default(), 2026_49);
+    let full = run_full_benchmark(&data, 32, &EconomySimConfig::default(), 20_26_49);
 
     let md = format_markdown_report(&full);
     for needle in [

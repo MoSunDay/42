@@ -1,0 +1,386 @@
+# 声明式强校验掉落表 (`loot_tables.toml`)
+# 每条掉落项严格外键指向 ItemCatalog 规范 `item_def_id` 或无环 `sub_table_id`；
+# 严禁活动直接掉落装备（Craft -> Identify 红线由启动校验器硬拦截）。
+
+# ============================================================================
+# 一、可复用子掉落池（点化灵石 / 战术法器 / 宝石 / 灵兽典籍 / 锻造材料）
+# ============================================================================
+
+[[tables]]
+id = "lt_sub_enlighten_bing_yi"
+description = "四流派丙/乙品点化灵石池（丙65% / 乙35%）"
+rolls = 1
+weighted = [
+  { item_def_id = "stone_enlighten_yanyang_bing", weight = 65 }, { item_def_id = "stone_enlighten_youming_bing", weight = 65 },
+  { item_def_id = "stone_enlighten_jifeng_bing", weight = 65 }, { item_def_id = "stone_enlighten_qinglian_bing", weight = 65 },
+  { item_def_id = "stone_enlighten_yanyang_yi", weight = 35 }, { item_def_id = "stone_enlighten_youming_yi", weight = 35 },
+  { item_def_id = "stone_enlighten_jifeng_yi", weight = 35 }, { item_def_id = "stone_enlighten_qinglian_yi", weight = 35 },
+]
+
+[[tables]]
+id = "lt_sub_enlighten_bing_jia"
+description = "五岳终关四流派丙/乙/甲品点化灵石池（甲15%全服播报）"
+rolls = 2
+weighted = [
+  { item_def_id = "stone_enlighten_yanyang_bing", weight = 30 }, { item_def_id = "stone_enlighten_youming_bing", weight = 30 },
+  { item_def_id = "stone_enlighten_jifeng_bing", weight = 30 }, { item_def_id = "stone_enlighten_qinglian_bing", weight = 30 },
+  { item_def_id = "stone_enlighten_yanyang_yi", weight = 55 }, { item_def_id = "stone_enlighten_youming_yi", weight = 55 },
+  { item_def_id = "stone_enlighten_jifeng_yi", weight = 55 }, { item_def_id = "stone_enlighten_qinglian_yi", weight = 55 },
+  { item_def_id = "stone_enlighten_yanyang_jia", weight = 15, s_grade_alert = true }, { item_def_id = "stone_enlighten_youming_jia", weight = 15, s_grade_alert = true },
+  { item_def_id = "stone_enlighten_jifeng_jia", weight = 15, s_grade_alert = true }, { item_def_id = "stone_enlighten_qinglian_jia", weight = 15, s_grade_alert = true },
+]
+
+[[tables]]
+id = "lt_sub_enlighten_bing_only"
+description = "太虚基础丙品点化灵石池"
+rolls = 1
+weighted = [
+  { item_def_id = "stone_enlighten_yanyang_bing", weight = 25 }, { item_def_id = "stone_enlighten_youming_bing", weight = 25 },
+  { item_def_id = "stone_enlighten_jifeng_bing", weight = 25 }, { item_def_id = "stone_enlighten_qinglian_bing", weight = 25 },
+]
+
+[[tables]]
+id = "lt_sub_arts_star"
+description = "二十八宿中/高阶战术法器池（丙/乙品）"
+rolls = 1
+weighted = [
+  { item_def_id = "art_ganlin_chalice", weight = 12, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_ganlin_chalice", weight = 8, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_pojun_sword", weight = 12, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_pojun_sword", weight = 8, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_lihuo_lamp", weight = 12, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_lihuo_lamp", weight = 8, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_suxue_cup", weight = 20, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_suohun_bell", weight = 20, grade = "Yi", initial_charges = 4 },
+]
+
+[[tables]]
+id = "lt_sub_arts_hexagram"
+description = "六十四卦顶级大法器池（乙/甲品，100%可交易）"
+rolls = 1
+weighted = [
+  { item_def_id = "art_taiqing_vase", weight = 17, grade = "Yi", initial_charges = 6 },
+  { item_def_id = "art_taiqing_vase", weight = 3, grade = "Jia", initial_charges = 6, s_grade_alert = true },
+  { item_def_id = "art_liangyi_mirror", weight = 17, grade = "Yi", initial_charges = 6 },
+  { item_def_id = "art_liangyi_mirror", weight = 3, grade = "Jia", initial_charges = 6, s_grade_alert = true },
+  { item_def_id = "art_xuanhuang_bell", weight = 17, grade = "Yi", initial_charges = 6 },
+  { item_def_id = "art_xuanhuang_bell", weight = 3, grade = "Jia", initial_charges = 6, s_grade_alert = true },
+  { item_def_id = "art_suohun_bell", weight = 17, grade = "Yi", initial_charges = 6 },
+  { item_def_id = "art_suohun_bell", weight = 3, grade = "Jia", initial_charges = 6, s_grade_alert = true },
+  { item_def_id = "art_guixu_gourd", weight = 20, grade = "Jia", initial_charges = 6, s_grade_alert = true },
+]
+
+[[tables]]
+id = "lt_sub_arts_five_peaks"
+description = "五岳终关战术法器池（丙/乙品）"
+rolls = 1
+weighted = [
+  { item_def_id = "art_fanhun_talisman", weight = 15, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_fanhun_talisman", weight = 10, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_fuyao_flag", weight = 15, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_fuyao_flag", weight = 10, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_zhoutian_banner", weight = 15, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_zhoutian_banner", weight = 10, grade = "Yi", initial_charges = 4 },
+  { item_def_id = "art_ganlin_chalice", weight = 15, grade = "Bing", initial_charges = 4 },
+  { item_def_id = "art_ganlin_chalice", weight = 10, grade = "Yi", initial_charges = 4 },
+]
+
+[[tables]]
+id = "lt_sub_arts_taixu_minor"
+description = "太虚秘境中/小战术法器充能本体池（丁40%/丙40%/乙20%）"
+rolls = 1
+weighted = [
+  { item_def_id = "art_hanyu_pendant", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_hanyu_pendant", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_hanyu_pendant", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_chengfeng_seal", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_chengfeng_seal", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_chengfeng_seal", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_xuanshuang_seal", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_xuanshuang_seal", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_xuanshuang_seal", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_xuanjia_shield", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_xuanjia_shield", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_xuanjia_shield", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_suiyue_hammer", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_suiyue_hammer", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_suiyue_hammer", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_cangqiong_drum", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_cangqiong_drum", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_cangqiong_drum", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_zhenyue_seal", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_zhenyue_seal", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_zhenyue_seal", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_guanri_cone", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_guanri_cone", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_guanri_cone", weight = 2, grade = "Yi", initial_charges = 3 },
+  { item_def_id = "art_songfeng_fan", weight = 4, grade = "Ding", initial_charges = 3 }, { item_def_id = "art_songfeng_fan", weight = 4, grade = "Bing", initial_charges = 3 }, { item_def_id = "art_songfeng_fan", weight = 2, grade = "Yi", initial_charges = 3 },
+]
+
+[[tables]]
+id = "lt_sub_gems_lv1_safe"
+description = "安全区 1 级基础宝石池"
+rolls = 1
+weighted = [
+  { item_def_id = "gem_changsheng_lv01", min_qty = 2, max_qty = 2, weight = 10 },
+  { item_def_id = "gem_xuantie_lv01", min_qty = 2, max_qty = 2, weight = 10 },
+  { item_def_id = "gem_biyu_lv01", min_qty = 2, max_qty = 2, weight = 10 },
+]
+
+[[tables]]
+id = "lt_sub_gems_lv2_def"
+description = "五岳关中 2 级防御宝石池"
+rolls = 1
+weighted = [
+  { item_def_id = "gem_xuantie_lv02", weight = 50 },
+  { item_def_id = "gem_biyu_lv02", weight = 50 },
+]
+
+[[tables]]
+id = "lt_sub_gems_star_high"
+description = "二十八宿区域高阶宝石池（3级35%/4级40%/5级25%）"
+rolls = 1
+weighted = [
+  { item_def_id = "gem_changsheng_lv03", weight = 35, map_filter = ["M03"] },
+  { item_def_id = "gem_changsheng_lv04", weight = 40, map_filter = ["M03"] },
+  { item_def_id = "gem_changsheng_lv05", weight = 25, map_filter = ["M03"] },
+  { item_def_id = "gem_xuantie_lv03", weight = 35, map_filter = ["M04"] },
+  { item_def_id = "gem_xuantie_lv04", weight = 40, map_filter = ["M04"] },
+  { item_def_id = "gem_xuantie_lv05", weight = 25, map_filter = ["M04"] },
+  { item_def_id = "gem_biyu_lv03", weight = 35, map_filter = ["M05"] },
+  { item_def_id = "gem_biyu_lv04", weight = 40, map_filter = ["M05"] },
+  { item_def_id = "gem_biyu_lv05", weight = 25, map_filter = ["M05"] },
+  { item_def_id = "gem_chiyang_lv03", weight = 35, map_filter = ["M02", "M06", "M09"] },
+  { item_def_id = "gem_chiyang_lv04", weight = 40, map_filter = ["M02", "M06", "M09"] },
+  { item_def_id = "gem_chiyang_lv05", weight = 25, map_filter = ["M02", "M06", "M09"] },
+  { item_def_id = "gem_xuanling_lv03", weight = 35, map_filter = ["M07"] },
+  { item_def_id = "gem_xuanling_lv04", weight = 40, map_filter = ["M07"] },
+  { item_def_id = "gem_xuanling_lv05", weight = 25, map_filter = ["M07"] },
+  { item_def_id = "gem_liufeng_lv03", weight = 35, map_filter = ["M08"] },
+  { item_def_id = "gem_liufeng_lv04", weight = 40, map_filter = ["M08"] },
+  { item_def_id = "gem_liufeng_lv05", weight = 25, map_filter = ["M08"] },
+]
+
+[[tables]]
+id = "lt_sub_gems_convoy_map"
+description = "灵舟护航 PVP 地图专属 4~5 级宝石池"
+rolls = 1
+weighted = [
+  { item_def_id = "gem_chiyang_lv04", weight = 80, map_filter = ["M06", "M09"] },
+  { item_def_id = "gem_chiyang_lv05", weight = 20, map_filter = ["M06", "M09"] },
+  { item_def_id = "gem_xuanling_lv04", weight = 80, map_filter = ["M07"] },
+  { item_def_id = "gem_xuanling_lv05", weight = 20, map_filter = ["M07"] },
+  { item_def_id = "gem_liufeng_lv04", weight = 80, map_filter = ["M08", "M10"] },
+  { item_def_id = "gem_liufeng_lv05", weight = 20, map_filter = ["M08", "M10"] },
+]
+
+[[tables]]
+id = "lt_sub_pet_books_common"
+description = "一般灵兽灵诀打书典籍随机池"
+rolls = 1
+weighted = [
+  { item_def_id = "book_pet_p_phys_crit_low", weight = 10 },
+  { item_def_id = "book_pet_p_phys_combo_low", weight = 10 },
+  { item_def_id = "book_pet_p_lifesteal_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_amp_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_crit_low", weight = 10 },
+  { item_def_id = "book_pet_p_revive_lotus_low", weight = 10 },
+  { item_def_id = "book_pet_p_vitality_low", weight = 10 },
+  { item_def_id = "book_pet_p_iron_guard_low", weight = 10 },
+]
+
+[[tables]]
+id = "lt_sub_mats_star"
+description = "二十八宿高阶打造主材池"
+rolls = 1
+weighted = [
+  { item_def_id = "mat_canglan_coral_iron", min_qty = 2, max_qty = 3, weight = 50 },
+  { item_def_id = "mat_leize_thunder_amber", min_qty = 2, max_qty = 3, weight = 50 },
+]
+
+[[tables]]
+id = "lt_sub_mats_five_peaks"
+description = "五岳诛邪打造主材池"
+rolls = 2
+allow_duplicate_picks = false
+weighted = [
+  { item_def_id = "mat_jianzhong_star_steel", min_qty = 2, max_qty = 3, weight = 40 },
+  { item_def_id = "mat_kunlun_frost_marrow", min_qty = 2, max_qty = 3, weight = 40 },
+  { item_def_id = "mat_taixu_prime_essence", min_qty = 2, max_qty = 3, weight = 20 },
+]
+
+# ============================================================================
+# 二、7 大日限活动主掉落表
+# ============================================================================
+
+[[tables]]
+id = "lt_star_mansions"
+description = "二十八宿（每日 3 次，主城/领地帮派 +15% 银两加成）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 18000, max_qty = 18000 },
+  { sub_table_id = "lt_sub_gems_star_high" },
+  { sub_table_id = "lt_sub_mats_star" },
+  { sub_table_id = "lt_sub_arts_star" },
+  { sub_table_id = "lt_sub_enlighten_bing_yi" },
+  { item_def_id = "elixir_pet_upgrade", chance_bps = 1500 },
+  { item_def_id = "elixir_burn_renewal", chance_bps = 3500, map_filter = ["M08", "M09"] },
+]
+
+[[tables]]
+id = "lt_hexagram_trials"
+description = "六十四卦终极挑战（PVP 专属，含 0.35% 甲品太虚定灵玉极稀有掉落）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 35000, max_qty = 35000 },
+  { item_def_id = "mat_youming_abyss_iron", min_qty = 2, max_qty = 3 },
+  { item_def_id = "mat_taixu_prime_essence", min_qty = 2, max_qty = 3 },
+  { item_def_id = "elixir_burn_renewal", min_qty = 1, max_qty = 1 },
+  { sub_table_id = "lt_sub_arts_hexagram" },
+  { item_def_id = "treasure_taixu_spirit_anchor_jade", chance_bps = 35, s_grade_alert = true },
+  { item_def_id = "elixir_pet_upgrade", chance_bps = 2500 },
+]
+
+[[tables]]
+id = "lt_five_peaks_stage"
+description = "五岳诛邪第 1~4 关节点奖励（每关 6,000 银两 + 1 点化石 + 1 颗 2 级防御宝石）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 6000, max_qty = 6000 },
+  { sub_table_id = "lt_sub_enlighten_bing_yi" },
+  { sub_table_id = "lt_sub_gems_lv2_def" },
+]
+
+[[tables]]
+id = "lt_five_peaks_finale"
+description = "五岳诛邪第 5 关终章奖励（18,000 银两 + 2 点化石 + 主材 + 续燃灵药 + 法器）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 18000, max_qty = 18000 },
+  { sub_table_id = "lt_sub_enlighten_bing_jia" },
+  { sub_table_id = "lt_sub_mats_five_peaks" },
+  { item_def_id = "elixir_burn_renewal", min_qty = 1, max_qty = 1 },
+  { sub_table_id = "lt_sub_arts_five_peaks" },
+  { sub_table_id = "lt_sub_pet_books_common", chance_bps = 5000 },
+]
+
+[[tables]]
+id = "lt_taixu_labyrinth"
+description = "太虚秘境探索结算主表（首领通关 26,000 银两 + 充能法器 + 青丘灵木）"
+rolls = 2
+weighted = [
+  { sub_table_id = "lt_sub_arts_taixu_minor", weight = 100 },
+]
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 26000, max_qty = 26000 },
+  { item_def_id = "mat_qingqiu_spirit_wood", min_qty = 2, max_qty = 3 },
+  { item_def_id = "mat_taixu_prime_essence", min_qty = 1, max_qty = 2, chance_bps = 5000 },
+]
+
+[[tables]]
+id = "lt_taixu_boss_bonus"
+description = "太虚秘境击败守关首领额外结算奖励（洗髓丹 + 乙/丙点化石 + 化灵丹概率）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "elixir_pet_wash", min_qty = 1, max_qty = 1 },
+  { sub_table_id = "lt_sub_enlighten_bing_yi" },
+  { item_def_id = "elixir_pet_upgrade", chance_bps = 2000 },
+  { item_def_id = "box_gem_pouch_lv1_3", chance_bps = 3500 },
+]
+
+[[tables]]
+id = "lt_nine_heavens_tower_farm"
+description = "九重问道塔每日 10 层试炼主表（2,200 银两 + 墨竹玄玉 + 丁品回血药）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 2200, max_qty = 2200 },
+  { item_def_id = "mat_mozhu_ink_jade", min_qty = 2, max_qty = 3 },
+  { item_def_id = "med_heal_qingyuan_ding", min_qty = 1, max_qty = 1 },
+  { sub_table_id = "lt_sub_pet_books_common", chance_bps = 1500 },
+]
+
+[[tables]]
+id = "lt_nine_heavens_tower_milestone"
+description = "九重问道塔每 5 层守关小法器充能奖励（丁品）"
+rolls = 1
+weighted = [
+  { item_def_id = "art_chengfeng_seal", weight = 25, grade = "Ding", initial_charges = 3 },
+  { item_def_id = "art_xuanshuang_seal", weight = 25, grade = "Ding", initial_charges = 3 },
+  { item_def_id = "art_cangqiong_drum", weight = 25, grade = "Ding", initial_charges = 3 },
+  { item_def_id = "art_zhenyue_seal", weight = 25, grade = "Ding", initial_charges = 3 },
+]
+
+[[tables]]
+id = "lt_spirit_convoy"
+description = "PVP 灵舟护航平安抵达主表（48,000 银两 + 领地+15% + 区域 4~5 级宝石 + M10 0.08% 定灵玉）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 48000, max_qty = 48000 },
+  { sub_table_id = "lt_sub_gems_convoy_map" },
+  { item_def_id = "med_heal_chizhi_yi", min_qty = 1, max_qty = 1 },
+  { item_def_id = "mat_huoshan_crimson_gold", min_qty = 2, max_qty = 3 },
+  { item_def_id = "elixir_burn_renewal", min_qty = 1, max_qty = 1 },
+  { item_def_id = "treasure_taixu_spirit_anchor_jade", chance_bps = 8, map_filter = ["M10"], s_grade_alert = true },
+]
+
+[[tables]]
+id = "lt_dao_sparring"
+description = "论道演武（天京仙城安全区每日 2 次，免扣法器充能）"
+rolls = 1
+weighted = [
+  { item_def_id = "art_chengfeng_seal", weight = 50, grade = "Ding", initial_charges = 2 },
+  { item_def_id = "art_hanyu_pendant", weight = 50, grade = "Ding", initial_charges = 2 },
+]
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 8000, max_qty = 8000 },
+  { sub_table_id = "lt_sub_gems_lv1_safe" },
+  { item_def_id = "med_heal_qingyuan_ding", min_qty = 2, max_qty = 2 },
+  { item_def_id = "med_mp_ningqi_ding", min_qty = 2, max_qty = 2 },
+  { item_def_id = "mat_baicao_cloud_silk", min_qty = 2, max_qty = 3 },
+  { item_def_id = "cur_guild_contrib", min_qty = 20, max_qty = 20 },
+  { item_def_id = "box_minor_artifact_choice", chance_bps = 1500 },
+]
+
+# ============================================================================
+# 三、安全区 M01~M05 区域专属基础产出表
+# ============================================================================
+
+[[tables]]
+id = "lt_safe_zone_m01"
+description = "天京仙城安全区基础补给包"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 5000, max_qty = 5000 },
+  { item_def_id = "med_heal_qingyuan_ding", min_qty = 2, max_qty = 2 },
+  { item_def_id = "mat_baicao_cloud_silk", min_qty = 2, max_qty = 3 },
+]
+
+[[tables]]
+id = "lt_safe_zone_m02"
+description = "青丘灵林安全区特色产出（寒玉佩/疾风点化石/破障丸/青丘灵木）"
+rolls = 1
+weighted = [
+  { item_def_id = "stone_enlighten_jifeng_bing", weight = 20 },
+  { item_def_id = "stone_enlighten_jifeng_ding", weight = 80 },
+]
+guaranteed = [
+  { item_def_id = "art_hanyu_pendant", grade = "Ding", initial_charges = 3 },
+  { item_def_id = "med_cleanse_seal_pozhang_ding", min_qty = 2, max_qty = 2 },
+  { item_def_id = "mat_qingqiu_spirit_wood", min_qty = 2, max_qty = 3 },
+]
+
+[[tables]]
+id = "lt_safe_zone_m03"
+description = "百草灵谷安全区特色产出（长生琥珀/回血回蓝药/百草云丝）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "gem_changsheng_lv01", min_qty = 3, max_qty = 3 },
+  { item_def_id = "med_heal_qingyuan_ding", min_qty = 3, max_qty = 3 },
+  { item_def_id = "med_mp_ningqi_ding", min_qty = 3, max_qty = 3 },
+  { item_def_id = "mat_baicao_cloud_silk", min_qty = 2, max_qty = 3 },
+]
+
+[[tables]]
+id = "lt_safe_zone_m04"
+description = "墨竹山庄安全区特色产出（玄铁晶/丁品玄甲盾/墨竹玄玉）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "gem_xuantie_lv01", min_qty = 3, max_qty = 3 },
+  { item_def_id = "art_xuanjia_shield", grade = "Ding", initial_charges = 3 },
+  { item_def_id = "mat_mozhu_ink_jade", min_qty = 2, max_qty = 3 },
+]
+
+[[tables]]
+id = "lt_safe_zone_m05"
+description = "沧澜水府安全区特色产出（碧玉髓/丙品甘霖润世樽/青莲点化石/沧澜海晶铁）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "gem_biyu_lv01", min_qty = 3, max_qty = 3 },
+  { item_def_id = "art_ganlin_chalice", grade = "Bing", initial_charges = 3 },
+  { item_def_id = "stone_enlighten_qinglian_ding", min_qty = 1, max_qty = 1 },
+  { item_def_id = "mat_canglan_coral_iron", min_qty = 2, max_qty = 3 },
+]

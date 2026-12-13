@@ -1,7 +1,10 @@
 id: equip_liuyun_boots
 name: 凌霄踏云靴
 category: item
-description: 仙盟问道六大装备槽之一（靴子 · S品神装鎏金框）
+item_category: equipment
+item_sub_category: boots
+bound_item_def_ids: [eq_boots_qingyun_cloud, eq_boots_xuantie_greaves, eq_boots_zixiao_step, eq_boots_chiyan_stride, eq_boots_mozhu_swift, eq_boots_bingxue_silk]
+description: 仙盟斩道六大装备槽之一（靴子 · S品神装鎏金框）
 palette:
   primary: "#1E3A5F"
   secondary: "#F5E9CE"

@@ -259,9 +259,9 @@ async fn playbooks_complete_all_7_daily_activities_zero_llm_and_war_prep_and_amb
         .unwrap();
 
     // Seed S weapon (equipped), Lv1..7 gems (extra Lv1 for synth), 1 jade, 1 stone, 1 new artifact + 1 matching recharge copy
-    let mut rng = DeterministicRng::new(2026_45);
+    let mut rng = DeterministicRng::new(20_26_45);
     let s_wpn_id = 830_001u64;
-    let s_wpn = generate_equipment(&data, s_wpn_id, EquipSlot::Weapon, Grade::S, &mut rng).unwrap();
+    let s_wpn = generate_equipment(&data, s_wpn_id, EquipSlot::Weapon, Grade::Jia, &mut rng).unwrap();
     gw.state
         .db
         .tx_insert_equipment(&EquipmentRow {
@@ -270,6 +270,8 @@ async fn playbooks_complete_all_7_daily_activities_zero_llm_and_war_prep_and_amb
             slot: "weapon".into(),
             name: s_wpn.name.clone(),
             grade: "S".into(),
+            appearance_id: "app_weapon_qingfeng_sword".into(),
+            identified: true,
             primary_value: s_wpn.primary_value as i64,
             secondary_value: s_wpn.secondary_value as i64,
             affixes_json: serde_json::to_string(&s_wpn.affixes).unwrap(),
@@ -278,6 +280,10 @@ async fn playbooks_complete_all_7_daily_activities_zero_llm_and_war_prep_and_amb
             potential_active: false,
             activated_war_epoch: None,
             extension_charges: 0,
+            burn_active: false,
+            burn_war_epoch: None,
+            burn_renewal_charges: 0,
+            burn_withered_epoch: None,
             enlightenment_json: None,
             tradable: true,
             location: "bag".into(),
@@ -311,7 +317,7 @@ async fn playbooks_complete_all_7_daily_activities_zero_llm_and_war_prep_and_amb
         &gw.state.db,
         char_id,
         EnlightenmentSchool::Yanyang,
-        Grade::A,
+        Grade::Yi,
         1,
     )
     .unwrap();

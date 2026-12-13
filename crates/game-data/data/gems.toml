@@ -25,11 +25,11 @@ extra_main_stat_pct = 50.0
 [spirit_anchor_jade]
 id = "taixu_spirit_anchor_jade"
 name = "太虚定灵玉"
-grade = "S"
+grade = "Jia"
 asset_id = "item_taixu_spirit_anchor_jade"
 source_maps = ["M10"]
 source_activities = ["hexagram_trials"]
-description = "S 级极稀有至宝（可交易）：对已激活潜能的装备使用后，将其帮战结算销毁顺延至下一次帮战结束，只要持续持有即可无限次续期。"
+description = "甲品极稀有至宝（可交易）：对已激活潜能的装备使用后，将其世界帮战结算销毁顺延至下一次世界帮战结束，只要持续持有即可无限次续期。"
 
 [[gems]]
 kind = "chiyang"

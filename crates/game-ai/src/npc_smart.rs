@@ -72,6 +72,7 @@ pub fn build_star_mansion_squad(
     seed: u64,
 ) -> Vec<BattleUnitInit> {
     let mut rng = DeterministicRng::new(seed ^ 0x2828_1901);
+    #[allow(clippy::type_complexity)]
     let specs: [(ClassId, &str, &[(&str, u8)], &[&str], &str); 5] = match formation {
         StarMansionFormation::AzureDragonControl => [
             (
@@ -254,7 +255,7 @@ pub fn build_star_mansion_squad(
                 .unwrap();
                 loadout.equip(data, inst, a_idx).unwrap();
             }
-            let pet = generate_pet(data, 20_000 + slot as u64, pet_id, Grade::A, &mut rng).unwrap();
+            let pet = generate_pet(data, 20_000 + slot as u64, pet_id, Grade::Yi, &mut rng).unwrap();
             let mut u = BattleUnitInit::hero(
                 UnitRef {
                     side,
@@ -436,6 +437,7 @@ pub fn build_hexagram_sovereign_squad(
     seed: u64,
 ) -> Vec<BattleUnitInit> {
     let mut rng = DeterministicRng::new(seed ^ 0x6464_1902);
+    #[allow(clippy::type_complexity)]
     let specs: [(ClassId, &str, &[(&str, u8)], &str); 5] = match kind {
         HexagramEncounterKind::QianHeaven => [
             (ClassId::Lingxu, "乾卦·天枢封", &[("lx_seal_artifact", 2), ("lx_speed_mastery", 3)], "pet_yunling"),
@@ -503,7 +505,7 @@ pub fn build_hexagram_sovereign_squad(
                 loadout.equip(data, inst, a_idx).unwrap();
             }
 
-            let pet = generate_pet(data, 60_000 + slot as u64, pet_id, Grade::S, &mut rng).unwrap();
+            let pet = generate_pet(data, 60_000 + slot as u64, pet_id, Grade::Jia, &mut rng).unwrap();
             let mut u = BattleUnitInit::hero(
                 UnitRef {
                     side,
@@ -538,6 +540,7 @@ pub fn decide_hexagram_sovereign_turn(
         focus_role: None,
         aggressiveness: 1.25,
         artifact_budget_override: Some(ArtifactBudgetPolicy::PveFree),
+        weights: crate::UtilityWeights::legacy_baseline(),
     };
     let budget = strategy.resolve_budget(&features);
     let mut blackboard = TeamBlackboard::new();

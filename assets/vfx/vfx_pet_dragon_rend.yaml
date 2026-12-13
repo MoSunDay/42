@@ -1,0 +1,7 @@
+id: vfx_pet_dragon_rend
+name: 灵兽特技 · 裂空龙噬破甲斩
+category: vfx
+description: 苍渊螭灵专属特技裂空龙噬 · 苍蓝金纹龙爪裂空破甲特效
+palette: { primary: "#0EA5E9", secondary: "#38BDF8", core: "#E0F2FE", accent: "#F59E0B" }
+vfx: { type: pet_dragon_rend, frames: 18, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

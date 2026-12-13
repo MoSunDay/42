@@ -1,6 +1,9 @@
 id: gem_xuantie
 name: 玄铁晶
 category: item
+item_category: gem
+item_sub_category: gem_pdef
+bound_item_def_ids: [gem_xuantie_lv01, gem_xuantie_lv02, gem_xuantie_lv03, gem_xuantie_lv04, gem_xuantie_lv05, gem_xuantie_lv06, gem_xuantie_lv07, gem_xuantie_lv08, gem_xuantie_lv09, gem_xuantie_lv10]
 description: 六大镶嵌宝石 · 物理防御玄金晶石
 palette: { primary: "#475569", secondary: "#CBD5E1", accent: "#E2B969", weapon_glow: "#94A3B8" }
 item: { type: gem, rarity: grade_b }

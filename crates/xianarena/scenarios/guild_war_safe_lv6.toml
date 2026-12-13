@@ -1,0 +1,29 @@
+id = "custom_guild_war_safe6"
+name = "自定义 TOML 帮战模板 · Safe Lv6"
+description = "可直接修改队伍模板、装备档位、策略与镜像对称 CRN 参数运行 10v10 对战实验"
+max_turns = 28
+default_battles = 16
+base_seed = 20261210
+mirror_swap = true
+verify_replays = 2
+
+[context]
+kind = "guild_war"
+war_epoch = 1
+map_id = "M06"
+
+[team_a]
+kind = "preset"
+comp = "flex_lingxu"
+tier = "safe_lv6"
+
+[team_b]
+kind = "preset"
+comp = "flex_tianjian"
+tier = "safe_lv6"
+
+[policy_a]
+kind = "utility_guild_war"
+
+[policy_b]
+kind = "utility_guild_war"

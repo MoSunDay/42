@@ -58,7 +58,7 @@ fn taixu_banked_quota_1_per_day_max_2_heuristic_auto_explore_and_artifact_rechar
 
     // 2. Day 10: Enter on M02 -> run heuristic auto-explorer to 25-step forced settlement!
     let (view, quota) = mgr
-        .enter_labyrinth(&db, &data, &daily, cid, "M02", 2026_31)
+        .enter_labyrinth(&db, &data, &daily, cid, "M02", 20_26_31)
         .unwrap();
     assert_eq!(view.steps_remaining, TAIXU_MAX_STEPS);
     assert_eq!(quota.unwrap().banked_charges, 0);

@@ -1,0 +1,7 @@
+id: vfx_pet_nirvana_ember
+name: 灵兽特技 · 烬火同归涅槃莲
+category: vfx
+description: 稀有亡语特技烬火同归 · 浴火凤凰金焰莲爆特效
+palette: { primary: "#EA580C", secondary: "#FDE047", core: "#FFFFFF", accent: "#F43F5E" }
+vfx: { type: pet_nirvana_ember, frames: 20, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

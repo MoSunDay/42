@@ -1,0 +1,30 @@
+id: sfx_artifact_bell
+name: 法器 · 古钟镇世金鸣
+category: audio
+tags: [sfx, combat, artifact, bell]
+audio:
+  kind: sfx
+  duration: 0.78
+  reverb: 0.34
+  stereo_width: 0.46
+  master_gain: 0.95
+  variants: 3
+  seed: 421
+  layers:
+    - type: bell
+      base_hz: 261.63
+      duration: 0.68
+      brightness: 0.86
+      gain: 0.88
+    - type: sub_boom
+      start_hz: 90
+      end_hz: 36
+      drop_sec: 0.085
+      drive: 0.35
+      duration: 0.42
+      gain: 0.76
+    - type: gong
+      base_hz: 196
+      delay: 0.02
+      duration: 0.56
+      gain: 0.46

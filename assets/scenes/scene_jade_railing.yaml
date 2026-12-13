@@ -1,0 +1,19 @@
+id: scene_jade_railing
+name: 汉白玉雕花栏杆
+category: scene
+description: 主城广场台地白玉云纹护栏
+palette:
+  primary: '#B83535'
+  secondary: '#2D5E75'
+  accent: '#E6B84C'
+  stone: '#E5E9F0'
+  foliage: '#4F9A6E'
+  glow: '#FFE79E'
+scene:
+  type: jade_railing
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

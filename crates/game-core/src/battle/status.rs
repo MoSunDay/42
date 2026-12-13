@@ -130,6 +130,32 @@ pub fn has_counter_stance(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "counter_stance")
 }
 
+pub fn is_stealthed(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "stealth")
+}
+
+pub fn has_perception_status(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "perception")
+}
+
+pub fn is_taunting(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "pet_taunt_guard")
+}
+
+pub fn is_dazed(statuses: &[StatusEffect]) -> bool {
+    has_status(statuses, "dazed")
+}
+
+/// Extra healing reduction percentage (`0.0..=50.0`) from `瘴毒` (`venom_anti_heal`).
+pub fn venom_anti_heal_pct(statuses: &[StatusEffect]) -> f32 {
+    statuses
+        .iter()
+        .filter(|s| s.key == "venom_anti_heal" && s.remaining_turns > 0)
+        .map(|s| s.value as f32)
+        .fold(0.0f32, f32::max)
+        .clamp(0.0, 50.0)
+}
+
 /// Net speed percentage modifier from active buffs/debuffs (clamped to `[-60.0, +100.0]`).
 pub fn speed_modifier_pct(statuses: &[StatusEffect]) -> f32 {
     let mut mod_pct = 0.0f32;
@@ -192,7 +218,7 @@ pub fn mdef_modifier_pct(statuses: &[StatusEffect]) -> f32 {
     let mut mod_pct = 0.0f32;
     for s in statuses {
         match s.key.as_str() {
-            "matk_mdef_up" => mod_pct += s.value as f32,
+            "matk_mdef_up" | "ally_mdef_up" => mod_pct += s.value as f32,
             "def_down_major" => mod_pct -= if s.value > 0 { s.value as f32 } else { 25.0 },
             "seal_magic_and_shred" | "seal_magic_artifact_and_shred" => mod_pct -= 15.0,
             "mdef_down" => mod_pct -= if s.value > 0 { s.value as f32 } else { 18.0 },
@@ -202,12 +228,12 @@ pub fn mdef_modifier_pct(statuses: &[StatusEffect]) -> f32 {
     mod_pct.clamp(-65.0, 100.0)
 }
 
-/// Active physical damage reduction % (e.g., 混沌玄黄钟 / 剑心护体).
+/// Active physical damage reduction % (e.g., 混沌玄黄钟 / 剑心护体 / 不动如山).
 pub fn phys_dmg_reduce_pct(statuses: &[StatusEffect]) -> f32 {
     let mut reduce = 0.0f32;
     for s in statuses {
         match s.key.as_str() {
-            "phys_dmg_reduce_and_shield" => reduce += s.value as f32,
+            "phys_dmg_reduce_and_shield" | "pet_taunt_guard" => reduce += s.value as f32,
             "counter_stance" => reduce += 25.0,
             _ => {}
         }
@@ -215,12 +241,13 @@ pub fn phys_dmg_reduce_pct(statuses: &[StatusEffect]) -> f32 {
     reduce.clamp(0.0, 75.0)
 }
 
-/// Active magic damage reduction % (e.g., 两仪玄光镜).
+/// Active magic damage reduction % (e.g., 两仪玄光镜 / 不动如山).
 pub fn magic_dmg_reduce_pct(statuses: &[StatusEffect]) -> f32 {
     let mut reduce = 0.0f32;
     for s in statuses {
-        if s.key == "magic_dmg_reduce" {
-            reduce += s.value as f32;
+        match s.key.as_str() {
+            "magic_dmg_reduce" | "pet_taunt_guard" => reduce += s.value as f32,
+            _ => {}
         }
     }
     reduce.clamp(0.0, 75.0)

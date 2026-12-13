@@ -1,0 +1,78 @@
+      <!-- TAB 3B: DECLARATIVE CUI AUDIO & MUSIC STUDIO -->
+      <section class="tab-panel" id="tab-audio">
+        <div class="audio-layout">
+          <!-- Left Audio Catalog -->
+          <div class="audio-left panel">
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button class="btn small primary" id="audBtnNew" style="flex:1;justify-content:center;">+ 新建音轨</button>
+              <button class="btn small secondary" id="audBtnBatch" title="并行合成全部 BGM/SFX">⚡ 全部合成</button>
+            </div>
+            <div class="cat-pills" id="audKindPills" style="margin-bottom:8px;">
+              <button class="cat-pill active" data-kind="all">全部</button>
+              <button class="cat-pill" data-kind="bgm">BGM 配乐</button>
+              <button class="cat-pill" data-kind="sfx">SFX 音效</button>
+            </div>
+            <input type="text" class="search-input full" id="audSearch" placeholder="筛选地图/技能音频...">
+            <div class="wb-asset-list" id="audAssetList" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- Center Waveform Player & Parameter Mixer -->
+          <div class="audio-center panel">
+            <div class="wb-stage-head">
+              <div>
+                <strong id="audTitle">选择一条声明式音频蓝图</strong>
+                <span class="muted" id="audSub">纯 Rust 物理建模合成 · 零外部采样</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn small secondary" id="audBtnRender">▶ 实时合成试听</button>
+                <button class="btn small primary" id="audBtnSave">💾 保存并导出 WAV</button>
+              </div>
+            </div>
+
+            <!-- Metrics Strip -->
+            <div class="aud-metrics" id="audMetrics">
+              <span class="pill gold" id="audPillKind">--</span>
+              <span class="pill" id="audPillDur">时长 --s</span>
+              <span class="pill" id="audPillPeak">Peak -- dBFS</span>
+              <span class="pill" id="audPillRms">RMS -- dBFS</span>
+              <span class="pill" id="audPillSeam">Loop接缝 --</span>
+            </div>
+
+            <!-- Waveform Canvas + Dual-Engine WebAudio & Native Controls -->
+            <div class="aud-wave-wrap">
+              <canvas id="audWaveCanvas" width="760" height="150"></canvas>
+              <div class="aud-player-bar" style="flex-wrap:wrap;">
+                <button class="btn small primary" id="audBtnPlayWeb" title="使用 Web Audio API 直接解码播放（绕过一切浏览器音频兼容限制）">🔊 播放试听</button>
+                <button class="btn small secondary" id="audBtnStopWeb">⏹ 停止</button>
+                <label class="muted" style="font-size:12px;display:flex;align-items:center;gap:4px;">音量 <input type="range" id="audVolRange" min="0" max="1" step="0.02" value="0.90" style="width:72px;"></label>
+                <div class="aud-vu-wrap" title="实时音频输出电平（跳动即代表正在向声卡输出音频流）"><div class="aud-vu-bar" id="audVuBar"></div></div>
+                <button class="btn small secondary" id="audBtnBeepTest" title="播放 440Hz 纯正弦测试音以确认浏览器/扬声器未静音">🔔 扬声器自检</button>
+                <label class="ed-chk" style="white-space:nowrap;"><input type="checkbox" id="audLoopToggle" checked> 无缝循环</label>
+              </div>
+              <div class="aud-player-bar">
+                <audio id="audPlayer" controls loop preload="auto" style="flex:1;height:36px;"></audio>
+              </div>
+              <div class="aud-variants" id="audVariantsBar"></div>
+            </div>
+
+            <!-- Visual Parameter Mixer (BGM controls OR SFX summary) -->
+            <div class="aud-mixer" id="audMixerBox"></div>
+
+            <!-- 12 Physical-Modeling Guofeng Instrument Audition Bar -->
+            <div class="aud-inst-bar">
+              <div class="muted" style="margin-bottom:6px;font-size:12px;">🎻 12 种纯 Rust 物理建模国风乐器实时试音（点击即由 Rust 实时合成单音）：</div>
+              <div class="aud-inst-chips" id="audInstChips"></div>
+            </div>
+          </div>
+
+          <!-- Right Declarative Score YAML Editor -->
+          <div class="audio-right panel">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <h3>📝 声明式音频 YAML 乐谱</h3>
+              <span class="muted" style="font-size:11px;">Ctrl+Enter 试听 · Ctrl+S 保存</span>
+            </div>
+            <textarea id="audYamlEditor" spellcheck="false"></textarea>
+            <div class="wb-status" id="audStatus">就绪 — 修改 BPM / 五声音阶 / 简谱旋律即可实时合成试听</div>
+          </div>
+        </div>
+      </section>

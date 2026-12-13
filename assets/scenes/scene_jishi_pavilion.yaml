@@ -1,0 +1,18 @@
+id: scene_jishi_pavilion
+name: 济世悬壶药阁
+category: scene
+palette:
+  primary: '#9A3412'
+  secondary: '#166534'
+  accent: '#EAB308'
+  stone: '#E2E8F0'
+  foliage: '#22C55E'
+  glow: '#6EE7B7'
+scene:
+  type: herb_pavilion
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

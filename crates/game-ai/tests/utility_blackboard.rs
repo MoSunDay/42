@@ -119,7 +119,7 @@ fn dual_healer_team_has_zero_duplicate_revive_group_heal_or_major_ward_conflict(
         let mut l = ArtifactLoadout::new();
         l.equip(
             &data,
-            ArtifactInstance::new(&data, id, "art_liangyi_mirror", Grade::S, 8).unwrap(),
+            ArtifactInstance::new(&data, id, "art_liangyi_mirror", Grade::Jia, 8).unwrap(),
             0,
         )
         .unwrap();
@@ -270,24 +270,24 @@ fn ten_unit_team_evaluation_runs_well_under_5ms_budget() {
         let mut art = ArtifactLoadout::new();
         art.equip(
             &data,
-            ArtifactInstance::new(&data, 10 + slot as u64, "art_taiqing_vase", Grade::S, 8).unwrap(),
+            ArtifactInstance::new(&data, 10 + slot as u64, "art_taiqing_vase", Grade::Jia, 8).unwrap(),
             0,
         )
         .unwrap();
         art.equip(
             &data,
-            ArtifactInstance::new(&data, 20 + slot as u64, "art_suohun_bell", Grade::A, 6).unwrap(),
+            ArtifactInstance::new(&data, 20 + slot as u64, "art_suohun_bell", Grade::Yi, 6).unwrap(),
             1,
         )
         .unwrap();
-        let pet_a = generate_pet(&data, 100 + slot as u64, "pet_yunling", Grade::A, &mut pet_rng).unwrap();
+        let pet_a = generate_pet(&data, 100 + slot as u64, "pet_yunling", Grade::Yi, &mut pet_rng).unwrap();
         let mut a = hero(&data, BattleSide::TeamA, slot as u8, cid, "甲")
             .with_artifacts(art)
             .with_pet_roster(vec![pet_a]);
         a.initial_rage = 150;
         units.push(a);
 
-        let pet_b = generate_pet(&data, 200 + slot as u64, "pet_cangyuan_chi", Grade::A, &mut pet_rng).unwrap();
+        let pet_b = generate_pet(&data, 200 + slot as u64, "pet_cangyuan_chi", Grade::Yi, &mut pet_rng).unwrap();
         let mut b = hero(&data, BattleSide::TeamB, slot as u8, cid, "乙")
             .with_pet_roster(vec![pet_b]);
         b.initial_rage = 130;

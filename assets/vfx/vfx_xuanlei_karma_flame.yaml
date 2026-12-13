@@ -1,0 +1,7 @@
+id: vfx_xuanlei_karma_flame
+name: 玄雷殿 · 焚天业火
+category: vfx
+description: 玄雷殿群体降法防特效 · 炽焰弧浪与七重业火火舌席卷焦土
+palette: { primary: "#F97316", secondary: "#FDE047", core: "#FFF7ED", accent: "#EF4444" }
+vfx: { type: karma_flame_wave, frames: 18, fps: 18 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

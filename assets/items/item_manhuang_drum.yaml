@@ -1,6 +1,9 @@
 id: item_manhuang_drum
 name: 蛮荒战鼓
 category: item
+item_category: artifact
+item_sub_category: stat_mod
+bound_item_def_ids: [art_cangqiong_drum]
 description: 十二战术法器之一 · 帮战全队物法伤害暴涨
 palette: { primary: "#991B1B", secondary: "#FEF3C7", accent: "#F5C242", weapon_glow: "#F97316" }
 item: { type: drum, rarity: grade_s }

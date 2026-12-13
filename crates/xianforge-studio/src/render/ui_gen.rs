@@ -44,15 +44,16 @@ pub fn build_xianmeng_ui_kit(dist_dir: &Path) -> Result<UiKitReport, String> {
         files.push(c.filename.clone());
     }
 
-    let mut sheet = RgbaImage::new(512, 512);
+    let cols = 8u32;
+    let rows = (components.len() as u32).div_ceil(cols);
+    let cell = 120u32;
+    let mut sheet = RgbaImage::new(cols * cell + 24, rows * cell + 24);
     sheet.fill_vertical_gradient(hex_to_rgb("#1B2338"), hex_to_rgb("#0D1220"), None);
-    let cols = 4u32;
-    let cell = 122u32;
-    for (idx, c) in components.iter().take(16).enumerate() {
+    for (idx, c) in components.iter().enumerate() {
         let img = &c.image;
         let r = (idx as u32) / cols;
         let col = (idx as u32) % cols;
-        let scale = ((cell - 12) as f32 / img.width.max(img.height).max(1) as f32).min(1.0);
+        let scale = ((cell - 16) as f32 / img.width.max(img.height).max(1) as f32).min(1.0);
         let tw = ((img.width as f32 * scale).round() as u32).max(8);
         let th = ((img.height as f32 * scale).round() as u32).max(8);
         let scaled = img.resize_smooth(tw, th);
@@ -71,7 +72,7 @@ pub fn build_xianmeng_ui_kit(dist_dir: &Path) -> Result<UiKitReport, String> {
 
     let mut atlas = Value::empty_map();
     atlas.insert("asset_id", Value::Str(kit_id.into()));
-    atlas.insert("name", Value::Str("仙盟问道 · 国风 UI 9-Slice 套件".into()));
+    atlas.insert("name", Value::Str("仙盟斩道 · 国风 UI 9-Slice 套件".into()));
     atlas.insert("category", Value::Str("ui".into()));
     atlas.insert("rarity", Value::Str("grade_s".into()));
     atlas.insert("frame_size", Value::Int(512));

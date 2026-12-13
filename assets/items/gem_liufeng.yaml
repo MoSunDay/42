@@ -1,6 +1,9 @@
 id: gem_liufeng
 name: 流风石
 category: item
+item_category: gem
+item_sub_category: gem_spd
+bound_item_def_ids: [gem_liufeng_lv01, gem_liufeng_lv02, gem_liufeng_lv03, gem_liufeng_lv04, gem_liufeng_lv05, gem_liufeng_lv06, gem_liufeng_lv07, gem_liufeng_lv08, gem_liufeng_lv09, gem_liufeng_lv10]
 description: 六大镶嵌宝石 · 速度先手疾风灵石
 palette: { primary: "#0284C7", secondary: "#BAE6FD", accent: "#E2B969", weapon_glow: "#38BDF8" }
 item: { type: gem, rarity: grade_a }

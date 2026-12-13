@@ -1,0 +1,19 @@
+id: scene_stone_bridge
+name: 汉白玉拱桥
+category: scene
+description: 白玉弧拱跨水石桥，莲花柱头雕栏
+palette:
+  primary: '#B83535'
+  secondary: '#2B5B73'
+  accent: '#E8B94E'
+  stone: '#E4E7EB'
+  foliage: '#4F9A6E'
+  glow: '#FFF0B8'
+scene:
+  type: stone_bridge
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

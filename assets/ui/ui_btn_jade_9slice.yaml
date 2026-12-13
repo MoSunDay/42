@@ -1,0 +1,27 @@
+id: ui_btn_jade_9slice
+category: ui
+name: "青瓷仙玉次按钮·常态"
+ui:
+  screen: shared
+  kind: button_9slice
+  width: 80
+  height: 40
+  slice_9: [16, 10, 16, 10]
+  radius: 6.0
+  alpha: 248
+  palette:
+    bg_top: "#183F4B"
+    bg_bot: "#0D232E"
+    border: "#4AB7A8"
+    highlight: "#C7F5EB"
+    accent: "#D9AC54"
+    inner_rim: "#10303B"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: false
+    jade_studs: false
+    top_specular_sheen: true
+    inner_scroll_glow: false
+    inset_shadow: false
+    side_rivets: false
+    glyph: none

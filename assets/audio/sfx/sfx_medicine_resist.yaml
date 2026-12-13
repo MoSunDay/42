@@ -1,0 +1,28 @@
+id: sfx_medicine_resist
+name: 机制 · 抗药灵珠碎裂
+category: audio
+tags: [sfx, combat, resist]
+audio:
+  kind: sfx
+  duration: 0.36
+  reverb: 0.16
+  stereo_width: 0.38
+  master_gain: 0.91
+  variants: 3
+  seed: 406
+  layers:
+    - type: transient_crack
+      snap_ms: 12
+      center_hz: 4400
+      q: 2.8
+      ring_mod: 0.76
+      carrier_hz: 1960
+      mod_hz: 2770
+      duration: 0.22
+      gain: 0.85
+    - type: sweep
+      start_hz: 620
+      end_hz: 240
+      waveform: triangle
+      duration: 0.24
+      gain: 0.48

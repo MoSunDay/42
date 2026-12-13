@@ -1,0 +1,210 @@
+//! Cross-platform (`Native + wasm32`) procedural `ItemDef`, asset icon & 3D Try-On texture cache for `egui 0.36`.
+//!
+//! Rasterizes canonical `xianforge-core` 3D item/equipment/artifact blueprints on demand, composites
+//! XianItem badges (gem `L1..L10` pill & bronze bound padlock seal), and caches live full-body
+//! 3D Market Try-On turntable renders as `egui::TextureHandle`s.
+
+use std::collections::HashMap;
+
+use game_data::{Grade, ItemDef};
+
+use crate::atlas::render_procedural_icon;
+use crate::catalog::AssetCatalog;
+use crate::rendering::item_icon_overlay::{composite_item_icon_badges, derive_item_icon_badges};
+use crate::ui::market_tryon::{render_paperdoll_tryon_preview, MarketTryOnPreview};
+use crate::ui::ui_theme::{grade_color, grade_seal_bg};
+
+const FALLBACK_ICON_ASSET: &str = "item_spirit_crystal";
+
+/// Lazily populated procedural item-icon & 3D try-on GPU texture cache shared by Native and WASM `egui`.
+#[derive(Default)]
+pub struct ItemIconCache {
+    textures: HashMap<String, egui::TextureHandle>,
+}
+
+impl ItemIconCache {
+    pub fn new() -> Self {
+        Self { textures: HashMap::new() }
+    }
+
+    pub fn len(&self) -> usize {
+        self.textures.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.textures.is_empty()
+    }
+
+    pub fn clear(&mut self) {
+        self.textures.clear();
+    }
+
+    /// Rasterize (once) and return the cached `egui::TextureId` for `def` at `grade`, `bound_override`, and `size`.
+    pub fn ensure_item_icon(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        def: &ItemDef,
+        grade: Grade,
+        bound_override: Option<bool>,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(32, 128);
+        let badges = derive_item_icon_badges(def, bound_override);
+        let key = format!(
+            "item:{}:{:?}:g{}:b{}:{}",
+            def.id.as_str(),
+            grade,
+            badges.gem_level.unwrap_or(0),
+            u8::from(badges.bound),
+            px
+        );
+        if let Some(handle) = self.textures.get(&key) {
+            return Some(handle.id());
+        }
+
+        let model = catalog
+            .compile_visual_with_grade(&def.icon_asset_id, grade)
+            .or_else(|_| catalog.compile_visual_with_grade(FALLBACK_ICON_ASSET, grade))
+            .ok()?;
+        let mut rgba = render_procedural_icon(&model, grade, false, px);
+        composite_item_icon_badges(&mut rgba, badges);
+
+        let image = egui::ColorImage::from_rgba_unmultiplied(
+            [rgba.width as usize, rgba.height as usize],
+            &rgba.data,
+        );
+        let handle = ctx.load_texture(key.clone(), image, egui::TextureOptions::LINEAR);
+        let tid = handle.id();
+        self.textures.insert(key, handle);
+        Some(tid)
+    }
+
+    /// Rasterize (once) and return the cached `egui::TextureId` for any procedural asset ID & grade.
+    pub fn ensure_asset_icon(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        asset_id: &str,
+        grade: Grade,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(32, 128);
+        let key = format!("asset:{asset_id}:{grade:?}:{px}");
+        if let Some(handle) = self.textures.get(&key) {
+            return Some(handle.id());
+        }
+        let model = catalog
+            .compile_visual_with_grade(asset_id, grade)
+            .or_else(|_| catalog.compile_visual_with_grade(FALLBACK_ICON_ASSET, grade))
+            .ok()?;
+        let rgba = render_procedural_icon(&model, grade, false, px);
+        let image = egui::ColorImage::from_rgba_unmultiplied(
+            [rgba.width as usize, rgba.height as usize],
+            &rgba.data,
+        );
+        let handle = ctx.load_texture(key.clone(), image, egui::TextureOptions::LINEAR);
+        let tid = handle.id();
+        self.textures.insert(key, handle);
+        Some(tid)
+    }
+
+    /// Rasterize (cached per paperdoll key + yaw) the live 3D Market Try-On full-body turntable portrait.
+    pub fn ensure_tryon_preview(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        preview: &MarketTryOnPreview,
+        width: u32,
+        height: u32,
+    ) -> Option<egui::TextureId> {
+        let yaw_bucket = preview.yaw_deg.round() as i32;
+        let key = format!("tryon:{}:{yaw_bucket}:{width}x{height}", preview.paperdoll_key);
+        if let Some(handle) = self.textures.get(&key) {
+            return Some(handle.id());
+        }
+        let rgba = render_paperdoll_tryon_preview(
+            catalog,
+            &preview.hero_asset_id,
+            &preview.composed_appearances,
+            preview.yaw_deg,
+            width,
+            height,
+        )
+        .ok()?;
+        let image = egui::ColorImage::from_rgba_unmultiplied(
+            [rgba.width as usize, rgba.height as usize],
+            &rgba.data,
+        );
+        let handle = ctx.load_texture(key.clone(), image, egui::TextureOptions::LINEAR);
+        let tid = handle.id();
+        self.textures.insert(key, handle);
+        Some(tid)
+    }
+}
+
+/// Paint a crisp procedural item icon tile (with quality border + gem/bound badges) inside an `egui::Ui`.
+#[allow(clippy::too_many_arguments)]
+pub fn paint_item_icon(
+    ui: &mut egui::Ui,
+    cache: Option<&mut ItemIconCache>,
+    catalog: Option<&AssetCatalog>,
+    def: Option<&ItemDef>,
+    grade: Grade,
+    bound_override: Option<bool>,
+    display_px: f32,
+) -> egui::Response {
+    let size = egui::vec2(display_px, display_px);
+    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
+    let tex_id = match (cache, catalog, def) {
+        (Some(c), Some(cat), Some(d)) => {
+            c.ensure_item_icon(ui.ctx(), cat, d, grade, bound_override, (display_px * 2.0) as u32)
+        }
+        _ => None,
+    };
+    paint_icon_rect(ui, rect, tex_id, grade, display_px);
+    resp
+}
+
+/// Paint a crisp procedural asset icon tile (for Growth Equipment/Forge/Artifacts & Market listings).
+pub fn paint_asset_icon(
+    ui: &mut egui::Ui,
+    cache: Option<&mut ItemIconCache>,
+    catalog: Option<&AssetCatalog>,
+    asset_id: &str,
+    grade: Grade,
+    display_px: f32,
+) -> egui::Response {
+    let size = egui::vec2(display_px, display_px);
+    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::hover());
+    let tex_id = match (cache, catalog) {
+        (Some(c), Some(cat)) => c.ensure_asset_icon(ui.ctx(), cat, asset_id, grade, (display_px * 2.0) as u32),
+        _ => None,
+    };
+    paint_icon_rect(ui, rect, tex_id, grade, display_px);
+    resp
+}
+
+fn paint_icon_rect(
+    ui: &mut egui::Ui,
+    rect: egui::Rect,
+    tex_id: Option<egui::TextureId>,
+    grade: Grade,
+    display_px: f32,
+) {
+    let p = ui.painter();
+    p.rect_filled(rect, 4.0, grade_seal_bg(grade));
+    if let Some(tid) = tex_id {
+        let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+        p.image(tid, rect.shrink(1.0), uv, egui::Color32::WHITE);
+    } else {
+        p.text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            grade.zh_name(),
+            egui::FontId::proportional((display_px * 0.42).max(10.0)),
+            grade_color(grade),
+        );
+    }
+    p.rect_stroke(rect, 4.0, egui::Stroke::new(1.2, grade_color(grade)), egui::StrokeKind::Inside);
+}

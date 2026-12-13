@@ -16,7 +16,7 @@ use super::glb::{export_glb, export_obj};
 use super::rasterizer::{
     compute_camera_framing, compute_portrait_framing, render_model_frame, RenderOptions,
 };
-use super::{save_animated_gif, RgbaImage};
+use super::{save_animated_gif_with_hold, RgbaImage};
 
 pub const DIRS_8: &[(&str, f32)] = &[
     ("S", 0.0),
@@ -137,7 +137,7 @@ pub fn compose_framed_badge(fg: &RgbaImage, size: u32, rarity: &str, is_portrait
         canvas.stroke_rect(cx, cy, corner, corner, 1, to_u8(b_hi, 235));
         canvas.fill_rect(cx + 2, cy + 2, (corner - 4).max(2), (corner - 4).max(2), to_u8(b_col, 190));
     }
-    // Ignited Potential Golden-Crimson Flame Border Overlay for 《仙盟问道》潜能引燃状态!
+    // Ignited Potential Golden-Crimson Flame Border Overlay for 《仙盟斩道》潜能引燃状态!
     let rl = rarity.to_lowercase();
     if rl.contains("ignited") || rl.contains("potential") {
         let s = size as i32;
@@ -167,7 +167,7 @@ pub fn build_asset_pack(model: &AssetModel, dist_root: &Path, cfg: &BuildConfig)
     };
     let frame_size = cfg.frame_size.unwrap_or_else(|| rm.get_i64("frame_size", default_size) as u32).clamp(32, 512);
     let default_dirs = match model.category.as_str() {
-        "character" | "creature" => 8,
+        "character" | "creature" | "mount" => 8,
         "npc" => 4,
         _ => 1,
     };
@@ -242,9 +242,9 @@ pub fn build_asset_pack(model: &AssetModel, dist_root: &Path, cfg: &BuildConfig)
         let sheet_w = frame_size * (n_frames as u32);
         let sheet_h = frame_size * (dirs.len() as u32);
         let mut sheet = RgbaImage::new(sheet_w, sheet_h);
-        for di in 0..dirs.len() {
-            for fi in 0..n_frames {
-                if let Some(img) = &grid[di][fi] {
+        for (di, row) in grid.iter().enumerate() {
+            for (fi, slot) in row.iter().enumerate() {
+                if let Some(img) = slot {
                     sheet.blit(img, (fi as u32 * frame_size) as i32, (di as u32 * frame_size) as i32);
                 }
             }
@@ -262,10 +262,25 @@ pub fn build_asset_pack(model: &AssetModel, dist_root: &Path, cfg: &BuildConfig)
             if hero_front_img.is_none() || anim_name == "idle" || anim_name == "play" {
                 hero_front_img = Some(front_frames[0].clone());
             }
-            let mid_idx = (front_frames.len() / 2).min(front_frames.len() - 1);
-            first_preview_frames.push((anim_name.clone(), front_frames[mid_idx].clone()));
+            let preview_idx = if anim_name == "dead" || anim_name == "victory" {
+                front_frames.len() - 1
+            } else if anim_name == "attack" || anim_name == "revive" {
+                (front_frames.len() * 3 / 8).min(front_frames.len() - 1)
+            } else if anim_name == "dodge" {
+                (front_frames.len() / 3).min(front_frames.len() - 1)
+            } else {
+                (front_frames.len() / 2).min(front_frames.len() - 1)
+            };
+            first_preview_frames.push((anim_name.clone(), front_frames[preview_idx].clone()));
             let gif_name = format!("preview_{anim_name}.gif");
-            save_animated_gif(&front_frames, fps, &out_dir.join(&gif_name))?;
+            let hold_last_cs = if anim_name == "dead" || anim_name == "victory" {
+                160
+            } else if !loop_anim {
+                45
+            } else {
+                0
+            };
+            save_animated_gif_with_hold(&front_frames, fps, hold_last_cs, &out_dir.join(&gif_name))?;
             files.push(gif_name);
         }
 
@@ -298,8 +313,8 @@ pub fn build_asset_pack(model: &AssetModel, dist_root: &Path, cfg: &BuildConfig)
         files.push("preview.png".into());
     }
 
-    // Render 8-direction turnaround sheet (for characters, NPCs, creatures, and hero items/scenes)
-    if matches!(model.category.as_str(), "character" | "npc" | "creature") {
+    // Render 8-direction turnaround sheet (for characters, NPCs, creatures, mounts)
+    if matches!(model.category.as_str(), "character" | "npc" | "creature" | "mount") {
         let t_sz = frame_size.min(160);
         let t_imgs: Vec<(&str, RgbaImage)> = DIRS_8
             .par_iter()
@@ -330,15 +345,23 @@ pub fn build_asset_pack(model: &AssetModel, dist_root: &Path, cfg: &BuildConfig)
         files.push("turnaround_sheet.png".into());
     }
 
-    // Animation contact sheet (all animation states side by side)
+    // Animation contact sheet (all animation states in a clean 1- or 2-row grid)
     if first_preview_frames.len() > 1 {
         let n = first_preview_frames.len() as u32;
+        let cols = if n > 7 { n.div_ceil(2) } else { n };
+        let rows = n.div_ceil(cols);
         let pad = 10u32;
         let lh = 18u32;
-        let mut contact = RgbaImage::filled((frame_size + pad) * n + pad, frame_size + lh + pad * 2, [18, 22, 34, 255]);
+        let mut contact = RgbaImage::filled(
+            (frame_size + pad) * cols + pad,
+            (frame_size + lh + pad) * rows + pad,
+            [18, 22, 34, 255],
+        );
         for (idx, (aname, img)) in first_preview_frames.iter().enumerate() {
-            let x = (pad + idx as u32 * (frame_size + pad)) as i32;
-            let y = pad as i32;
+            let col = idx as u32 % cols;
+            let row = idx as u32 / cols;
+            let x = (pad + col * (frame_size + pad)) as i32;
+            let y = (pad + row * (frame_size + lh + pad)) as i32;
             contact.fill_rect(x, y, frame_size as i32, (frame_size + lh) as i32, [26, 32, 48, 255]);
             contact.stroke_rect(x, y, frame_size as i32, (frame_size + lh) as i32, 1, [74, 88, 120, 255]);
             contact.blit(img, x, y);
@@ -348,8 +371,8 @@ pub fn build_asset_pack(model: &AssetModel, dist_root: &Path, cfg: &BuildConfig)
         files.push("anim_contact_sheet.png".into());
     }
 
-    // Category-specific HUD Portraits (character/npc/creature) or Luxury Rarity Icons (item)
-    if matches!(model.category.as_str(), "character" | "npc" | "creature") {
+    // Category-specific HUD Portraits (character/npc/creature/mount) or Luxury Rarity Icons (item)
+    if matches!(model.category.as_str(), "character" | "npc" | "creature" | "mount") {
         let p_framing = compute_portrait_framing(model);
         let p_opts = RenderOptions {
             width: 256,
@@ -441,7 +464,7 @@ pub fn generate_showcase_grid(dist_root: &Path, items: &[(String, String, String
         return Err("No items to compose into showcase".into());
     }
     let cols = 6u32;
-    let rows = ((items.len() as u32) + cols - 1) / cols;
+    let rows = (items.len() as u32).div_ceil(cols);
     let cell_w = 180u32;
     let cell_h = 206u32;
     let pad = 12u32;
@@ -466,6 +489,7 @@ pub fn generate_showcase_grid(dist_root: &Path, items: &[(String, String, String
             "character" => [92, 168, 224, 255],
             "npc" => [226, 178, 82, 255],
             "creature" => [232, 126, 168, 255],
+            "mount" => [72, 202, 228, 255],
             "item" => [186, 128, 240, 255],
             "scene" => [82, 194, 148, 255],
             _ => [244, 128, 84, 255],
@@ -497,10 +521,11 @@ pub fn refresh_showcase_from_dist(dist_root: &Path) -> Result<PathBuf, String> {
         "character" => 0,
         "npc" => 1,
         "creature" => 2,
-        "item" => 3,
-        "scene" => 4,
-        "vfx" => 5,
-        _ => 6,
+        "mount" => 3,
+        "item" => 4,
+        "scene" => 5,
+        "vfx" => 6,
+        _ => 7,
     };
     let mut items: Vec<(u8, String, String, String, RgbaImage)> = Vec::new();
     for dir in dirs {

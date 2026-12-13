@@ -1,0 +1,12 @@
+id: elixir_burn_renewal
+name: 九转续燃灵药
+category: item
+item_category: treasure
+item_sub_category: burn_renewal
+bound_item_def_ids: [elixir_burn_renewal]
+description: 延展装备燃烧 +10% 至下一轮世界级帮战的赤金火纹灵药
+tags: [item, treasure, burn_renewal]
+palette: { primary: "#B91C1C", secondary: "#FEF2F2", accent: "#F59E0B", ribbon: "#DC2626", weapon_glow: "#FB923C" }
+item: { type: burn_renewal_elixir, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

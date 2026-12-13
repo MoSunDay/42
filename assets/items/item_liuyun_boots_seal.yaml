@@ -1,6 +1,9 @@
 id: item_liuyun_boots_seal
 name: 流云疾风靴印
 category: item
+item_category: artifact
+item_sub_category: speed_mod
+bound_item_def_ids: [art_chengfeng_seal]
 description: 十二战术法器之一 · 提升全队出手速度抢占一速
 palette: { primary: "#2563EB", secondary: "#DBEAFE", accent: "#EAB308", weapon_glow: "#60A5FA" }
 item: { type: seal, rarity: grade_a }

@@ -1,0 +1,27 @@
+id: sfx_seal_resist
+name: 机制 · 封印抵抗弹开
+category: audio
+tags: [sfx, combat, seal_resist]
+audio:
+  kind: sfx
+  duration: 0.34
+  reverb: 0.16
+  stereo_width: 0.36
+  master_gain: 0.90
+  variants: 3
+  seed: 407
+  layers:
+    - type: bell_modal
+      base_hz: 1320
+      duration: 0.24
+      brightness: 0.90
+      gain: 0.68
+    - type: transient_crack
+      snap_ms: 7
+      center_hz: 3900
+      q: 2.2
+      ring_mod: 0.68
+      carrier_hz: 1620
+      mod_hz: 2290
+      duration: 0.16
+      gain: 0.72

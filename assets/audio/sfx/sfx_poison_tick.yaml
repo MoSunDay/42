@@ -1,0 +1,25 @@
+id: sfx_poison_tick
+name: 状态 · 剧毒蚀骨跳伤
+category: audio
+tags: [sfx, combat, status, poison]
+audio:
+  kind: sfx
+  duration: 0.34
+  reverb: 0.14
+  stereo_width: 0.32
+  master_gain: 0.89
+  variants: 3
+  seed: 409
+  layers:
+    - type: noise_burst
+      cutoff_hz: 2600
+      duration: 0.26
+      gain: 0.76
+      filter: { type: bp, start_hz: 2400, end_hz: 780, q: 3.4 }
+    - type: sweep
+      start_hz: 340
+      end_hz: 155
+      waveform: saw
+      duration: 0.24
+      gain: 0.36
+      filter: { type: lp, cutoff_hz: 860, q: 2.2 }

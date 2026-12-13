@@ -14,7 +14,7 @@ pub struct FullSimReport {
 
 pub fn format_markdown_report(rep: &FullSimReport) -> String {
     let mut md = String::new();
-    md.push_str("# 《仙盟问道》纯 Rust 战斗平衡与 10 期经济蒙特卡洛模拟报告 (`sim-bench`)\n\n");
+    md.push_str("# 《仙盟斩道》纯 Rust 战斗平衡与 10 期经济蒙特卡洛模拟报告 (`sim-bench`)\n\n");
 
     for tier_rep in [&rep.safe_lv6_combat, &rep.potential_lv8_combat] {
         md.push_str(&format!(

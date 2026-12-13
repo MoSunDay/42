@@ -1,0 +1,7 @@
+id: vfx_jishi_lotus_cleanse
+name: 济世谷 · 青莲净世
+category: vfx
+description: 济世谷群净特效 · 圣洁冰青净世青莲盛放与涤荡清波
+palette: { primary: "#2DD4BF", secondary: "#A7F3D0", core: "#F0FDFA", accent: "#14B8A6" }
+vfx: { type: pure_lotus_cleanse, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

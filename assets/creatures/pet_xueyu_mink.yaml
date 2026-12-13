@@ -1,0 +1,30 @@
+id: pet_xueyu_mink
+name: 雪域银貂
+category: creature
+description: 昆仑雪域灵貂，银白蓬尾与碧蓝项铃
+tags:
+- pet
+- catalog_v2
+- linghu
+palette:
+  primary: '#E2E8F0'
+  secondary: '#FFFFFF'
+  accent: '#38BDF8'
+  eye: '#1E293B'
+  blush: '#FBCFE8'
+  glow: '#BAE6FD'
+creature:
+  archetype: linghu
+  tail_count: 3
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

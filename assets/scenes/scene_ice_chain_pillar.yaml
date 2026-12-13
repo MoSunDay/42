@@ -1,0 +1,18 @@
+id: scene_ice_chain_pillar
+name: 玄冥冰链柱
+category: scene
+palette:
+  primary: '#60A5FA'
+  secondary: '#94A3B8'
+  accent: '#E2E8F0'
+  stone: '#64748B'
+  foliage: '#4F9A6E'
+  glow: '#BAE6FD'
+scene:
+  type: ice_chain_pillar
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

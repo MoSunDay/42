@@ -60,7 +60,7 @@ pub fn assert_enlightenment_stone_tradable(grade: Grade) -> Result<(), CoreError
     if !grade.is_tradable() {
         return Err(CoreError::rejected(
             GameErrorCode::GradeBelowATradeForbidden,
-            format!("{:?} 级点化灵石绑定不可交易（仅 A/S 级可交易）", grade),
+            format!("{} 点化灵石绑定不可交易（仅丙/乙/甲品可交易）", grade.zh_title()),
         ));
     }
     Ok(())

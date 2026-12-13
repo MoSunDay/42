@@ -1,0 +1,12 @@
+id: elixir_pet_wash
+name: 净灵洗髓丹
+category: item
+item_category: treasure
+item_sub_category: pet_elixir
+bound_item_def_ids: [elixir_pet_wash]
+description: 重塑灵兽先天资质与品阶潜力的青莲净灵玉露丸
+tags: [item, treasure, pet_elixir]
+palette: { primary: "#0F766E", secondary: "#CCFBF1", accent: "#EAB308", ribbon: "#2DD4BF", weapon_glow: "#5EEAD4" }
+item: { type: pet_wash_pill, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

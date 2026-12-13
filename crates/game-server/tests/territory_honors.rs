@@ -93,7 +93,7 @@ async fn territory_bonus_five_city_statues_instant_handoff_and_historical_mvp_le
         1,
         &ep1_winners,
         100,
-        2026_36_1,
+        2_026_361,
     )
     .unwrap();
 
@@ -175,7 +175,7 @@ async fn territory_bonus_five_city_statues_instant_handoff_and_historical_mvp_le
         2,
         &ep2_winners,
         107,
-        2026_36_2,
+        2_026_362,
     )
     .unwrap();
 

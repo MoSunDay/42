@@ -1,0 +1,26 @@
+id: sfx_cleanse_purify
+name: 机制 · 青莲净世驱散
+category: audio
+tags: [sfx, combat, cleanse]
+audio:
+  kind: sfx
+  duration: 0.50
+  reverb: 0.26
+  stereo_width: 0.44
+  master_gain: 0.91
+  variants: 3
+  seed: 415
+  layers:
+    - type: chime_arp
+      root_midi: 79
+      scale: pentatonic_gong
+      notes: 5
+      duration: 0.40
+      gain: 0.76
+    - type: dizi
+      base_hz: 1046.5
+      delay: 0.05
+      duration: 0.34
+      brightness: 0.78
+      gain: 0.42
+      adsr: { attack: 0.03, decay: 0.08, sustain: 0.45, release: 0.16 }

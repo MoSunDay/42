@@ -1,0 +1,31 @@
+id: sfx_phys_ward
+name: 磐岳御兵 · 玄钟护体
+category: audio
+tags: [sfx, combat, ward, jishigu]
+audio:
+  kind: sfx
+  duration: 0.88
+  reverb: 0.34
+  master_gain: 0.92
+  variants: 3
+  seed: 227
+  layers:
+    - type: impact
+      base_hz: 96
+      duration: 0.52
+      gain: 0.92
+    - type: bell_modal
+      base_hz: 392
+      delay: 0.03
+      duration: 0.80
+      brightness: 0.78
+      gain: 0.86
+    - type: chime_arp
+      root_midi: 72
+      scale: pentatonic_gong
+      notes: 3
+      descending: false
+      instrument: bell
+      delay: 0.12
+      duration: 0.45
+      gain: 0.54

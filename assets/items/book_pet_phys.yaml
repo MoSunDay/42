@@ -1,0 +1,11 @@
+id: book_pet_phys
+name: 灵兽物理灵诀典籍
+category: item
+item_category: pet_book
+item_sub_category: book_phys
+bound_item_def_ids: [book_pet_p_phys_crit_low,book_pet_p_phys_combo_low,book_pet_p_ambush_low,book_pet_p_lifesteal_low,book_pet_p_might_low,book_pet_p_pursuit_low,book_pet_p_momentum_low,book_pet_p_vengeance_low]
+description: 朱红鎏金战意线装灵兽物理灵诀
+palette: { primary: "#991B1B", secondary: "#FEF3C7", accent: "#EAB308", ribbon: "#DC2626", weapon_glow: "#FB923C" }
+item: { type: skill_book, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

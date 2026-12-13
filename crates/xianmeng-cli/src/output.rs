@@ -200,6 +200,32 @@ pub fn build_compact_state_summary(snap: &CharSnapshot, data: &GameData) -> Valu
         med_counts[idx] = med_counts[idx].saturating_add(m.count);
     }
 
+    let bag_stacks = snap
+        .inventory
+        .stacks
+        .iter()
+        .filter(|s| s.container == shared_proto::ItemContainer::Bag && s.count > 0)
+        .count();
+    let wh_stacks = snap
+        .inventory
+        .stacks
+        .iter()
+        .filter(|s| s.container == shared_proto::ItemContainer::Warehouse && s.count > 0)
+        .count();
+    let box_cnt: u32 = snap
+        .inventory
+        .stacks
+        .iter()
+        .filter(|s| {
+            s.container == shared_proto::ItemContainer::Bag
+                && data
+                    .items
+                    .resolve(&s.item_def_id)
+                    .is_some_and(|d| d.category == game_data::ItemCategory::Container)
+        })
+        .map(|s| s.count)
+        .sum();
+
     json!({
         "cid": snap.char_id,
         "cls": format!("{:?}", snap.class_id),
@@ -221,6 +247,7 @@ pub fn build_compact_state_summary(snap: &CharSnapshot, data: &GameData) -> Valu
         "low_art": low_charge_slots,
         "pets": pets,
         "med": med_counts,
+        "inv": [bag_stacks, wh_stacks, box_cnt, snap.burn_renewal_elixirs, snap.pet_upgrade_pills],
         "q": quotas
     })
 }
@@ -236,7 +263,7 @@ pub fn estimate_tokens(text: &str) -> usize {
         } else {
             if ascii_run > 0 {
                 // ~1 token per 4 ASCII chars (ceil)
-                tokens_x2 += ((ascii_run + 3) / 4) * 2;
+                tokens_x2 += ascii_run.div_ceil(4) * 2;
                 ascii_run = 0;
             }
             if ch.is_ascii_whitespace() {
@@ -249,9 +276,9 @@ pub fn estimate_tokens(text: &str) -> usize {
         }
     }
     if ascii_run > 0 {
-        tokens_x2 += ((ascii_run + 3) / 4) * 2;
+        tokens_x2 += ascii_run.div_ceil(4) * 2;
     }
-    (tokens_x2 + 1) / 2
+    tokens_x2.div_ceil(2)
 }
 
 /// Machine-readable JSON Schema + Exit Code contract for all `xianmeng-cli` commands.
@@ -291,9 +318,19 @@ pub fn cli_json_schema() -> Value {
             "auth.create-char",
             "auth.talents",
             "state.summary",
+            "status",
             "inventory.list",
+            "item.list",
+            "item.info",
+            "item.use",
+            "item.stash",
+            "item.withdraw",
+            "item.sort",
+            "item.open",
+            "item.salvage-bound",
             "market.quote",
             "market.list",
+            "market.list-stack",
             "market.buy",
             "market.cancel",
             "map.scan",

@@ -1,0 +1,18 @@
+id: scene_xuanlei_conduit
+name: 雷池导电柱
+category: scene
+palette:
+  primary: '#4F46E5'
+  secondary: '#2E3A59'
+  accent: '#FACC15'
+  stone: '#64748B'
+  foliage: '#4F9A6E'
+  glow: '#A855F7'
+scene:
+  type: thunder_conduit
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

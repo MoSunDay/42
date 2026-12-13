@@ -9,7 +9,9 @@ use shared_proto::{TurnCommand, UnitRef};
 use crate::blackboard::{ActionIntent, TeamBlackboard};
 use crate::budget::{ArtifactBudgetPolicy, CombatProfile};
 use crate::features::{BattleFeatures, UnitFeature};
+use crate::party_tactics::shape_candidate_for_party_effects;
 use crate::utility::ScoredAction;
+use crate::weights::UtilityWeights;
 
 /// Tactical preset configurable by clients, `xianmeng-cli`, and OpenCoder agents before/during combat.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -21,6 +23,9 @@ pub struct StrategyConfig {
     pub aggressiveness: f32,
     /// Optional explicit override for PVP/PVE artifact charge consumption policy.
     pub artifact_budget_override: Option<ArtifactBudgetPolicy>,
+    /// Tunable tactical scoring weights (defaults to `UtilityWeights::legacy_baseline()`).
+    #[serde(default)]
+    pub weights: UtilityWeights,
 }
 
 impl StrategyConfig {
@@ -35,7 +40,17 @@ impl StrategyConfig {
             focus_role: None,
             aggressiveness,
             artifact_budget_override: None,
+            weights: UtilityWeights::legacy_baseline(),
         }
+    }
+
+    pub fn with_weights(mut self, weights: UtilityWeights) -> Self {
+        self.weights = weights;
+        self
+    }
+
+    pub fn calibrated(profile: CombatProfile) -> Self {
+        Self::from_profile(profile).with_weights(UtilityWeights::calibrated_v1())
     }
 
     pub fn with_focus_role(mut self, role: ClassId) -> Self {
@@ -125,6 +140,9 @@ pub fn refine_candidates_for_class(
             _ => {}
         }
 
+        // 3. Party-effect awareness: exploit fragile Offense/Speed heroes, avoid low-value DamageReduction hits
+        shape_candidate_for_party_effects(engine, features, cand);
+
         // 3. Class-specific skill/artifact fine-tuning
         if let Some(cid) = feat.class_id {
             match cid {
@@ -165,17 +183,19 @@ fn inject_lingxu_tactics(
                     if let Some(spec) = data.artifact(&inst.artifact_id) {
                         let charge_ok = !features.context.is_pvp() || inst.charges >= 1;
                         if unit.rage >= spec.rage_cost && charge_ok {
+                            let min_rage = strategy.weights.rage_snipe_min_rage;
                             for enemy in features.alive_enemies() {
                                 if enemy.is_pet
-                                    || enemy.rage < 70
+                                    || enemy.rage < min_rage
                                     || blackboard.is_rage_drain_planned(enemy.unit_ref)
                                 {
                                     continue;
                                 }
                                 let is_urgent = enemy.rage >= 110
                                     || matches!(enemy.class_id, Some(ClassId::Jishi | ClassId::Lingxu));
-                                let raw = 104.0 + (enemy.rage as f32 - 70.0) * 0.45
-                                    + if is_urgent { 16.0 } else { 0.0 };
+                                let raw = (104.0 + (enemy.rage as f32 - 70.0) * 0.45
+                                    + if is_urgent { 16.0 } else { 0.0 })
+                                    * strategy.weights.rage_snipe_scale;
                                 let score = raw - budget.charge_penalty(inst.charges, is_urgent);
                                 if score >= budget.min_utility_threshold() {
                                     out.push(ScoredAction {
@@ -272,11 +292,10 @@ fn tune_lingxu_candidate(
                     cand.score += 20.0 + 6.0 * unit.talent_rank("lx_thunder_focus") as f32;
                 }
             }
-            "lingxu_shigu_mark" => {
-                if enemy.is_any_sealed() && !enemy.has_debuff {
+            "lingxu_shigu_mark"
+                if enemy.is_any_sealed() && !enemy.has_debuff => {
                     cand.score += 14.0 + 5.0 * unit.talent_rank("lx_thunder_focus") as f32;
                 }
-            }
             _ => {}
         }
     }
@@ -394,11 +413,10 @@ fn tune_tianjian_candidate(
             }
             _ => {}
         },
-        TurnCommand::UseArtifact { .. } => {
-            if cand.reason == "artifact_offensive" {
+        TurnCommand::UseArtifact { .. }
+            if cand.reason == "artifact_offensive" => {
                 cand.score += 10.0; // 破军双锋剑 / 贯日裂甲锥 have ZERO rest penalty!
             }
-        }
         _ => {}
     }
 }

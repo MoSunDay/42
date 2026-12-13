@@ -194,7 +194,7 @@ impl BattleEngine {
 
             // ==================== 进攻点杀 (4) ====================
             "double_phys_strike" => {
-                if let Some(target) = self.resolve_alive_enemy_target(actor.side, requested_target)
+                if let Some(target) = self.resolve_hostile_enemy_target(actor, requested_target, true)
                 {
                     let per_hit = (power / 100.0) * 0.50;
                     for _ in 0..2 {
@@ -210,13 +210,13 @@ impl BattleEngine {
                             break;
                         }
                         self.apply_physical_hit(
-                            data, actor, target, per_hit, 0.0, None, 0, 0, events,
+                            data, actor, target, per_hit, 0.0, None, 0, 0, false, false, events,
                         );
                     }
                 }
             }
             "armor_pierce_phys" => {
-                if let Some(target) = self.resolve_alive_enemy_target(actor.side, requested_target)
+                if let Some(target) = self.resolve_hostile_enemy_target(actor, requested_target, true)
                 {
                     self.apply_physical_hit(
                         data,
@@ -227,12 +227,15 @@ impl BattleEngine {
                         None,
                         0,
                         0,
+                        false,
+                        false,
                         events,
                     );
                 }
             }
             "double_magic_strike" => {
-                if let Some(target) = self.resolve_alive_enemy_target(actor.side, requested_target)
+                if let Some(target) =
+                    self.resolve_hostile_enemy_target(actor, requested_target, false)
                 {
                     let synth_skill = SkillSpec {
                         id: spec.id.clone(),
@@ -261,7 +264,16 @@ impl BattleEngine {
                         {
                             break;
                         }
-                        self.apply_magic_hit(actor, target, &synth_skill, per_hit, false, events);
+                        self.apply_magic_hit(
+                            actor,
+                            target,
+                            &synth_skill,
+                            per_hit,
+                            false,
+                            false,
+                            crate::battle::pet_skills::PetActiveExtras::default(),
+                            events,
+                        );
                     }
                 }
             }
@@ -279,7 +291,8 @@ impl BattleEngine {
 
             // ==================== 控怒解控 (4) ====================
             "drain_rage" => {
-                if let Some(target) = self.resolve_alive_enemy_target(actor.side, requested_target)
+                if let Some(target) =
+                    self.resolve_hostile_enemy_target(actor, requested_target, false)
                 {
                     if let Some(t) = self.units.get_mut(&unit_key(target)) {
                         let loss = power.round() as i16;
@@ -312,6 +325,9 @@ impl BattleEngine {
             "enemy_all_patk_down" => {
                 let enemy_side = opposite_side(actor.side);
                 for en in self.alive_units_on_side(enemy_side) {
+                    if !self.is_targetable_enemy(actor, en) {
+                        continue;
+                    }
                     self.apply_artifact_status(
                         actor,
                         en,
@@ -349,7 +365,9 @@ impl BattleEngine {
                 }
             }
             "enemy_spd_down" | "enemy_dmg_down" | "enemy_pdef_down" => {
-                if let Some(en) = self.resolve_alive_enemy_target(actor.side, requested_target) {
+                if let Some(en) =
+                    self.resolve_hostile_enemy_target(actor, requested_target, false)
+                {
                     self.apply_artifact_status(
                         actor,
                         en,

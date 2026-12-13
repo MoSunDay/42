@@ -1,0 +1,7 @@
+id: vfx_xuanlei_shield_break
+name: 玄雷殿 · 风雷破盾
+category: vfx
+description: 玄雷殿双倍破盾特效 · 青紫风雷螺旋钻刺与琉璃晶盾崩碎
+palette: { primary: "#38BDF8", secondary: "#A855F7", core: "#F0F9FF", accent: "#E879F9" }
+vfx: { type: storm_shatter, frames: 18, fps: 20 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

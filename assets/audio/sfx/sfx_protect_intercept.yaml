@@ -1,0 +1,32 @@
+id: sfx_protect_intercept
+name: 机制 · 挺身保护拦截
+category: audio
+tags: [sfx, combat, protect]
+audio:
+  kind: sfx
+  duration: 0.38
+  reverb: 0.16
+  stereo_width: 0.34
+  master_gain: 0.94
+  variants: 3
+  seed: 403
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 2600
+      duration: 0.12
+      gain: 0.52
+    - type: transient_crack
+      snap_ms: 11
+      center_hz: 3600
+      q: 2.4
+      ring_mod: 0.80
+      carrier_hz: 1460
+      mod_hz: 2065
+      delay: 0.04
+      duration: 0.24
+      gain: 0.90
+    - type: gong
+      base_hz: 260
+      delay: 0.04
+      duration: 0.28
+      gain: 0.42

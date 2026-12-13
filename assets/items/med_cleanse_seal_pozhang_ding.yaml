@@ -1,0 +1,12 @@
+id: med_cleanse_seal_pozhang_ding
+name: 破障清灵丸
+category: item
+item_category: medicine
+item_sub_category: cleanse_seal
+bound_item_def_ids: [med_cleanse_seal_pozhang_ding]
+description: 丁品解封醒神六角漆盒
+tags: [item, medicine, cleanse_seal]
+palette: { primary: "#0F766E", secondary: "#CCFBF1", accent: "#D4AF37", ribbon: "#14B8A6", weapon_glow: "#5EEAD4" }
+item: { type: pill_casket, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -61,7 +61,15 @@ fn root_server_toml_package_script_and_deployment_manual_are_complete() {
     let server_toml_path = repo_root.join("server.toml");
     assert!(server_toml_path.exists(), "server.toml missing at repo root");
     let cfg = ServerConfig::load_file(&server_toml_path).expect("parse root server.toml");
-    let gw_cfg = cfg.to_gateway_config(repo_root).expect("resolve GatewayConfig");
+    assert!(
+        cfg.guild_war.admin_token.is_empty(),
+        "tracked server.toml must not hardcode admin_token credentials"
+    );
+    let mut cfg_with_tok = cfg.clone();
+    cfg_with_tok.guild_war.admin_token = "test-runtime-token".into();
+    let gw_cfg = cfg_with_tok
+        .to_gateway_config(repo_root)
+        .expect("resolve GatewayConfig");
     assert_eq!(gw_cfg.bind_addr.port(), 8080);
     assert!(gw_cfg.admin_token.is_some());
     assert!(gw_cfg.web_root.is_some());

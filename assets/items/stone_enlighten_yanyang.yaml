@@ -1,0 +1,11 @@
+id: stone_enlighten_yanyang
+name: 炎阳点化灵石
+category: item
+item_category: enlightenment
+item_sub_category: school_yanyang
+bound_item_def_ids: [stone_enlighten_yanyang_wu,stone_enlighten_yanyang_ding,stone_enlighten_yanyang_bing,stone_enlighten_yanyang_yi,stone_enlighten_yanyang_jia]
+description: 炎阳流派点化符文灵石（物攻与暴击共鸣）
+palette: { primary: "#9A1C1C", secondary: "#FFEDD5", accent: "#F59E0B", ribbon: "#EF4444", weapon_glow: "#FB923C" }
+item: { type: enlighten_orb, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

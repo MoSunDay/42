@@ -5,7 +5,10 @@ use std::path::PathBuf;
 
 use clap::{Parser, ValueEnum};
 use game_data::GameData;
-use sim_bench::{format_markdown_report, run_full_benchmark, EconomySimConfig};
+use sim_bench::{
+    format_markdown_report, format_party_balance_markdown, run_full_benchmark,
+    run_party_effect_balance_sim, EconomySimConfig,
+};
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum OutputFormat {
@@ -16,7 +19,7 @@ enum OutputFormat {
 #[derive(Debug, Parser)]
 #[command(
     name = "sim-bench",
-    about = "《仙盟问道》纯 Rust 战斗平衡与多周期经济消耗蒙特卡洛模拟器"
+    about = "《仙盟斩道》纯 Rust 战斗平衡与多周期经济消耗蒙特卡洛模拟器"
 )]
 struct Args {
     /// Number of 5v5 battles to simulate per gear tier (Safe Lv6 & Potential Lv8).
@@ -46,11 +49,38 @@ struct Args {
     /// Optional path to write the generated report (prints to stdout when omitted).
     #[arg(long)]
     out: Option<PathBuf>,
+
+    /// Run the 5-member Party 5-Effect Round-Robin balance benchmark instead of the default suite.
+    #[arg(long, default_value_t = false)]
+    party_balance: bool,
+
+    /// Number of battles per archetype pair when `--party-balance` is enabled (15 pairs total).
+    #[arg(long, default_value_t = 500)]
+    party_matches_per_pair: usize,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     let data = GameData::load_embedded()?;
+
+    if args.party_balance {
+        let rep = run_party_effect_balance_sim(&data, args.party_matches_per_pair, args.seed);
+        let rendered = match args.format {
+            OutputFormat::Markdown => format_party_balance_markdown(&rep),
+            OutputFormat::Json => serde_json::to_string_pretty(&rep)?,
+        };
+        if let Some(out_path) = args.out {
+            if let Some(parent) = out_path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    std::fs::create_dir_all(parent)?;
+                }
+            }
+            std::fs::write(&out_path, &rendered)?;
+        } else {
+            println!("{rendered}");
+        }
+        return Ok(());
+    }
 
     let econ_cfg = EconomySimConfig {
         players: args.players,

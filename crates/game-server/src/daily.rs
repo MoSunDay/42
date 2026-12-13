@@ -1,21 +1,16 @@
 //! Unified Daily Challenge Quota Framework (anti-infinite-farm ACID ledger with 05:00 CST reset
 //! & multi-day charge banking) and Safe-Zone Base Daily Output (`dao_sparring` + `M02`–`M05` drops).
 
-use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI64, Ordering};
 
-use game_core::{ArtifactInstance, DeterministicRng};
 use game_data::{ActivitySpec, EnlightenmentSchool, GameData, GemKind, Grade};
-use rusqlite::{params, OptionalExtension, Transaction};
+use crate::db::{params, OptionalExtension, TursoTx as Transaction};
 use shared_proto::{DailyQuotaEntry, GameErrorCode};
 
 use crate::auth::gem_kind_to_str;
 use crate::db::{grade_str, now_unix_ms, Database, DbError};
-
-static NEXT_REWARD_ITEM_ID: AtomicU64 = AtomicU64::new(500_000);
-
-pub fn next_reward_item_id() -> u64 {
-    NEXT_REWARD_ITEM_ID.fetch_add(1, Ordering::Relaxed)
-}
+use crate::inventory::{tx_grant_items, ItemGrant};
+use crate::loot::{tx_dispatch_loot_table, LootContext};
 
 /// Convert Unix epoch milliseconds to logical server reset day (resets daily at 05:00 UTC+8 = 21:00 UTC).
 pub fn server_reset_day_from_unix_ms(unix_ms: i64) -> i64 {
@@ -92,6 +87,7 @@ impl DailyQuotaService {
     }
 
     /// Validate map/PVP/party/quota preconditions BEFORE launching an activity.
+    #[allow(clippy::too_many_arguments)]
     pub fn validate_entry(
         &self,
         db: &Database,
@@ -313,42 +309,23 @@ impl DailyQuotaService {
                 });
             }
 
-            let silver = data.economy.silver_faucets_per_clear.dao_sparring as i64;
-            grant_silver_in_tx(tx, char_id, silver)?;
-
-            // Deterministic safe-zone base gem rotation (Changsheng / Xuantie / Biyu)
-            let gem_kind = match (char_id + updated_quota.used_today as u64 + today as u64) % 3 {
-                0 => GemKind::Changsheng,
-                1 => GemKind::Xuantie,
-                _ => GemKind::Biyu,
-            };
-            grant_gems_in_tx(tx, data, char_id, gem_kind, 1, 2)?;
-
-            // Minor C-grade bound artifact copy for same-artifact recharging
-            let art_id = if updated_quota.used_today % 2 == 1 {
-                "art_chengfeng_seal"
-            } else {
-                "art_hanyu_pendant"
-            };
-            grant_artifact_in_tx(tx, data, char_id, art_id, Grade::C, 2)?;
-
-            // Starter C-grade medicines (bound)
-            grant_medicine_in_tx(tx, data, char_id, "med_heal_c", 2)?;
-            grant_medicine_in_tx(tx, data, char_id, "med_mp_c", 2)?;
-
-            let rewards_summary = vec![
-                format!("银两 +{silver}"),
-                format!("1 级{} x2（安全区绑定）", gem_kind_to_str(gem_kind)),
-                format!("C 级法器「{art_id}」x1（可用于同名充能）"),
-                "C 级回血/回蓝药各 x2".into(),
-            ];
+            let seed = (today as u64)
+                ^ char_id.wrapping_mul(0x517C_C1B7)
+                ^ u64::from(updated_quota.used_today);
+            let out = tx_dispatch_loot_table(
+                tx,
+                data,
+                char_id,
+                "lt_dao_sparring",
+                LootContext::new("dao_sparring", seed).with_map("M01", false),
+            )?;
             Ok(ActivityClearOutcome {
                 activity_id: "dao_sparring".into(),
                 summary: format!(
                     "论道演武获胜！（今日已领 {}/{} 次，未扣法器充能）",
                     updated_quota.used_today, updated_quota.daily_limit
                 ),
-                rewards_summary,
+                rewards_summary: out.summary_lines,
                 updated_quota,
             })
         })
@@ -374,61 +351,21 @@ impl DailyQuotaService {
             ));
         }
 
-        let mut rng = DeterministicRng::new(seed ^ char_id.wrapping_mul(0x517C_C1B7));
-        let mut summary = Vec::new();
-        match map_id {
-            "M02" => {
-                // 青丘灵林：寒玉佩 + 疾风点化石 + 解封药
-                grant_artifact_in_tx(tx, data, char_id, "art_hanyu_pendant", Grade::C, 3)?;
-                let stone_grade = if rng.next_u64() % 100 < 20 {
-                    Grade::B
-                } else {
-                    Grade::C
-                };
-                grant_enlightenment_stone_in_tx(
-                    tx,
-                    char_id,
-                    EnlightenmentSchool::Jifeng,
-                    stone_grade,
-                    1,
-                )?;
-                grant_medicine_in_tx(tx, data, char_id, "med_cleanse_seal_c", 2)?;
-                summary.push("青丘灵林：C 级寒玉佩 x1、疾风点化石 x1、解封散 x2".into());
-            }
-            "M03" => {
-                // 百草灵谷：长生琥珀 + 镇岳印 + 回血/回蓝药
-                grant_gems_in_tx(tx, data, char_id, GemKind::Changsheng, 1, 3)?;
-                grant_medicine_in_tx(tx, data, char_id, "med_heal_c", 3)?;
-                grant_medicine_in_tx(tx, data, char_id, "med_mp_c", 3)?;
-                summary.push("百草灵谷：1 级长生琥珀 x3、回血/回蓝药各 x3".into());
-            }
-            "M04" => {
-                // 墨竹山庄：玄铁晶 + 玄甲盾
-                grant_gems_in_tx(tx, data, char_id, GemKind::Xuantie, 1, 3)?;
-                grant_artifact_in_tx(tx, data, char_id, "art_xuanjia_shield", Grade::C, 3)?;
-                summary.push("墨竹山庄：1 级玄铁晶 x3、C 级玄甲盾 x1".into());
-            }
-            "M05" => {
-                // 沧澜水府：碧玉髓 + B 级甘霖润世樽（仍低于 A 级保持绑定）+ 青莲点化石
-                grant_gems_in_tx(tx, data, char_id, GemKind::Biyu, 1, 3)?;
-                grant_artifact_in_tx(tx, data, char_id, "art_ganlin_chalice", Grade::B, 3)?;
-                grant_enlightenment_stone_in_tx(
-                    tx,
-                    char_id,
-                    EnlightenmentSchool::Qinglian,
-                    Grade::C,
-                    1,
-                )?;
-                summary.push("沧澜水府：1 级碧玉髓 x3、B 级甘霖润世樽 x1、青莲点化石 x1".into());
-            }
-            _ => {
-                // M01 天京仙城：基础银两与补给药
-                grant_silver_in_tx(tx, char_id, 5_000)?;
-                grant_medicine_in_tx(tx, data, char_id, "med_heal_c", 2)?;
-                summary.push("天京仙城：银两 +5000、回血药 x2".into());
-            }
-        }
-        Ok(summary)
+        let table_id = match map_id {
+            "M02" => "lt_safe_zone_m02",
+            "M03" => "lt_safe_zone_m03",
+            "M04" => "lt_safe_zone_m04",
+            "M05" => "lt_safe_zone_m05",
+            _ => "lt_safe_zone_m01",
+        };
+        let out = tx_dispatch_loot_table(
+            tx,
+            data,
+            char_id,
+            table_id,
+            LootContext::new("safe_zone_map", seed).with_map(map_id, false),
+        )?;
+        Ok(out.summary_lines)
     }
 }
 
@@ -455,24 +392,8 @@ pub fn grant_gems_in_tx(
     level: u8,
     count: u32,
 ) -> Result<(), DbError> {
-    let tradable = if level >= data.gems.tradable_min_level {
-        1
-    } else {
-        0
-    };
-    tx.execute(
-        "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
-         VALUES (?1, 'gem', ?2, ?3, ?4, ?5)
-         ON CONFLICT(owner_char_id, item_kind, item_key, grade_or_level)
-         DO UPDATE SET count = count + excluded.count",
-        params![
-            char_id as i64,
-            gem_kind_to_str(gem_kind),
-            level.to_string(),
-            count as i64,
-            tradable
-        ],
-    )?;
+    let def_id = format!("gem_{}_lv{level:02}", gem_kind_to_str(gem_kind));
+    let _ = tx_grant_items(tx, data, char_id, &[ItemGrant::new(def_id, count)], "legacy_grant_gem")?;
     Ok(())
 }
 
@@ -483,25 +404,15 @@ pub fn grant_medicine_in_tx(
     medicine_id: &str,
     count: u32,
 ) -> Result<(), DbError> {
-    let spec = data.medicine(medicine_id).ok_or_else(|| {
-        DbError::rejected(
-            GameErrorCode::BadRequest,
-            format!("unknown medicine '{medicine_id}'"),
-        )
+    let def = data.items.resolve(medicine_id).ok_or_else(|| {
+        DbError::rejected(GameErrorCode::BadRequest, format!("unknown medicine '{medicine_id}'"))
     })?;
-    let tradable = if spec.grade.is_tradable() { 1 } else { 0 };
-    tx.execute(
-        "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
-         VALUES (?1, 'medicine', ?2, ?3, ?4, ?5)
-         ON CONFLICT(owner_char_id, item_kind, item_key, grade_or_level)
-         DO UPDATE SET count = count + excluded.count",
-        params![
-            char_id as i64,
-            medicine_id,
-            grade_str(spec.grade),
-            count as i64,
-            tradable
-        ],
+    let _ = tx_grant_items(
+        tx,
+        data,
+        char_id,
+        &[ItemGrant::new(def.id.as_str(), count)],
+        "legacy_grant_medicine",
     )?;
     Ok(())
 }
@@ -519,7 +430,24 @@ pub fn grant_enlightenment_stone_in_tx(
         EnlightenmentSchool::Jifeng => "jifeng",
         EnlightenmentSchool::Qinglian => "qinglian",
     };
-    let tradable = if grade.is_tradable() { 1 } else { 0 };
+    let g_low = match grade {
+        Grade::Wu => "wu",
+        Grade::Ding => "ding",
+        Grade::Bing => "bing",
+        Grade::Yi => "yi",
+        Grade::Jia => "jia",
+    };
+    let def_id = format!("stone_enlighten_{key}_{g_low}");
+    let bound = if grade.is_tradable() { 0i64 } else { 1i64 };
+    let tradable = 1 - bound;
+    let now = now_unix_ms();
+    tx.execute(
+        "INSERT INTO character_inventory_stacks (owner_char_id, container, item_def_id, bound, count, updated_at)
+         VALUES (?1, 'bag', ?2, ?3, ?4, ?5)
+         ON CONFLICT(owner_char_id, container, item_def_id, bound)
+         DO UPDATE SET count = count + excluded.count, updated_at = excluded.updated_at",
+        params![char_id as i64, def_id, bound, count as i64, now],
+    )?;
     tx.execute(
         "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
          VALUES (?1, 'enlightenment_stone', ?2, ?3, ?4, ?5)
@@ -538,25 +466,12 @@ pub fn grant_artifact_in_tx(
     grade: Grade,
     initial_charges: u16,
 ) -> Result<u64, DbError> {
-    let item_id = next_reward_item_id();
-    let inst = ArtifactInstance::new(data, item_id, artifact_id, grade, initial_charges)
-        .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-    let tradable = if inst.grade.is_tradable() { 1 } else { 0 };
-    tx.execute(
-        "INSERT INTO character_artifacts (
-            item_id, owner_char_id, artifact_id, grade, charges, max_charges,
-            equipped_slot, locked_for_listing, consumed, tradable, version, updated_at
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, NULL, 0, 0, ?7, 1, ?8)",
-        params![
-            item_id as i64,
-            char_id as i64,
-            inst.artifact_id,
-            grade_str(grade),
-            inst.charges as i64,
-            inst.max_charges as i64,
-            tradable,
-            now_unix_ms()
-        ],
-    )?;
-    Ok(item_id)
+    let grant = ItemGrant::new(artifact_id, 1)
+        .with_grade(grade)
+        .with_initial_charges(initial_charges);
+    let entries = tx_grant_items(tx, data, char_id, &[grant], "legacy_grant_artifact")?;
+    entries
+        .first()
+        .and_then(|e| e.item_uid)
+        .ok_or_else(|| DbError::rejected(GameErrorCode::BadRequest, "法器铸造失败"))
 }

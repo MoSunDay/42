@@ -1,0 +1,25 @@
+id: mount_cloud_crane
+name: 祥云白羽灵鹤
+category: mount
+description: 现代仙侠瑞禽飞行坐骑 — 雪羽青翎丹顶仙鹤、鎏金莲台鞍座、舒展双翼与祥云尾羽
+tags:
+- mount
+- cloud_crane
+- flying
+palette:
+  primary: '#F5F7FA'
+  secondary: '#5EC4D6'
+  accent: '#E8BC58'
+  glow: '#A5F3FC'
+mount:
+  archetype: cloud_crane
+animations:
+- idle
+- walk
+- sprint
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

@@ -1,0 +1,30 @@
+id: sfx_pierce_star
+name: 破空孤星 · 穿甲剑啸
+category: audio
+tags: [sfx, combat, sword, pierce]
+audio:
+  kind: sfx
+  duration: 0.48
+  reverb: 0.18
+  master_gain: 0.92
+  variants: 3
+  seed: 223
+  layers:
+    - type: sweep
+      start_hz: 2400
+      end_hz: 520
+      waveform: saw
+      duration: 0.22
+      gain: 0.56
+    - type: bell_modal
+      base_hz: 2140
+      delay: 0.04
+      duration: 0.38
+      brightness: 0.96
+      gain: 0.68
+      pan: 0.14
+    - type: impact
+      base_hz: 165
+      delay: 0.05
+      duration: 0.26
+      gain: 0.78

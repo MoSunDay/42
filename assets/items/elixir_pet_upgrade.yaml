@@ -1,0 +1,12 @@
+id: elixir_pet_upgrade
+name: 化灵丹
+category: item
+item_category: treasure
+item_sub_category: pet_elixir
+bound_item_def_ids: [elixir_pet_upgrade]
+description: 助灵兽随机将低阶一般技破境升阶高阶技的七彩化灵金丹
+tags: [item, treasure, pet_elixir]
+palette: { primary: "#6D28D9", secondary: "#F5F3FF", accent: "#FACC15", ribbon: "#C084FC", weapon_glow: "#FDE047" }
+item: { type: pet_upgrade_pill, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

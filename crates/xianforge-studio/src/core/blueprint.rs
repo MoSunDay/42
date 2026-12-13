@@ -7,13 +7,14 @@ use std::path::{Path, PathBuf};
 use super::data::{parse_yaml, Value};
 use super::palette::dye_presets;
 
-pub const ALL_CATEGORIES: &[&str] = &["character", "npc", "creature", "item", "scene", "vfx", "external"];
+pub const ALL_CATEGORIES: &[&str] = &["character", "npc", "creature", "mount", "item", "scene", "vfx", "external"];
 
 pub fn category_subdir(cat: &str) -> &'static str {
     match cat {
         "character" => "characters",
         "npc" => "npcs",
         "creature" => "creatures",
+        "mount" => "mounts",
         "item" => "items",
         "scene" => "scenes",
         "vfx" => "vfx",
@@ -35,6 +36,7 @@ pub fn options_catalog() -> Value {
     m.insert("back_accessories", list(&["ribbons", "cape", "halo", "sword_sheath", "none"]));
     m.insert("weapons", list(&["sword", "spear", "fan", "staff", "saber", "chakram", "bow", "hammer", "whisk", "ingot_prop", "none"]));
     m.insert("creature_archetypes", list(&["paopao", "linghu", "turtle", "dragon_baby", "golem"]));
+    m.insert("mount_archetypes", list(&["flying_sword", "spirit_gourd", "cloud_crane", "jade_qilin"]));
     m.insert("item_types", list(&["sword", "spear", "fan", "staff", "saber", "chakram", "bow", "hammer", "whisk", "gourd", "chest", "ingot", "crystal", "pendant", "donghuang_bell", "scroll", "armor", "peach", "helmet", "necklace", "belt", "boots", "gem", "taixu_jade", "vase", "mirror", "bell_spirit", "chalice", "seal", "drum", "lotus", "lamp", "banner", "shield", "pill_bottle"]));
     m.insert("scene_types", list(&["pavilion", "peach_tree", "pine_tree", "lantern_post", "portal", "stall", "rock_cluster", "tile_ground", "alchemy_furnace", "bamboo_grove", "coral_pillar", "sword_stele", "thunder_pillar", "ice_altar", "lava_altar", "guild_statue", "guild_banner"]));
     m.insert("vfx_types", list(&["fire_lotus", "sword_rain", "heal_aura", "seal_talisman", "lightning_strike", "buff_shield", "buff_burn", "buff_antiheal", "buff_atk_def", "triple_slash", "soul_maze", "ice_freeze", "revive_lotus"]));
@@ -66,7 +68,10 @@ fn collect_blueprints(dir: &Path, out: &mut BTreeMap<String, PathBuf>) {
     entries.sort();
     for p in entries {
         if p.is_dir() {
-            if matches!(p.file_name().and_then(|s| s.to_str()), Some("audio") | Some("maps") | Some("meshes")) {
+            if matches!(
+                p.file_name().and_then(|s| s.to_str()),
+                Some("audio") | Some("maps") | Some("maps_ext") | Some("meshes") | Some("ui")
+            ) {
                 continue;
             }
             collect_blueprints(&p, out);
@@ -83,7 +88,7 @@ fn collect_blueprints(dir: &Path, out: &mut BTreeMap<String, PathBuf>) {
         if let Ok(text) = fs::read_to_string(&p) {
             if let Ok(val) = parse_yaml(&text) {
                 if let (Some(id), Some(cat)) = (val.get("id").and_then(|v| v.as_str()), val.get("category").and_then(|v| v.as_str())) {
-                    if cat != "audio" && cat != "map" {
+                    if cat != "audio" && cat != "map" && cat != "ui" {
                         out.insert(id.to_string(), p);
                     }
                 }
@@ -307,6 +312,20 @@ pub fn scaffold_blueprint(
             cr.insert("archetype", Value::Str(template.unwrap_or("paopao").into()));
             bp.insert("creature", cr);
             bp.insert("animations", Value::Seq(["idle", "walk", "attack", "hit", "dead"].iter().map(|s| Value::Str((*s).into())).collect()));
+            let mut ren = Value::empty_map();
+            ren.insert("frame_size", Value::Int(160));
+            ren.insert("directions", Value::Int(8));
+            ren.insert("pitch_deg", Value::Int(25));
+            ren.insert("ssaa", Value::Int(2));
+            ren.insert("outline_px", Value::Float(1.1));
+            bp.insert("render", ren);
+        }
+        "mount" => {
+            bp.insert("description", Value::Str(format!("现代国风仙侠坐骑 — {name}")));
+            let mut mt = Value::empty_map();
+            mt.insert("archetype", Value::Str(template.unwrap_or("flying_sword").into()));
+            bp.insert("mount", mt);
+            bp.insert("animations", Value::Seq(["idle", "walk", "sprint"].iter().map(|s| Value::Str((*s).into())).collect()));
             let mut ren = Value::empty_map();
             ren.insert("frame_size", Value::Int(160));
             ren.insert("directions", Value::Int(8));

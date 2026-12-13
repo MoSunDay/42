@@ -1,0 +1,312 @@
+{
+  "server": "http://192.168.31.159:8091",
+  "goal_id": "pg-01M9M56BGMYERSH588E5DA7M46",
+  "related_goals": {
+    "game_main": "pg-01M9DKP9PDQMYSG5W91CRGJCW4",
+    "asset_workstation": "pg-01M9DKTJRA1YY24CTSNCYS0D0S",
+    "combat_arena_ai": "pg-01M9G4BTYN8X47NNMB92HC75YB",
+    "ui_overhaul": "pg-01M9JNZ3G1JFDQB79CBVN7YZKP",
+    "equipment_system": "pg-01M9JQHKQEVRBYMQ5ENGQED8DG",
+    "item_system": "pg-01M9KXDRTH3FP3W19QES1DXTM0",
+    "motion_system": "pg-01M9M0F377XWKXH5002GW5WZ89"
+  },
+  "repos": {
+    "game_main": "/home/m/42",
+    "anticheat_private": "/home/m/xian-shield",
+    "agent_cli_public": "/home/m/xian-cli"
+  },
+  "goal": {
+    "title": "XianCLI · 仙盟斩道面向 Agent 的安全 CLI 工具、协议一致性与联动反作弊双仓体系",
+    "sort": 89,
+    "detail_md": "# 项目目标\n\n面向 **`仙盟斩道 · 全Rust帮战回合制仙侠MMO`（`pg-01M9DKP9PDQMYSG5W91CRGJCW4`，主仓库 `/home/m/42`）**，打造一套**专为 LLM Agent 操作游戏设计、端到端保证通讯协议一致性、在 CLI 层彻底透明闭环反作弊（零暴露给 Agent）、并与 `game-server` 深度联动的新一代安全 CLI 与双仓工程体系**。\n\n---\n\n## 一、核心架构原则：双仓隔离 + 零暴露边界\n\n1. **独立双 Repo 物理隔离（配合主游戏仓 `/home/m/42` 构成三仓协同）**：\n   - **Repo 1（私有安全仓 · for 反作弊与通讯安全）`xian-shield`（`/home/m/xian-shield`）**：闭源私有仓库，统一承载版本化安全帧封装（`xian-shield-wire`）、服务端权威反作弊与风控内核（`xian-shield-server`，供 `/home/m/42/crates/game-server` 接入）、以及 CLI/官方客户端透明安全传输内核（`xian-shield-client`，仅在官方受控构建管线中链接，不向外公开源码与算法参数）。\n   - **Repo 2（面向 Agent 对接仓 · for CLI 给 Agent 使用）`xian-cli`（`/home/m/xian-cli`）**：独立面向 Agent 与生态集成的 CLI 工具仓，承载纯业务命令行界面、本地常驻安全会话守护进程（`xiancli daemon`）、全协议对齐的原子命令与零 LLM Playbook 宏、标准 MCP Server（`xiancli mcp serve`）、`< 500 Token` 感知快照与 `SKILL.md`；公开仓仅通过稳定抽象接口 `GameTransport` 编排业务，**零反作弊实现、零密钥派生逻辑、零风控参数泄漏**。\n2. **反作弊在 CLI 层彻底透明闭环，绝不暴露给 Agent**：\n   - Agent 永远只面对干净的业务语义命令、单行 JSON / NDJSON 输出与稳定退出码（`0/1/2/3/4`）；\n   - 所有安全握手（Challenge-Response）、协议 Schema 指纹校验、会话密钥协商与滚动轮转、逐帧 MAC/AEAD 签章、严格单调 `seq` 防重放、服务端隐式心跳质询、CLI 构建完整性证明（Attestation）、本地加密会话凭证与断线无缝重连，全部在 **CLI 本地守护进程 + 私有 `xian-shield-client` 内核** 中静默完成；\n   - 任何反作弊拦截或底层安全异常在 CLI 出口严格脱敏，仅映射为受控通用状态（如 `CLIENT_UPDATE_REQUIRED`、`SESSION_EXPIRED`、`TEMPORARILY_UNAVAILABLE`），严禁回显检测规则、验签细节或风控原因。\n\n---\n\n## 二、现状代码根因审计（基于 `/home/m/42` 实测）\n\n1. **线协议无 Schema 指纹、存在静默错位解码风险**：`crates/shared-proto/src/framing.rs:8` 长期固定 `PROTOCOL_VERSION = 1`，而 `bincode` 对枚举顺序与字段高度敏感，近期新增 17+ 条 `ClientMsg` 变体未做自动指纹校验，CLI 与服务端漂移即引发不可预期解码失败。\n2. **帧序号与会话凭证存在严重安全缺口**：\n   - `crates/game-server/src/net/gateway/ws_session.rs:75` 直接丢弃 `FrameHeader`（`let (_hdr, msg) = decode_frame(...)`），零 `seq` 单调校验与防重放；\n   - `crates/game-server/src/net/session.rs:100` 使用完全可预测公式 `tok_{account_id}_{new_id}_{:08x}` 生成重连令牌，可被枚举劫持在线会话；\n   - `crates/xianmeng-cli/src/transport.rs:53,65` 仅支持明文 `ws://` 且硬编码固定 WebSocket Nonce `[9,1,8,2,...]`。\n3. **短连接冷启架构与反作弊心天然冲突**：`crates/xianmeng-cli/src/runner/mod.rs:45-141` 每执行一条子命令都新建 WS、认证、关闭，频繁触发 `world.leave_world`/`detach_session`/`DuplicateLogin` 抖动，无法承载长连接隐式反作弊心跳与滚动密钥链。\n4. **服务端反作弊防线真空**：无客户端签章与 Challenge-Response 准入（第三方脚本手拼 bincode 即可直连）；`crates/game-server/src/world/movement.rs:127-178` 仅校验地图边界且 `enforce_map_walkable` 默认 `false`（`gateway/mod.rs:77`），可全图任意瞬移；仅有单一 60/40 全局令牌桶（`ws_session.rs:49`），缺少移动/战斗/交易/经济洗银风控、幂等去重与审计流水。\n5. **旧 CLI 协议覆盖滞后约 40%**：`crates/xianmeng-cli/src/cli.rs` 与 `output.rs` 仍残留 `C/B/A/S` 旧评级文案，且缺失 `CreateWanderer`、`SelectSect`、`UpdateAppearance`、`UnequipItem`、`CraftEquipment`、`IdentifyEquipment`、`BurnEquipment`、`RenewEquipmentBurn`、`Inventory(InventoryAction)`、`MarketQueryFiltered`/`MarketListStack`/`MarketBuyQty`、`StartInteractiveBattle`、`SubmitTurnCommand`/`SubmitTeamTurnCommands`、`SetBattleCommandMark`、`SetBattleDeputyCommander` 等最新协议。\n\n---\n\n## 三、工程红线与约束\n\n- **100% 纯 Rust 与代码规范**：三仓核心全纯 Rust（Native + WASM `0 warnings`），脚本与前端严禁 `class` 纯函数式风格；新增文件 `<= 400` 行，迭代文件 `<= 800` 行；代码与仓库严禁硬编码任何密钥、Token 或凭证；\n- **零泄漏硬门禁**：公开仓 `xian-cli` 及 CLI 全部 stdout/stderr/Schema/Help/MCP 输出通过自动化安全扫描，反作弊内部逻辑与诊断词泄漏数为 `0`；\n- **灰度零回归与性能预算**：服务端反作弊支持 `off | audit_only | enforce_cli | enforce_all` 平滑灰度，浏览器 WASM 与 Native 客户端零回归；1,000 并发 Agent 下网关新增 P99 开销 `< 2ms`，感知快照严格 `< 500 Tokens`。\n- 完整规划文档见 `/home/m/42/docs/xiancli_project_plan.md`。",
+    "current_summary": "## 立项基线（2026-12-12 · 基于 `/home/m/42` 全链路协议与安全审计）\n\n- **目标**：建立双独立 Repo 体系——私有反作弊与安全信道仓 `xian-shield`（联动 `game-server` 与 CLI 内核）+ 公开 Agent 对接仓 `xian-cli`（常驻安全守护进程、100% 协议对齐、MCP Server 与 `SKILL.md`），确保端到端通讯一致性并在 CLI 层对 Agent 100% 透明封装反作弊逻辑。\n- **进度**：0/24 TODO（6 大子项 P0~P5 已规划注册，完整方案见 `docs/xiancli_project_plan.md`）。"
+  },
+  "tags": [
+    "P0-双仓建制与协议一致性契约",
+    "P1-反作弊安全内核与信道封装",
+    "P2-服务端反作弊联动与风控网关",
+    "P3-CLI隐式安全守护与全协议对齐",
+    "P4-Agent生态对接与零泄漏隔离",
+    "P5-三仓联合压测与攻防验收门禁"
+  ],
+  "tag_ids": {
+    "P0-双仓建制与协议一致性契约": "tag-01M9M56BHTBTV29E4WPTG156MQ",
+    "P1-反作弊安全内核与信道封装": "tag-01M9M56BJZ6CX0EH2R17KXB512",
+    "P2-服务端反作弊联动与风控网关": "tag-01M9M56BKW73CETEWFD4691EHS",
+    "P3-CLI隐式安全守护与全协议对齐": "tag-01M9M56BMMG8SMYXG9RWGA7Y7J",
+    "P4-Agent生态对接与零泄漏隔离": "tag-01M9M56BNDST7CJN998HM26GRT",
+    "P5-三仓联合压测与攻防验收门禁": "tag-01M9M56BPHR9KW3JMVK6WPKY22"
+  },
+  "initiatives": [
+    {
+      "id": "pi-01M9M56BQM2M3T33VBHP8FKKYZ",
+      "title": "01 · 双独立 Repo 建制、协议一致性契约与编译期 Schema 指纹",
+      "sort": 10,
+      "detail_md": "建立私有反作弊仓（`xian-shield`）与公开 Agent CLI 仓（`xian-cli`）的清晰双仓物理边界，并在主游戏仓 `shared-proto` 落地编译期协议 Schema 自动指纹、安全帧信封 v2、Golden Wire Vectors 与幂等/脱敏错误码契约，从根源消除协议漂移与静默错位解码。",
+      "current_summary": "待启动（0/4）：已完成 `/home/m/42` 协议与安全现状审计，规划 4 条 TODO 落地双仓建制、编译期指纹、安全帧 v2 与幂等脱敏契约。",
+      "todos": [
+        {
+          "id": "pt-01M9M56BRQCXR41BYQMGWEGN9H",
+          "title": "初始化双独立仓库骨架：私有反作弊仓（xian-shield）与公开 Agent CLI 仓（xian-cli）及边界规范",
+          "board_status": "todo",
+          "tags": [
+            "P0-双仓建制与协议一致性契约"
+          ],
+          "draft": "## 目标\n完成两个独立 Git 仓库与纯 Rust Workspace 初始化，确立与主游戏仓 `/home/m/42` 的三仓依赖、构建隔离与安全边界规范。\n\n## 实施方案\n1. **私有反作弊仓 `xian-shield`（`/home/m/xian-shield`，Private Repo）**：建立 `crates/xian-shield-wire`、`crates/xian-shield-server`、`crates/xian-shield-client` 三个核心 Crate 与版本锁配置。\n2. **公开 Agent CLI 仓 `xian-cli`（`/home/m/xian-cli`，Public/Distribution Repo）**：建立 `crates/xian-cli-transport`、`crates/xian-cli-daemon`、`crates/xian-cli-app`、`crates/xian-cli-mcp`、`skills/`、`schemas/` 目录结构。\n3. **双仓信任边界文档**：明确公开仓严禁包含任何反作弊算法、密钥派生常数、质询逻辑或风控阈值；所有构建均通过稳定抽象 Trait 与受控私有构建 Feature 注入；遵循单文件 <= 400 行、零硬编码凭证与纯函数规范。\n\n## 验收标准\n- 两个仓库均可独立 `cargo check --workspace` 零警告通过；双仓依赖方向单向清晰，公开仓零私有安全代码残留。"
+        },
+        {
+          "id": "pt-01M9M56BSWMMB96P233E7FD144",
+          "title": "在 shared-proto 建立编译期 PROTOCOL_SCHEMA_HASH 自动指纹与能力协商契约",
+          "board_status": "todo",
+          "tags": [
+            "P0-双仓建制与协议一致性契约"
+          ],
+          "draft": "## 目标\n根治 `crates/shared-proto/src/framing.rs:8` 静态 `PROTOCOL_VERSION = 1` 无法察觉 `bincode` 枚举/字段变更的静默错位风险，让通讯双方在握手首包即 100% 校验协议一致性。\n\n## 实施方案\n1. **编译期 Schema 哈希生成**：新增 `crates/shared-proto/build.rs`（<= 300 行），对 `ClientMsg`、`ServerMsg` 及全部 Wire 子类型规范化源码结构计算确定性 SHA-256，导出 `PROTOCOL_SCHEMA_HASH: [u8; 32]` 与 `PROTOCOL_SCHEMA_FINGERPRINT: &str`。\n2. **握手能力与版本协商类型**：新增 `ClientKind`（`WebWasm` / `NativeClient` / `AgentCli` / `FleetSim`）、`ProtocolHandshakeMeta` 与纯函数 `evaluate_protocol_compatibility`，明确严格匹配与受控兼容策略。\n3. **全端编译对齐**：同步更新 `game-server`、`game-client`（Native + WASM）与协议单测。\n\n## 验收标准\n- 任意修改 `ClientMsg`/`ServerMsg` 字段顺序或变体即自动改变 `PROTOCOL_SCHEMA_HASH`；`cargo test -p shared-proto --offline` 100% 通过。"
+        },
+        {
+          "id": "pt-01M9M56BV3KC3MYXVBRS24AEM5",
+          "title": "升级 Wire Frame v2 安全信封规范：严格单调 Seq、认证标签与三仓 Golden 测试向量",
+          "board_status": "todo",
+          "tags": [
+            "P0-双仓建制与协议一致性契约"
+          ],
+          "draft": "## 目标\n在 `shared-proto/src/framing.rs` 与 `xian-shield-wire` 落地支持安全认证的 Wire Frame v2 信封格式，并建立三仓共享的 Golden Binary Vectors 防止跨仓编码漂移。\n\n## 实施方案\n1. **帧信封 v2 布局**：在保留 v1（10 字节头）兼容解析与 512 KiB Anti-OOM 上限的基础上，定义 v2 认证帧头 `[payload_len: u32][version=2: u16][flags: u16][seq: u64][key_epoch: u16][auth_tag: 32B][payload]`，并支持标志位区分业务帧与安全控制帧（握手/质询/密钥轮转）。\n2. **跨仓契约快照**：生成 `protocol_contract_snapshot.json` 与 Golden 二进制测试向量，供 `/home/m/42`、`xian-shield`、`xian-cli` 共同校验编解码字节级一致。\n\n## 验收标准\n- v1/v2 双模式往返编解码与 Anti-OOM/版本不匹配单测 100% 通过；三仓 Golden Vectors 校验全绿。"
+        },
+        {
+          "id": "pt-01M9M56BVZ9V301WXV1FQ8S0DS",
+          "title": "制定动作幂等键（Idempotency-Key）规范与服务端→CLI 脱敏错误码映射契约",
+          "board_status": "todo",
+          "tags": [
+            "P0-双仓建制与协议一致性契约"
+          ],
+          "draft": "## 目标\n保障 CLI 在网络抖动或自动重连重试时对高价值有状态操作零双花，同时确立反作弊/底层协议错误对 Agent 的严格脱敏映射标准。\n\n## 实施方案\n1. **幂等信封规范**：在 `shared-proto` 定义可选请求元信息（`request_id` / `idempotency_key: Option<[u8; 16]>`），覆盖市场挂单/购买、装备打造/鉴定/燃烧/潜能引燃、宠物合宠/化灵丹/燃魂、背包使用/分解/开箱等不可逆变更。\n2. **错误码分级与脱敏映射表**：在 `shared-proto/src/errors.rs` 补充通讯一致与会话状态错误码（`ProtocolMismatch`、`ClientUpgradeRequired`、`SessionInvalidated`、`IdempotencyConflict`）；明确任何反作弊风控命中只映射至受控通用码，绝不暴露内部风控规则或验签原因。\n\n## 验收标准\n- 完成《协议一致性与脱敏错误映射契约》并写入 `shared-proto` 强类型枚举与单测覆盖。"
+        }
+      ]
+    },
+    {
+      "id": "pi-01M9M56BWSBSF9MTM7DFPMNERZ",
+      "title": "02 · 反作弊私有核心仓（xian-shield）：加密握手、帧签章、心跳证明与行为风控内核",
+      "sort": 20,
+      "detail_md": "在私有安全仓 `xian-shield` 以 100% 纯 Rust 与纯函数核心构建通讯安全与反作弊引擎：覆盖双向挑战握手、会话密钥派生与滚动轮转、逐帧 MAC/AEAD 与防重放、隐式心跳与构建签章证明、以及多维度玩法/经济行为风控评分核。",
+      "current_summary": "待启动（0/4）：规划 4 条 TODO 在私有仓内完成握手加密、帧验签防重放、隐式质询证明与纯函数风控引擎。",
+      "todos": [
+        {
+          "id": "pt-01M9M56BXCMMR8AVTP73KF7ZSX",
+          "title": "实现密码学安全握手协议（Challenge-Response + 临时密钥协商 + 滚动会话密钥链）",
+          "board_status": "todo",
+          "tags": [
+            "P1-反作弊安全内核与信道封装"
+          ],
+          "draft": "## 目标\n在 `xian-shield-wire` / `xian-shield-server` / `xian-shield-client` 实现无明文凭证泄漏、抗中间人与抗脚本伪造的双向安全握手与滚动密钥链。\n\n## 实施方案\n1. **双向挑战握手**：连接建立后由服务端下发 CSPRNG 32B `server_challenge`、服务端时间戳与最低协议策略；客户端通过临时密钥交换 + HKDF-SHA256 派生独立的上行/下行会话密钥（`k_c2s` / `k_s2c`）并返回 `HandshakeProof`。\n2. **动态密钥轮转（Rekey）**：长连接按时间窗口或帧计数自动触发无感 `KeyRekey`（递增 `key_epoch`），并保留短暂旧 epoch 宽限防止在途帧误拒。\n3. **零硬编码凭证约束**：所有服务端签章根密钥与构建签名公钥均通过环境变量或受控安全注入读取，源码零硬编码密钥。\n\n## 验收标准\n- 握手成功、超时、伪造证明、密钥轮转边界单测 100% 通过；内存敏感密钥实现自动清零（zeroize）。"
+        },
+        {
+          "id": "pt-01M9M56BY8FJBQS28DYK47J9GX",
+          "title": "实现逐帧认证标签（HMAC/AEAD）、严格单调 Seq 与防重放滑窗引擎",
+          "board_status": "todo",
+          "tags": [
+            "P1-反作弊安全内核与信道封装"
+          ],
+          "draft": "## 目标\n在 `xian-shield-wire` 构建高性能、零分配热路径的帧级完整性认证与防重放校验核，彻底根治帧篡改、乱序注入与重放攻击。\n\n## 实施方案\n1. **纯函数封装/解封**：实现 `seal_frame(key, ctx, seq, payload)` 与 `open_frame(key, ctx, frame)`，认证上下文强绑定 `session_id + direction + key_epoch + seq + PROTOCOL_SCHEMA_HASH + payload`。\n2. **严格单调 Seq 与防重放**：上行帧要求 `seq` 严格递增并校验认证标签；支持可配置位图滑窗用于诊断乱序包，同时零宽容拒绝任何重复 `seq` 或篡改单字节帧。\n\n## 验收标准\n- 篡改任意 header/payload 字节、重放旧帧、跨 session 移植帧、协议哈希不匹配 100% 拦截；单核吞吐基准 >= 100k frames/s。"
+        },
+        {
+          "id": "pt-01M9M56BZENBR9AXD63G4E9E8B",
+          "title": "实现隐式反作弊心跳质询、时钟漂移检测与 CLI 构建完整性证明（Attestation）",
+          "board_status": "todo",
+          "tags": [
+            "P1-反作弊安全内核与信道封装"
+          ],
+          "draft": "## 目标\n建立服务端主动发起、CLI 传输核静默应答的隐式安全心跳与客户端真伪证明机制，让合法 CLI 与第三方伪造脚本在信道层即被准确区分，且对上层 Agent 100% 无感。\n\n## 实施方案\n1. **隐式随机质询（`ShieldChallenge` / `ShieldProof`）**：服务端按随机抖动间隔下发安全控制帧，由 `xian-shield-client` 内部协程自动计算应答并上报单调时钟采样。\n2. **时钟漂移与变速检测**：持续跟踪客户端单调时钟增量 vs 服务端真实耗时斜率及 RTT 异常，识别变速齿轮、断点挂起回放与异常代理转发。\n3. **构建完整性签章与版本吊销**：校验官方构建流水线颁发的 CLI 构建签章与版本指纹，支持服务端动态吊销泄露/过期版本并优雅引导升级。\n\n## 验收标准\n- 模拟时钟加速 1.5x/2x、质询超时不回、篡改构建指纹 100% 准确触发风险事件；正常长连接无感保活 0 误报。"
+        },
+        {
+          "id": "pt-01M9M56C0KE0CXFHC0MV78TAKC",
+          "title": "实现纯函数服务端反作弊规则引擎：移动反瞬移、业务速率、经济洗银与分级风险评分",
+          "board_status": "todo",
+          "tags": [
+            "P1-反作弊安全内核与信道封装"
+          ],
+          "draft": "## 目标\n在 `xian-shield-server` 按职责拆分纯函数规则模块（每文件 <= 400 行），构建多维度权威反作弊检测与分级处置状态机。\n\n## 实施方案\n1. **移动物理校验器**：结合地图步速上限、两次移动间隔与网格连通性检测瞬移、超速与穿墙行为。\n2. **分级语义速率与节律检测**：按操作类型拆分子桶（查询/移动/战斗/交易/打造/合宠/社交），识别超人级固定毫秒机械连点与高频抢拍脚本。\n3. **玩法与经济异常评分**：监测非法状态跳转、同源多号同步抢点与交易行异常溢价倒银行为。\n4. **分级处置决策器**：输出 `Allow` / `DelayThrottle` / `SilentRechallenge` / `ShadowQuarantine` / `KickSession` / `SuspendAccount` 决策与脱敏外部码，支持 `off / audit_only / enforce_cli / enforce_all` 灰度模式。\n\n## 验收标准\n- 覆盖 20+ 正常玩家/合法 Agent 与作弊样本单元测试，合法高活跃 Agent 误报率 0%，作弊样例检出率 100%。"
+        }
+      ]
+    },
+    {
+      "id": "pi-01M9M56C1RSX2KRMAS035D8Y0H",
+      "title": "03 · 主游戏服务端（game-server）反作弊联动接入、安全会话与权威审计闭环",
+      "sort": 30,
+      "detail_md": "在主游戏仓 `/home/m/42/crates/game-server` 深度联动私有仓 `xian-shield-server`，根治弱可预测 Session Token、未校验 `FrameHeader.seq`、无限制移动瞬移等现网隐患，完成握手准入、业务风控 Hook、幂等去重、Turso 审计流水与运维灰度观测闭环。",
+      "current_summary": "待启动（0/4）：已定位 `session.rs:100`、`ws_session.rs:49,75`、`world/movement.rs:127-178`、`gateway/mod.rs:77` 等核心缺口，规划 4 条 TODO 全量落地联动。",
+      "todos": [
+        {
+          "id": "pt-01M9M56C2GS40XPF0MJVK5WJ6S",
+          "title": "根治会话令牌与网关接入安全：CSPRNG 会话令牌、WSS/TLS 支持与慢速握手驱逐",
+          "board_status": "todo",
+          "tags": [
+            "P2-服务端反作弊联动与风控网关"
+          ],
+          "draft": "## 目标\n彻底修补 `crates/game-server/src/net/session.rs:100` 可预测会话令牌漏洞与网关接入裸奔风险，筑牢传输层与会话层第一道防线。\n\n## 实施方案\n1. **CSPRNG 不可预测令牌**：替换 `tok_{account_id}_{new_id}_{:08x}` 为 256-bit 操作系统熵源随机令牌，支持令牌绑定会话安全上下文、`ResumeSession` 一次性轮换与严格宽限过期清理。\n2. **WSS/TLS 与接入防护**：在 `crates/game-server/src/net/gateway/http.rs` 与 `server.toml` 增加 TLS/WSS 配置（或受信任反代 `X-Forwarded-For` 白名单）、每 IP 最大并发连接数限制、未认证连接首包超时强踢。\n\n## 验收标准\n- 会话令牌不可预测性、令牌轮换防复用、慢速未认证连接自动驱逐与既有断线重连 `BattleReconnect` 回归测试 100% 通过。"
+        },
+        {
+          "id": "pt-01M9M56C3Y5BXP8323PN063JCX",
+          "title": "在 game-server WS 网关接入 xian-shield-server：握手协议指纹校验、帧验签与隐式心跳调度",
+          "board_status": "todo",
+          "tags": [
+            "P2-服务端反作弊联动与风控网关"
+          ],
+          "draft": "## 目标\n改造 `crates/game-server/src/net/gateway/ws_session.rs` 接入 `xian-shield-server`，实现连接准入校验、严格 `seq` 与逐帧验签、后台隐式心跳质询，并平滑兼容浏览器 WASM 与 Native 客户端。\n\n## 实施方案\n1. **接入配置化灰度开关**：在 `server.toml` 与 `GatewayConfig` 新增 `[anticheat]` 段（`mode = \"off\" | \"audit_only\" | \"enforce_cli\" | \"enforce_all\"`、挑战间隔、吊销列表路径，敏感密钥仅从环境变量注入）。\n2. **协议与安全信封门卫**：握手阶段校验 `PROTOCOL_SCHEMA_HASH` 与 `HandshakeProof`；业务循环内强制验证 `FrameHeader.seq` 单调递增与帧认证标签，拦截后按策略记录审计并返回脱敏错误。\n3. **非阻塞异步心跳调度**：通过 `tokio::select!` 在每条连接并发调度隐式质询帧与业务分发，零阻塞热路径。\n\n## 验收标准\n- 在 `enforce_cli` 模式下：合法官方 CLI 全流程顺畅；协议指纹不匹配或未验签帧 100% 拒绝；浏览器 WASM 与 Native 客户端 100% 零回归。"
+        },
+        {
+          "id": "pt-01M9M56C58Q371QA680HN16D5Y",
+          "title": "服务端核心业务路径接入反作弊钩子：移动反瞬移、战斗时序校验、交易风控与幂等去重",
+          "board_status": "todo",
+          "tags": [
+            "P2-服务端反作弊联动与风控网关"
+          ],
+          "draft": "## 目标\n将 `xian-shield-server` 的领域风控规则接入 `game-server` 核心玩法处理器，形成传输层 + 业务层纵深反作弊闭环。\n\n## 实施方案\n1. **权威移动物理防瞬移**：更新 `crates/game-server/src/world/movement.rs`（`move_entity`），生产默认启用 `enforce_map_walkable`，校验移动步长、时间间隔与路径连通性，拦截任意坐标瞬移并下发位置纠正。\n2. **战斗与活动合法性校验**：在 `crates/game-server/src/pvp/turn_submit.rs` 与活动处理器强化回合时序、重复指令、跨状态越权操作与频率监控。\n3. **高价值资产幂等去重与经济风控**：在 `market/`、`equip_forge/`、`pet_service/`、`inventory/` 接入幂等键去重表（防并发双花/重试双扣）及市场异常定价/同源倒银风控评分钩子。\n\n## 验收标准\n- 新增服务端集成测试验证：瞬移坐标被拒、相同幂等键并发提交仅扣费一次、异常交易触发审计与分级处置，既有 E2E 红线测试 100% 通过。"
+        },
+        {
+          "id": "pt-01M9M56C6X0492NP0KQGWW1N5Y",
+          "title": "落地反作弊审计流水表（Turso 迁移）与只读风控运维观测接口",
+          "board_status": "todo",
+          "tags": [
+            "P2-服务端反作弊联动与风控网关"
+          ],
+          "draft": "## 目标\n在纯 Rust Turso 持久层落地反作弊取证审计与处置记录，并提供安全的运维只读观测与策略热切换接口。\n\n## 实施方案\n1. **Schema 扩展与异步批量落盘**：新增幂等迁移建表 `anticheat_audit_events`、`anticheat_sanctions`、`idempotency_receipts`；采用异步有界队列批量写入审计事件，确保高并发下零阻塞游戏主循环。\n2. **运维观测接口**：在 `crates/game-server/src/net/gateway/admin.rs`（受 `X-Admin-Token` 鉴权保护）新增 `GET /admin/anticheat/metrics`（在线客户端类型/版本分布、协议拒接数、各规则命中统计）、`GET /admin/anticheat/events` 与灰度策略查询/账号处置申诉接口。\n\n## 验收标准\n- 审计写入在千人压测下无锁争用与丢数据；运维接口无有效 `X-Admin-Token` 100% 返回 401。"
+        }
+      ]
+    },
+    {
+      "id": "pi-01M9M56C861M2DZN84Q9ER3N5K",
+      "title": "04 · 独立 Agent CLI 仓（xian-cli）：不透明安全传输桥、常驻会话守护与全协议 100% 对齐",
+      "sort": 40,
+      "detail_md": "在独立公开仓 `xian-cli` 打造面向 LLM Agent 的生产级《仙盟斩道》CLI 工具：通过不透明安全桥接层隐藏私有反作弊内核，引入本地常驻安全会话守护进程解决短连接抖动与隐式心跳保活，并 100% 对齐最新 `shared-proto` 业务命令、`< 500 Token` 感知快照与脱敏输出契约。",
+      "current_summary": "待启动（0/4）：已逐项盘点旧 `crates/xianmeng-cli` 的 17+ 缺失协议与短连接缺陷，规划 4 条 TODO 落地安全传输桥、常驻守护、全协议对齐与脱敏契约。",
+      "todos": [
+        {
+          "id": "pt-01M9M56C98Y5RZY3HH26TX5F92",
+          "title": "实现 CLI 不透明安全传输层（xian-cli-transport）：随机 WS Nonce、WSS 与透明链接 xian-shield-client",
+          "board_status": "todo",
+          "tags": [
+            "P3-CLI隐式安全守护与全协议对齐"
+          ],
+          "draft": "## 目标\n在 `xian-cli` 建立干净的传输抽象层，将协议指纹校验、安全握手、帧签章、隐式质询与心跳彻底封入私有 `xian-shield-client` 黑盒，公开仓零反作弊逻辑暴露。\n\n## 实施方案\n1. **纯业务抽象 Trait**：在 `crates/xian-cli-transport` 定义极简 `GameTransport` 接口，仅接收/返回纯游戏 `ClientMsg`/`ServerMsg` 与脱敏 `TransportError`。\n2. **修复旧传输层隐患**：支持 `wss://` TLS（含证书校验与内网自签 CA 可配）与 `ws://` 本地开发模式，使用 OS CSPRNG 生成标准 16-byte WebSocket Nonce（彻底告别旧硬编码常量）。\n3. **双构建模式**：官方 Release 构建启用私有 `shield-core` 特性静态链接 `xian-shield-client`；公开源码默认构建仅包含本地开发 `LoopbackStubTransport` 供接口单测。\n\n## 验收标准\n- 公开仓在无私有安全仓时可通过接口契约单测；启用 `shield-core` 构建后透明完成全部握手/验签/质询且零对外暴露安全字段。"
+        },
+        {
+          "id": "pt-01M9M56CAM4YP19HYF9K40T4ZY",
+          "title": "构建本地常驻安全会话守护进程（xiancli daemon）：长连接复用、隐式心跳保活与加密凭据存储",
+          "board_status": "todo",
+          "tags": [
+            "P3-CLI隐式安全守护与全协议对齐"
+          ],
+          "draft": "## 目标\n根治旧 CLI 每次子命令冷启连接导致的反复登录、`leave_world`/`DuplicateLogin` 抖动以及无法持续响应长连接反作弊心跳的根本缺陷。\n\n## 实施方案\n1. **按 Profile 隔离的本地常驻守护进程**：在 `crates/xian-cli-daemon` 实现 Unix Domain Socket（`0600` 权限）/ Windows Named Pipe IPC 服务；任意 CLI 子命令自动探测并按需静默拉起守护进程，空闲超时自动优雅退出。\n2. **后台静默安全闭环**：守护进程独占与 `game-server` 的已认证安全长连接，后台持续完成反作弊隐式心跳应答、会话密钥轮转、断线退避重连与 `BattleReconnect` 恢复，并缓存最新 `CharSnapshot` 与事件队列供 `events wait` 零损耗唤醒。\n3. **安全凭证管理**：会话凭证仅存守护进程内存或加密本地凭据库（严禁明文 `session.json` 暴露敏感令牌），支持多账号 Profile 并行隔离。\n\n## 验收标准\n- 连续执行 100 条 CLI 子命令仅产生 1 次真实登录握手、零 `DuplicateLogin`；单条 IPC 调用本地额外开销 `< 2ms`；断网恢复后业务命令无缝继续。"
+        },
+        {
+          "id": "pt-01M9M56CBWFS47CKFVDE9FDJWC",
+          "title": "100% 对齐 shared-proto 最新协议：散修/门派、装备全周期、统一背包仓库、全品类交易与互动战斗",
+          "board_status": "todo",
+          "tags": [
+            "P3-CLI隐式安全守护与全协议对齐"
+          ],
+          "draft": "## 目标\n在 `crates/xian-cli-app` 实现与 `shared-proto/src/messages.rs` 100% 同步的命令树，全面切换天干五品（`戊/丁/丙/乙/甲`），并为全部有状态操作自动附加幂等键。\n\n## 实施方案\n1. **角色与外观**：新增 `auth create-wanderer`、`auth select-sect`、`auth update-appearance`（保留 `auth register/login/create-char/talents`）。\n2. **装备全周期（XianEquip）**：新增 `equip unequip`、`equip craft`、`equip identify`、`equip burn --confirm`、`equip renew-burn`。\n3. **统一背包与仙府仓库（XianItem）**：重构为统一 `bag list/sort/use/salvage/open` 与 `warehouse list/deposit/withdraw`（统一 `ItemDefId` / `ItemUid`）。\n4. **全品类交易行与互动战斗**：升级 `market quote`（支持品类/子类/`item_def_id`/价格筛选）、`market list-stack`、`market buy --qty`；新增 `battle start-pve`、`battle state`、`battle submit`（单人/多单位）、`battle mark`、`battle deputy`。\n5. **自动幂等保护**：所有写操作命令在 CLI 层自动生成并绑定 `idempotency_key`（支持显式 `--idempotency-key` 覆盖）。\n\n## 验收标准\n- `ClientMsg` 业务指令覆盖率 100%（可通过自动化枚举映射覆盖测试检验），全量命令均支持天干五品中文/拼音输入与单行 JSON 输出。"
+        },
+        {
+          "id": "pt-01M9M56CD4K3QFXT78QWKC9QF8",
+          "title": "重构单行 JSON/NDJSON 契约、<500 Token 感知快照、脱敏错误映射与升级版 Playbook 宏",
+          "board_status": "todo",
+          "tags": [
+            "P3-CLI隐式安全守护与全协议对齐"
+          ],
+          "draft": "## 目标\n让 Agent 以极低 Token 成本、确定性退出码与零安全噪音稳定驾驭《仙盟斩道》全玩法闭环。\n\n## 实施方案\n1. **统一输出与退出码契约**：所有命令输出严格单行 JSON（流式监听输出 NDJSON），固化退出码 `0=Ok`、`1=RetryableTransport`、`2=BusinessRejected`、`3=EventInterrupt`、`4=AuthOrUpgradeRequired`。\n2. **超紧凑感知快照**：重构 `state summary` 与 `battle state` 压缩结构，纳入散修/门派、燃烧倒计时、统一背包摘要、10 法器、5 灵兽与 7 玩法额度后仍严格保证 **`< 500 Tokens`**。\n3. **升级 Playbook 宏与严格错误脱敏**：重构 `auto`（`tower/taixu_labyrinth/five_peaks_purge/hunt/escort/prepare-war/spar`）走本地守护进程；在错误渲染出口强制经过脱敏过滤器，阻断任何反作弊/协议签名/内部栈信息透出给 Agent。\n\n## 验收标准\n- 满配角色 `state summary` 实测 `< 500 Tokens`；所有 Playbook 宏与脱敏错误码单测/E2E 100% 通过。"
+        }
+      ]
+    },
+    {
+      "id": "pi-01M9M56CEPWQAM951N73XBPYCS",
+      "title": "05 · 面向 Agent 的生态对接层、MCP Server、零泄漏隔离审计与发行管线",
+      "sort": 50,
+      "detail_md": "围绕公开仓 `xian-cli` 完善面向任意 LLM Agent 框架的一流接入体验（内置标准 MCP Server、新版 `SKILL.md`、自检工具与最小示例），同时建立刚性 CI“零反作弊泄漏”审计门禁与跨仓私有构建签名发行流水线。",
+      "current_summary": "待启动（0/4）：规划 4 条 TODO 落地 MCP Server、Agent Skill 体系、零泄漏安全门禁与签名发行流水线。",
+      "todos": [
+        {
+          "id": "pt-01M9M56CFGPNYW5RHVGX53S6NF",
+          "title": "内置标准 MCP Server（xiancli mcp serve）与强类型 Tool / Resource 自描述契约",
+          "board_status": "todo",
+          "tags": [
+            "P4-Agent生态对接与零泄漏隔离"
+          ],
+          "draft": "## 目标\n在 `crates/xian-cli-mcp` 内置标准 Model Context Protocol (MCP) 服务端，让 OpenCoder、Claude、Codex 及任意支持 MCP 的 Agent 零胶水直连操控游戏，且全程复用本地安全守护进程。\n\n## 实施方案\n1. **双传输模式**：实现 `xiancli mcp serve --transport stdio`（默认，零端口暴露）及可选本地回环 Streamable HTTP 模式。\n2. **分层 Tool / Resource 映射**：\n   - 只读 Resource/Tool：`game_state_summary`、`game_bag_view`、`game_market_quote`、`game_map_scan`、`game_battle_state`、`game_war_status`；\n   - 动作与高层宏 Tool：优先暴露高层 `auto_*` 宏与战略原子操作（防微操），高风险动作（燃烧、潜能引燃、合宠、大额成交）内置强类型 `confirm` 护栏与风险摘要。\n3. **统一无感安全通道**：MCP Server 直接通过 IPC 连接 `xiancli daemon`，Agent 侧彻底看不到握手、心跳、签名与令牌细节。\n\n## 验收标准\n- MCP `initialize` / `tools/list` / `resources/list` / `tools/call` 协议端到端集成测试 100% 通过，Schema 零反作弊字段。"
+        },
+        {
+          "id": "pt-01M9M56CGZTWYFY0D19QKW7EED",
+          "title": "升级 Agent Skill（SKILL.md）、多角色策略模板、xiancli doctor 自检与对接示例",
+          "board_status": "todo",
+          "tags": [
+            "P4-Agent生态对接与零泄漏隔离"
+          ],
+          "draft": "## 目标\n提供开箱即用的 Agent 操控说明与最小可运行示例，降低多框架 Agent 接入《仙盟斩道》的认知与调试门槛。\n\n## 实施方案\n1. **新版 `SKILL.md` 与 `personas.json`**：同步天干五品、散修拜师、装备打造鉴定燃烧、统一背包仓库、全品类交易行、互动战斗与 MCP/CLI 双接入路径，保留每小时 <= 4 次战略唤醒与防微操铁律。\n2. **脱敏健康自检 `xiancli doctor`**：仅输出本地守护进程状态、网络连通性、RTT 延迟与 CLI 协议兼容性结论，不输出任何安全参数与内部诊断字段。\n3. **最小接入示例与旧 Crate 迁移说明**：提供 Shell / Python / OpenCoder Loop 极简示例，并明确主仓 `/home/m/42/crates/xianmeng-cli` 的兼容过渡或归档方案。\n\n## 验收标准\n- 新接 Agent 仅凭 `SKILL.md` + `xiancli schema` 即可 5 分钟内跑通创角、日常、交易与事件唤醒闭环。"
+        },
+        {
+          "id": "pt-01M9M56CJ7623SVGH12NCVR2G4",
+          "title": "建立“不暴露给 Agent”零泄漏自动化安全门禁（源码/导出符号/输出/Schema 全维度审计）",
+          "board_status": "todo",
+          "tags": [
+            "P4-Agent生态对接与零泄漏隔离"
+          ],
+          "draft": "## 目标\n把“反作弊不暴露给 Agent”从口头约定固化为 CI 强制拦截门禁，防止任何后续迭代意外泄露内部反作弊逻辑或敏感诊断信息。\n\n## 实施方案\n1. **公开仓静态审计脚本（纯函数 Python/Rust 工具）**：扫描 `xian-cli` 仓库全量源码、依赖图、文档与 `SKILL.md`，一旦出现私有反作弊 Crate 源码拷贝、内部协议安全头字段、风控规则名、密钥派生词或未脱敏错误字符串即 CI 红灯阻断。\n2. **黑盒输出 fuzz 审计**：自动遍历 `xiancli --help`（全子命令）、`xiancli schema`、MCP `tools/list` 及全部错误场景（伪造失败、版本过期、风控限流/踢线），校验输出中零敏感词、零 Rust panic 栈、零内部令牌/挑战载荷。\n3. **二进制符号检查**：检查 Release 成品二进制已完成 `strip = \"symbols\"` 且不包含未脱敏调试符号。\n\n## 验收标准\n- 注入模拟泄漏用例（如在错误信息中混入内部规则名或挑战字段）时门禁 100% 精准拦截；正常提交 100% 绿灯。"
+        },
+        {
+          "id": "pt-01M9M56CKFZ9341AHJ516Y4K38",
+          "title": "建设三仓协同私有构建与跨平台签名发行流水线（自动同步协议版本与发布物验签）",
+          "board_status": "todo",
+          "tags": [
+            "P4-Agent生态对接与零泄漏隔离"
+          ],
+          "draft": "## 目标\n建立可重复、可审计的受控 Release 流水线：将公开仓 `xian-cli` 与私有仓 `xian-shield` 在受控环境中组装编译为官方签名二进制，并与服务端版本白名单保持自动同步。\n\n## 实施方案\n1. **受控组装构建脚本**：锁定 `/home/m/42`（`shared-proto`）、`xian-shield`、`xian-cli` 三个 commit SHA，在受控构建机注入构建签章并开启 `shield-core` 特性编译 `linux-x86_64` / `linux-aarch64` / `macos-arm64` / `windows-x86_64` 发行包。\n2. **校验清单与服务端白名单同步**：输出 `SHA256SUMS`、构建签名元数据与最低兼容版本清单，支持离线校验与服务端一键同步更新可信 CLI 指纹列表。\n\n## 验收标准\n- 一条命令可复现生成签名 Release 产物并输出三仓版本锁定清单，校验和不匹配或未签名产物无法通过发布验收。"
+        }
+      ]
+    },
+    {
+      "id": "pi-01M9M56CMPK80QHN6CKN2KYQZ4",
+      "title": "06 · 三仓联合一致性测试、红蓝攻防对抗演练与千级 Agent 压测终验收",
+      "sort": 60,
+      "detail_md": "打通 `/home/m/42`（`game-server`）× `xian-shield`（私有反作弊仓）× `xian-cli`（Agent CLI 仓）三仓联合质量防线：通过跨仓契约测试、红蓝攻防对抗演练、1,000 并发 Agent 压测与双端灰度零回归验证，交付可生产上线的最终验收闭环。",
+      "current_summary": "待启动（0/4）：规划 4 条 TODO 完成跨仓联合契约测试、红蓝攻防演练、千级并发性能基准与生产灰度终验收。",
+      "todos": [
+        {
+          "id": "pt-01M9M56CNQJMC6AHXCZH63P8TT",
+          "title": "建立三仓跨仓联合契约测试矩阵（game-server × xian-shield × xian-cli）",
+          "board_status": "todo",
+          "tags": [
+            "P5-三仓联合压测与攻防验收门禁"
+          ],
+          "draft": "## 目标\n构建自动化三仓联合 E2E 回归套件，确保持续迭代中协议一致性、常驻守护重连与幂等语义永不回退。\n\n## 实施方案\n1. **全业务端到端联调**：使用官方 `shield-core` 构建版 `xiancli` 与 `xiancli mcp serve` 对接实装 `xian-shield-server` 的 `game-server`，完整跑通散修创角、拜师、移动、统一背包仓库、装备打造鉴定燃烧、宠物养成、全品类交易、帮派/组队、互动战斗与 7 大 Playbook 宏。\n2. **协议漂移与断网注入测试**：\n   - 人为篡改 `PROTOCOL_SCHEMA_HASH` → 握手即刻阻断并返回干净退出码 `4`（`CLIENT_UPDATE_REQUIRED`）；\n   - 模拟服务端重启/网络断连/战斗中断线 → 守护进程自动重连并恢复 `BattleReconnect`，重复提交同 `idempotency_key` 零双扣。\n\n## 验收标准\n- 三仓跨仓 E2E 矩阵 100% 通过并接入自动化回归入口。"
+        },
+        {
+          "id": "pt-01M9M56CQ05AF05D18AGAC3PB4",
+          "title": "开展红蓝反作弊攻防对抗测试套件（伪造直连/重放/篡改/瞬移/变速/倒银/群控）",
+          "board_status": "todo",
+          "tags": [
+            "P5-三仓联合压测与攻防验收门禁"
+          ],
+          "draft": "## 目标\n以红队攻击视角自动化演练各类外挂与绕过手段，验证服务端与 `xian-shield` 联动防线的真实拦截力与零信息泄漏效果。\n\n## 实施方案\n1. **信道与身份攻防**：\n   - 裸 WS 手拼合法 bincode 尝试绕过官方 CLI 直连；\n   - 抓包重放已认证帧、单字节翻转篡改、回退 `seq`、枚举/跨连接复用旧 Token；\n   - 伪造过期/被吊销 CLI 构建签章。\n2. **玩法与经济攻防**：\n   - 发送跨图/穿墙/超步速 `MoveTo` 瞬移包；\n   - 变速齿轮加速单调时钟心跳、固定毫秒高频连点抢拍、多账号同源异常溢价倒银。\n3. **响应脱敏核验**：校验所有拦截响应均不暴露具体命中规则、风控分值或内部验签细节，且 Turso 审计表 100% 留痕。\n\n## 验收标准\n- 红队攻防套件全部攻击向量 100% 被阻断或精准记分处置，零误伤正常行为样本，零敏感信息回显。"
+        },
+        {
+          "id": "pt-01M9M56CRDDWT45TBE8H7F26MH",
+          "title": "1,000 并发 Agent 长连接压测与无感反作弊性能基准（P99 延迟 & Token 预算验收）",
+          "board_status": "todo",
+          "tags": [
+            "P5-三仓联合压测与攻防验收门禁"
+          ],
+          "draft": "## 目标\n量化验证引入全链路帧签章、隐式心跳质询与服务端风控规则后的系统吞吐、延迟与资源开销，确保满足千级 Agent 活跃生态指标。\n\n## 实施方案\n1. **千级并发实测**：复用并适配 `/home/m/42/crates/agent-fleet` 压测框架，在开启 `enforce_cli` 全量反作弊模式下模拟 1,000 并发 Agent 持续执行感知、移动、日常、交易与帮战筹备。\n2. **硬指标验收**：\n   - 网关消息处理总 P99 `< 10ms`（反作弊新增开销 `< 2ms`）；\n   - 本地守护进程单 Profile 常驻 RSS `< 15 MiB`，CLI 单命令本地 IPC 往返 `< 5ms`；\n   - 全部核心感知快照 `< 500 Tokens`，零 `DuplicateLogin` 抖动，Turso 审计写入零锁阻塞。\n\n## 验收标准\n- 输出结构化性能对比基准报告（关闭 vs 开启全量反作弊），全部硬指标达标。"
+        },
+        {
+          "id": "pt-01M9M56CSPEV6RAC87D1JRE06H",
+          "title": "灰度上线演练、浏览器/Native 客户端零回归联验与生产验收报告交付",
+          "board_status": "todo",
+          "tags": [
+            "P5-三仓联合压测与攻防验收门禁"
+          ],
+          "draft": "## 目标\n完成从灰度观测到正式强制拦截的全流程上线演练，确保双端图形客户端零回归并沉淀可长期运维的交付物。\n\n## 实施方案\n1. **四阶段灰度切换演练**：实测 `server.toml` `[anticheat] mode` 依次从 `off` → `audit_only` → `enforce_cli` → `enforce_all` 切换过程，确认监控指标、告警与应急回滚无异常。\n2. **双端零回归与全仓门禁**：验证浏览器 WASM 客户端与 Native 客户端完整登录、移动、战斗与交易流程零回归；运行三仓编译门禁（`0 warnings`、文件行数达标、零硬编码凭证、零 `class`、`check_zero_leak_guard` 绿灯）。\n3. **交付验收报告**：输出《XianCLI 协议一致性与联动反作弊生产验收报告》与双仓发布运维手册。\n\n## 验收标准\n- 全量自动化门禁与验收清单 100% 通过，具备正式面向外部 Agent 开放接入条件。"
+        }
+      ]
+    }
+  ]
+}

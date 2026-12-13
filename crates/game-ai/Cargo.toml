@@ -5,8 +5,20 @@ edition.workspace = true
 license.workspace = true
 description = "Deterministic Utility AI, Team Blackboard, per-class auto-combat, and smart Boss NPC AI"
 
+[features]
+default = []
+# Feature-gated pure-Rust low-latency neural inference backend (FP32/FP16/Dynamic INT8,
+# static Catalog KV-Cache, Dynamic Micro-Batching, atomic hot-reload & timeout fallback).
+# Default and wasm32 client builds remain 100% zero-dependency and zero-overhead.
+neural-runtime = ["dep:serde_json"]
+neural-onnx = ["neural-runtime"]
+# Feature-gated pure-Rust DynaReason ultra-small looped reasoning core + RCU .dkw/.dkwp hot-swap.
+# Zero external ML crate deps; strictly compiled out on default and wasm32-unknown-unknown builds.
+dynareason-policy = ["dep:serde_json"]
+
 [dependencies]
 game-core.workspace = true
 game-data.workspace = true
 shared-proto.workspace = true
 serde.workspace = true
+serde_json = { workspace = true, optional = true }

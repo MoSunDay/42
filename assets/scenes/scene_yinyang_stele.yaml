@@ -1,0 +1,18 @@
+id: scene_yinyang_stele
+name: 太极阴阳阵碑
+category: scene
+palette:
+  primary: '#1E293B'
+  secondary: '#E2E8F0'
+  accent: '#F5C451'
+  stone: '#94A3B8'
+  foliage: '#4F9A6E'
+  glow: '#F8FAFC'
+scene:
+  type: yinyang_stele
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

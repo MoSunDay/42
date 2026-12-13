@@ -1,0 +1,7 @@
+id: vfx_passive_lingxu
+name: 被动 · 灵虚先觉
+category: vfx
+description: 灵虚宫首回合抢速先觉触发特效 · 御风星纹流光环
+palette: { primary: "#8B5CF6", secondary: "#FDE047", core: "#F5F3FF", accent: "#38BDF8" }
+vfx: { type: passive_wind_star, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

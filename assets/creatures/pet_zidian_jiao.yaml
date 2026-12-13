@@ -1,0 +1,29 @@
+id: pet_zidian_jiao
+name: 紫电幼蛟
+category: creature
+description: 雷泽古墟紫电幼蛟，雷紫龙鳞与流电龙珠
+tags:
+- pet
+- catalog_v2
+- dragon_baby
+palette:
+  primary: '#7C3AED'
+  secondary: '#EDE9FE'
+  accent: '#FBBF24'
+  eye: '#1E1B4B'
+  blush: '#C4B5FD'
+  glow: '#A78BFA'
+creature:
+  archetype: dragon_baby
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

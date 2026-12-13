@@ -1,0 +1,35 @@
+id: sfx_soul_chime
+name: 迷神幻阵 · 古磬摄魂
+category: audio
+tags: [sfx, combat, chaos, lingxugong]
+audio:
+  kind: sfx
+  duration: 0.86
+  reverb: 0.34
+  master_gain: 0.90
+  variants: 3
+  seed: 222
+  layers:
+    - type: bell_modal
+      base_hz: 622
+      duration: 0.78
+      brightness: 0.80
+      gain: 0.80
+    - type: sweep
+      start_hz: 940
+      end_hz: 310
+      waveform: sine
+      delay: 0.06
+      duration: 0.48
+      gain: 0.52
+      pan: -0.22
+    - type: chime_arp
+      root_midi: 69
+      scale: pentatonic_yu
+      notes: 4
+      descending: true
+      instrument: guzheng
+      delay: 0.10
+      duration: 0.50
+      gain: 0.56
+      pan: 0.22

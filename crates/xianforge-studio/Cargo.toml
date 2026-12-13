@@ -10,6 +10,7 @@ name = "xianforge"
 path = "src/main.rs"
 
 [dependencies]
+game-data = { path = "../game-data" }
 xianforge-core = { path = "../xianforge-core", features = ["png-io"] }
 gif.workspace = true
 png.workspace = true

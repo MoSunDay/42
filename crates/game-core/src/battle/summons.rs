@@ -36,7 +36,7 @@ pub const fn owner_for_pet(pet: UnitRef) -> Option<UnitRef> {
     }
 }
 
-/// One pre-battle pet entry carried into battle by a character (`loadout_slot` in `0..5`).
+/// One carried pre-battle pet entry brought into battle by a character (`loadout_slot` in `0..20`; max 5 summoned per battle).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BattlePetEntry {
     pub loadout_slot: u8,
@@ -67,17 +67,49 @@ pub fn build_pet_battle_unit(
     let arch = data
         .pet(&pet.archetype_id)
         .ok_or_else(|| CoreError::UnknownPetArchetype(pet.archetype_id.clone()))?;
-    let mut init = BattleUnitInit::pet(pet_ref, pet.name.clone(), arch.asset_id.clone(), stats);
-    if pet.traits.iter().any(|t| t == "guardian_shield") {
+    let mut init = BattleUnitInit::pet(pet_ref, pet.name.clone(), arch.asset_id.clone(), stats)
+        .with_pet_meta(pet.archetype_id.clone(), pet.traits.clone())
+        .with_pet_skills(pet.skills.clone())
+        .with_pet_rating(pet.grade, pet.rating_score, pet.burn_active);
+    let has_v2_barrier = pet
+        .skills
+        .iter()
+        .any(|s| s == "p_opening_barrier_low" || s == "p_opening_barrier_high");
+    if !has_v2_barrier && pet.traits.iter().any(|t| t == "guardian_shield") {
         init.initial_shield = (stats.hp as f32 * 0.18).round().max(150.0) as u32;
     }
     let mut unit = BattleUnit::from_init(init, data);
-    unit.pet_traits = pet.traits.clone();
     unit.summoned_on_turn = summoned_on_turn;
     Ok(unit)
 }
 
 impl BattleEngine {
+    /// Enforce "宠跟人走" for any pre-placed pet unit already present in `BattleInitState`:
+    /// binds its `formation_pos` to its owner's `formation_pos` and strips any party effect.
+    pub(super) fn sync_preplaced_pet_formation_positions(&mut self) {
+        let pet_owner_positions: Vec<((u8, u8), game_data::FormationPos)> = self
+            .units
+            .values()
+            .filter(|u| u.is_pet)
+            .filter_map(|pet| {
+                let owner_ref = owner_for_pet(pet.unit_ref)?;
+                let owner = self.units.get(&unit_key(owner_ref))?;
+                Some((
+                    unit_key(pet.unit_ref),
+                    crate::formation::resolve_pet_follow_pos(owner.formation_pos),
+                ))
+            })
+            .collect();
+        for (pkey, pos) in pet_owner_positions {
+            if let Some(pet) = self.units.get_mut(&pkey) {
+                pet.formation_pos = pos;
+                pet.party_effect = game_data::PartyEffectKind::Balanced;
+                pet.party_dmg_dealt_pct = 0;
+                pet.party_dmg_taken_pct = 0;
+            }
+        }
+    }
+
     /// Auto-deploy each alive hero's starter pet (slot 0 or lowest populated loadout slot) at battle start,
     /// counting as summon `1 / 5` (`remaining_summons = 4`).
     pub(super) fn auto_deploy_starter_pets(&mut self, data: &GameData) -> Result<(), CoreError> {
@@ -110,7 +142,14 @@ impl BattleEngine {
                 continue;
             };
 
-            let pet_unit = build_pet_battle_unit(data, pet_ref, &pet_inst, 0)?;
+            let owner_pos = self
+                .units
+                .get(&key)
+                .map(|u| crate::formation::resolve_pet_follow_pos(u.formation_pos))
+                .unwrap_or_else(|| game_data::FormationPos::default_for_slot(owner_ref.slot));
+
+            let mut pet_unit = build_pet_battle_unit(data, pet_ref, &pet_inst, 0)?;
+            pet_unit.formation_pos = owner_pos;
             if let Some(owner) = self.units.get_mut(&key) {
                 owner.summons_used = owner.summons_used.saturating_add(1);
                 owner.active_pet_loadout_slot = Some(loadout_slot);
@@ -244,7 +283,13 @@ impl BattleEngine {
             None => return,
         };
 
-        let new_pet_unit = match build_pet_battle_unit(data, pet_ref, &pet_inst, self.turn) {
+        let owner_pos = self
+            .units
+            .get(&unit_key(owner))
+            .map(|u| crate::formation::resolve_pet_follow_pos(u.formation_pos))
+            .unwrap_or_else(|| game_data::FormationPos::default_for_slot(owner.slot));
+
+        let mut new_pet_unit = match build_pet_battle_unit(data, pet_ref, &pet_inst, self.turn) {
             Ok(u) => u,
             Err(_) => {
                 events.push(BattleEvent::ActionSkipped {
@@ -254,6 +299,7 @@ impl BattleEngine {
                 return;
             }
         };
+        new_pet_unit.formation_pos = owner_pos;
 
         let pet_name = new_pet_unit.name.clone();
         let summons_used = if let Some(u) = self.units.get_mut(&unit_key(owner)) {
@@ -271,6 +317,20 @@ impl BattleEngine {
             return;
         };
 
+        // Emit luminous recall presentation event when swapping out an active alive front-row pet
+        let recalled_name = self
+            .units
+            .get(&unit_key(pet_ref))
+            .filter(|old| old.alive)
+            .map(|old| old.name.clone());
+        if let Some(old_name) = recalled_name {
+            events.push(BattleEvent::PetRecalled {
+                owner,
+                pet_unit: pet_ref,
+                pet_name: old_name,
+            });
+        }
+
         // Replace front-row pet slot (recalled healthy pet leaves cleanly; new pet enters at full HP)
         self.units.insert(unit_key(pet_ref), new_pet_unit);
 
@@ -283,12 +343,14 @@ impl BattleEngine {
     }
 
     /// Record a front-row pet's defeat on its owner's roster so it can never be re-summoned this battle.
+    /// Skipped while a `幽冥魂` (`wraith_revive_turns > 0`) pet remains on field awaiting resurrection.
     pub(super) fn on_unit_defeated(&mut self, unit_ref: UnitRef) {
-        let is_pet = self
+        let (is_pet, in_wraith_countdown) = self
             .units
             .get(&unit_key(unit_ref))
-            .is_some_and(|u| u.is_pet);
-        if !is_pet {
+            .map(|u| (u.is_pet, u.wraith_revive_turns > 0))
+            .unwrap_or((false, false));
+        if !is_pet || in_wraith_countdown {
             return;
         }
         if let Some(owner_ref) = owner_for_pet(unit_ref) {

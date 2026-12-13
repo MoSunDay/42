@@ -1,0 +1,19 @@
+id: scene_inn_house
+name: 长安商坊客栈
+category: scene
+description: 双层国风木构商铺屋宇，暖光花窗与青瓦檐廊
+palette:
+  primary: '#A13B33'
+  secondary: '#2D5068'
+  accent: '#E8B84E'
+  stone: '#C8D0DA'
+  foliage: '#529C6C'
+  glow: '#FFAF4D'
+scene:
+  type: inn_house
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

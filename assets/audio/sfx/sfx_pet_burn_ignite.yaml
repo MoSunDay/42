@@ -1,0 +1,37 @@
+id: sfx_pet_burn_ignite
+name: 灵兽燃魂引燃 · 烈焰龙吟
+category: audio
+tags: [sfx, pet, burn, special]
+audio:
+  kind: sfx
+  duration: 0.95
+  reverb: 0.28
+  master_gain: 0.92
+  variants: 3
+  seed: 317
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 2600
+      duration: 0.45
+      gain: 0.80
+    - type: impact
+      base_hz: 118
+      delay: 0.10
+      duration: 0.44
+      gain: 0.86
+    - type: bell_modal
+      base_hz: 784
+      delay: 0.14
+      duration: 0.72
+      brightness: 0.90
+      gain: 0.78
+      pan: -0.15
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_gong
+      notes: 4
+      instrument: bianzhong
+      delay: 0.18
+      duration: 0.56
+      gain: 0.64
+      pan: 0.18

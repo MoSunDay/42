@@ -1,0 +1,31 @@
+id: pet_baize_deer
+name: 白泽灵鹿
+category: creature
+description: 祥瑞神兽白泽灵鹿，雪玉身躯与鎏金仙鹿角
+tags:
+- pet
+- catalog_v2
+- beast_quad
+palette:
+  primary: '#F8FAFC'
+  secondary: '#FEF9C3'
+  accent: '#F59E0B'
+  eye: '#1E293B'
+  blush: '#F9A8D4'
+  glow: '#FDE047'
+creature:
+  archetype: beast_quad
+  bulk: 0.95
+  horn_style: antler
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

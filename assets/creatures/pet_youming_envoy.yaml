@@ -1,0 +1,30 @@
+id: pet_youming_envoy
+name: 幽谷冥使
+category: creature
+description: 幽冥裂谷巡游冥使，玄紫冥袍与摄魂灵杖
+tags:
+- pet
+- catalog_v2
+- humanoid_spirit
+palette:
+  primary: '#4C1D95'
+  secondary: '#DDD6FE'
+  accent: '#C084FC'
+  eye: '#1E1B4B'
+  blush: '#A78BFA'
+  glow: '#A855F7'
+creature:
+  archetype: humanoid_spirit
+  prop: staff
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

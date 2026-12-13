@@ -1,0 +1,66 @@
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">蓝图资产总数</div>
+            <div class="kpi-val" id="kpiTotal">--</div>
+            <div class="kpi-sub">6 大核心回合制品类</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">已构建成品包</div>
+            <div class="kpi-val accent-green" id="kpiBuilt">--</div>
+            <div class="kpi-sub">Sprite / GIF / 头像 / GLB</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">3D 总三角面数</div>
+            <div class="kpi-val accent-gold" id="kpiTris">--</div>
+            <div class="kpi-sub" id="kpiVerts">-- 顶点</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Rayon 并行线程</div>
+            <div class="kpi-val accent-cyan" id="kpiThreads">--</div>
+            <div class="kpi-sub" id="kpiUptime">运行 --s</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">产物总占用</div>
+            <div class="kpi-val" id="kpiSize">-- MB</div>
+            <div class="kpi-sub">dist/ 完整资产库</div>
+          </div>
+        </div>
+
+        <div class="dash-split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>品类资产分布</h3>
+              <button class="btn small secondary" id="btnRefreshOverview">刷新数据</button>
+            </div>
+            <div class="cat-bars" id="dashCatBars"></div>
+            <div class="panel-head" style="margin-top:18px;">
+              <h3>最近构建任务</h3>
+              <button class="btn small secondary" data-jump="jobs">查看全部 →</button>
+            </div>
+            <div class="mini-list" id="dashJobsList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>30 合 1 精品国风总览图</h3>
+              <div style="display:flex;gap:8px;">
+                <button class="btn small secondary" id="btnRebuildReport">刷新报告</button>
+                <a class="btn small primary" href="/dist/starter_pack_showcase.png" target="_blank">原图 ↗</a>
+              </div>
+            </div>
+            <div class="showcase-wrap">
+              <img id="dashShowcaseImg" src="/dist/starter_pack_showcase.png" alt="Starter Pack Showcase" onerror="this.style.opacity='0.25'">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-head">
+            <h3>实时 Rust 后端事件日志</h3>
+            <button class="btn small secondary" data-jump="jobs">打开日志中心 →</button>
+          </div>
+          <div class="log-box compact" id="dashLogsBox"></div>
+        </div>
+      </section>

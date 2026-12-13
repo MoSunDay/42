@@ -51,22 +51,39 @@ impl LethalEstimator {
         }
 
         let base = if is_magic_pet {
-            (a.effective_matk * 1.15 - t.effective_mdef * 0.55)
+            let magic_red = magic_dmg_reduce_pct(&t_unit.statuses);
+            let raw = (a.effective_matk * 1.15 - t.effective_mdef * 0.55)
                 .max(a.effective_matk * 0.22)
-                .max(1.0)
+                .max(1.0);
+            raw * (1.0 - magic_red / 100.0).max(0.25)
         } else {
-            let phys_red = phys_dmg_reduce_pct(&t_unit.statuses);
+            let phys_red = (phys_dmg_reduce_pct(&t_unit.statuses) + t_unit.iron_shell_reduce_pct()).min(75.0);
             let raw = (a.effective_patk * 1.15 - t.effective_pdef * 0.55)
                 .max(a.effective_patk * 0.18)
                 .max(1.0);
-            raw * (1.0 - phys_red / 100.0).max(0.25)
+            let double_strike_ev = if a_unit.has_pet_trait("double_strike") {
+                1.0 + 0.35 * 0.65
+            } else {
+                1.0
+            };
+            raw * (1.0 - phys_red / 100.0).max(0.25) * double_strike_ev
+        };
+        let perception_mult = if a.has_perception && t.is_stealthed {
+            1.10
+        } else {
+            1.0
         };
         let crit_ev = if t_unit.has_pet_trait("anti_crit") {
             1.0
         } else {
             1.0 + (a_unit.stats.crit_pct as f32 / 100.0) * 0.50
         };
-        finalize_estimate(base, crit_ev, remaining_ehp(t, blackboard))
+        let party_mult = a_unit.party_damage_dealt_mult() * t_unit.party_damage_taken_mult();
+        finalize_estimate(
+            base * perception_mult * party_mult,
+            crit_ev,
+            remaining_ehp(t, blackboard),
+        )
     }
 
     /// Estimate expected 1-ply damage of a class `SkillSpec` against `target`.
@@ -109,9 +126,14 @@ impl LethalEstimator {
                 let ignore_def =
                     skill.ignore_def_pct + if is_single { 4.0 * single_rank as f32 } else { 0.0 };
                 let eff_pdef = t.effective_pdef * (1.0 - ignore_def / 100.0).max(0.0);
-                let phys_red = phys_dmg_reduce_pct(&t_unit.statuses);
+                let phys_red = (phys_dmg_reduce_pct(&t_unit.statuses) + t_unit.iron_shell_reduce_pct()).min(75.0);
                 let exec_mult = if t.hp_pct < 0.45 && exec_rank > 0 {
                     1.0 + 0.10 * exec_rank as f32
+                } else {
+                    1.0
+                };
+                let perception_mult = if a.has_perception && t.is_stealthed {
+                    1.10
                 } else {
                     1.0
                 };
@@ -122,8 +144,15 @@ impl LethalEstimator {
                     * (skill.power_pct / 100.0)
                     * talent_scale
                     * exec_mult
-                    * (1.0 - phys_red / 100.0).max(0.25);
-                let crit_ev = 1.0 + (a_unit.stats.crit_pct as f32 / 100.0) * 0.50;
+                    * perception_mult
+                    * (1.0 - phys_red / 100.0).max(0.25)
+                    * a_unit.party_damage_dealt_mult()
+                    * t_unit.party_damage_taken_mult();
+                let crit_ev = if t_unit.has_pet_trait("anti_crit") {
+                    1.0
+                } else {
+                    1.0 + (a_unit.stats.crit_pct as f32 / 100.0) * 0.50
+                };
                 finalize_estimate(expected_base, crit_ev, rem)
             }
             SkillKind::MagicAttack => {
@@ -167,13 +196,25 @@ impl LethalEstimator {
                     }
                     _ => 1.0,
                 };
+                let perception_mult = if a.has_perception && t.is_stealthed {
+                    1.10
+                } else {
+                    1.0
+                };
                 let expected_base = base_raw
                     * (skill.power_pct / 100.0)
                     * talent_mult
                     * sealed_mult
                     * shield_mult
-                    * (1.0 - magic_red / 100.0).max(0.25);
-                let crit_ev = 1.0 + (a_unit.effective_magic_crit_pct() / 100.0) * 0.45;
+                    * perception_mult
+                    * (1.0 - magic_red / 100.0).max(0.25)
+                    * a_unit.party_damage_dealt_mult()
+                    * t_unit.party_damage_taken_mult();
+                let crit_ev = if t_unit.has_pet_trait("anti_crit") {
+                    1.0
+                } else {
+                    1.0 + (a_unit.effective_magic_crit_pct() / 100.0) * 0.45
+                };
                 finalize_estimate(expected_base, crit_ev, rem)
             }
             _ => zero_estimate(rem),
@@ -214,12 +255,15 @@ impl LethalEstimator {
                     0.0
                 };
                 let eff_pdef = t.effective_pdef * (1.0 - ignore / 100.0);
-                let phys_red = phys_dmg_reduce_pct(&t_unit.statuses);
+                let phys_red = (phys_dmg_reduce_pct(&t_unit.statuses) + t_unit.iron_shell_reduce_pct()).min(75.0);
                 let base_raw = (a.effective_patk * 1.15 - eff_pdef * 0.55)
                     .max(a.effective_patk * 0.22)
                     .max(1.0);
-                let expected_base =
-                    base_raw * (spec.power_pct / 100.0) * (1.0 - phys_red / 100.0).max(0.25);
+                let expected_base = base_raw
+                    * (spec.power_pct / 100.0)
+                    * (1.0 - phys_red / 100.0).max(0.25)
+                    * a_unit.party_damage_dealt_mult()
+                    * t_unit.party_damage_taken_mult();
                 let crit_ev = 1.0 + (a_unit.stats.crit_pct as f32 / 100.0) * 0.50;
                 finalize_estimate(expected_base, crit_ev, rem)
             }
@@ -232,8 +276,11 @@ impl LethalEstimator {
                 let base_raw = (a.effective_matk * 1.12 - eff_mdef * 0.52)
                     .max(a.effective_matk * 0.25)
                     .max(1.0);
-                let expected_base =
-                    base_raw * (spec.power_pct / 100.0) * (1.0 - magic_red / 100.0).max(0.25);
+                let expected_base = base_raw
+                    * (spec.power_pct / 100.0)
+                    * (1.0 - magic_red / 100.0).max(0.25)
+                    * a_unit.party_damage_dealt_mult()
+                    * t_unit.party_damage_taken_mult();
                 let crit_ev = 1.0 + (a_unit.effective_magic_crit_pct() / 100.0) * 0.45;
                 finalize_estimate(expected_base, crit_ev, rem)
             }

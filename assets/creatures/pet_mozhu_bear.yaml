@@ -1,0 +1,31 @@
+id: pet_mozhu_bear
+name: 墨竹拳熊
+category: creature
+description: 墨竹山庄刚猛拳熊，黑白绒毛配玄铁护腕
+tags:
+- pet
+- catalog_v2
+- beast_quad
+palette:
+  primary: '#334155'
+  secondary: '#F8FAFC'
+  accent: '#D97706'
+  eye: '#111827'
+  blush: '#FCA5A5'
+  glow: '#34D399'
+creature:
+  archetype: beast_quad
+  bulk: 1.20
+  horn_style: ears
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

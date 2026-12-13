@@ -1,0 +1,18 @@
+id: scene_xuanlei_tower
+name: 玄雷引雷铜塔
+category: scene
+palette:
+  primary: '#4338CA'
+  secondary: '#1E293B'
+  accent: '#F59E0B'
+  stone: '#64748B'
+  foliage: '#4F9A6E'
+  glow: '#C084FC'
+scene:
+  type: lightning_tower
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

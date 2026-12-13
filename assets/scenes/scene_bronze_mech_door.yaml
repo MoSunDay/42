@@ -1,0 +1,18 @@
+id: scene_bronze_mech_door
+name: 古墓青铜机关门
+category: scene
+palette:
+  primary: '#92400E'
+  secondary: '#0F766E'
+  accent: '#D97706'
+  stone: '#57534E'
+  foliage: '#4F9A6E'
+  glow: '#5EEAD4'
+scene:
+  type: bronze_mech_door
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

@@ -1,0 +1,30 @@
+id: pet_canglan_mermaid
+name: 沧澜鲛女
+category: creature
+description: 沧澜水府冰灵鲛女，碧海轻纱与凝霜法杖
+tags:
+- pet
+- catalog_v2
+- humanoid_spirit
+palette:
+  primary: '#0891B2'
+  secondary: '#CFFAFE'
+  accent: '#FDE047'
+  eye: '#164E63'
+  blush: '#F9A8D4'
+  glow: '#22D3EE'
+creature:
+  archetype: humanoid_spirit
+  prop: staff
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

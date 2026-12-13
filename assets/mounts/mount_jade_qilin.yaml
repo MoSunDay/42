@@ -1,0 +1,25 @@
+id: mount_jade_qilin
+name: 墨玉踏云瑞麟
+category: mount
+description: 现代仙侠镇派陆行神兽坐骑 — 墨玉青麟甲身、鎏金龙角锦鞍、踏云炽焰四蹄与灵焰长尾
+tags:
+- mount
+- jade_qilin
+- divine_beast
+palette:
+  primary: '#1E4A4B'
+  secondary: '#9E2A3B'
+  accent: '#F2C14E'
+  glow: '#4ADE80'
+mount:
+  archetype: jade_qilin
+animations:
+- idle
+- walk
+- sprint
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

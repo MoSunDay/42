@@ -1,0 +1,11 @@
+id: stone_enlighten_youming
+name: 幽冥点化灵石
+category: item
+item_category: enlightenment
+item_sub_category: school_youming
+bound_item_def_ids: [stone_enlighten_youming_wu,stone_enlighten_youming_ding,stone_enlighten_youming_bing,stone_enlighten_youming_yi,stone_enlighten_youming_jia]
+description: 幽冥流派点化符文灵石（法攻与法防共鸣）
+palette: { primary: "#581C87", secondary: "#F3E8FF", accent: "#D8B4FE", ribbon: "#9333EA", weapon_glow: "#C084FC" }
+item: { type: enlighten_orb, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

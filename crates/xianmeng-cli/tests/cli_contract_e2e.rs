@@ -121,8 +121,8 @@ async fn cli_schema_exit_codes_0_1_2_3_token_budget_and_full_atomic_commands() {
     let mut rng = DeterministicRng::new(777);
     let s_wpn_id = 710_001u64;
     let c_wpn_id = 710_002u64;
-    let s_wpn = generate_equipment(&data, s_wpn_id, EquipSlot::Weapon, Grade::S, &mut rng).unwrap();
-    let c_wpn = generate_equipment(&data, c_wpn_id, EquipSlot::Weapon, Grade::C, &mut rng).unwrap();
+    let s_wpn = generate_equipment(&data, s_wpn_id, EquipSlot::Weapon, Grade::Jia, &mut rng).unwrap();
+    let c_wpn = generate_equipment(&data, c_wpn_id, EquipSlot::Weapon, Grade::Ding, &mut rng).unwrap();
     for (id, eq, gstr, trad) in [
         (s_wpn_id, &s_wpn, "S", true),
         (c_wpn_id, &c_wpn, "C", false),
@@ -135,6 +135,8 @@ async fn cli_schema_exit_codes_0_1_2_3_token_budget_and_full_atomic_commands() {
                 slot: "weapon".into(),
                 name: eq.name.clone(),
                 grade: gstr.into(),
+                appearance_id: "app_weapon_qingfeng_sword".into(),
+                identified: true,
                 primary_value: eq.primary_value as i64,
                 secondary_value: eq.secondary_value as i64,
                 affixes_json: serde_json::to_string(&eq.affixes).unwrap(),
@@ -143,6 +145,10 @@ async fn cli_schema_exit_codes_0_1_2_3_token_budget_and_full_atomic_commands() {
                 potential_active: false,
                 activated_war_epoch: None,
                 extension_charges: 0,
+                burn_active: false,
+                burn_war_epoch: None,
+                burn_renewal_charges: 0,
+                burn_withered_epoch: None,
                 enlightenment_json: None,
                 tradable: trad,
                 location: "bag".into(),
@@ -208,7 +214,7 @@ async fn cli_schema_exit_codes_0_1_2_3_token_budget_and_full_atomic_commands() {
         &gw.state.db,
         char_id,
         EnlightenmentSchool::Yanyang,
-        Grade::A,
+        Grade::Yi,
         1,
     )
     .unwrap();
@@ -388,7 +394,7 @@ async fn cli_schema_exit_codes_0_1_2_3_token_budget_and_full_atomic_commands() {
     .await;
     assert_eq!(inv_as.exit_code, 0);
     let eq_list = inv_as.data.as_ref().unwrap()["equipment"].as_array().unwrap();
-    assert!(eq_list.iter().all(|e| matches!(e["grade"].as_str(), Some("A" | "S"))));
+    assert!(eq_list.iter().all(|e| matches!(e["grade"].as_str(), Some("Yi" | "Jia"))));
 
     let list_c_rej = run_argv(&[
         "xianmeng-cli",

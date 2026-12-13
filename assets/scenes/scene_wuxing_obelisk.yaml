@@ -1,0 +1,18 @@
+id: scene_wuxing_obelisk
+name: 五行镇厄石碑
+category: scene
+palette:
+  primary: '#312E81'
+  secondary: '#1E293B'
+  accent: '#F5C451'
+  stone: '#475569'
+  foliage: '#4F9A6E'
+  glow: '#FDE047'
+scene:
+  type: wuxing_obelisk
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

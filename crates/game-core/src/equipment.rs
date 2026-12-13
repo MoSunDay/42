@@ -37,12 +37,18 @@ pub struct EquipmentInstance {
     pub slot: EquipSlot,
     pub name: String,
     pub grade: Grade,
+    pub appearance_id: String,
+    pub identified: bool,
     pub primary_value: u32,
     pub secondary_value: u32,
     pub affixes: Vec<AffixRoll>,
     pub gem_kind: Option<GemKind>,
     pub gem_level: u8,
     pub potential_state: PotentialState,
+    pub burn_active: bool,
+    pub burn_war_epoch: Option<u32>,
+    pub burn_renewal_charges: u32,
+    pub burn_withered_epoch: Option<u32>,
     pub enlightenment: Option<EnlightenmentView>,
     pub tradable: bool,
     pub equipped: bool,
@@ -50,7 +56,7 @@ pub struct EquipmentInstance {
 }
 
 impl EquipmentInstance {
-    /// Enforce core economic redline: only Grade A and Grade S items may be traded.
+    /// Enforce core economic redline: only identified, non-burning Bing (丙), Yi (乙), and Jia (甲) items may be traded.
     pub fn assert_tradable(&self) -> Result<(), CoreError> {
         if self.destroyed_epoch.is_some() {
             return Err(CoreError::rejected(
@@ -58,10 +64,22 @@ impl EquipmentInstance {
                 "装备已销毁，无法交易",
             ));
         }
+        if !self.identified {
+            return Err(CoreError::rejected(
+                GameErrorCode::BadRequest,
+                "未鉴定装备不可交易，请先鉴定揭晓品阶",
+            ));
+        }
+        if self.burn_active {
+            return Err(CoreError::rejected(
+                GameErrorCode::BadRequest,
+                "燃烧状态装备已绑定，无法交易",
+            ));
+        }
         if !self.grade.is_tradable() || !self.tradable {
             return Err(CoreError::rejected(
                 GameErrorCode::GradeBelowATradeForbidden,
-                format!("评级 {:?} 低于 A 级，绑定不可交易", self.grade),
+                format!("品阶 {} 低于丙品，绑定不可交易", self.grade.zh_title()),
             ));
         }
         Ok(())
@@ -76,11 +94,19 @@ impl EquipmentInstance {
                 extension_charges,
             } => (true, Some(activated_war_epoch), extension_charges),
         };
+        let item_def_id = self
+            .appearance_id
+            .strip_prefix("app_")
+            .map(|rest| format!("eq_{rest}"))
+            .unwrap_or_default();
         EquipSnapshot {
             item_id: self.item_id,
+            item_def_id,
             slot: self.slot,
             name: self.name.clone(),
             grade: self.grade,
+            appearance_id: self.appearance_id.clone(),
+            identified: self.identified,
             primary_value: self.primary_value,
             secondary_value: self.secondary_value,
             affixes: self.affixes.clone(),
@@ -89,9 +115,18 @@ impl EquipmentInstance {
             potential_active,
             activated_war_epoch,
             extension_charges,
+            burn_active: self.burn_active,
+            burn_war_epoch: self.burn_war_epoch,
+            burn_renewal_charges: self.burn_renewal_charges,
+            burn_withered_epoch: self.burn_withered_epoch,
             enlightenment: self.enlightenment.clone(),
             tradable: self.tradable,
             equipped: self.equipped,
+            container: if self.equipped {
+                shared_proto::ItemContainer::Equipped
+            } else {
+                shared_proto::ItemContainer::Bag
+            },
         }
     }
 
@@ -109,66 +144,83 @@ impl EquipmentInstance {
             slot: s.slot,
             name: s.name.clone(),
             grade: s.grade,
+            appearance_id: s.appearance_id.clone(),
+            identified: s.identified,
             primary_value: s.primary_value,
             secondary_value: s.secondary_value,
             affixes: s.affixes.clone(),
             gem_kind: s.gem_kind,
             gem_level: s.gem_level,
             potential_state,
+            burn_active: s.burn_active,
+            burn_war_epoch: s.burn_war_epoch,
+            burn_renewal_charges: s.burn_renewal_charges,
+            burn_withered_epoch: s.burn_withered_epoch,
             enlightenment: s.enlightenment.clone(),
-            tradable: s.grade.is_tradable() && s.tradable,
+            tradable: s.identified && !s.burn_active && s.grade.is_tradable() && s.tradable,
             equipped: s.equipped,
             destroyed_epoch: None,
         }
     }
 }
 
-/// Drop / crafting probability weights across `C / B / A / S`.
+/// Drop / crafting probability weights across `戊(Wu) / 丁(Ding) / 丙(Bing) / 乙(Yi) / 甲(Jia)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GradeWeights {
-    pub c: u16,
-    pub b: u16,
-    pub a: u16,
-    pub s: u16,
+    pub wu: u16,
+    pub ding: u16,
+    pub bing: u16,
+    pub yi: u16,
+    pub jia: u16,
 }
 
 impl GradeWeights {
     pub const fn from_craft_config(cfg: &SalvageCraftConfig) -> Self {
         Self {
-            c: cfg.craft_grade_weight_c,
-            b: cfg.craft_grade_weight_b,
-            a: cfg.craft_grade_weight_a,
-            s: cfg.craft_grade_weight_s,
+            wu: cfg.craft_grade_weight_wu,
+            ding: cfg.craft_grade_weight_ding,
+            bing: cfg.craft_grade_weight_bing,
+            yi: cfg.craft_grade_weight_yi,
+            jia: cfg.craft_grade_weight_jia,
         }
     }
 
     pub fn roll(self, rng: &mut DeterministicRng) -> Grade {
-        let total = (self.c as u32) + (self.b as u32) + (self.a as u32) + (self.s as u32);
+        let total = (self.wu as u32)
+            + (self.ding as u32)
+            + (self.bing as u32)
+            + (self.yi as u32)
+            + (self.jia as u32);
         if total == 0 {
-            return Grade::C;
+            return Grade::Wu;
         }
         let mut r = rng.gen_range_u32(0, total - 1);
-        if r < self.c as u32 {
-            return Grade::C;
+        if r < self.wu as u32 {
+            return Grade::Wu;
         }
-        r -= self.c as u32;
-        if r < self.b as u32 {
-            return Grade::B;
+        r -= self.wu as u32;
+        if r < self.ding as u32 {
+            return Grade::Ding;
         }
-        r -= self.b as u32;
-        if r < self.a as u32 {
-            return Grade::A;
+        r -= self.ding as u32;
+        if r < self.bing as u32 {
+            return Grade::Bing;
         }
-        Grade::S
+        r -= self.bing as u32;
+        if r < self.yi as u32 {
+            return Grade::Yi;
+        }
+        Grade::Jia
     }
 }
 
 fn grade_title_prefix(grade: Grade) -> &'static str {
     match grade {
-        Grade::C => "凡品·",
-        Grade::B => "精品·",
-        Grade::A => "灵品·",
-        Grade::S => "仙品·",
+        Grade::Wu => "戊品·",
+        Grade::Ding => "丁品·",
+        Grade::Bing => "丙品·",
+        Grade::Yi => "乙品·",
+        Grade::Jia => "甲品·",
     }
 }
 
@@ -183,15 +235,14 @@ fn slot_flavor_name(slot: EquipSlot) -> &'static str {
     }
 }
 
-/// Generate a single equipment piece for the given slot and exact `C/B/A/S` grade.
-/// Main/secondary values are guaranteed inside the grade's strict deterministic bounds;
-/// sub-affixes are distinct and match the exact grade count (`C=1, B=2, A=3, S=4`).
-pub fn generate_equipment(
+/// Generate a single identified equipment piece with a specific 3D `appearance_id` and exact
+/// five-tier `Grade`. Base primary/secondary stats are 100% locked by `(slot, grade)` with zero RNG!
+pub fn generate_equipment_with_appearance(
     data: &GameData,
     item_id: u64,
     slot: EquipSlot,
     grade: Grade,
-    rng: &mut DeterministicRng,
+    appearance_id: Option<&str>,
 ) -> Result<EquipmentInstance, CoreError> {
     let slot_spec = data
         .equipment
@@ -200,43 +251,71 @@ pub fn generate_equipment(
         .find(|s| s.slot == slot)
         .ok_or(CoreError::UnknownEquipSlot(slot))?;
 
-    let pr = slot_spec.primary_ranges.for_grade(grade);
-    let sr = slot_spec.secondary_ranges.for_grade(grade);
-    let primary_value = rng.gen_range_u32(pr.min, pr.max);
-    let secondary_value = rng.gen_range_u32(sr.min, sr.max);
+    let app_spec = match appearance_id {
+        Some(aid) => {
+            let found = data.equipment_appearance(aid).ok_or_else(|| {
+                CoreError::rejected(
+                    GameErrorCode::BadRequest,
+                    format!("未知装备外观 '{aid}'"),
+                )
+            })?;
+            if found.slot != slot {
+                return Err(CoreError::rejected(
+                    GameErrorCode::BadRequest,
+                    format!("外观 '{aid}' 属于 {:?}，不可用于 {:?}", found.slot, slot),
+                ));
+            }
+            Some(found)
+        }
+        None => data.default_appearance_for_slot(slot),
+    };
 
-    let affix_count = data.equipment.grade_affix_counts.for_grade(grade) as usize;
-    let pool = &data.equipment.affix_pool;
-    let mut available_indices: Vec<usize> = (0..pool.len()).collect();
-    let mut affixes = Vec::with_capacity(affix_count);
-
-    for _ in 0..affix_count.min(available_indices.len()) {
-        let pick_pos = rng.gen_index(available_indices.len());
-        let pool_idx = available_indices.swap_remove(pick_pos);
-        let afx = &pool[pool_idx];
-        let ar = afx.ranges.for_grade(grade);
-        affixes.push(AffixRoll {
-            affix_id: afx.id.clone(),
-            value: rng.gen_range_u32(ar.min, ar.max),
-        });
-    }
+    let (resolved_app_id, style_name) = match app_spec {
+        Some(a) => (a.id.clone(), a.name.as_str()),
+        None => (String::new(), slot_flavor_name(slot)),
+    };
 
     Ok(EquipmentInstance {
         item_id,
         slot,
-        name: format!("{}{}", grade_title_prefix(grade), slot_flavor_name(slot)),
+        name: format!("{}{}", grade_title_prefix(grade), style_name),
         grade,
-        primary_value,
-        secondary_value,
-        affixes,
+        appearance_id: resolved_app_id,
+        identified: true,
+        primary_value: slot_spec.fixed_primary(grade),
+        secondary_value: slot_spec.fixed_secondary(grade),
+        affixes: Vec::new(),
         gem_kind: None,
         gem_level: 0,
         potential_state: PotentialState::Inactive,
+        burn_active: false,
+        burn_war_epoch: None,
+        burn_renewal_charges: 0,
+        burn_withered_epoch: None,
         enlightenment: None,
         tradable: grade.is_tradable(),
         equipped: false,
         destroyed_epoch: None,
     })
+}
+
+/// Generate a single identified equipment piece for the given slot and exact five-tier `Grade`.
+/// Base stats are strictly locked by `(slot, grade)` (zero stat variance); `rng` selects among
+/// the slot's distinct 3D appearances when multiple styles exist.
+pub fn generate_equipment(
+    data: &GameData,
+    item_id: u64,
+    slot: EquipSlot,
+    grade: Grade,
+    rng: &mut DeterministicRng,
+) -> Result<EquipmentInstance, CoreError> {
+    let styles = data.appearances_for_slot(slot);
+    let picked = if styles.is_empty() {
+        None
+    } else {
+        Some(styles[rng.gen_index(styles.len())].id.as_str())
+    };
+    generate_equipment_with_appearance(data, item_id, slot, grade, picked)
 }
 
 /// Roll a grade using drop/crafting weights, then generate a matching equipment piece.
@@ -252,12 +331,19 @@ pub fn generate_equipment_weighted(
 }
 
 /// Equip `target_item_id` within an inventory slice, unequipping any previous piece in the same slot.
+/// Strictly blocks equipping unidentified blanks!
 pub fn equip_item(inventory: &mut [EquipmentInstance], target_item_id: u64) -> Result<EquipSlot, CoreError> {
-    let target_slot = inventory
+    let target = inventory
         .iter()
         .find(|e| e.item_id == target_item_id && e.destroyed_epoch.is_none())
-        .map(|e| e.slot)
         .ok_or_else(|| CoreError::rejected(GameErrorCode::ItemNotFound, "未找到可穿戴的装备"))?;
+    if !target.identified {
+        return Err(CoreError::rejected(
+            GameErrorCode::BadRequest,
+            "装备尚未鉴定，请先鉴定后再穿戴",
+        ));
+    }
+    let target_slot = target.slot;
 
     for item in inventory.iter_mut() {
         if item.slot == target_slot {

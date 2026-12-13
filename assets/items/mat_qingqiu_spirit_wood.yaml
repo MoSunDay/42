@@ -1,0 +1,12 @@
+id: mat_qingqiu_spirit_wood
+name: 青丘灵木
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_qingqiu_spirit_wood]
+description: 青丘灵林产出的温润发光仙木段
+tags: [item, material, regional_forge]
+palette: { primary: "#2D6A4F", secondary: "#D8F3DC", accent: "#E0B962", ribbon: "#E76F51", weapon_glow: "#52B788" }
+item: { type: spirit_wood, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

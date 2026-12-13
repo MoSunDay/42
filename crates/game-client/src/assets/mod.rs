@@ -1,0 +1,9 @@
+//! Embedded declarative asset catalog and procedural Guofeng audio engine.
+
+pub mod audio_blueprints;
+pub mod audio_engine;
+pub mod audio_runtime;
+pub mod catalog;
+pub mod item_blueprints;
+pub mod pet_blueprints;
+pub mod ui_blueprints;

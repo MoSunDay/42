@@ -136,6 +136,7 @@ pub struct StrategicTurnPlan {
 
 /// Abstraction over OpenCoder LLM Loop vs offline deterministic Persona reasoner.
 pub trait StrategicDecisionBackend: Send + Sync {
+    #[allow(clippy::too_many_arguments)]
     fn decide(
         &self,
         persona: &AgentPersona,
@@ -366,10 +367,10 @@ impl StrategicDecisionBackend for PersonaStrategicReasoner {
                             })
                         }) {
                             if let Some(id) = eq["item_id"].as_u64() {
-                                let price = if eq["grade"].as_str() == Some("S") {
-                                    18_000
-                                } else {
-                                    6_500
+                                let price = match eq["grade"].as_str() {
+                                    Some("Jia" | "S" | "甲") => 18_000,
+                                    Some("Yi" | "A" | "乙") => 10_000,
+                                    _ => 6_500,
                                 };
                                 actions.push(vec![
                                     "market".into(),
@@ -430,7 +431,7 @@ impl StrategicDecisionBackend for PersonaStrategicReasoner {
                     ]);
                 }
                 format!(
-                    "[Wakeup#2/{}] A+ 交易行盘点、比价与挂单/扫货决策（trigger={trigger}）",
+                    "[Wakeup#2/{}] 自由交易行盘点、比价与挂单/扫货决策（trigger={trigger}）",
                     persona.id
                 )
             }

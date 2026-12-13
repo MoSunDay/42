@@ -1,4 +1,4 @@
--- 《仙盟问道》 Core Authoritative Relational Schema (SQLite WAL / PostgreSQL-ready)
+-- 《仙盟斩道》 Core Authoritative Relational Schema (SQLite WAL / PostgreSQL-ready)
 -- Enforces ACID asset integrity, optimistic version locking, and DB-level A+ market redline.
 
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS characters (
     silver INTEGER NOT NULL DEFAULT 100000 CHECK(silver >= 0),
     salvage_dust INTEGER NOT NULL DEFAULT 0 CHECK(salvage_dust >= 0),
     spirit_anchor_jades INTEGER NOT NULL DEFAULT 0 CHECK(spirit_anchor_jades >= 0),
+    burn_renewal_elixirs INTEGER NOT NULL DEFAULT 0 CHECK(burn_renewal_elixirs >= 0),
     wash_pills INTEGER NOT NULL DEFAULT 5 CHECK(wash_pills >= 0),
     guild_id INTEGER,
     version INTEGER NOT NULL DEFAULT 1,
@@ -36,7 +37,9 @@ CREATE TABLE IF NOT EXISTS items_equipment (
     owner_char_id INTEGER NOT NULL REFERENCES characters(char_id),
     slot TEXT NOT NULL,
     name TEXT NOT NULL,
-    grade TEXT NOT NULL CHECK(grade IN ('C', 'B', 'A', 'S')),
+    grade TEXT NOT NULL CHECK(grade IN ('Wu', 'Ding', 'Bing', 'Yi', 'Jia', 'D', 'C', 'B', 'A', 'S')),
+    appearance_id TEXT NOT NULL DEFAULT '',
+    identified INTEGER NOT NULL DEFAULT 1 CHECK(identified IN (0, 1)),
     primary_value INTEGER NOT NULL,
     secondary_value INTEGER NOT NULL,
     affixes_json TEXT NOT NULL DEFAULT '[]',
@@ -45,6 +48,10 @@ CREATE TABLE IF NOT EXISTS items_equipment (
     potential_active INTEGER NOT NULL DEFAULT 0 CHECK(potential_active IN (0, 1)),
     activated_war_epoch INTEGER,
     extension_charges INTEGER NOT NULL DEFAULT 0 CHECK(extension_charges >= 0),
+    burn_active INTEGER NOT NULL DEFAULT 0 CHECK(burn_active IN (0, 1)),
+    burn_war_epoch INTEGER,
+    burn_renewal_charges INTEGER NOT NULL DEFAULT 0 CHECK(burn_renewal_charges >= 0),
+    burn_withered_epoch INTEGER,
     enlightenment_json TEXT,
     tradable INTEGER NOT NULL DEFAULT 0 CHECK(tradable IN (0, 1)),
     location TEXT NOT NULL DEFAULT 'bag' CHECK(location IN ('equipped', 'bag', 'warehouse', 'market_listing', 'destroyed')),
@@ -69,7 +76,7 @@ CREATE TABLE IF NOT EXISTS character_artifacts (
     item_id INTEGER PRIMARY KEY,
     owner_char_id INTEGER NOT NULL REFERENCES characters(char_id),
     artifact_id TEXT NOT NULL,
-    grade TEXT NOT NULL CHECK(grade IN ('C', 'B', 'A', 'S')),
+    grade TEXT NOT NULL CHECK(grade IN ('Wu', 'Ding', 'Bing', 'Yi', 'Jia', 'D', 'C', 'B', 'A', 'S')),
     charges INTEGER NOT NULL DEFAULT 0 CHECK(charges >= 0),
     max_charges INTEGER NOT NULL DEFAULT 30,
     equipped_slot INTEGER CHECK(equipped_slot IS NULL OR (equipped_slot >= 0 AND equipped_slot < 10)),
@@ -87,10 +94,10 @@ CREATE TABLE IF NOT EXISTS character_pets (
     archetype_id TEXT NOT NULL,
     name TEXT NOT NULL,
     role TEXT NOT NULL,
-    grade TEXT NOT NULL CHECK(grade IN ('C', 'B', 'A', 'S')),
+    grade TEXT NOT NULL CHECK(grade IN ('Wu', 'Ding', 'Bing', 'Yi', 'Jia', 'D', 'C', 'B', 'A', 'S')),
     aptitude INTEGER NOT NULL,
     traits_json TEXT NOT NULL DEFAULT '[]',
-    loadout_slot INTEGER CHECK(loadout_slot IS NULL OR (loadout_slot >= 0 AND loadout_slot < 5)),
+    loadout_slot INTEGER CHECK(loadout_slot IS NULL OR (loadout_slot >= 0 AND loadout_slot < 20)),
     locked_for_listing INTEGER NOT NULL DEFAULT 0 CHECK(locked_for_listing IN (0, 1)),
     tradable INTEGER NOT NULL DEFAULT 0 CHECK(tradable IN (0, 1)),
     version INTEGER NOT NULL DEFAULT 1,
@@ -124,14 +131,14 @@ CREATE TABLE IF NOT EXISTS map_territories (
     updated_at INTEGER NOT NULL
 );
 
--- DB-level Grade A+ trading redline: grade MUST be 'A' or 'S'!
+-- DB-level Grade Bing+ (丙/乙/甲) trading redline: Wu(戊) and Ding(丁) forbidden!
 CREATE TABLE IF NOT EXISTS market_listings (
     listing_id INTEGER PRIMARY KEY AUTOINCREMENT,
     seller_char_id INTEGER NOT NULL REFERENCES characters(char_id),
     item_type TEXT NOT NULL CHECK(item_type IN ('equipment', 'artifact', 'pet', 'stack', 'jade')),
     item_ref_id INTEGER NOT NULL,
     item_payload_json TEXT NOT NULL,
-    grade TEXT NOT NULL CHECK(grade IN ('A', 'S')),
+    grade TEXT NOT NULL CHECK(grade IN ('Bing', 'Yi', 'Jia', 'B', 'A', 'S')),
     price_silver INTEGER NOT NULL CHECK(price_silver > 0),
     status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'sold', 'cancelled', 'destroyed')),
     buyer_char_id INTEGER REFERENCES characters(char_id),

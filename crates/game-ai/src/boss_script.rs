@@ -152,6 +152,7 @@ impl BossScriptRuntime {
             focus_role: None,
             aggressiveness: 1.10,
             artifact_budget_override: Some(ArtifactBudgetPolicy::PveFree),
+            weights: crate::UtilityWeights::legacy_baseline(),
         };
         let budget = strategy.resolve_budget(&features);
         let mut blackboard = TeamBlackboard::new();
@@ -191,9 +192,9 @@ fn trigger_matches(
     match trigger {
         BossTrigger::OnTurnStart { turn: t } => turn == *t,
         BossTrigger::OnOddTurn => turn % 2 == 1,
-        BossTrigger::OnEvenTurn => turn % 2 == 0,
+        BossTrigger::OnEvenTurn => turn.is_multiple_of(2),
         BossTrigger::OnTurnInterval { every, offset } => {
-            *every > 0 && turn >= *offset && (turn - *offset) % *every == 0
+            *every > 0 && turn >= *offset && (turn - *offset).is_multiple_of(*every)
         }
         BossTrigger::OnHpBelow { boss_slot, pct } => {
             let u_ref = UnitRef {
@@ -439,11 +440,17 @@ fn apply_directive(
                     artifact_slot: 0,
                     target: fallen,
                 }
-            } else {
+            } else if let Some(revive_med_id) = crate::item_selector::select_battle_medicine_id(
+                data,
+                game_data::ItemSubCategory::HealHp,
+                true,
+            ) {
                 TurnCommand::UseMedicine {
-                    medicine_id: "med_revive_s".into(),
+                    medicine_id: revive_med_id,
                     target: fallen,
                 }
+            } else {
+                return false;
             };
             forced.insert(
                 unit_key(reviver),
@@ -1093,7 +1100,7 @@ fn boss_unit(
     let pets = pet_ids
         .iter()
         .enumerate()
-        .map(|(i, pid)| generate_pet(data, 80_000 + (slot as u64) * 10 + i as u64, pid, Grade::B, rng).unwrap())
+        .map(|(i, pid)| generate_pet(data, 80_000 + (slot as u64) * 10 + i as u64, pid, Grade::Bing, rng).unwrap())
         .collect();
 
     let mut u = BattleUnitInit::hero(

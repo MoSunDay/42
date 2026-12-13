@@ -1,13 +1,27 @@
 //! Pure Rust Monte Carlo combat balance & multi-epoch economy consumption simulator (`sim-bench`)
-//! for 《仙盟问道》.
+//! for 《仙盟斩道》.
 
 pub mod combat_sim;
 pub mod economy_sim;
+pub mod item_market_sim;
+pub mod party_balance_sim;
+pub mod pet_v2_sim;
 pub mod report;
 
 pub use combat_sim::{run_combat_balance_sim, ArtifactUsageStat, CombatTierReport, GearTier};
 pub use economy_sim::{
     run_economy_sim, EconomySimConfig, EconomySimReport, EpochEconomySnapshot,
+};
+pub use item_market_sim::{
+    run_cross_category_economy_sim, CrossCategoryEconomyReport, CrossCategoryEpochMetric,
+};
+pub use party_balance_sim::{
+    format_party_balance_markdown, run_party_effect_balance_sim, PartyEffectArchetype,
+    PartyEffectBalanceReport, PartyMatchupStat,
+};
+pub use pet_v2_sim::{
+    run_pet_v2_10_epoch_economy_sim, run_pet_v2_10v10_balance_sim, PetV2CombatReport,
+    PetV2EconomyReport,
 };
 pub use report::{format_markdown_report, FullSimReport};
 

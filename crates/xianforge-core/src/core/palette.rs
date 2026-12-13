@@ -81,12 +81,54 @@ pub struct RarityPalette {
 
 pub fn rarity_palette(rarity: &str) -> RarityPalette {
     match rarity.to_lowercase().as_str() {
-        "common" => RarityPalette { border: "#9CA7B8", border_hi: "#D5DCE6", bg_top: "#28303E", bg_bot: "#141822", glow: "#B8C4D4" },
-        "uncommon" | "grade_c" | "c" => RarityPalette { border: "#3FB874", border_hi: "#9DF0BF", bg_top: "#1A352C", bg_bot: "#0E1C18", glow: "#6EE7A8" },
-        "rare" | "grade_b" | "b" => RarityPalette { border: "#4D8EE6", border_hi: "#A8D0FF", bg_top: "#1B2E4D", bg_bot: "#0E182B", glow: "#7CC0FF" },
-        "epic" | "grade_a" | "a" => RarityPalette { border: "#A86EE8", border_hi: "#DFB8FF", bg_top: "#311C4A", bg_bot: "#170D26", glow: "#CE9EFF" },
-        "legendary" | "grade_s" | "s" => RarityPalette { border: "#E2AA3B", border_hi: "#FFE594", bg_top: "#442C13", bg_bot: "#1E1207", glow: "#FFD76A" },
-        "potential_ignited" | "s_ignited" | "ignited" => RarityPalette { border: "#FF6B2B", border_hi: "#FFF0A6", bg_top: "#571E12", bg_bot: "#240A08", glow: "#FF9F43" },
-        _ => RarityPalette { border: "#4D8EE6", border_hi: "#A8D0FF", bg_top: "#1B2E4D", bg_bot: "#0E182B", glow: "#7CC0FF" },
+        "common" | "grade_wu" | "wu" | "d" | "戊" => RarityPalette {
+            border: "#8E8B82",
+            border_hi: "#C8C3B8",
+            bg_top: "#292826",
+            bg_bot: "#141312",
+            glow: "#ACA89E",
+        },
+        "uncommon" | "grade_ding" | "ding" | "grade_c" | "c" | "丁" => RarityPalette {
+            border: "#5E8DB8",
+            border_hi: "#A8D0FF",
+            bg_top: "#1A2C42",
+            bg_bot: "#0D1624",
+            glow: "#7AB4EA",
+        },
+        "rare" | "grade_bing" | "bing" | "grade_b" | "b" | "丙" => RarityPalette {
+            border: "#34C89A",
+            border_hi: "#98FFE0",
+            bg_top: "#163830",
+            bg_bot: "#0B1E1A",
+            glow: "#58E6BC",
+        },
+        "epic" | "grade_yi" | "yi" | "grade_a" | "a" | "乙" => RarityPalette {
+            border: "#A86EE8",
+            border_hi: "#DFB8FF",
+            bg_top: "#311C4A",
+            bg_bot: "#170D26",
+            glow: "#CE9EFF",
+        },
+        "legendary" | "grade_jia" | "jia" | "grade_s" | "s" | "甲" => RarityPalette {
+            border: "#E2AA3B",
+            border_hi: "#FFE594",
+            bg_top: "#442C13",
+            bg_bot: "#1E1207",
+            glow: "#FFD76A",
+        },
+        "potential_ignited" | "s_ignited" | "ignited" | "burn" => RarityPalette {
+            border: "#FF6B2B",
+            border_hi: "#FFF0A6",
+            bg_top: "#571E12",
+            bg_bot: "#240A08",
+            glow: "#FF9F43",
+        },
+        _ => RarityPalette {
+            border: "#5E8DB8",
+            border_hi: "#A8D0FF",
+            bg_top: "#1A2C42",
+            bg_bot: "#0D1624",
+            glow: "#7AB4EA",
+        },
     }
 }

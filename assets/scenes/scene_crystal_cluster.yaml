@@ -1,0 +1,19 @@
+id: scene_crystal_cluster
+name: 太虚灵晶矿簇
+category: scene
+description: 六棱荧光仙晶矿簇，散溢灵脉微光
+palette:
+  primary: '#38BDF8'
+  secondary: '#6366F1'
+  accent: '#E0F2FE'
+  stone: '#4C566A'
+  foliage: '#5EEAD4'
+  glow: '#72F2FF'
+scene:
+  type: crystal_cluster
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

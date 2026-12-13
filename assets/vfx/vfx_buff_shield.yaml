@@ -1,7 +1,7 @@
 id: vfx_buff_shield
 name: 状态环绕 · 金钟灵盾护体
 category: vfx
-description: 5v5 战斗持续护盾 Buff 特效 · 半透明金青灵力护罩与旋转光环
+description: 战斗持续护盾 Buff 特效 · 半透明金青灵力护罩与旋转光环
 palette: { primary: "#FACC15", secondary: "#38BDF8", core: "#FEF9C3", accent: "#EAB308" }
-vfx: { type: buff_shield, frames: 8, fps: 10 }
+vfx: { type: buff_shield, frames: 16, fps: 14 }
 render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

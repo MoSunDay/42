@@ -1,0 +1,56 @@
+      <!-- TAB 4: WEB CUI TERMINAL -->
+      <section class="tab-panel" id="tab-terminal">
+        <div class="panel term-panel">
+          <div class="panel-head">
+            <h3>XianForge Pure Rust CUI 交互控制台</h3>
+            <button class="btn small secondary" id="btnTermClear">清空屏幕</button>
+          </div>
+          <div class="quick-chips" id="termQuickChips">
+            <button class="chip" data-cmd="help">help</button>
+            <button class="chip" data-cmd="stats">stats</button>
+            <button class="chip" data-cmd="list">list</button>
+            <button class="chip" data-cmd="list character">list character</button>
+            <button class="chip" data-cmd="presets">presets</button>
+            <button class="chip" data-cmd="validate all">validate all</button>
+            <button class="chip" data-cmd="vfx list-skills">vfx list-skills</button>
+            <button class="chip" data-cmd="vfx export-icons">vfx export-icons</button>
+            <button class="chip" data-cmd="inspect hero_jianxiake">inspect hero_jianxiake</button>
+            <button class="chip" data-cmd="use hero_xuancaie">use hero_xuancaie</button>
+            <button class="chip" data-cmd="build hero_jianxiake --size 160 --dirs 8">build hero_jianxiake</button>
+            <button class="chip" data-cmd="audio list">audio list</button>
+            <button class="chip" data-cmd="audio instruments">audio instruments</button>
+            <button class="chip" data-cmd="audio batch">audio batch</button>
+            <button class="chip" data-cmd="map list">map list</button>
+            <button class="chip" data-cmd="map validate all">map validate all</button>
+            <button class="chip" data-cmd="audit">audit</button>
+          </div>
+          <div class="term-output" id="termOutput"></div>
+          <div class="term-input-row">
+            <span class="term-prompt" id="termPrompt">xianforge&gt;</span>
+            <input type="text" id="termInput" placeholder="输入 CUI 命令（支持 ↑↓ 历史记录），例如: new character hero_demo 霜华剑仙 --dye hanbing" autocomplete="off">
+            <button class="btn primary" id="termSend">运行</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GALLERY & ACCEPTANCE INSPECTOR -->
+      <section class="tab-panel" id="tab-gallery">
+        <div class="toolbar">
+          <div class="cat-pills" id="galleryCatPills">
+            <button class="cat-pill active" data-cat="all">全部</button>
+            <button class="cat-pill" data-cat="character">主角人物</button>
+            <button class="cat-pill" data-cat="npc">城镇NPC</button>
+            <button class="cat-pill" data-cat="creature">灵兽/怪物</button>
+            <button class="cat-pill" data-cat="mount">仙侠坐骑</button>
+            <button class="cat-pill" data-cat="item">物品/法宝</button>
+            <button class="cat-pill" data-cat="scene">2.5D场景</button>
+            <button class="cat-pill" data-cat="vfx">技能特效</button>
+            <button class="cat-pill" data-cat="external">外部导入3D</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="text" class="search-input" id="gallerySearch" placeholder="搜索验收资产...">
+            <a class="btn secondary" href="/report" target="_blank">独立 HTML 报告 ↗</a>
+          </div>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </section>

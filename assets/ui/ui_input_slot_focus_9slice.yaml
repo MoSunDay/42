@@ -1,0 +1,27 @@
+id: ui_input_slot_focus_9slice
+category: ui
+name: "仙牒墨砚输入框·聚焦鎏金"
+ui:
+  screen: shared
+  kind: input_9slice
+  width: 64
+  height: 38
+  slice_9: [12, 10, 12, 10]
+  radius: 6.0
+  alpha: 250
+  palette:
+    bg_top: "#0D1529"
+    bg_bot: "#15213B"
+    border: "#E0B256"
+    highlight: "#FFF2BE"
+    accent: "#2DD4BF"
+    inner_rim: "#3B2D16"
+  ornaments:
+    double_gilt_rim: false
+    corner_cloud_scroll: false
+    jade_studs: false
+    top_specular_sheen: false
+    inner_scroll_glow: false
+    inset_shadow: true
+    side_rivets: false
+    glyph: none

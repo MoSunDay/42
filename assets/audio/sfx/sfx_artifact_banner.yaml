@@ -1,0 +1,31 @@
+id: sfx_artifact_banner
+name: 法器 · 符印旌旗猎猎
+category: audio
+tags: [sfx, combat, artifact, banner]
+audio:
+  kind: sfx
+  duration: 0.56
+  reverb: 0.24
+  stereo_width: 0.46
+  master_gain: 0.93
+  variants: 3
+  seed: 426
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 3100
+      duration: 0.38
+      gain: 0.82
+      filter: { type: bp, start_hz: 700, end_hz: 2900, q: 1.5 }
+    - type: transient_crack
+      snap_ms: 10
+      center_hz: 3400
+      q: 1.9
+      ring_mod: 0.30
+      delay: 0.05
+      duration: 0.16
+      gain: 0.68
+    - type: dizi
+      base_hz: 880
+      delay: 0.06
+      duration: 0.36
+      gain: 0.46

@@ -1,0 +1,18 @@
+id: scene_tianjian_monolith
+name: 天剑巨型断剑碑
+category: scene
+palette:
+  primary: '#1E3A5F'
+  secondary: '#94A3B8'
+  accent: '#F0C04E'
+  stone: '#525B6B'
+  foliage: '#4F9A6E'
+  glow: '#7DD3FC'
+scene:
+  type: giant_sword_monolith
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

@@ -66,12 +66,12 @@ pub fn compute_camera_framing(model: &AssetModel, pitch_deg: f32) -> CameraFrami
             let cy = bmin.y + height * 0.485;
             (Vec3::new(0.0, cy, 0.0), half_ext, 0.36)
         }
-        "creature" => {
+        "creature" | "mount" => {
             let eff_horiz = horiz.max(0.55);
             let proj_h = height * pr.cos() + eff_horiz * pr.sin() * 0.55;
-            let half_ext = (proj_h.max(eff_horiz) * 0.60).max(0.58);
+            let half_ext = (proj_h.max(eff_horiz) * 0.62).max(0.58);
             let cy = bmin.y + height * 0.48;
-            (Vec3::new(0.0, cy, 0.0), half_ext, (eff_horiz * 0.44).clamp(0.24, 0.48))
+            (Vec3::new(0.0, cy, 0.0), half_ext, (eff_horiz * 0.44).clamp(0.24, 0.56))
         }
         "item" => {
             let cx = (bmin.x + bmax.x) * 0.5;
@@ -153,6 +153,7 @@ pub fn render_parts(parts: &[MeshPart], framing: CameraFraming, opts: RenderOpti
     let mut g_mat = vec![[0.0f32; 3]; n_px]; // metallic, roughness, emissive
     let mut g_flags = vec![0u8; n_px]; // bits 0..3: shader_id, bit 4: unlit, bit 5: outline, bit 6: occupied
 
+    #[allow(clippy::type_complexity)]
     let mut translucent_tris: Vec<(f32, [Vec3; 3], [Vec3; 3], [Vec3; 3], f32, f32, bool)> = Vec::new();
 
     for part in parts {
@@ -551,14 +552,14 @@ pub fn render_parts(parts: &[MeshPart], framing: CameraFraming, opts: RenderOpti
 
     // Soft filmic tone-curve & pack to supersampled RGBA8
     let mut hi_img = RgbaImage::new(w as u32, h as u32);
-    for idx in 0..n_px {
-        let a = hdr[idx][3].clamp(0.0, 1.0);
+    for (idx, px) in hdr.iter().enumerate() {
+        let a = px[3].clamp(0.0, 1.0);
         if a <= 1e-4 {
             continue;
         }
-        let r = soft_tonemap(hdr[idx][0]);
-        let g = soft_tonemap(hdr[idx][1]);
-        let b = soft_tonemap(hdr[idx][2]);
+        let r = soft_tonemap(px[0]);
+        let g = soft_tonemap(px[1]);
+        let b = soft_tonemap(px[2]);
         let o = idx * 4;
         hi_img.data[o] = (r * 255.0 + 0.5) as u8;
         hi_img.data[o + 1] = (g * 255.0 + 0.5) as u8;

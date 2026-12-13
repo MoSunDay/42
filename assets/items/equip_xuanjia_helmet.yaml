@@ -1,7 +1,10 @@
 id: equip_xuanjia_helmet
 name: 玄甲凤冠
 category: item
-description: 仙盟问道六大装备槽之一（头盔 · C品绑定翠青框）
+item_category: equipment
+item_sub_category: helmet
+bound_item_def_ids: [eq_helmet_qingyun_crown, eq_helmet_xuantie_helm, eq_helmet_zixiao_diadem, eq_helmet_chiyan_headband, eq_helmet_mozhu_hat, eq_helmet_bingxue_hairpin]
+description: 仙盟斩道六大装备槽之一（头盔 · C品绑定翠青框）
 palette:
   primary: "#3D5A73"
   secondary: "#C4D6E8"

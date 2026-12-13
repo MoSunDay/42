@@ -1,0 +1,18 @@
+id: scene_lingxu_armillary
+name: 灵虚浑天仪
+category: scene
+palette:
+  primary: '#6D28D9'
+  secondary: '#312E81'
+  accent: '#F0C04E'
+  stone: '#D6DDE6'
+  foliage: '#4F9A6E'
+  glow: '#67E8F9'
+scene:
+  type: armillary_sphere
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

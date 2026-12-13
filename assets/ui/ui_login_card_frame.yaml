@@ -1,0 +1,27 @@
+id: ui_login_card_frame
+category: ui
+name: "仙盟登录殿·如意云纹金玉主框"
+ui:
+  screen: login
+  kind: panel_9slice
+  width: 96
+  height: 96
+  slice_9: [26, 26, 26, 26]
+  radius: 12.0
+  alpha: 242
+  palette:
+    bg_top: "#151F38"
+    bg_bot: "#0A0F1F"
+    border: "#CFA04A"
+    highlight: "#FCE8A6"
+    accent: "#2DD4BF"
+    inner_rim: "#4E3A18"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: true
+    jade_studs: true
+    top_specular_sheen: true
+    inner_scroll_glow: true
+    inset_shadow: false
+    side_rivets: false
+    glyph: none

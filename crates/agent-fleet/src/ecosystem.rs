@@ -251,7 +251,7 @@ fn build_hybrid_unit(
 ) -> BattleUnitInit {
     let mut rng = DeterministicRng::new(seed);
     let cls = data.class(class_id).unwrap();
-    let grade = if potential_lv8 { Grade::S } else { Grade::A };
+    let grade = if potential_lv8 { Grade::Jia } else { Grade::Yi };
     let mut equipped = Vec::with_capacity(6);
     for (i, eq_slot) in EquipSlot::all().into_iter().enumerate() {
         let mut eq = generate_equipment(data, seed + i as u64 + 1, eq_slot, grade, &mut rng).unwrap();
@@ -527,10 +527,10 @@ pub async fn run_ecosystem_acceptance_audit(
 
     db.with_immediate_tx(|tx| {
         for (iid, g, name, trad) in [
-            (951_001i64, "B", "绑定B甲", 0i64),
-            (951_002, "A", "早盘A剑", 1),
-            (951_003, "A", "战前高峰A剑", 1),
-            (951_004, "A", "尾盘均衡A剑", 1),
+            (951_001i64, "Ding", "绑定丁甲", 0i64),
+            (951_002, "Bing", "早盘丙剑", 1),
+            (951_003, "Yi", "战前高峰乙剑", 1),
+            (951_004, "Yi", "尾盘均衡乙剑", 1),
         ] {
             tx.execute(
                 "INSERT INTO items_equipment (
@@ -538,7 +538,7 @@ pub async fn run_ecosystem_acceptance_audit(
                     affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
                     extension_charges, enlightenment_json, tradable, location, version, updated_at
                  ) VALUES (?1, ?2, 'weapon', ?3, ?4, 340, 140, '[]', NULL, 0, 0, NULL, 0, NULL, ?5, 'bag', 1, 1000)",
-                rusqlite::params![iid, sell_cid as i64, name, g, trad],
+                game_server::db::params![iid, sell_cid as i64, name, g, trad],
             )?;
         }
         tx.execute(
@@ -635,13 +635,15 @@ pub async fn run_ecosystem_acceptance_audit(
         .unwrap();
     let _ = recv_non_aoi(g0_leader).await;
 
-    // Human Captain pre-war prep: Lv1..6 -> Activate Potential -> Socket Lv8 + apply 「太虚定灵玉」 + equip 10 artifacts!
-    let human_weapon = human_snap
-        .equipment
-        .iter()
-        .find(|e| e.slot == EquipSlot::Weapon)
-        .unwrap()
-        .item_id;
+    // Human Captain pre-war prep: Craft->Identify->Equip weapon -> Lv1..6 -> Activate Potential -> Socket Lv8 + apply 「太虚定灵玉」!
+    let (human_weapon, _) = game_server::equip_forge::craft_identify_and_equip(
+        db,
+        data,
+        human_cid,
+        "app_weapon_qingfeng_sword",
+        51_000,
+    )
+    .unwrap();
     for lv in 1..=8u8 {
         AuthCharService::grant_gems(db, data, human_cid, GemKind::Chiyang, lv, 1).unwrap();
     }
@@ -718,7 +720,7 @@ pub async fn run_ecosystem_acceptance_audit(
                  ) VALUES
                    (971001, ?1, 'helmet', '队友潜能冠Lv7', 'A', 350, 150, '[]', 'xuantie', 7, 1, 1, 0, NULL, 1, 'bag', 1, 1000),
                    (971002, ?2, 'armor',  '敌帮挂单逃逸潜能甲', 'A', 420, 200, '[]', 'xuantie', 8, 1, 1, 0, NULL, 1, 'bag', 1, 1000)",
-                rusqlite::params![g0_lead_cid as i64, enemy_lead_cid as i64],
+                game_server::db::params![g0_lead_cid as i64, enemy_lead_cid as i64],
             )?;
             Ok((aids, 971_002u64))
         })
@@ -781,7 +783,7 @@ pub async fn run_ecosystem_acceptance_audit(
                 war_epoch: 1,
                 map_id: "M06".into(),
             },
-            2026_51,
+            20_26_51,
             battle_units,
         ),
         data,
@@ -1085,7 +1087,7 @@ pub async fn run_ecosystem_acceptance_audit(
 /// Format the official Chinese acceptance report: 《千人 Agent 生态与算力压测验收报告》.
 pub fn format_acceptance_report_md(r: &EcosystemAcceptanceReport) -> String {
     let mut md = String::new();
-    md.push_str("# 《仙盟问道》千人 Agent 生态与算力压测验收报告\n\n");
+    md.push_str("# 《仙盟斩道》千人 Agent 生态与算力压测验收报告\n\n");
     md.push_str(&format!(
         "- **验收总结论**: `{}` | **核心红线违背数**: `{}` | **在线 Agent 规模**: `{}/{}` | **服务端 RPC P99**: `{:.2} ms (< 100 ms)` | **千人日均 LLM 算力成本**: `${:.2} / 天 (预算 <= ${:.2})`\n\n",
         if r.all_acceptance_gates_passed { "PASS (符合上线标准)" } else { "FAIL" },
@@ -1129,7 +1131,7 @@ pub fn format_acceptance_report_md(r: &EcosystemAcceptanceReport) -> String {
         r.fleet.reconnect_successes > 0
     ));
 
-    md.push_str("## 2. 24 小时加速拟真生态（12 帮派 · 7 大限次玩法 · A+ 交易行价格波动）\n\n");
+    md.push_str("## 2. 24 小时加速拟真生态（12 帮派 · 7 大限次玩法 · 自由交易行价格波动）\n\n");
     md.push_str(&format!(
         "- **Agent 自发组建帮派数**: **{} 个**（{}）\n",
         r.ecosystem_24h.spontaneous_guilds_created,
@@ -1143,7 +1145,7 @@ pub fn format_acceptance_report_md(r: &EcosystemAcceptanceReport) -> String {
         md.push_str(&format!("  - `{act}`: 实测完成 `{cnt}` 轮\n"));
     }
     md.push_str(&format!(
-        "- **A+ 交易行供需波动**: C/B 级挂单拦截 `{}` 次（零穿透）；A/S 级成交 `{}` 笔，A 级装备早盘 `{}` → 战前高峰 `{}` → 尾盘 `{}` 银两，S 级「太虚定灵玉」成交/竞价 `{}` 银两，市场 5% 税收回收 `{}` 银两。\n\n",
+        "- **自由交易行供需波动**: 戊/丁品挂单拦截 `{}` 次（零穿透）；丙/乙/甲品成交 `{}` 笔，乙品装备早盘 `{}` → 战前高峰 `{}` → 尾盘 `{}` 银两，甲品「太虚定灵玉」成交/竞价 `{}` 银两，市场 5% 税收回收 `{}` 银两。\n\n",
         r.ecosystem_24h.market.cb_listings_rejected,
         r.ecosystem_24h.market.a_plus_trades_settled,
         r.ecosystem_24h.market.a_equip_open_price_silver,

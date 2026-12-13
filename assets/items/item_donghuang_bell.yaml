@@ -1,6 +1,9 @@
 id: item_donghuang_bell
 name: 东皇钟
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_xuanhuang_bell]
 description: 洪荒仙侠传说级法宝 — 鎏金古钟、篆纹金环、碧霄灵钉与悬浮混沌灵珠
 tags: [item, artifact, legendary, xianxia]
 

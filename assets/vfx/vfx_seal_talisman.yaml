@@ -1,24 +1,7 @@
 id: vfx_seal_talisman
-name: 镇妖金符封印
+name: 灵虚宫 · 封神玄篆
 category: vfx
-description: 封系门派封印技能特效 — 悬浮道家镇妖金符与双环收缩金印
-tags:
-- vfx
-- seal
-- control
-palette:
-  primary: '#F59E0B'
-  secondary: '#FEF08A'
-  core: '#FFFBEB'
-  accent: '#DC2626'
-vfx:
-  type: seal_talisman
-  frames: 8
-  fps: 10
-render:
-  frame_size: 160
-  directions: 1
-  pitch_deg: 28
-  ssaa: 2
-  outline_px: 0.0
-  shadow: false
+description: 灵虚宫封神禁法特效 · 三重紫金玄篆旋转镇压与星宿封环
+palette: { primary: "#8B5CF6", secondary: "#FDE047", core: "#FFFBEB", accent: "#DC2626" }
+vfx: { type: seal_talisman, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

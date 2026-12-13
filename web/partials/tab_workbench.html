@@ -1,0 +1,324 @@
+      <!-- TAB 3: 3D/2.5D WORKBENCH -->
+      <section class="tab-panel" id="tab-workbench">
+        <div class="wb-layout">
+          <!-- Left Asset Picker -->
+          <div class="wb-left panel">
+            <input type="text" class="search-input full" id="wbSearch" placeholder="筛选资产...">
+            <div class="wb-asset-list" id="wbAssetList"></div>
+          </div>
+
+          <!-- Center WebGL2 3D/2.5D Stage -->
+          <div class="wb-center panel">
+            <div class="wb-stage-head">
+              <div>
+                <strong id="wbTitle">选择一个资产</strong>
+                <span class="muted" id="wbStats">--</span>
+              </div>
+              <div class="wb-stage-btns">
+                <button class="btn small secondary" id="wbBtnUndo" title="撤销 Ctrl+Z">↶ 撤销</button>
+                <button class="btn small secondary" id="wbBtnRedo" title="重做 Ctrl+Y">↷ 重做</button>
+                <button class="btn small secondary" id="wbBtnGizmoMode" title="切换 3D 视口坐标轴拖拽模式">✥ 轴向:移动</button>
+                <button class="btn small secondary" id="wbBtnOrtho">2.5D 正交锁</button>
+                <button class="btn small secondary" id="wbBtnGrid">网格</button>
+                <button class="btn small secondary" id="wbBtnOutline">墨线</button>
+                <button class="btn small secondary" id="wbBtnExportWebGL">导出 PNG</button>
+                <button class="btn small primary" id="wbBtnBuild">⚡ Rust 构建</button>
+              </div>
+            </div>
+
+            <div class="wb-canvas-wrap">
+              <canvas id="webglCanvas"></canvas>
+              <div class="pick-badge" id="wbPickBadge">💡 点击 3D 模型任意部位即可直接选中并放大/缩小</div>
+              <div class="compass-bar" id="wbCompass">
+                <button data-yaw="0">S</button>
+                <button data-yaw="-45">SW</button>
+                <button data-yaw="-90">W</button>
+                <button data-yaw="-135">NW</button>
+                <button data-yaw="180">N</button>
+                <button data-yaw="135">NE</button>
+                <button data-yaw="90">E</button>
+                <button data-yaw="45">SE</button>
+              </div>
+            </div>
+
+            <div class="wb-controls">
+              <div class="ctrl-row">
+                <label>动作:</label>
+                <select id="wbAnimSelect"></select>
+                <button class="btn small secondary" id="wbBtnPlay">⏸ 暂停</button>
+                <input type="range" id="wbFrameRange" min="0" max="5" value="0" style="flex:1;">
+                <span class="muted" id="wbFrameLabel">0 / 0</span>
+              </div>
+              <div class="ctrl-row" id="wbComboBar" style="flex-wrap:wrap;gap:5px;">
+                <label>连招试放:</label>
+                <button class="btn small secondary" data-combo="dash,attack,walk,victory">⚔ 突进斩杀</button>
+                <button class="btn small secondary" data-combo="guard,hit,dead,revive,idle">🛡️ 受击倒地起身</button>
+                <button class="btn small secondary" data-combo="cast,sealed,weak_idle,use_item,idle">✨ 施法受控解封</button>
+                <button class="btn small secondary" data-combo="ride_idle,ride_walk">🐉 骑乘巡游</button>
+                <button class="btn small secondary" id="wbBtnStopCombo">⏹ 停</button>
+                <span class="muted" id="wbComboStatus" style="margin-left:auto;font-size:11px;">Cross-Fade 就绪</span>
+              </div>
+              <div class="ctrl-row" id="wbWeaponTierBar" style="flex-wrap:wrap;gap:5px;">
+                <label>神兵外显:</label>
+                <button class="btn small secondary" data-tier="C">C 凡兵</button>
+                <button class="btn small secondary" data-tier="B">B 灵器</button>
+                <button class="btn small secondary" data-tier="A">A 仙兵</button>
+                <button class="btn small secondary" data-tier="S">S 神兵</button>
+                <button class="btn small secondary" id="wbBtnIgnited">🔥 潜能引燃</button>
+                <span class="muted" style="margin-left:6px;">仙侠染色:</span>
+                <div class="dye-swatches" id="wbDyeSwatches"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Interactive Direct Model Editor + YAML Live Editor -->
+          <div class="wb-right panel">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <div class="wb-right-tabs" id="wbRightTabs">
+                <button class="rtab active" data-rtab="editor">🎛️ 部位微调</button>
+                <button class="rtab" data-rtab="anim">🎬 关键帧/事件</button>
+                <button class="rtab" data-rtab="maker">🧬 捏脸换装</button>
+                <button class="rtab" data-rtab="yaml">📝 YAML</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn small secondary" id="wbBtnCompile" title="Ctrl+Enter">▶ 编译</button>
+                <button class="btn small primary" id="wbBtnSave" title="Ctrl+S">💾 保存</button>
+              </div>
+            </div>
+
+            <!-- Visual Direct Model Editor Pane -->
+            <div class="wb-editor-pane" id="wbPaneEditor">
+              <div class="ed-mode-bar" id="edModeBar">
+                <button class="ed-mode active" data-mode="part">单部件微调</button>
+                <button class="ed-mode" data-mode="bone">骨骼整体缩放</button>
+                <button class="ed-mode" data-mode="extra">+ 搭积木</button>
+              </div>
+
+              <!-- Part / Bone Picker List -->
+              <div id="edSelectorSection">
+                <div style="display:flex;gap:6px;margin-bottom:6px;">
+                  <input type="text" class="search-input full" id="edSearch" placeholder="搜索部位/骨骼（或直接点击左侧3D模型）...">
+                  <button class="btn small secondary" id="edResetAll" title="清空所有部位/骨骼微调">全部重置</button>
+                </div>
+                <div class="ed-list" id="edTargetList"></div>
+              </div>
+
+              <!-- Live Transform Sliders -->
+              <div class="ed-inspector" id="edInspector">
+                <div class="ed-insp-head">
+                  <div>
+                    <strong id="edSelLabel">未选中部位</strong>
+                    <span class="muted" id="edSelSub">点击上方列表或直接点击 3D 模型</span>
+                  </div>
+                  <button class="btn small secondary" id="edResetOne">重置当前</button>
+                </div>
+
+                <div class="ed-opts-row">
+                  <label class="ed-chk"><input type="checkbox" id="edMirror" checked> 左右对称联动 (L↔R)</label>
+                  <div id="edPartOnlyTools" style="display:flex;gap:6px;align-items:center;">
+                    <label class="ed-chk" title="单独修改选中部件颜色">改色 <input type="color" id="edColor" value="#d8a954"></label>
+                    <button class="btn small secondary" id="edClearColor" title="恢复原色">原色</button>
+                    <button class="btn small secondary" id="edToggleHide">👁 隐藏</button>
+                  </div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="sl-row highlight">
+                    <span class="sl-lbl">等比大小</span>
+                    <input type="range" id="slUniform" min="0.25" max="2.40" step="0.02" value="1.00">
+                    <span class="sl-val" id="valUniform">1.00x</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">宽 (X)</span>
+                    <input type="range" id="slSx" min="0.25" max="2.40" step="0.02" value="1.00">
+                    <span class="sl-val" id="valSx">1.00</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">高 (Y)</span>
+                    <input type="range" id="slSy" min="0.25" max="2.40" step="0.02" value="1.00">
+                    <span class="sl-val" id="valSy">1.00</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">厚 (Z)</span>
+                    <input type="range" id="slSz" min="0.25" max="2.40" step="0.02" value="1.00">
+                    <span class="sl-val" id="valSz">1.00</span>
+                  </div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="sl-row">
+                    <span class="sl-lbl">位移 X</span>
+                    <input type="range" id="slPx" min="-0.35" max="0.35" step="0.005" value="0">
+                    <span class="sl-val" id="valPx">0.00</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">位移 Y</span>
+                    <input type="range" id="slPy" min="-0.35" max="0.35" step="0.005" value="0">
+                    <span class="sl-val" id="valPy">0.00</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">位移 Z</span>
+                    <input type="range" id="slPz" min="-0.35" max="0.35" step="0.005" value="0">
+                    <span class="sl-val" id="valPz">0.00</span>
+                  </div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="sl-row">
+                    <span class="sl-lbl">旋转 X</span>
+                    <input type="range" id="slRx" min="-180" max="180" step="2" value="0">
+                    <span class="sl-val" id="valRx">0°</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">旋转 Y</span>
+                    <input type="range" id="slRy" min="-180" max="180" step="2" value="0">
+                    <span class="sl-val" id="valRy">0°</span>
+                  </div>
+                  <div class="sl-row">
+                    <span class="sl-lbl">旋转 Z</span>
+                    <input type="range" id="slRz" min="-180" max="180" step="2" value="0">
+                    <span class="sl-val" id="valRz">0°</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Add New 3D Extra Primitive Drawer (shown in mode=extra) -->
+              <div class="ed-extra-pane hidden" id="edExtraPane">
+                <div class="form-row">
+                  <label>新积木名称 (英文)</label>
+                  <input type="text" id="exName" value="custom_gem" placeholder="如 jade_halo">
+                </div>
+                <div class="form-row">
+                  <label>几何原语形状</label>
+                  <select id="exPrim">
+                    <option value="crystal">棱晶 (crystal)</option>
+                    <option value="sphere">球 / 椭球 (sphere)</option>
+                    <option value="torus">法环 / 圆环 (torus)</option>
+                    <option value="box">倒角方体 (box)</option>
+                    <option value="cylinder">圆柱 / 锥台 (cylinder)</option>
+                    <option value="capsule">胶囊 (capsule)</option>
+                    <option value="lathe">旋转曲面 / 轮廓车削 (lathe)</option>
+                  </select>
+                </div>
+                <!-- Interactive 2D Lathe Profile Curve Editor -->
+                <div class="lathe-box hidden" id="latheEditorBox">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <span class="muted" style="font-size:11px;">拖拽金色节点雕琢旋转轮廓（双击空白添点）</span>
+                    <div style="display:flex;gap:4px;">
+                      <button class="chip" type="button" data-lathe-preset="vase">宝瓶</button>
+                      <button class="chip" type="button" data-lathe-preset="gourd">仙葫芦</button>
+                      <button class="chip" type="button" data-lathe-preset="bell">古钟</button>
+                      <button class="chip" type="button" data-lathe-preset="crown">玉冠</button>
+                    </div>
+                  </div>
+                  <canvas id="latheCanvas" width="320" height="170"></canvas>
+                </div>
+                <div class="form-row">
+                  <label>绑定骨骼（随动作摆动）</label>
+                  <select id="exBone"></select>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+                  <label class="ed-chk">颜色 <input type="color" id="exColor" value="#67e8f9"></label>
+                  <label class="ed-chk"><input type="checkbox" id="exGlow" checked> 仙侠发光 (emissive)</label>
+                </div>
+                <button class="btn primary" id="btnAddExtraPart" style="width:100%;justify-content:center;">+ 添加到 3D 模型并立即微调</button>
+                <div class="muted" style="margin-top:10px;">已追加自定义部件：</div>
+                <div class="ed-list" id="edExtraList" style="margin-top:4px;max-height:140px;"></div>
+              </div>
+            </div>
+
+            <!-- Animation Keyframe & Event Marker Drawer -->
+            <div class="wb-anim-pane hidden" id="wbPaneAnim">
+              <div class="ed-insp-head" style="margin-bottom:6px;">
+                <div>
+                  <strong id="aeClipTitle">当前动作: --</strong>
+                  <span class="muted" id="aeClipMeta">选择动画帧并一键标定 HitFrame / 刀尖轨迹 / 音效</span>
+                </div>
+                <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="aeShowOverlay" checked> 3D 轨线/击点</label>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+                <button type="button" class="btn small secondary" id="aeBtnPrev">◀ 上一帧</button>
+                <button type="button" class="btn small secondary" id="aeBtnNext">▶ 下一帧</button>
+                <button type="button" class="btn small primary" id="aeAddHit">◆ 标定 HitFrame</button>
+                <button type="button" class="btn small secondary" id="aeAddTrailS">⚔ 刀光起</button>
+                <button type="button" class="btn small secondary" id="aeAddTrailE">⚔ 刀光止</button>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <input type="text" id="aeCueParam" class="search-input" style="flex:1;min-width:110px;" value="sfx_hit_impact" placeholder="sfx_id 或 vfx_tag">
+                <button type="button" class="btn small secondary" id="aeAddSfx">♪ +SfxCue</button>
+                <button type="button" class="btn small secondary" id="aeAddVfx">✦ +VfxCue</button>
+              </div>
+              <div class="ae-track" id="aeEventTrack"></div>
+              <div class="ed-list" id="aeEventList" style="max-height:135px;margin-top:6px;"></div>
+              <div style="display:flex;gap:6px;margin:6px 0 10px;">
+                <button type="button" class="btn small primary" id="aeSaveEvents" style="flex:1;justify-content:center;">💾 写回事件轨到 YAML</button>
+                <button type="button" class="btn small secondary" id="aeResetClip">重置本动作覆写</button>
+              </div>
+
+              <div class="ed-inspector" style="margin-top:4px;">
+                <div class="ed-insp-head">
+                  <strong>当前帧骨骼姿态微调</strong>
+                  <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="aeKfMirror"> 对称 (L↔R)</label>
+                </div>
+                <div class="form-row" style="margin-bottom:6px;">
+                  <label>骨骼 (可点击左侧3D模型)</label>
+                  <select id="aeBoneSelect"></select>
+                </div>
+                <div class="slider-group">
+                  <div class="sl-row"><span class="sl-lbl">旋 X</span><input type="range" id="aeRx" min="-90" max="90" step="1" value="0"><span class="sl-val" id="aeValRx">0°</span></div>
+                  <div class="sl-row"><span class="sl-lbl">旋 Y</span><input type="range" id="aeRy" min="-90" max="90" step="1" value="0"><span class="sl-val" id="aeValRy">0°</span></div>
+                  <div class="sl-row"><span class="sl-lbl">旋 Z</span><input type="range" id="aeRz" min="-90" max="90" step="1" value="0"><span class="sl-val" id="aeValRz">0°</span></div>
+                  <div class="sl-row"><span class="sl-lbl">移 X</span><input type="range" id="aePx" min="-0.3" max="0.3" step="0.005" value="0"><span class="sl-val" id="aeValPx">0.00</span></div>
+                  <div class="sl-row"><span class="sl-lbl">移 Y</span><input type="range" id="aePy" min="-0.3" max="0.3" step="0.005" value="0"><span class="sl-val" id="aeValPy">0.00</span></div>
+                  <div class="sl-row"><span class="sl-lbl">移 Z</span><input type="range" id="aePz" min="-0.3" max="0.3" step="0.005" value="0"><span class="sl-val" id="aeValPz">0.00</span></div>
+                </div>
+                <button type="button" class="btn small primary" id="aeApplyKf" style="width:100%;justify-content:center;margin-top:6px;">✨ 应用当前帧骨骼关键帧</button>
+              </div>
+            </div>
+
+            <!-- Visual Character Maker (Face / Outfit / Proportions) Pane -->
+            <div class="wb-maker-pane hidden" id="wbPaneMaker">
+              <div class="muted" id="mkHint" style="font-size:12px;margin-bottom:6px;">可视参数面板（适用于主角人物 / 城镇 NPC，即时驱动 Rust 3D 骨骼模型）</div>
+              <div class="mk-grid">
+                <div class="form-row"><label>发型 (hair_style)</label><select id="mkHair"></select></div>
+                <div class="form-row"><label>眼型 (eye_style)</label><select id="mkEye"></select></div>
+                <div class="form-row"><label>眉型 (brow_style)</label><select id="mkBrow"></select></div>
+                <div class="form-row"><label>唇形 (mouth_style)</label><select id="mkMouth"></select></div>
+                <div class="form-row"><label>胡须 (beard)</label><select id="mkBeard"></select></div>
+                <div class="form-row"><label>服饰版型 (outfit)</label><select id="mkOutfit"></select></div>
+                <div class="form-row"><label>背饰 (back_accessory)</label><select id="mkBack"></select></div>
+                <div class="form-row"><label>手持武器 (weapon)</label><select id="mkWeapon"></select></div>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin:6px 0;">
+                <label class="ed-chk"><input type="checkbox" id="mkPauldrons"> 护肩甲 (pauldrons)</label>
+                <label class="ed-chk"><input type="checkbox" id="mkSleeves"> 仙侠广袖 (wide_sleeves)</label>
+              </div>
+              <div class="mk-colors">
+                <label class="ed-chk">肤色 <input type="color" id="mkColSkin" value="#fce0ca"></label>
+                <label class="ed-chk">发色 <input type="color" id="mkColHair" value="#262130"></label>
+                <label class="ed-chk">瞳色 <input type="color" id="mkColEye" value="#2b568a"></label>
+                <label class="ed-chk">主色 <input type="color" id="mkColPrimary" value="#3d6da8"></label>
+                <label class="ed-chk">金饰 <input type="color" id="mkColAccent" value="#e2b969"></label>
+              </div>
+              <div class="slider-group" style="margin-top:6px;">
+                <div class="sl-row"><span class="sl-lbl">头身比</span><input type="range" id="mkPropHead" min="0.78" max="1.32" step="0.02" value="1.0"><span class="sl-val" id="mkValHead">1.00</span></div>
+                <div class="sl-row"><span class="sl-lbl">躯干高</span><input type="range" id="mkPropTorso" min="0.80" max="1.25" step="0.02" value="1.0"><span class="sl-val" id="mkValTorso">1.00</span></div>
+                <div class="sl-row"><span class="sl-lbl">肩宽</span><input type="range" id="mkPropShoulder" min="0.75" max="1.35" step="0.02" value="1.0"><span class="sl-val" id="mkValShoulder">1.00</span></div>
+                <div class="sl-row"><span class="sl-lbl">腰围</span><input type="range" id="mkPropWaist" min="0.72" max="1.35" step="0.02" value="1.0"><span class="sl-val" id="mkValWaist">1.00</span></div>
+                <div class="sl-row"><span class="sl-lbl">腿长</span><input type="range" id="mkPropLeg" min="0.80" max="1.28" step="0.02" value="1.0"><span class="sl-val" id="mkValLeg">1.00</span></div>
+              </div>
+              <button class="btn primary" id="btnApplyMaker" style="width:100%;justify-content:center;margin-top:6px;">✨ 应用捏脸/换装到 3D 模型</button>
+            </div>
+
+            <!-- Raw YAML Source Pane -->
+            <textarea id="wbYamlEditor" class="hidden" spellcheck="false"></textarea>
+
+            <div class="wb-cui-bar">
+              <span class="prompt-tag">CUI&gt;</span>
+              <input type="text" id="wbCuiInput" placeholder="scale-part hair_crown 1.3 / scale-bone head 1.15 / dye zhuque">
+              <button class="btn small primary" id="wbCuiRun">执行</button>
+            </div>
+            <div class="wb-status" id="wbStatus">就绪 — 直接点击左侧 3D 模型任意部位即可滑块微调大小/位置</div>
+          </div>
+        </div>
+      </section>

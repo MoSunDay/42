@@ -4,6 +4,11 @@ use std::f32::consts::TAU;
 
 use crate::core::data::Value;
 
+use super::dsp_primitives::{
+    apply_adsr_envelope, apply_biquad_filter, apply_haas_stereo_width, eval_pitch_env_multiplier,
+    parse_adsr_spec, parse_biquad_spec, remove_dc_offset, synth_sub_boom, synth_transient_crack,
+    true_peak_limit_stereo, SubBoomParams, TransientCrackParams,
+};
 use super::instruments::{midi_to_hz, render_instrument_note, NoteParams, Rng, SAMPLE_RATE};
 
 #[derive(Debug, Clone)]
@@ -238,22 +243,57 @@ fn render_sfx(audio: &Value, variant_seed_off: u64) -> Result<AudioBuffer, Strin
         let ln = (ldur * sr).round() as usize;
         let lseed = base_seed ^ ((li as u64 + 1) * 9973);
 
-        let mono: Vec<f32> = match ltype.as_str() {
+        let mut mono: Vec<f32> = match ltype.as_str() {
             "sweep" => {
                 let f0 = ly.get_f32("start_hz", 880.0) * pitch_var;
                 let f1 = ly.get_f32("end_hz", 220.0) * pitch_var;
                 let wf = ly.get_str("waveform", "sine");
+                let penv = ly.get("pitch_env");
+                let p_s = penv.map(|e| e.get_f32("start_mult", 1.0)).unwrap_or(1.0);
+                let p_e = penv.map(|e| e.get_f32("end_mult", 1.0)).unwrap_or(1.0);
+                let p_tau = penv.map(|e| e.get_f32("decay_sec", 0.08)).unwrap_or(0.08);
                 let mut ph = 0.0f32;
                 let mut v = Vec::with_capacity(ln);
                 for i in 0..ln {
+                    let t = i as f32 / sr;
                     let u = i as f32 / ln.max(1) as f32;
-                    let f = f0 * (f1 / f0.max(1.0)).powf(u);
+                    let pm = if penv.is_some() {
+                        eval_pitch_env_multiplier(t, p_s, p_e, p_tau)
+                    } else {
+                        1.0
+                    };
+                    let f = (f0 * (f1 / f0.max(1.0)).powf(u) * pm).clamp(20.0, sr * 0.45);
                     ph += TAU * f / sr;
                     let env = ((u / 0.04).min(1.0)) * (1.0 - u).powf(1.35);
                     v.push(eval_wave(&wf, ph) * env);
                 }
                 v
             }
+            "sub_boom" => synth_sub_boom(
+                &SubBoomParams {
+                    start_hz: ly.get_f32("start_hz", 95.0) * pitch_var,
+                    end_hz: ly.get_f32("end_hz", 36.0) * pitch_var,
+                    duration_sec: ldur,
+                    drop_sec: ly.get_f32("drop_sec", ly.get_f32("pitch_decay", 0.065)),
+                    drive: ly.get_f32("drive", ly.get_f32("saturation", 0.38)),
+                    punch_click: ly.get_f32("punch_click", 0.18),
+                    seed: lseed,
+                },
+                sr,
+            ),
+            "transient_crack" => synth_transient_crack(
+                &TransientCrackParams {
+                    duration_sec: ldur,
+                    snap_ms: ly.get_f32("snap_ms", 10.0),
+                    center_hz: ly.get_f32("center_hz", ly.get_f32("cutoff_hz", 3800.0)) * pitch_var,
+                    q: ly.get_f32("q", 2.2),
+                    ring_mod: ly.get_f32("ring_mod", ly.get_f32("metal_mix", 0.45)),
+                    carrier_hz: ly.get_f32("carrier_hz", 1480.0) * pitch_var,
+                    mod_hz: ly.get_f32("mod_hz", 2093.0) * pitch_var,
+                    seed: lseed,
+                },
+                sr,
+            ),
             "noise_burst" | "wind_whoosh" => {
                 let cutoff = (ly.get_f32("cutoff_hz", 2200.0) * pitch_var).clamp(120.0, 14000.0);
                 let is_whoosh = ltype == "wind_whoosh";
@@ -348,8 +388,41 @@ fn render_sfx(audio: &Value, variant_seed_off: u64) -> Result<AudioBuffer, Strin
                 }
                 v
             }
+            "gong" | "dizi" | "xiao" | "muyu" | "bell" | "guzheng" | "pipa" | "guqin" | "pad" => {
+                let default_hz = match ltype.as_str() {
+                    "gong" => 196.0,
+                    "dizi" => 784.0,
+                    "xiao" => 440.0,
+                    "muyu" => 520.0,
+                    "bell" => 330.0,
+                    _ => 440.0,
+                };
+                let base_hz = if ly.get("midi").is_some() {
+                    midi_to_hz(ly.get_f32("midi", 69.0)) * pitch_var
+                } else {
+                    ly.get_f32("base_hz", default_hz) * pitch_var
+                };
+                render_instrument_note(
+                    &ltype,
+                    NoteParams {
+                        freq_hz: base_hz,
+                        duration_sec: ldur,
+                        velocity: 1.0,
+                        brightness: ly.get_f32("brightness", 0.78),
+                        vibrato: ly.get_f32("vibrato", 0.35),
+                        seed: lseed,
+                    },
+                )
+            }
             _ => Vec::new(),
         };
+
+        if let Some(bq) = parse_biquad_spec(ly, pitch_var) {
+            apply_biquad_filter(&mut mono, &bq, sr);
+        }
+        if let Some(adsr) = parse_adsr_spec(ly) {
+            apply_adsr_envelope(&mut mono, &adsr, sr);
+        }
 
         for (k, &s) in mono.iter().enumerate() {
             let dst = start_idx + k;
@@ -360,11 +433,16 @@ fn render_sfx(audio: &Value, variant_seed_off: u64) -> Result<AudioBuffer, Strin
         }
     }
 
-    let (wet_l, wet_r) = if reverb_wet > 0.02 {
+    let (mut wet_l, mut wet_r) = if reverb_wet > 0.02 {
         apply_schroeder_reverb(&dry_l, &dry_r, reverb_wet, 0.58)
     } else {
         (dry_l, dry_r)
     };
+
+    let stereo_width = audio.get_f32("stereo_width", 0.26).clamp(0.0, 1.0);
+    if stereo_width > 1e-4 {
+        apply_haas_stereo_width(&mut wet_l, &mut wet_r, stereo_width, sr);
+    }
 
     Ok(finalize_master(wet_l, wet_r, master_gain, false))
 }
@@ -445,32 +523,12 @@ fn allpass_inplace(sig: &mut [f32], delay: usize, g: f32) {
     }
 }
 
-/// Remove DC offset, apply gentle musical soft-limiter & target peak normalization (-1.0 dBFS).
+/// Remove DC offset and apply true-peak `-0.8 dBFS` stereo mastering limiter.
 fn finalize_master(mut l: Vec<f32>, mut r: Vec<f32>, master_gain: f32, is_loop: bool) -> AudioBuffer {
-    let n = l.len().max(1);
-    let mean_l: f32 = l.iter().sum::<f32>() / n as f32;
-    let mean_r: f32 = r.iter().sum::<f32>() / n as f32;
-    let mut max_raw = 0.0f32;
-    for i in 0..l.len() {
-        l[i] -= mean_l;
-        r[i] -= mean_r;
-        max_raw = max_raw.max(l[i].abs()).max(r[i].abs());
-    }
-    let target_peak = (0.89 * master_gain).clamp(0.15, 0.92); // Strictly < -0.7 dBFS (zero clipping!)
-    let norm = if max_raw > 1e-6 { target_peak / max_raw } else { 1.0 };
+    remove_dc_offset(&mut l, !is_loop);
+    remove_dc_offset(&mut r, !is_loop);
+    let (peak_db, rms_db) = true_peak_limit_stereo(&mut l, &mut r, master_gain);
 
-    let mut peak = 0.0f32;
-    let mut sum_sq = 0.0f64;
-    for i in 0..l.len() {
-        l[i] = (l[i] * norm).tanh().clamp(-0.94, 0.94);
-        r[i] = (r[i] * norm).tanh().clamp(-0.94, 0.94);
-        peak = peak.max(l[i].abs()).max(r[i].abs());
-        sum_sq += (l[i] as f64).powi(2) + (r[i] as f64).powi(2);
-    }
-
-    let rms = ((sum_sq / (2.0 * n as f64)).sqrt() as f32).max(1e-7);
-    let peak_db = 20.0 * peak.max(1e-7).log10();
-    let rms_db = 20.0 * rms.log10();
     let loop_seam_diff = if is_loop && l.len() > 2 {
         let dl = (l[0] - l[l.len() - 1]).abs();
         let dr = (r[0] - r[r.len() - 1]).abs();

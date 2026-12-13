@@ -2,11 +2,9 @@
 //! 6 tactical build points + C-grade starter gear/artifacts/pet), and live authoritative `CharSnapshot`
 //! recalculation & persistence.
 
-use std::sync::atomic::{AtomicU64, Ordering};
-
 use game_core::battle::replay::bytes_to_hex;
 use game_core::{
-    activate_potential, compute_character_stats, generate_equipment, generate_pet,
+    activate_potential, compute_character_stats, generate_pet,
     resolve_enlightenment_preview, roll_enlightenment_preview, sha256, socket_gem,
     wash_pet_aptitude, ArtifactInstance, DeterministicRng, EnlightenmentStoneInventory,
     EquipmentInstance, GemInventory, GradeWeights, PetInstance, SkillBuild,
@@ -14,19 +12,13 @@ use game_core::{
 use game_data::{
     ClassId, EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade, MedicineCategory,
 };
-use rusqlite::{params, OptionalExtension};
+use crate::db::{params, OptionalExtension};
 use shared_proto::{
     ArtifactSlotSnapshot, CharSnapshot, DailyQuotaEntry, EquipSnapshot, GameErrorCode, GemStack,
     MedicineStack, PetSnapshot, TalentAllocation,
 };
 
-use crate::db::{grade_str, now_unix_ms, parse_grade, Database, DbError};
-
-static NEXT_GENERATED_ID: AtomicU64 = AtomicU64::new(100_000);
-
-fn next_entity_id() -> u64 {
-    NEXT_GENERATED_ID.fetch_add(1, Ordering::Relaxed)
-}
+use crate::db::{grade_str, now_unix_ms, parse_grade, Database, DbError, EntityDomainTag};
 
 pub fn class_id_to_str(cid: ClassId) -> &'static str {
     match cid {
@@ -163,10 +155,11 @@ impl AuthCharService {
     /// Register a new account with salted stretched SHA-256 password hash.
     pub fn register(db: &Database, username: &str, password: &str) -> Result<u64, DbError> {
         let username = username.trim();
-        if username.is_empty() || username.len() > 32 || password.is_empty() {
+        let char_len = username.chars().count();
+        if char_len == 0 || char_len > 32 || username.len() > 96 || password.is_empty() {
             return Err(DbError::rejected(
                 GameErrorCode::AuthFailed,
-                "invalid username or empty password",
+                "账号需为 1~32 个字符且通行密码不能为空",
             ));
         }
         let pw_hash = hash_password(username, password);
@@ -179,7 +172,7 @@ impl AuthCharService {
             if exists > 0 {
                 return Err(DbError::rejected(
                     GameErrorCode::CharacterAlreadyExists,
-                    format!("username '{username}' already registered"),
+                    format!("账号「{username}」已被注册，请直接点击登录或更换账号"),
                 ));
             }
             tx.execute(
@@ -202,7 +195,7 @@ impl AuthCharService {
         if username.is_empty() || password.is_empty() {
             return Err(DbError::rejected(
                 GameErrorCode::AuthFailed,
-                "empty username or password",
+                "账号或通行密码不能为空",
             ));
         }
         let row: Option<(i64, String)> = db.with_conn(|conn| {
@@ -220,7 +213,7 @@ impl AuthCharService {
                 if !verify_password(&stored_hash, password) {
                     return Err(DbError::rejected(
                         GameErrorCode::AuthFailed,
-                        "invalid password",
+                        "通行密码错误，请重新输入",
                     ));
                 }
                 acc_id as u64
@@ -229,7 +222,7 @@ impl AuthCharService {
             None => {
                 return Err(DbError::rejected(
                     GameErrorCode::AuthFailed,
-                    "account not found",
+                    "账号不存在，请先点击「注册新号」",
                 ));
             }
         };
@@ -277,62 +270,47 @@ impl AuthCharService {
                 ));
             }
 
+            let name_taken: i64 = tx.query_row(
+                "SELECT COUNT(1) FROM characters WHERE name = ?1",
+                [char_name],
+                |r| r.get(0),
+            )?;
+            if name_taken > 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::CharacterAlreadyExists,
+                    format!("道号「{char_name}」已被其他道友使用，请换一个道号"),
+                ));
+            }
+
             let now = now_unix_ms();
             tx.execute(
                 "INSERT INTO characters (account_id, name, class_id, talents_json, map_id, pos_x, pos_y, silver, created_at)
                  VALUES (?1, ?2, ?3, '[]', 'M01', 10, 10, 100000, ?4)",
                 params![account_id as i64, char_name, class_id_to_str(class_id), now],
-            )
-            .map_err(|_| {
-                DbError::rejected(
-                    GameErrorCode::CharacterAlreadyExists,
-                    format!("character name '{char_name}' is already taken"),
-                )
-            })?;
+            )?;
             let cid = tx.last_insert_rowid();
 
             // Deterministic starter kit RNG seeded by char_id
             let mut rng = DeterministicRng::new((cid as u64).wrapping_mul(0x9E37_79B9) ^ 0x51A7);
 
-            // 1. Grant & auto-equip full 6-slot C-grade bound starter gear
-            for slot in EquipSlot::all() {
-                let item_id = next_entity_id();
-                let mut eq = generate_equipment(data, item_id, slot, Grade::C, &mut rng)
-                    .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-                eq.equipped = true;
-                let affixes_json = serde_json::to_string(&eq.affixes)?;
-                tx.execute(
-                    "INSERT INTO items_equipment (
-                        item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                        affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                        extension_charges, enlightenment_json, tradable, location, version, updated_at
-                     ) VALUES (?1, ?2, ?3, ?4, 'C', ?5, ?6, ?7, NULL, 0, 0, NULL, 0, NULL, 0, 'equipped', 1, ?8)",
-                    params![
-                        item_id as i64,
-                        cid,
-                        equip_slot_to_str(slot),
-                        eq.name,
-                        eq.primary_value as i64,
-                        eq.secondary_value as i64,
-                        affixes_json,
-                        now
-                    ],
-                )?;
-            }
+            // 1. Hero starts in default plain white under-robe (素白中衣, ZERO pre-minted outer gear!).
+            //    Grant starter regional crafting materials so every piece comes strictly from Craft -> Identify.
+            let starter_mats = crate::equip_forge::starter_material_bundle();
+            crate::db::tx_grant_crafting_materials_in_tx(tx, cid, &starter_mats)?;
 
             // 2. Grant 2 starter C-grade tactical artifacts (equipped in slots 0 & 1 with initial charges)
             for (slot_idx, art_id) in ["art_chengfeng_seal", "art_hanyu_pendant"]
                 .into_iter()
                 .enumerate()
             {
-                let item_id = next_entity_id();
-                let inst = ArtifactInstance::new(data, item_id, art_id, Grade::C, 4)
+                let item_id = tx.next_item_uid(EntityDomainTag::Artifact)?.raw();
+                let inst = ArtifactInstance::new(data, item_id, art_id, Grade::Ding, 4)
                     .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
                 tx.execute(
                     "INSERT INTO character_artifacts (
                         item_id, owner_char_id, artifact_id, grade, charges, max_charges,
                         equipped_slot, locked_for_listing, consumed, tradable, version, updated_at
-                     ) VALUES (?1, ?2, ?3, 'C', ?4, ?5, ?6, 0, 0, 0, 1, ?7)",
+                     ) VALUES (?1, ?2, ?3, 'Ding', ?4, ?5, ?6, 0, 0, 0, 1, ?7)",
                     params![
                         item_id as i64,
                         cid,
@@ -346,15 +324,17 @@ impl AuthCharService {
             }
 
             // 3. Grant 1 starter C-grade 云灵团 pet in loadout slot 0
-            let pet_id = next_entity_id();
-            let pet = generate_pet(data, pet_id, "pet_yunling", Grade::C, &mut rng)
+            let pet_id = tx.next_item_uid(EntityDomainTag::Pet)?.raw();
+            let pet = generate_pet(data, pet_id, "pet_yunling", Grade::Ding, &mut rng)
                 .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
             let traits_json = serde_json::to_string(&pet.traits)?;
+            let skills_json = serde_json::to_string(&pet.skills)?;
             tx.execute(
                 "INSERT INTO character_pets (
                     pet_id, owner_char_id, archetype_id, name, role, grade, aptitude,
-                    traits_json, loadout_slot, locked_for_listing, tradable, version, updated_at
-                 ) VALUES (?1, ?2, ?3, ?4, 'speed_support', 'C', ?5, ?6, 0, 0, 0, 1, ?7)",
+                    traits_json, skills_json, rating_score, generation,
+                    loadout_slot, locked_for_listing, tradable, version, updated_at
+                 ) VALUES (?1, ?2, ?3, ?4, 'speed_support', 'Ding', ?5, ?6, ?7, ?8, 1, 0, 0, 0, 1, ?9)",
                 params![
                     pet_id as i64,
                     cid,
@@ -362,6 +342,8 @@ impl AuthCharService {
                     pet.name,
                     pet.aptitude as i64,
                     traits_json,
+                    skills_json,
+                    pet.rating_score as i64,
                     now
                 ],
             )?;
@@ -370,7 +352,7 @@ impl AuthCharService {
             for med_id in ["med_heal_c", "med_mp_c"] {
                 tx.execute(
                     "INSERT INTO inventory_stacks (owner_char_id, item_kind, item_key, grade_or_level, count, tradable)
-                     VALUES (?1, 'medicine', ?2, 'C', 10, 0)",
+                     VALUES (?1, 'medicine', ?2, 'Ding', 10, 0)",
                     params![cid, med_id],
                 )?;
             }
@@ -399,6 +381,12 @@ impl AuthCharService {
         let ch = db
             .get_character(char_id as i64)?
             .ok_or_else(|| DbError::rejected(GameErrorCode::CharacterNotFound, "character not found"))?;
+        if !ch.sect_chosen {
+            return Err(DbError::rejected(
+                GameErrorCode::BadRequest,
+                "请先在游戏内拜入四大仙门后再分配道途专精",
+            ));
+        }
         let class_id = parse_class_id(&ch.class_id)?;
         let build = SkillBuild::validate_and_create(data, class_id, allocations)
             .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
@@ -542,6 +530,12 @@ impl AuthCharService {
                 return Err(DbError::rejected(
                     GameErrorCode::ItemLockedInTrade,
                     "equipment is locked in market listing",
+                ));
+            }
+            if !eq_row.identified {
+                return Err(DbError::rejected(
+                    GameErrorCode::BadRequest,
+                    "未鉴定的装备坯件无法穿戴，请先进行鉴定",
                 ));
             }
             let now = now_unix_ms();
@@ -816,18 +810,25 @@ impl AuthCharService {
         pet_id: u64,
         loadout_slot: u8,
     ) -> Result<CharSnapshot, DbError> {
-        if loadout_slot >= data.pets.max_battle_summons {
+        let is_rest = loadout_slot == u8::MAX;
+        if !is_rest && (loadout_slot as usize) >= data.pets.max_loadout_slots {
             return Err(DbError::rejected(
                 GameErrorCode::PetLoadoutLimitReached,
-                format!("召唤兽编队槽位须为 0..{}", data.pets.max_battle_summons),
+                format!(
+                    "召唤兽随身携带槽位须为 0..{}（最多携带 {} 只，单场最多召唤 {} 只）",
+                    data.pets.max_loadout_slots,
+                    data.pets.max_loadout_slots,
+                    data.pets.max_battle_summons
+                ),
             ));
         }
+        let max_slots = data.pets.max_loadout_slots as i64;
         db.with_immediate_tx(|tx| {
-            let (owner, locked, version): (i64, i64, i64) = tx
+            let (owner, prev_slot, locked, version): (i64, Option<i64>, i64, i64) = tx
                 .query_row(
-                    "SELECT owner_char_id, locked_for_listing, version FROM character_pets WHERE pet_id = ?1",
+                    "SELECT owner_char_id, loadout_slot, locked_for_listing, version FROM character_pets WHERE pet_id = ?1",
                     [pet_id as i64],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
                 )
                 .optional()?
                 .ok_or_else(|| DbError::rejected(GameErrorCode::PetNotFound, "召唤兽不存在"))?;
@@ -840,15 +841,52 @@ impl AuthCharService {
                     "召唤兽正在交易行挂售中，不可编队",
                 ));
             }
-            tx.execute(
-                "UPDATE character_pets SET loadout_slot = NULL, version = version + 1
-                 WHERE owner_char_id = ?1 AND loadout_slot = ?2 AND pet_id != ?3",
-                params![char_id as i64, loadout_slot as i64, pet_id as i64],
-            )?;
+            let now = now_unix_ms();
+            if is_rest {
+                tx.execute(
+                    "UPDATE character_pets SET loadout_slot = NULL, version = version + 1, updated_at = ?1
+                     WHERE pet_id = ?2 AND version = ?3",
+                    params![now, pet_id as i64, version],
+                )?;
+                return Ok(());
+            }
+
+            let target_slot = loadout_slot as i64;
+            let displaced: Option<(i64, i64)> = tx
+                .query_row(
+                    "SELECT pet_id, version FROM character_pets
+                     WHERE owner_char_id = ?1 AND loadout_slot = ?2 AND pet_id != ?3",
+                    params![char_id as i64, target_slot, pet_id as i64],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
+                .optional()?;
+
+            if let Some((disp_id, disp_ver)) = displaced {
+                // Swap displaced pet into `prev_slot` if we had one, else relocate to first free carry slot (0..max_slots)
+                // so switching starter pet (`★ 参战`) never accidentally kicks the previous starter out of battle!
+                let relocate_slot = if let Some(ps) = prev_slot {
+                    Some(ps)
+                } else {
+                    let mut stmt = tx.prepare(
+                        "SELECT loadout_slot FROM character_pets
+                         WHERE owner_char_id = ?1 AND loadout_slot IS NOT NULL AND destroyed_epoch IS NULL",
+                    )?;
+                    let used: Vec<i64> = stmt
+                        .query_map([char_id as i64], |r| r.get::<_, i64>(0))?
+                        .collect::<Result<Vec<_>, _>>()?;
+                    (0..max_slots).find(|s| *s != target_slot && !used.contains(s))
+                };
+                tx.execute(
+                    "UPDATE character_pets SET loadout_slot = ?1, version = version + 1, updated_at = ?2
+                     WHERE pet_id = ?3 AND version = ?4",
+                    params![relocate_slot, now, disp_id, disp_ver],
+                )?;
+            }
+
             tx.execute(
                 "UPDATE character_pets SET loadout_slot = ?1, version = version + 1, updated_at = ?2
                  WHERE pet_id = ?3 AND version = ?4",
-                params![loadout_slot as i64, now_unix_ms(), pet_id as i64, version],
+                params![target_slot, now, pet_id as i64, version],
             )?;
             Ok(())
         })?;
@@ -873,7 +911,7 @@ impl AuthCharService {
                 .ok_or_else(|| {
                     DbError::rejected(GameErrorCode::CharacterNotFound, "角色不存在")
                 })?;
-            let (owner, arch_id, name, g_str, apt, traits_json, locked, version): (
+            let (owner, arch_id, name, g_str, apt, traits_json, locked, version, burn_active, destroyed_epoch): (
                 i64,
                 String,
                 String,
@@ -882,9 +920,11 @@ impl AuthCharService {
                 String,
                 i64,
                 i64,
+                i64,
+                Option<i64>,
             ) = tx
                 .query_row(
-                    "SELECT owner_char_id, archetype_id, name, grade, aptitude, traits_json, locked_for_listing, version
+                    "SELECT owner_char_id, archetype_id, name, grade, aptitude, traits_json, locked_for_listing, version, burn_active, destroyed_epoch
                      FROM character_pets WHERE pet_id = ?1",
                     [pet_id as i64],
                     |r| {
@@ -897,13 +937,21 @@ impl AuthCharService {
                             r.get(5)?,
                             r.get(6)?,
                             r.get(7)?,
+                            r.get(8)?,
+                            r.get(9)?,
                         ))
                     },
                 )
                 .optional()?
                 .ok_or_else(|| DbError::rejected(GameErrorCode::PetNotFound, "召唤兽不存在"))?;
-            if owner != char_id as i64 {
-                return Err(DbError::rejected(GameErrorCode::PetNotFound, "非本人召唤兽"));
+            if owner != char_id as i64 || destroyed_epoch.is_some() {
+                return Err(DbError::rejected(GameErrorCode::PetNotFound, "非本人或已消失召唤兽"));
+            }
+            if burn_active != 0 {
+                return Err(DbError::rejected(
+                    GameErrorCode::BadRequest,
+                    "已开启燃魂燃烧的灵兽已锁定，不可洗炼资质",
+                ));
             }
             if locked != 0 {
                 return Err(DbError::rejected(
@@ -916,6 +964,12 @@ impl AuthCharService {
                 .ok_or_else(|| DbError::rejected(GameErrorCode::BadRequest, "未知召唤兽原型"))?;
             let traits: Vec<String> = serde_json::from_str(&traits_json).unwrap_or_default();
             let old_grade = parse_grade(&g_str)?;
+            let skills = game_core::migrate_legacy_traits_to_skills(
+                data,
+                &traits,
+                arch.innate_special_skill.as_deref(),
+            );
+            let (rating_breakdown, _) = game_core::evaluate_pet_rating(data, apt as u16, &skills);
             let mut pet = PetInstance {
                 pet_id,
                 archetype_id: arch_id,
@@ -924,6 +978,12 @@ impl AuthCharService {
                 grade: old_grade,
                 aptitude: apt as u16,
                 traits,
+                skills,
+                rating_score: rating_breakdown.total_score,
+                rating_breakdown,
+                generation: 1,
+                burn_active: false,
+                burn_war_epoch: None,
                 tradable: old_grade.is_tradable(),
             };
             let mut wash_u32 = pills.max(0) as u32;
@@ -1005,96 +1065,126 @@ impl AuthCharService {
             .get_character(char_id as i64)?
             .ok_or_else(|| DbError::rejected(GameErrorCode::CharacterNotFound, "character not found"))?;
         let class_id = parse_class_id(&ch.class_id)?;
-        let cls = data
-            .class(class_id)
-            .ok_or_else(|| DbError::rejected(GameErrorCode::InternalError, "class spec missing"))?;
-        let talents: Vec<TalentAllocation> = serde_json::from_str(&ch.talents_json)?;
+        let sect_chosen = ch.sect_chosen;
+        let appearance = crate::char_sect::parse_stored_appearance(&ch.appearance_json, class_id);
+        let hero_asset_id = crate::char_sect::resolve_hero_asset_id(
+            sect_chosen,
+            &ch.appearance_json,
+            class_id,
+            &appearance,
+            data,
+        );
+        let talents: Vec<TalentAllocation> = if sect_chosen {
+            serde_json::from_str(&ch.talents_json)?
+        } else {
+            Vec::new()
+        };
         let build = SkillBuild::validate_and_create(data, class_id, &talents)
             .unwrap_or_else(|_| SkillBuild::base_only(class_id));
-        let unlocked_skills = build
-            .unlocked_skills(data)
-            .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+        let unlocked_skills = if sect_chosen {
+            build
+                .unlocked_skills(data)
+                .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?
+        } else {
+            Vec::new()
+        };
 
-        let (equipment, artifacts, pets, gems, medicines, guild_name, daily_quotas) =
-            db.with_conn(|conn| {
+        let (
+            equipment,
+            artifacts,
+            pets,
+            gems,
+            medicines,
+            guild_name,
+            daily_quotas,
+            pet_upgrade_pills,
+            pet_skill_books,
+        ) = db.with_conn(|conn| {
                 // 1. Equipment
-                let mut eq_stmt = conn.prepare(
-                    "SELECT item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                            affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                            extension_charges, enlightenment_json, tradable, location, destroyed_epoch, version
-                     FROM items_equipment
+                let eq_sql = format!(
+                    "SELECT {} FROM items_equipment
                      WHERE owner_char_id = ?1 AND location != 'destroyed'
                      ORDER BY item_id ASC",
-                )?;
+                    crate::db::EQUIPMENT_SELECT_COLS
+                );
+                let mut eq_stmt = conn.prepare(&eq_sql)?;
                 let eq_rows: Vec<crate::db::EquipmentRow> = eq_stmt
-                    .query_map([char_id as i64], |r| {
-                        Ok(crate::db::EquipmentRow {
-                            item_id: r.get(0)?,
-                            owner_char_id: r.get(1)?,
-                            slot: r.get(2)?,
-                            name: r.get(3)?,
-                            grade: r.get(4)?,
-                            primary_value: r.get(5)?,
-                            secondary_value: r.get(6)?,
-                            affixes_json: r.get(7)?,
-                            gem_kind: r.get(8)?,
-                            gem_level: r.get(9)?,
-                            potential_active: r.get::<_, i64>(10)? != 0,
-                            activated_war_epoch: r.get(11)?,
-                            extension_charges: r.get(12)?,
-                            enlightenment_json: r.get(13)?,
-                            tradable: r.get::<_, i64>(14)? != 0,
-                            location: r.get(15)?,
-                            destroyed_epoch: r.get(16)?,
-                            version: r.get(17)?,
-                        })
-                    })?
+                    .query_map([char_id as i64], crate::db::equipment_row_from_sql)?
                     .collect::<Result<Vec<_>, _>>()?;
                 let mut equipment: Vec<EquipSnapshot> = Vec::with_capacity(eq_rows.len());
                 for r in eq_rows {
-                    equipment.push(row_to_equip_instance(&r)?.to_snapshot());
+                    let container = shared_proto::ItemContainer::from_location_str(&r.location);
+                    let mut snap = row_to_equip_instance(&r)?.to_snapshot();
+                    snap.container = container;
+                    if snap.item_def_id.is_empty() {
+                        if let Some(def) = data.items.for_equipment_appearance(&snap.appearance_id) {
+                            snap.item_def_id = def.id.as_str().to_string();
+                        }
+                    }
+                    equipment.push(snap);
                 }
 
                 // 2. Artifacts
                 let mut art_stmt = conn.prepare(
-                    "SELECT item_id, artifact_id, grade, charges, max_charges, equipped_slot, tradable
+                    "SELECT item_id, artifact_id, item_def_id, grade, charges, max_charges,
+                            equipped_slot, tradable, container
                      FROM character_artifacts
                      WHERE owner_char_id = ?1 AND consumed = 0
                      ORDER BY item_id ASC",
                 )?;
                 let artifacts: Vec<ArtifactSlotSnapshot> = art_stmt
                     .query_map([char_id as i64], |r| {
-                        let g_str: String = r.get(2)?;
                         Ok((
                             r.get::<_, i64>(0)? as u64,
                             r.get::<_, String>(1)?,
-                            g_str,
-                            r.get::<_, i64>(3)? as u16,
+                            r.get::<_, String>(2)?,
+                            r.get::<_, String>(3)?,
                             r.get::<_, i64>(4)? as u16,
-                            r.get::<_, Option<i64>>(5)?.map(|v| v as u8),
-                            r.get::<_, i64>(6)? != 0,
+                            r.get::<_, i64>(5)? as u16,
+                            r.get::<_, Option<i64>>(6)?.map(|v| v as u8),
+                            r.get::<_, i64>(7)? != 0,
+                            r.get::<_, String>(8)?,
                         ))
                     })?
                     .collect::<Result<Vec<_>, _>>()?
                     .into_iter()
-                    .filter_map(|(item_id, artifact_id, g_str, charges, max_charges, equipped_slot, tradable)| {
+                    .filter_map(|(item_id, artifact_id, raw_def, g_str, charges, max_charges, equipped_slot, tradable, cont_s)| {
                         let grade = parse_grade(&g_str).ok()?;
+                        let item_def_id = if raw_def.is_empty() {
+                            data.items
+                                .for_artifact(&artifact_id)
+                                .map(|d| d.id.as_str().to_string())
+                                .unwrap_or_else(|| artifact_id.clone())
+                        } else {
+                            raw_def
+                        };
+                        let container = if equipped_slot.is_some() {
+                            shared_proto::ItemContainer::Equipped
+                        } else {
+                            shared_proto::ItemContainer::from_location_str(&cont_s)
+                        };
                         Some(ArtifactSlotSnapshot {
                             item_id,
+                            item_def_id,
                             artifact_id,
                             grade,
                             charges,
                             max_charges,
                             equipped_slot,
                             tradable,
+                            container,
                         })
                     })
                     .collect();
 
-                // 3. Pets
+                // 3. Pets (v2 structured skills, 3-factor rating, burn state; exclude destroyed)
                 let mut pet_stmt = conn.prepare(
-                    "SELECT pet_id, archetype_id, name, grade, aptitude, traits_json, loadout_slot, tradable
-                     FROM character_pets WHERE owner_char_id = ?1 ORDER BY pet_id ASC",
+                    "SELECT pet_id, archetype_id, name, grade, aptitude, traits_json,
+                            skills_json, rating_score, generation, burn_active, burn_war_epoch,
+                            loadout_slot, tradable
+                     FROM character_pets
+                     WHERE owner_char_id = ?1 AND destroyed_epoch IS NULL
+                     ORDER BY pet_id ASC",
                 )?;
                 let pet_raw = pet_stmt
                     .query_map([char_id as i64], |r| {
@@ -1105,20 +1195,50 @@ impl AuthCharService {
                             r.get::<_, String>(3)?,
                             r.get::<_, i64>(4)? as u16,
                             r.get::<_, String>(5)?,
-                            r.get::<_, Option<i64>>(6)?.map(|v| v as u8),
-                            r.get::<_, i64>(7)? != 0,
+                            r.get::<_, String>(6)?,
+                            r.get::<_, i64>(7)? as u16,
+                            r.get::<_, i64>(8)? as u16,
+                            r.get::<_, i64>(9)? != 0,
+                            r.get::<_, Option<i64>>(10)?.map(|v| v as u32),
+                            r.get::<_, Option<i64>>(11)?.map(|v| v as u8),
+                            r.get::<_, i64>(12)? != 0,
                         ))
                     })?
                     .collect::<Result<Vec<_>, _>>()?;
                 let mut pets = Vec::new();
-                for (pet_id, archetype_id, name, g_str, aptitude, traits_json, loadout_slot, tradable) in
-                    pet_raw
+                for (
+                    pet_id,
+                    archetype_id,
+                    name,
+                    g_str,
+                    aptitude,
+                    traits_json,
+                    skills_json,
+                    stored_score,
+                    generation,
+                    burn_active,
+                    burn_war_epoch,
+                    loadout_slot,
+                    tradable,
+                ) in pet_raw
                 {
                     if let (Ok(grade), Some(arch)) = (parse_grade(&g_str), data.pet(&archetype_id)) {
-                        let stats = game_core::compute_pet_stats(data, &archetype_id, aptitude)
-                            .unwrap_or_default();
-                        let traits: Vec<String> =
-                            serde_json::from_str(&traits_json).unwrap_or_default();
+                        let (traits, skills) = crate::pet_service::resolve_pet_skills_from_row(
+                            data,
+                            &archetype_id,
+                            &traits_json,
+                            &skills_json,
+                        );
+                        let (rating_breakdown, _) =
+                            game_core::evaluate_pet_rating(data, aptitude, &skills);
+                        let stats = game_core::compute_pet_stats_full(
+                            data,
+                            &archetype_id,
+                            aptitude,
+                            &skills,
+                            burn_active,
+                        )
+                        .unwrap_or_default();
                         pets.push(PetSnapshot {
                             pet_id,
                             archetype_id,
@@ -1127,12 +1247,43 @@ impl AuthCharService {
                             grade,
                             aptitude,
                             traits,
+                            skills,
+                            rating_score: if stored_score > 0 {
+                                stored_score
+                            } else {
+                                rating_breakdown.total_score
+                            },
+                            rating_breakdown,
+                            generation: generation.max(1),
+                            burn_active,
+                            burn_war_epoch,
                             stats,
                             loadout_slot,
-                            tradable,
+                            tradable: tradable && !burn_active,
                         });
                     }
                 }
+
+                // 3b. Pet Upgrade Pills & Low Skill Books
+                let pet_upgrade_pills: u32 = conn
+                    .query_row(
+                        "SELECT pet_upgrade_pills FROM characters WHERE char_id = ?1",
+                        [char_id as i64],
+                        |r| Ok(r.get::<_, i64>(0)? as u32),
+                    )
+                    .unwrap_or(0);
+                let mut book_stmt = conn.prepare(
+                    "SELECT skill_id, count FROM character_pet_books
+                     WHERE char_id = ?1 AND count > 0 ORDER BY skill_id ASC",
+                )?;
+                let pet_skill_books: Vec<shared_proto::PetBookStack> = book_stmt
+                    .query_map([char_id as i64], |r| {
+                        Ok(shared_proto::PetBookStack {
+                            skill_id: r.get(0)?,
+                            count: r.get::<_, i64>(1)? as u32,
+                        })
+                    })?
+                    .collect::<Result<Vec<_>, _>>()?;
 
                 // 4. Gem & medicine stacks
                 let mut stk_stmt = conn.prepare(
@@ -1222,30 +1373,53 @@ impl AuthCharService {
                     medicines,
                     guild_name,
                     daily_quotas,
+                    pet_upgrade_pills,
+                    pet_skill_books,
                 ))
             })?;
 
         // Recompute live authoritative CombatStats from fixed aptitude 100 + equipped gear + talents!
-        let mut stats = compute_character_stats(data, class_id, &equipment)
-            .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-        let spd_rank = build.rank("lx_speed_mastery");
-        if spd_rank > 0 {
-            stats.spd = (stats.spd as f32 * (1.0 + 0.03 * spd_rank as f32)).round() as u32;
-            stats.seal_hit_pct = stats.seal_hit_pct.saturating_add((spd_rank as u16) * 2);
-        }
-        if build.rank("lx_seal_artifact") >= 2 || build.rank("lx_seal_medicine") >= 2 {
-            stats.seal_hit_pct = stats.seal_hit_pct.saturating_add(5);
+        let mut stats = if sect_chosen {
+            compute_character_stats(data, class_id, &equipment)
+                .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?
+        } else {
+            game_core::compute_wanderer_stats(data, &equipment)
+                .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?
+        };
+        if sect_chosen {
+            let spd_rank = build.rank("lx_speed_mastery");
+            if spd_rank > 0 {
+                stats.spd = (stats.spd as f32 * (1.0 + 0.03 * spd_rank as f32)).round() as u32;
+                stats.seal_hit_pct = stats.seal_hit_pct.saturating_add((spd_rank as u16) * 2);
+            }
+            if build.rank("lx_seal_artifact") >= 2 || build.rank("lx_seal_medicine") >= 2 {
+                stats.seal_hit_pct = stats.seal_hit_pct.saturating_add(5);
+            }
         }
 
-        let _ = grade_str(Grade::A);
+        let crafting_materials: Vec<shared_proto::MaterialStack> = db
+            .get_materials_for_char(char_id as i64)?
+            .into_iter()
+            .map(|(material_id, count)| shared_proto::MaterialStack { material_id, count })
+            .collect();
+        let inventory = crate::inventory::build_inventory_view_for_char(
+            db,
+            data,
+            char_id,
+            &equipment,
+            &artifacts,
+        )?;
+        let _ = grade_str(Grade::Yi);
         Ok(CharSnapshot {
             char_id,
             name: ch.name,
             class_id,
-            hero_asset_id: cls.hero_asset_id.clone(),
+            sect_chosen,
+            hero_asset_id,
+            appearance,
             unlocked_skills,
             skill_points_total: data.classes.bonus_skill_points,
-            talents: build.to_allocations(),
+            talents: if sect_chosen { build.to_allocations() } else { Vec::new() },
             stats,
             map_id: ch.map_id,
             pos_x: ch.pos_x as u16,
@@ -1259,49 +1433,30 @@ impl AuthCharService {
             gems,
             medicines,
             spirit_anchor_jades: ch.spirit_anchor_jades as u32,
+            burn_renewal_elixirs: ch.burn_renewal_elixirs as u32,
+            crafting_materials,
+            pet_upgrade_pills,
+            pet_skill_books,
+            inventory,
             daily_quotas,
         })
     }
 }
 
 fn load_equipment_in_tx(
-    tx: &rusqlite::Transaction<'_>,
+    tx: &crate::db::TursoTx<'_>,
     item_id: i64,
 ) -> Result<Option<crate::db::EquipmentRow>, DbError> {
+    let sql = format!(
+        "SELECT {} FROM items_equipment WHERE item_id = ?1",
+        crate::db::EQUIPMENT_SELECT_COLS
+    );
     Ok(tx
-        .query_row(
-            "SELECT item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                    affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                    extension_charges, enlightenment_json, tradable, location, destroyed_epoch, version
-             FROM items_equipment WHERE item_id = ?1",
-            [item_id],
-            |r| {
-                Ok(crate::db::EquipmentRow {
-                    item_id: r.get(0)?,
-                    owner_char_id: r.get(1)?,
-                    slot: r.get(2)?,
-                    name: r.get(3)?,
-                    grade: r.get(4)?,
-                    primary_value: r.get(5)?,
-                    secondary_value: r.get(6)?,
-                    affixes_json: r.get(7)?,
-                    gem_kind: r.get(8)?,
-                    gem_level: r.get(9)?,
-                    potential_active: r.get::<_, i64>(10)? != 0,
-                    activated_war_epoch: r.get(11)?,
-                    extension_charges: r.get(12)?,
-                    enlightenment_json: r.get(13)?,
-                    tradable: r.get::<_, i64>(14)? != 0,
-                    location: r.get(15)?,
-                    destroyed_epoch: r.get(16)?,
-                    version: r.get(17)?,
-                })
-            },
-        )
+        .query_row(&sql, [item_id], crate::db::equipment_row_from_sql)
         .optional()?)
 }
 
-fn row_to_equip_instance(row: &crate::db::EquipmentRow) -> Result<EquipmentInstance, DbError> {
+pub(crate) fn row_to_equip_instance(row: &crate::db::EquipmentRow) -> Result<EquipmentInstance, DbError> {
     let slot = parse_equip_slot(&row.slot)?;
     let grade = parse_grade(&row.grade)?;
     let affixes = serde_json::from_str(&row.affixes_json)?;
@@ -1326,12 +1481,22 @@ fn row_to_equip_instance(row: &crate::db::EquipmentRow) -> Result<EquipmentInsta
         slot,
         name: row.name.clone(),
         grade,
+        appearance_id: if row.appearance_id.trim().is_empty() {
+            crate::db::default_appearance_id_for_slot(&row.slot).to_string()
+        } else {
+            row.appearance_id.clone()
+        },
+        identified: row.identified,
         primary_value: row.primary_value as u32,
         secondary_value: row.secondary_value as u32,
         affixes,
         gem_kind,
         gem_level: row.gem_level as u8,
         potential_state: potential,
+        burn_active: row.burn_active,
+        burn_war_epoch: row.burn_war_epoch.map(|e| e as u32),
+        burn_renewal_charges: row.burn_renewal_charges as u32,
+        burn_withered_epoch: row.burn_withered_epoch.map(|e| e as u32),
         destroyed_epoch: row.destroyed_epoch.map(|e| e as u32),
         enlightenment,
         tradable: row.tradable,

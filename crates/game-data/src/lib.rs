@@ -1,11 +1,33 @@
-//! Strongly-typed static configuration tables and startup redline validators for 《仙盟问道》.
+//! Strongly-typed static configuration tables and startup redline validators for 《仙盟斩道》.
 //!
 //! 100% `wasm32-unknown-unknown` compatible: embeds all 9 canonical TOML tables via `include_str!`
 //! while also supporting dynamic override loading for modding/testing.
 
+pub mod container_schema;
+pub mod equipment_appearance_schema;
+pub mod item_catalog;
+pub mod item_schema;
+pub mod loot_schema;
+pub mod party_schema;
+pub mod pet_catalog_schema;
+pub mod pet_skill_schema;
 pub mod schema;
 pub mod validate;
+pub mod validate_equipment;
+pub mod validate_items;
+pub mod validate_loot;
+pub mod validate_party;
+pub mod validate_pet_skills;
+pub mod validate_pets;
 
+pub use container_schema::*;
+pub use equipment_appearance_schema::*;
+pub use item_catalog::ItemCatalog;
+pub use item_schema::*;
+pub use loot_schema::*;
+pub use party_schema::*;
+pub use pet_catalog_schema::*;
+pub use pet_skill_schema::*;
 pub use schema::*;
 pub use validate::{validate_game_data, DataValidationError};
 
@@ -28,14 +50,33 @@ pub enum GameDataError {
 pub struct TomlBundle<'a> {
     pub classes: &'a str,
     pub equipment: &'a str,
+    pub equipment_appearances: &'a str,
     pub gems: &'a str,
     pub enlightenment: &'a str,
     pub artifacts: &'a str,
     pub maps: &'a str,
     pub activities: &'a str,
     pub pets: &'a str,
+    pub pets_offense: &'a str,
+    pub pets_support: &'a str,
     pub medicines: &'a str,
     pub economy: &'a str,
+    pub party_formation: &'a str,
+    pub pet_skills_general: &'a str,
+    pub pet_skills_special: &'a str,
+    pub item_categories: &'a str,
+    pub equipment_items: &'a str,
+    pub artifact_items: &'a str,
+    pub gem_items: &'a str,
+    pub enlightenment_items: &'a str,
+    pub medicine_items: &'a str,
+    pub material_treasure_items: &'a str,
+    pub pet_book_items: &'a str,
+    pub container_currency_items: &'a str,
+    pub item_legacy_aliases: &'a str,
+    pub loot_tables: &'a str,
+    pub loot_tables_containers: &'a str,
+    pub containers: &'a str,
 }
 
 impl TomlBundle<'static> {
@@ -43,14 +84,33 @@ impl TomlBundle<'static> {
         Self {
             classes: include_str!("../data/classes.toml"),
             equipment: include_str!("../data/equipment.toml"),
+            equipment_appearances: include_str!("../data/equipment_appearances.toml"),
             gems: include_str!("../data/gems.toml"),
             enlightenment: include_str!("../data/enlightenment.toml"),
             artifacts: include_str!("../data/artifacts.toml"),
             maps: include_str!("../data/maps.toml"),
             activities: include_str!("../data/activities.toml"),
             pets: include_str!("../data/pets.toml"),
+            pets_offense: include_str!("../data/pets_offense.toml"),
+            pets_support: include_str!("../data/pets_support.toml"),
             medicines: include_str!("../data/medicines.toml"),
             economy: include_str!("../data/economy_model.toml"),
+            party_formation: include_str!("../data/party_formation.toml"),
+            pet_skills_general: include_str!("../data/pet_skills_general.toml"),
+            pet_skills_special: include_str!("../data/pet_skills_special.toml"),
+            item_categories: include_str!("../data/items/categories.toml"),
+            equipment_items: include_str!("../data/items/equipment_items.toml"),
+            artifact_items: include_str!("../data/items/artifact_items.toml"),
+            gem_items: include_str!("../data/items/gem_items.toml"),
+            enlightenment_items: include_str!("../data/items/enlightenment_items.toml"),
+            medicine_items: include_str!("../data/items/medicine_items.toml"),
+            material_treasure_items: include_str!("../data/items/material_treasure_items.toml"),
+            pet_book_items: include_str!("../data/items/pet_book_items.toml"),
+            container_currency_items: include_str!("../data/items/container_currency_items.toml"),
+            item_legacy_aliases: include_str!("../data/items/legacy_aliases.toml"),
+            loot_tables: include_str!("../data/loot_tables.toml"),
+            loot_tables_containers: include_str!("../data/loot_tables_containers.toml"),
+            containers: include_str!("../data/containers.toml"),
         }
     }
 }
@@ -60,6 +120,7 @@ impl TomlBundle<'static> {
 pub struct GameData {
     pub classes: ClassesConfig,
     pub equipment: EquipmentConfig,
+    pub equipment_appearances: EquipmentAppearancesConfig,
     pub gems: GemsConfig,
     pub enlightenment: EnlightenmentConfig,
     pub artifacts: ArtifactsConfig,
@@ -68,6 +129,11 @@ pub struct GameData {
     pub pets: PetsConfig,
     pub medicines: MedicinesConfig,
     pub economy: EconomyConfig,
+    pub party_formation: PartyFormationConfig,
+    pub pet_skills: PetSkillBookConfig,
+    pub items: ItemCatalog,
+    pub loot_tables: LootTablesConfig,
+    pub containers: ContainersConfig,
 }
 
 impl GameData {
@@ -89,6 +155,8 @@ impl GameData {
             toml::from_str(bundle.classes).map_err(|source| GameDataError::Toml { file: "classes.toml", source })?;
         let equipment: EquipmentConfig =
             toml::from_str(bundle.equipment).map_err(|source| GameDataError::Toml { file: "equipment.toml", source })?;
+        let equipment_appearances: EquipmentAppearancesConfig = toml::from_str(bundle.equipment_appearances)
+            .map_err(|source| GameDataError::Toml { file: "equipment_appearances.toml", source })?;
         let gems: GemsConfig =
             toml::from_str(bundle.gems).map_err(|source| GameDataError::Toml { file: "gems.toml", source })?;
         let enlightenment: EnlightenmentConfig = toml::from_str(bundle.enlightenment)
@@ -99,16 +167,74 @@ impl GameData {
             toml::from_str(bundle.maps).map_err(|source| GameDataError::Toml { file: "maps.toml", source })?;
         let activities: ActivitiesConfig =
             toml::from_str(bundle.activities).map_err(|source| GameDataError::Toml { file: "activities.toml", source })?;
-        let pets: PetsConfig =
+        let mut pets: PetsConfig =
             toml::from_str(bundle.pets).map_err(|source| GameDataError::Toml { file: "pets.toml", source })?;
+        let pets_off: PetCatalogExpansionFile = toml::from_str(bundle.pets_offense)
+            .map_err(|source| GameDataError::Toml { file: "pets_offense.toml", source })?;
+        let pets_sup: PetCatalogExpansionFile = toml::from_str(bundle.pets_support)
+            .map_err(|source| GameDataError::Toml { file: "pets_support.toml", source })?;
+        pets.archetypes.extend(pets_off.archetypes);
+        pets.archetypes.extend(pets_sup.archetypes);
         let medicines: MedicinesConfig =
             toml::from_str(bundle.medicines).map_err(|source| GameDataError::Toml { file: "medicines.toml", source })?;
         let economy: EconomyConfig = toml::from_str(bundle.economy)
             .map_err(|source| GameDataError::Toml { file: "economy_model.toml", source })?;
+        let party_formation: PartyFormationConfig = toml::from_str(bundle.party_formation)
+            .map_err(|source| GameDataError::Toml { file: "party_formation.toml", source })?;
+        let pet_skills_general: PetGeneralSkillsFile = toml::from_str(bundle.pet_skills_general)
+            .map_err(|source| GameDataError::Toml { file: "pet_skills_general.toml", source })?;
+        let pet_skills_special: PetSpecialSkillsFile = toml::from_str(bundle.pet_skills_special)
+            .map_err(|source| GameDataError::Toml { file: "pet_skills_special.toml", source })?;
+        let pet_skills = PetSkillBookConfig::from_parts(pet_skills_general, pet_skills_special);
+        let item_categories: ItemCategoriesConfig = toml::from_str(bundle.item_categories)
+            .map_err(|source| GameDataError::Toml {
+                file: "items/categories.toml",
+                source,
+            })?;
+        let item_def_sources: [(&'static str, &str); 8] = [
+            ("items/equipment_items.toml", bundle.equipment_items),
+            ("items/artifact_items.toml", bundle.artifact_items),
+            ("items/gem_items.toml", bundle.gem_items),
+            ("items/enlightenment_items.toml", bundle.enlightenment_items),
+            ("items/medicine_items.toml", bundle.medicine_items),
+            ("items/material_treasure_items.toml", bundle.material_treasure_items),
+            ("items/pet_book_items.toml", bundle.pet_book_items),
+            ("items/container_currency_items.toml", bundle.container_currency_items),
+        ];
+        let mut item_defs = Vec::with_capacity(220);
+        for (file, raw) in item_def_sources {
+            let parsed: ItemDefsFile =
+                toml::from_str(raw).map_err(|source| GameDataError::Toml { file, source })?;
+            item_defs.extend(parsed.items);
+        }
+        let aliases_file: ItemLegacyAliasesFile = toml::from_str(bundle.item_legacy_aliases)
+            .map_err(|source| GameDataError::Toml {
+                file: "items/legacy_aliases.toml",
+                source,
+            })?;
+
+        let items = ItemCatalog::build(item_categories, item_defs, aliases_file.aliases);
+        let mut loot_tables: LootTablesConfig = toml::from_str(bundle.loot_tables)
+            .map_err(|source| GameDataError::Toml {
+                file: "loot_tables.toml",
+                source,
+            })?;
+        let container_loot: LootTablesConfig = toml::from_str(bundle.loot_tables_containers)
+            .map_err(|source| GameDataError::Toml {
+                file: "loot_tables_containers.toml",
+                source,
+            })?;
+        loot_tables.tables.extend(container_loot.tables);
+        let containers: ContainersConfig = toml::from_str(bundle.containers)
+            .map_err(|source| GameDataError::Toml {
+                file: "containers.toml",
+                source,
+            })?;
 
         Ok(Self {
             classes,
             equipment,
+            equipment_appearances,
             gems,
             enlightenment,
             artifacts,
@@ -117,6 +243,11 @@ impl GameData {
             pets,
             medicines,
             economy,
+            party_formation,
+            pet_skills,
+            items,
+            loot_tables,
+            containers,
         })
     }
 
@@ -140,6 +271,27 @@ impl GameData {
         self.maps.maps.iter().find(|m| m.id == id)
     }
 
+    pub fn expansion_map(&self, id: &str) -> Option<&ExpansionMapSpec> {
+        self.maps.expansion_maps.iter().find(|m| m.id == id)
+    }
+
+    /// Resolve any canonical World Map (`M01`..`M10`) or Expansion Map (`S01`..`B02`) ID
+    /// into its declarative `map_grid_id`.
+    pub fn find_any_map_grid_id(&self, map_id: &str) -> Option<&str> {
+        if let Some(m) = self.map(map_id) {
+            return Some(m.map_grid_id.as_str());
+        }
+        if let Some(em) = self.expansion_map(map_id) {
+            return Some(em.map_grid_id.as_str());
+        }
+        None
+    }
+
+    /// Total registered maps across core World Maps (10) and Expansion Maps (24).
+    pub fn total_registered_maps(&self) -> usize {
+        self.maps.maps.len() + self.maps.expansion_maps.len()
+    }
+
     pub fn activity(&self, id: &str) -> Option<&ActivitySpec> {
         self.activities.activities.iter().find(|a| a.id == id)
     }
@@ -148,7 +300,99 @@ impl GameData {
         self.pets.archetypes.iter().find(|p| p.id == id)
     }
 
+    pub fn pet_skill(&self, id: &str) -> Option<&PetSkillSpec> {
+        self.pets
+            .archetypes
+            .iter()
+            .flat_map(|p| p.active_skills.iter())
+            .find(|s| s.id == id)
+    }
+
+    pub fn pet_skills_for(&self, archetype_id: &str) -> &[PetSkillSpec] {
+        let Some(spec) = self.pet(archetype_id) else {
+            return &[];
+        };
+        if !spec.active_skills.is_empty() {
+            return spec.active_skills.as_slice();
+        }
+        self.pets
+            .archetypes
+            .iter()
+            .find(|p| p.role == spec.role && !p.active_skills.is_empty())
+            .map(|p| p.active_skills.as_slice())
+            .unwrap_or(&[])
+    }
+
     pub fn medicine(&self, id: &str) -> Option<&MedicineSpec> {
-        self.medicines.medicines.iter().find(|m| m.id == id)
+        if let Some(m) = self.medicines.medicines.iter().find(|m| m.id == id) {
+            return Some(m);
+        }
+        if let Some(def) = self.items.resolve(id) {
+            if let ItemDomainRef::Medicine { medicine_id, .. } = &def.domain_ref {
+                return self.medicines.medicines.iter().find(|m| m.id == *medicine_id);
+            }
+        }
+        None
+    }
+
+    pub fn party_effect(&self, kind: PartyEffectKind) -> Option<&PartyEffectSpec> {
+        self.party_formation.effects.iter().find(|e| e.id == kind)
+    }
+
+    pub fn equip_slot_spec(&self, slot: EquipSlot) -> Option<&EquipSlotSpec> {
+        self.equipment.slots.iter().find(|s| s.slot == slot)
+    }
+
+    pub fn equipment_appearance(&self, id: &str) -> Option<&EquipmentAppearanceSpec> {
+        self.equipment_appearances
+            .appearances
+            .iter()
+            .find(|a| a.id == id)
+    }
+
+    pub fn appearances_for_slot(&self, slot: EquipSlot) -> Vec<&EquipmentAppearanceSpec> {
+        self.equipment_appearances
+            .appearances
+            .iter()
+            .filter(|a| a.slot == slot)
+            .collect()
+    }
+
+    pub fn default_appearance_for_slot(&self, slot: EquipSlot) -> Option<&EquipmentAppearanceSpec> {
+        self.equipment_appearances
+            .appearances
+            .iter()
+            .find(|a| a.slot == slot)
+    }
+
+    pub fn crafting_material(&self, id: &str) -> Option<&CraftingMaterialSpec> {
+        self.equipment
+            .crafting_materials
+            .iter()
+            .find(|m| m.id == id)
+    }
+
+    pub fn pet_catalog_skill(&self, skill_id: &str) -> Option<PetSkillCatalogEntry<'_>> {
+        self.pet_skills.find_skill(skill_id)
+    }
+
+    pub fn formation_preset(&self, id: &str) -> Option<&FormationPresetSpec> {
+        self.party_formation.presets.iter().find(|p| p.id == id)
+    }
+
+    pub fn item_category_spec(&self, category: ItemCategory) -> Option<&ItemCategorySpec> {
+        self.items.category_spec(category)
+    }
+
+    pub fn item_sub_category_spec(&self, sub: ItemSubCategory) -> Option<&ItemSubCategorySpec> {
+        self.items.sub_category_spec(sub)
+    }
+
+    pub fn item_def(&self, id: &str) -> Option<&ItemDef> {
+        self.items.get(id)
+    }
+
+    pub fn resolve_item_def(&self, id_or_alias: &str) -> Option<&ItemDef> {
+        self.items.resolve(id_or_alias)
     }
 }

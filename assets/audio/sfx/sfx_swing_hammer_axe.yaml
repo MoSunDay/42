@@ -1,0 +1,26 @@
+id: sfx_swing_hammer_axe
+name: 挥斩 · 战锤巨斧沉风压空
+category: audio
+tags: [sfx, combat, swing, weapon]
+audio:
+  kind: sfx
+  duration: 0.30
+  reverb: 0.12
+  stereo_width: 0.32
+  master_gain: 0.93
+  variants: 3
+  seed: 444
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 1180
+      duration: 0.26
+      gain: 0.92
+      filter: { type: lp, start_hz: 1450, end_hz: 340, q: 1.4 }
+    - type: sub_boom
+      start_hz: 76
+      end_hz: 42
+      drop_sec: 0.060
+      drive: 0.26
+      punch_click: 0.05
+      duration: 0.22
+      gain: 0.56

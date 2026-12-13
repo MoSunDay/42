@@ -244,7 +244,7 @@ fn quota_prechecks_failure_semantics_taixu_banking_and_safe_zone_map_drops() {
     db.with_immediate_tx(|tx| {
         for map_id in ["M02", "M03", "M04", "M05"] {
             let summary = DailyQuotaService::grant_safe_zone_map_bundle_in_tx(
-                tx, &data, cid, map_id, 2026_05,
+                tx, &data, cid, map_id, 20_26_05,
             )?;
             assert!(!summary.is_empty());
         }
@@ -271,7 +271,7 @@ fn quota_prechecks_failure_semantics_taixu_banking_and_safe_zone_map_drops() {
     assert!(snap
         .artifacts
         .iter()
-        .any(|a| a.artifact_id == "art_ganlin_chalice" && !a.tradable));
+        .any(|a| a.artifact_id == "art_ganlin_chalice" && a.tradable));
 }
 
 #[test]

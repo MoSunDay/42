@@ -1,0 +1,31 @@
+id: pet_yujiao_qilin
+name: 玉角祥麟
+category: creature
+description: 六十四卦稀世玉角祥麟，青玉龙鳞与鎏金麟角
+tags:
+- pet
+- catalog_v2
+- beast_quad
+palette:
+  primary: '#0EA5E9'
+  secondary: '#E0F2FE'
+  accent: '#FBBF24'
+  eye: '#0C4A6E'
+  blush: '#7DD3FC'
+  glow: '#38BDF8'
+creature:
+  archetype: beast_quad
+  bulk: 1.08
+  horn_style: qilin
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

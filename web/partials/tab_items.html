@@ -1,0 +1,132 @@
+      <!-- TAB: ITEM ASSET WORKSHOP (10 Categories × SubCategories <-> ItemCatalog Sync) -->
+      <section class="tab-panel" id="tab-items">
+        <div class="toolbar">
+          <div class="cat-pills" id="iwModePills">
+            <button class="cat-pill active" data-iw-filter="all">全部主字典</button>
+            <button class="cat-pill" data-iw-filter="tradable">丙+可交易</button>
+            <button class="cat-pill" data-iw-filter="shared">1对多复用</button>
+            <button class="cat-pill" data-iw-filter="warn">异常告警 <span id="iwWarnCountPill">0</span></button>
+          </div>
+          <div class="toolbar-right">
+            <input type="text" class="search-input" id="iwSearch" placeholder="秒级检索 ItemDefId / 中文名 / 蓝图ID...">
+            <button class="btn secondary" id="iwBtnCheck">✓ 双向校验</button>
+            <button class="btn secondary" id="iwBtnExportManifest">📥 导出清单</button>
+            <button class="btn primary" id="iwBtnOpenScaffold">+ 按 ItemDefId 生成蓝图</button>
+          </div>
+        </div>
+
+        <div class="iw-summary-bar panel" id="iwSummaryBar">
+          <span>主字典物品: <strong id="iwStatItems">--</strong></span>
+          <span>物品蓝图: <strong id="iwStatBps">--</strong></span>
+          <span>绑定覆盖: <strong id="iwStatCovered">--</strong></span>
+          <span>未绑定/漂移告警: <strong id="iwStatWarns">--</strong></span>
+        </div>
+
+        <div class="iw-layout">
+          <!-- Left: 10 Categories × SubCategories Filter Tree -->
+          <aside class="iw-tree panel">
+            <div class="iw-pane-head">
+              <strong>10 大类 × 二级分类树</strong>
+              <button class="chip" id="iwBtnResetTree">全部</button>
+            </div>
+            <div class="iw-tree-body" id="iwTreeBody"></div>
+          </aside>
+
+          <!-- Center: Fast Searchable ItemDef <-> Blueprint Binding Table -->
+          <div class="iw-main panel">
+            <div class="iw-pane-head">
+              <strong id="iwListTitle">全部物品主字典</strong>
+              <span class="muted" id="iwListCount">0 条</span>
+            </div>
+            <div class="iw-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>品阶</th>
+                    <th>物品名称 / ItemDefId</th>
+                    <th>分类 / 子类</th>
+                    <th>绑定蓝图 & 复用</th>
+                    <th>同步状态</th>
+                    <th style="text-align:right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="iwTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Live Tiangan 5-Tier Frame Preview + Scaffold Drawer -->
+          <aside class="iw-inspector panel">
+            <div class="iw-pane-head">
+              <strong id="iwSelTitle">天干五品框实时预览</strong>
+              <span class="muted" id="iwSelSub">点击左侧任意物品</span>
+            </div>
+
+            <div class="iw-preview-opts">
+              <label class="ed-chk"><input type="checkbox" id="iwOptBurn"> 🔥 燃魂红框</label>
+              <label class="ed-chk"><input type="checkbox" id="iwOptBound"> 🔒 绑定锁印</label>
+              <button class="btn small secondary" id="iwBtnOpenWb" disabled>3D 工作台 ↗</button>
+            </div>
+
+            <div class="iw-grade-grid" id="iwGradeGrid">
+              <div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 8px;">
+                选择左侧物品后，将由 Rust 渲染引擎实时合成戊/丁/丙/乙/甲五品框叠加效果
+              </div>
+            </div>
+
+            <div class="iw-meta-box" id="iwMetaBox"></div>
+
+            <!-- Inline ItemDefId Blueprint Scaffolder -->
+            <div class="iw-scaffold-box hidden" id="iwScaffoldBox">
+              <div class="iw-pane-head" style="margin-bottom:6px;">
+                <strong>按 ItemDefId 一键脚手架</strong>
+                <button class="chip" id="iwBtnCloseScaffold">收起</button>
+              </div>
+              <div class="form-row">
+                <label>目标 ItemDefId (如 mat_new_spirit_ore)</label>
+                <input type="text" id="iwScafDefId" placeholder="小写字母/数字/下划线">
+              </div>
+              <div class="form-row">
+                <label>蓝图资产 ID (留空默认取主字典 icon_asset_id)</label>
+                <input type="text" id="iwScafAssetId" placeholder="可选，如 mat_new_spirit_ore">
+              </div>
+              <div class="form-row">
+                <label>中文名称 (新物品可选填)</label>
+                <input type="text" id="iwScafName" placeholder="留空自动从主字典读取">
+              </div>
+              <div class="iw-scaf-row2">
+                <div class="form-row">
+                  <label>一级大类</label>
+                  <select id="iwScafCat"></select>
+                </div>
+                <div class="form-row">
+                  <label>3D 原语类型</label>
+                  <select id="iwScafType">
+                    <option value="">自动推断</option>
+                    <option value="sword">sword 仙剑</option>
+                    <option value="vase">vase 宝瓶</option>
+                    <option value="gem">gem 灵石宝石</option>
+                    <option value="enlighten_orb">enlighten_orb 点化符石</option>
+                    <option value="pill_bottle">pill_bottle 丹药瓶</option>
+                    <option value="ore_ingot">ore_ingot 锻造矿锭</option>
+                    <option value="spirit_essence">spirit_essence 极品灵魄</option>
+                    <option value="salvage_dust">salvage_dust 灵灰</option>
+                    <option value="elixir_vial">elixir_vial 仙露灵丹</option>
+                    <option value="burn_renewal_elixir">burn_renewal_elixir 续燃仙露</option>
+                    <option value="pet_upgrade_pill">pet_upgrade_pill 升阶仙丹</option>
+                    <option value="taixu_jade">taixu_jade 太虚定灵玉</option>
+                    <option value="skill_book">skill_book 灵兽灵诀</option>
+                    <option value="chest">chest 仙家宝箱</option>
+                    <option value="gem_pouch">gem_pouch 宝石灵囊</option>
+                    <option value="ingot">ingot 仙银元宝</option>
+                    <option value="seal">seal 战功令牌</option>
+                  </select>
+                </div>
+              </div>
+              <label class="ed-chk" style="margin:6px 0;"><input type="checkbox" id="iwScafOverwrite"> 覆盖已有同名蓝图</label>
+              <button class="btn primary" id="iwBtnRunScaffold" style="width:100%;justify-content:center;">⚡ 生成并编译 3D 物品蓝图</button>
+              <pre class="iw-scaf-out hidden" id="iwScafOut"></pre>
+            </div>
+          </aside>
+        </div>
+      </section>

@@ -1,0 +1,30 @@
+id: sfx_artifact_drum
+name: 法器 · 雷动战鼓齐鸣
+category: audio
+tags: [sfx, combat, artifact, drum]
+audio:
+  kind: sfx
+  duration: 0.62
+  reverb: 0.24
+  stereo_width: 0.34
+  master_gain: 0.96
+  variants: 3
+  seed: 424
+  layers:
+    - type: sub_boom
+      start_hz: 108
+      end_hz: 35
+      drop_sec: 0.085
+      drive: 0.56
+      punch_click: 0.32
+      duration: 0.48
+      gain: 1.00
+    - type: impact
+      base_hz: 118
+      duration: 0.40
+      gain: 0.78
+    - type: gong
+      base_hz: 165
+      delay: 0.03
+      duration: 0.46
+      gain: 0.48

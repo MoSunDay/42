@@ -1,0 +1,11 @@
+id: stone_enlighten_jifeng
+name: 疾风点化灵石
+category: item
+item_category: enlightenment
+item_sub_category: school_jifeng
+bound_item_def_ids: [stone_enlighten_jifeng_wu,stone_enlighten_jifeng_ding,stone_enlighten_jifeng_bing,stone_enlighten_jifeng_yi,stone_enlighten_jifeng_jia]
+description: 疾风流派点化符文灵石（速度与封印命中共鸣）
+palette: { primary: "#0E7490", secondary: "#CFFAFE", accent: "#E0B962", ribbon: "#06B6D4", weapon_glow: "#67E8F9" }
+item: { type: enlighten_orb, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

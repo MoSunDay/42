@@ -1,0 +1,27 @@
+id: ui_creator_rail_frame
+category: ui
+name: "素衣捏脸工坊·青玉雕栏侧栏框"
+ui:
+  screen: create
+  kind: panel_9slice
+  width: 96
+  height: 96
+  slice_9: [24, 24, 24, 24]
+  radius: 10.0
+  alpha: 234
+  palette:
+    bg_top: "#132036"
+    bg_bot: "#09101E"
+    border: "#C3994B"
+    highlight: "#F7E2A0"
+    accent: "#38D9C4"
+    inner_rim: "#3B4A59"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: true
+    jade_studs: true
+    top_specular_sheen: true
+    inner_scroll_glow: true
+    inset_shadow: false
+    side_rivets: false
+    glyph: none

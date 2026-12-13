@@ -21,7 +21,7 @@ impl Default for EconomySimConfig {
             players: 500,
             guilds: 10,
             epochs: 10,
-            seed: 2026_49,
+            seed: 20_26_49,
         }
     }
 }
@@ -315,10 +315,10 @@ pub fn run_economy_sim(data: &GameData, cfg: &EconomySimConfig) -> EconomySimRep
 
         // Guild war victory auction (5 maps × 50% spawn chance for 1 S-grade Taixu Jade, 8% tax)
         let auc_p = econ.spirit_anchor_jade_budget.war_auction_spawn_chance_pct as f64 / 100.0;
-        for slot_i in 0..5 {
-            owned_guilds[slot_i] = (epoch + slot_i) % cfg.guilds.max(1);
+        for (slot_i, slot) in owned_guilds.iter_mut().enumerate() {
+            *slot = (epoch + slot_i) % cfg.guilds.max(1);
             if rng.random::<f64>() < auc_p {
-                let win_g = owned_guilds[slot_i];
+                let win_g = *slot;
                 if let Some(winner_p) = players
                     .iter_mut()
                     .find(|p| p.guild_id == win_g && p.archetype == 0)
@@ -410,8 +410,7 @@ pub fn run_economy_sim(data: &GameData, cfg: &EconomySimConfig) -> EconomySimRep
     let healthy_no_runaway_inflation = final_epoch_gem_stock_per_player < 220.0
         && overall_destruction_rate_pct >= 85.0
         && avg_jades_per_guild_per_epoch <= 1.0
-        && avg_artifact_supply_demand_ratio >= 0.65
-        && avg_artifact_supply_demand_ratio <= 1.85;
+        && (0.65..=1.85).contains(&avg_artifact_supply_demand_ratio);
 
     EconomySimReport {
         config: cfg.clone(),

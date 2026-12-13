@@ -62,8 +62,10 @@ impl ArtifactInstance {
             return Err(CoreError::rejected(
                 GameErrorCode::GradeBelowATradeForbidden,
                 format!(
-                    "artifact '{}' (id={}) is Grade {:?}; only Grade A/S artifacts are tradable",
-                    self.artifact_id, self.item_id, self.grade
+                    "artifact '{}' (id={}) is {}; only 丙/乙/甲 artifacts are tradable",
+                    self.artifact_id,
+                    self.item_id,
+                    self.grade.zh_title()
                 ),
             ));
         }
@@ -73,12 +75,18 @@ impl ArtifactInstance {
     pub fn to_snapshot(&self) -> ArtifactSlotSnapshot {
         ArtifactSlotSnapshot {
             item_id: self.item_id,
+            item_def_id: self.artifact_id.clone(),
             artifact_id: self.artifact_id.clone(),
             grade: self.grade,
             charges: self.charges,
             max_charges: self.max_charges,
             equipped_slot: self.equipped_slot,
             tradable: self.is_tradable(),
+            container: if self.equipped_slot.is_some() {
+                shared_proto::ItemContainer::Equipped
+            } else {
+                shared_proto::ItemContainer::Bag
+            },
         }
     }
 }

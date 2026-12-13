@@ -1,0 +1,170 @@
+      <!-- TAB 3A: INTERACTIVE 2.5D MAP & WALKABILITY GRID EDITOR -->
+      <section class="tab-panel" id="tab-map">
+        <div class="map-layout">
+          <!-- Left: Map List + Terrain Palette -->
+          <div class="map-left panel">
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button class="btn small primary" id="mapBtnNew" style="flex:1;justify-content:center;">+ 新建地图</button>
+              <button class="btn small secondary" id="mapBtnBatch" title="重新导出全部地图包">⚡ 导出全部</button>
+            </div>
+            <div class="wb-asset-list" id="mapList" style="max-height:190px;margin-bottom:10px;"></div>
+
+            <div class="panel-head" style="margin-bottom:6px;">
+              <h4 style="margin:0;font-size:13px;">🎨 地形画笔</h4>
+              <label class="ed-chk" style="font-size:11px;" title="绘制地形时同时按地形默认值更新可走/不可走">
+                <input type="checkbox" id="mapSyncWalk" checked> 联动可走
+              </label>
+            </div>
+            <div class="map-terrain-grid" id="mapTerrainGrid"></div>
+
+            <div class="panel-head" style="margin:10px 0 6px;">
+              <h4 style="margin:0;font-size:13px;">⚡ 可走格快捷工具</h4>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button class="btn small secondary" id="mapBtnAllWalk">全部可走</button>
+              <button class="btn small secondary" id="mapBtnBorderBlock">外圈围墙</button>
+              <button class="btn small secondary" id="mapBtnSyncProps">同步物件阻挡</button>
+              <button class="btn small secondary" id="mapBtnClearPath">清除寻路线</button>
+            </div>
+          </div>
+
+          <!-- Center: Interactive 2.5D Isometric / 2D Top-Down Canvas -->
+          <div class="map-center panel">
+            <div class="wb-stage-head" style="flex-wrap:wrap;gap:6px;">
+              <div>
+                <strong id="mapTitle">选择或新建一张 2.5D 地图</strong>
+                <span class="muted" id="mapStats">--</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn small secondary" id="mapBtnViewMode">◇ 2.5D 等距</button>
+                <button class="btn small secondary" id="mapBtnUndo" title="Ctrl+Z">↶ 撤销</button>
+                <button class="btn small secondary" id="mapBtnRedo" title="Ctrl+Y">↷ 重做</button>
+                <button class="btn small primary" id="mapBtnSave">💾 保存并导出地图包</button>
+              </div>
+            </div>
+
+            <!-- Tool Mode Bar -->
+            <div class="map-toolbar" id="mapToolBar">
+              <button class="map-tool active" data-tool="walkable">🟢 刷可走</button>
+              <button class="map-tool" data-tool="blocked">🔴 刷不可走</button>
+              <button class="map-tool" data-tool="terrain">🎨 刷地形</button>
+              <button class="map-tool" data-tool="elev_up">⛰ 升高(H+)</button>
+              <button class="map-tool" data-tool="elev_down">⬇ 降低(H-)</button>
+              <button class="map-tool" data-tool="fill">🪣 填充</button>
+              <button class="map-tool" data-tool="prop">🏛 摆物件</button>
+              <button class="map-tool" data-tool="marker">📍 标点位</button>
+              <button class="map-tool" data-tool="path">🧭 A*寻路</button>
+              <button class="map-tool" data-tool="erase">🧹 擦物件</button>
+              <span class="map-sep"></span>
+              <label class="muted" style="font-size:11px;">笔刷:
+                <select id="mapBrushSize" class="mini-select">
+                  <option value="1">1×1</option>
+                  <option value="2">2×2</option>
+                  <option value="3">3×3</option>
+                </select>
+              </label>
+              <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="mapShowWalk"> 可走/阻挡</label>
+              <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="mapShowElev" checked> 3D海拔</label>
+              <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="mapShowGrid" checked> 网格</label>
+              <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="mapShowProps" checked> 物件</label>
+            </div>
+
+            <div class="map-canvas-wrap">
+              <canvas id="mapCanvas"></canvas>
+              <div class="map-legend">
+                <span><i class="lg-dot" style="background:#22c55e;"></i> 可走 (1)</span>
+                <span><i class="lg-dot" style="background:#ef4444;"></i> 不可走 (0)</span>
+                <span><i class="lg-dot" style="background:#facc15;"></i> 出生点</span>
+                <span><i class="lg-dot" style="background:#38bdf8;"></i> 传送阵</span>
+                <span class="muted">左键拖动绘制 · 右键拖动平移 · 滚轮缩放</span>
+              </div>
+            </div>
+
+            <div class="wb-status" id="mapHoverStatus">就绪 — 左键拖动即可绘制【可走/不可走格子】或地形，点击「🧭 寻路试走」可实时测试两点是否连通</div>
+          </div>
+
+          <!-- Right: Map Inspector, Props & Markers Picker -->
+          <div class="map-right panel">
+            <div class="panel-head" style="margin-bottom:6px;">
+              <h3 style="margin:0;font-size:14px;">🗺️ 地图属性 & 物件摆放</h3>
+            </div>
+            <div class="map-insp-scroll">
+              <div class="form-row">
+                <label>地图名称</label>
+                <input type="text" id="mapPropName" placeholder="如 长安仙都">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div class="form-row">
+                  <label>区域属性</label>
+                  <select id="mapPropZone">
+                    <option value="safe">安全区 (safe)</option>
+                    <option value="pvp">PVP 争夺区 (pvp)</option>
+                    <option value="guild_war">帮战战场 (guild_war)</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>背景配乐 (BGM)</label>
+                  <select id="mapPropBgm">
+                    <option value="bgm_changan_city">长安仙都</option>
+                    <option value="bgm_taolin_yaowang">青丘桃林/药王谷</option>
+                    <option value="bgm_mozhu_manor">墨竹山庄</option>
+                    <option value="bgm_longgong_palace">碧波龙宫</option>
+                    <option value="bgm_jianzhong_leize">剑冢/雷泽</option>
+                    <option value="bgm_kunlun_huoshan">昆仑/火山/幽冥</option>
+                    <option value="bgm_guild_war_battle">帮战夺魁</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label>天气氛围 (Atmosphere)</label>
+                <select id="mapPropWeather">
+                  <option value="none">晴朗无粒子 (none)</option>
+                  <option value="petals">🌸 落英花瓣 (petals)</option>
+                  <option value="fireflies">✨ 竹林流萤 (fireflies)</option>
+                  <option value="bubbles">🫧 深海浮泡 (bubbles)</option>
+                  <option value="mist">🌫 山谷灵雾 (mist)</option>
+                  <option value="snow">❄️ 昆仑飞雪 (snow)</option>
+                  <option value="embers">🔥 火山余烬 (embers)</option>
+                  <option value="thunder">⚡ 雷泽惊雷 (thunder)</option>
+                  <option value="wisps">👻 幽冥鬼火 (wisps)</option>
+                </select>
+              </div>
+
+              <!-- Connectivity Card -->
+              <div class="map-conn-box" id="mapConnBox"></div>
+
+              <!-- Prop Placement Section -->
+              <div class="map-sec-head">🏛 地标/NPC 物件摆放（选「摆物件」工具后点击画布）</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <label class="ed-chk" style="font-size:11px;"><input type="checkbox" id="mapPropBlocks" checked> 自动阻挡</label>
+                <label class="muted" style="font-size:11px;">缩放 <input type="range" id="mapPropScale" min="0.6" max="1.8" step="0.05" value="1.15" style="width:55px;"></label>
+                <label class="muted" style="font-size:11px;">朝向 <input type="range" id="mapPropYaw" min="0" max="315" step="45" value="0" style="width:55px;"></label>
+                <select id="mapPropFootprint" class="mini-select" title="建筑多格碰撞占用">
+                  <option value="1,1">1×1</option>
+                  <option value="2,2">2×2</option>
+                  <option value="3,2">3×2</option>
+                </select>
+              </div>
+              <div class="map-prop-grid" id="mapPropPicker"></div>
+
+              <!-- Marker Placement Section -->
+              <div class="map-sec-head" style="margin-top:10px;">📍 功能点位标记（选「标点位」工具后点击画布）</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+                <select id="mapMarkerKind" class="mini-select">
+                  <option value="spawn">⭐ 出生点 (spawn)</option>
+                  <option value="portal">🌀 传送阵 (portal)</option>
+                  <option value="npc">👤 NPC 位 (npc)</option>
+                  <option value="boss">👹 Boss 刷怪 (boss)</option>
+                  <option value="guild_flag">🚩 帮派占领点 (guild_flag)</option>
+                </select>
+                <input type="text" id="mapMarkerLabel" class="mini-select" value="新点位" placeholder="点位标签">
+              </div>
+
+              <!-- Export Links -->
+              <div class="map-sec-head" style="margin-top:10px;">📦 已导出引擎产物</div>
+              <div id="mapExportLinks" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+          </div>
+        </div>
+      </section>

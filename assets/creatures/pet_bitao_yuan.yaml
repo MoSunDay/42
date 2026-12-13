@@ -1,0 +1,29 @@
+id: pet_bitao_yuan
+name: 碧涛珊瑚鼋
+category: creature
+description: 沧澜深海千年珊瑚巨鼋，碧蓝珊瑚甲与海波金纹
+tags:
+- pet
+- catalog_v2
+- turtle
+palette:
+  primary: '#0D9488'
+  secondary: '#CCFBF1'
+  accent: '#FB7185'
+  eye: '#134E4A'
+  blush: '#FCA5A5'
+  glow: '#2DD4BF'
+creature:
+  archetype: turtle
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

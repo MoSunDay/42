@@ -1,0 +1,29 @@
+id: sfx_guard_block
+name: 机制 · 格挡架盾金铁交鸣
+category: audio
+tags: [sfx, combat, guard]
+audio:
+  kind: sfx
+  duration: 0.32
+  reverb: 0.14
+  stereo_width: 0.30
+  master_gain: 0.92
+  variants: 3
+  seed: 402
+  layers:
+    - type: transient_crack
+      snap_ms: 10
+      center_hz: 3100
+      q: 2.6
+      ring_mod: 0.88
+      carrier_hz: 1180
+      mod_hz: 1670
+      duration: 0.22
+      gain: 0.92
+    - type: sub_boom
+      start_hz: 82
+      end_hz: 42
+      drop_sec: 0.045
+      drive: 0.30
+      duration: 0.18
+      gain: 0.72

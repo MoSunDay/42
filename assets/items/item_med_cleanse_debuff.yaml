@@ -1,6 +1,9 @@
 id: item_med_cleanse_debuff
 name: 净络涤秽散瓶
 category: item
+item_category: medicine
+item_sub_category: cleanse_debuff
+bound_item_def_ids: []
 description: 四大类战斗丹药 · 去除灼烧/破甲/禁疗等异常减益玉瓶（支持 C/B/A/S 品质框动态着色）
 tags: [item, medicine, cleanse_debuff]
 palette: { primary: "#7C3AED", secondary: "#EDE9FE", accent: "#F5C242", ribbon: "#5B21B6", weapon_glow: "#C084FC" }

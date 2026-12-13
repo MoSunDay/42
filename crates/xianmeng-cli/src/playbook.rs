@@ -86,6 +86,8 @@ pub struct WarPrepPlan {
     pub verify_pet_loadout: bool,
     #[serde(default)]
     pub war_signup_map: Option<String>,
+    #[serde(flatten, default)]
+    pub item_hooks: crate::playbook_items::WarPrepItemHooks,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -193,6 +195,7 @@ pub async fn execute_auto_playbook(args: &CliArgs, data: &GameData, action: &Aut
     }
 }
 
+#[allow(clippy::result_large_err)]
 async fn enter_map_wait(conn: &mut AuthedConn, cmd: &str, map_id: &str) -> Result<(), CliOutput> {
     conn.ws
         .send_msg(&ClientMsg::EnterMap {
@@ -256,7 +259,7 @@ async fn recv_activity_step(
                 detail_json,
             }) => {
                 let detail: Value = serde_json::from_str(&detail_json)
-                    .unwrap_or_else(|_| Value::String(detail_json));
+                    .unwrap_or(Value::String(detail_json));
                 if kind == AgentEventKind::Ambush {
                     return Ok(StepWaitOutcome::Alert {
                         kind,
@@ -302,7 +305,7 @@ async fn drain_post_activity_snap(
                 detail_json,
             })) => {
                 let detail: Value = serde_json::from_str(&detail_json)
-                    .unwrap_or_else(|_| Value::String(detail_json));
+                    .unwrap_or(Value::String(detail_json));
                 pending_alerts.push((kind, summary, detail));
             }
             Ok(Some(_)) => continue,
@@ -1192,7 +1195,7 @@ async fn run_auto_escort(
                 })) => {
                     if ambush_policy == AmbushPolicy::Alert {
                         let detail: Value = serde_json::from_str(&detail_json)
-                            .unwrap_or_else(|_| Value::String(detail_json));
+                            .unwrap_or(Value::String(detail_json));
                         conn.ws.close().await;
                         return CliOutput::interrupt(
                             cmd,
@@ -1355,6 +1358,18 @@ async fn run_auto_prepare_war(args: &CliArgs, data: &GameData, plan_arg: &str) -
     }
 
     // 1. Optional 6-point tactical route specialization
+    if let Err(e) = crate::playbook_items::run_war_prep_item_hooks(
+        &mut conn,
+        data,
+        &plan.item_hooks,
+        &mut succeeded,
+        &mut skipped,
+    )
+    .await
+    {
+        return CliOutput::network_err(cmd, e);
+    }
+
     if let Some(talents) = &plan.talents {
         if let Err(e) = exec_mut(
             &mut conn,

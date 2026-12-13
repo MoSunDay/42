@@ -1,0 +1,19 @@
+id: scene_willow_tree
+name: 河畔垂柳
+category: scene
+description: 水岸倾身古柳，翠丝轻拂水面
+palette:
+  primary: '#4E945B'
+  secondary: '#5C4231'
+  accent: '#D8B356'
+  stone: '#8C97A3'
+  foliage: '#5CB874'
+  glow: '#C4FFBA'
+scene:
+  type: willow_tree
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

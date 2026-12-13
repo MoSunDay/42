@@ -1,0 +1,19 @@
+id: scene_wood_bridge
+name: 九曲朱栏栈桥
+category: scene
+description: 曲水莲池朱漆木栏栈桥
+palette:
+  primary: '#A93732'
+  secondary: '#6B4429'
+  accent: '#E5B64C'
+  stone: '#C4CDD8'
+  foliage: '#4A9168'
+  glow: '#FF9A4D'
+scene:
+  type: wood_bridge
+animations: [idle]
+render:
+  frame_size: 192
+  directions: 1
+  pitch_deg: 26
+  ssaa: 2

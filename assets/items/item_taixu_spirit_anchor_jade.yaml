@@ -1,6 +1,9 @@
 id: item_taixu_spirit_anchor_jade
 name: 太虚定灵玉
 category: item
+item_category: treasure
+item_sub_category: potential_anchor
+bound_item_def_ids: [treasure_taixu_spirit_anchor_jade]
 description: S品稀世续契宝玉 · 稳定燃尽边缘的潜能装备防止化灵碎裂
 palette: { primary: "#14B8A6", secondary: "#CCFBF1", accent: "#F5C242", ribbon: "#38BDF8", weapon_glow: "#5EEAD4" }
 item: { type: taixu_jade, rarity: grade_s }

@@ -1,0 +1,24 @@
+id: sfx_swing_sword_blade
+name: 挥斩 · 剑刃刀啸破风
+category: audio
+tags: [sfx, combat, swing, weapon]
+audio:
+  kind: sfx
+  duration: 0.24
+  reverb: 0.10
+  stereo_width: 0.36
+  master_gain: 0.90
+  variants: 3
+  seed: 441
+  layers:
+    - type: wind_whoosh
+      cutoff_hz: 4200
+      duration: 0.20
+      gain: 0.88
+      filter: { type: bp, start_hz: 1600, end_hz: 4600, q: 1.8 }
+    - type: sweep
+      start_hz: 2200
+      end_hz: 780
+      waveform: sine
+      duration: 0.16
+      gain: 0.34

@@ -1,0 +1,12 @@
+id: box_forge_material_satchel
+name: 十方锻材百宝囊
+category: item
+item_category: container
+item_sub_category: loot_chest
+bound_item_def_ids: [box_forge_material_satchel]
+description: 墨绿织金十方锻造主材灵囊
+tags: [item, container, loot_chest]
+palette: { primary: "#14532D", secondary: "#DCFCE7", accent: "#EAB308", ribbon: "#B91C1C", weapon_glow: "#4ADE80" }
+item: { type: gem_pouch, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

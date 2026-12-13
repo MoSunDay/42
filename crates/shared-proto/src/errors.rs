@@ -32,7 +32,8 @@ pub enum GameErrorCode {
     InsufficientSpiritAnchorJade,
     InsufficientEnlightenmentStone,
 
-    // A+ Trading redline
+    // Tiangan Trading redline (丙/乙/甲可交易，戊/丁绑定不可交易)
+    #[serde(alias = "GradeBelowYiTradeForbidden", alias = "GradeBelowBingTradeForbidden")]
     GradeBelowATradeForbidden,
     ListingNotFound,
     ListingAlreadySold,
@@ -72,8 +73,32 @@ pub enum GameErrorCode {
     GuildActionBlockedDuringWar,
     GuildWarNotInStage,
 
+    // 5-member Party, Trail Follow & Free Formation
+    AlreadyInParty,
+    NotInParty,
+    PartyNotFound,
+    PartyFull,
+    NotPartyLeader,
+    PartyLockedInBattle,
+    PartyFollowerCannotMove,
+    PartyInviteNotFound,
+    FormationPositionOverlap,
+    FormationPositionOutOfBounds,
+    PartyCrossMapBlocked,
+
     // Infra
     RateLimited,
     BadRequest,
     InternalError,
+
+    // Protocol consistency, client upgrade, session invalidation & idempotency
+    ProtocolMismatch,
+    ClientUpgradeRequired,
+    SessionInvalidated,
+    IdempotencyConflict,
+}
+
+impl GameErrorCode {
+    /// Canonical Tiangan alias for below-tradable-tier (`戊/丁` bound) market rejection.
+    pub const GRADE_BELOW_TRADABLE: Self = Self::GradeBelowATradeForbidden;
 }

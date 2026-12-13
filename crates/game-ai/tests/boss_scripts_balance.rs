@@ -17,6 +17,7 @@ fn uref(side: BattleSide, slot: u8) -> UnitRef {
 /// Construct a standard A-grade + Lv6 safe-gem geared 5-hero + 5-pet player party.
 fn build_geared_player_party(data: &GameData, seed: u64) -> Vec<BattleUnitInit> {
     let mut rng = DeterministicRng::new(seed ^ 0xA6A6_2026);
+    #[allow(clippy::type_complexity)]
     let lineup: [(ClassId, &str, &[(&str, u8)], &[&str], &str); 5] = [
         (
             ClassId::Lingxu,
@@ -66,7 +67,7 @@ fn build_geared_player_party(data: &GameData, seed: u64) -> Vec<BattleUnitInit> 
                     data,
                     1_000 + (slot as u64) * 10 + s_idx as u64,
                     eq_slot,
-                    Grade::A,
+                    Grade::Yi,
                     &mut rng,
                 )
                 .unwrap();
@@ -91,7 +92,7 @@ fn build_geared_player_party(data: &GameData, seed: u64) -> Vec<BattleUnitInit> 
                 let mut inv = GemInventory::new();
                 for lvl in 1..=6u8 {
                     inv.add(allowed_kind, lvl, 1);
-                    let _ = socket_gem(data, &mut item, &mut inv, allowed_kind, lvl).unwrap();
+                    socket_gem(data, &mut item, &mut inv, allowed_kind, lvl).unwrap();
                 }
                 equipped.push(item.to_snapshot());
             }
@@ -118,7 +119,7 @@ fn build_geared_player_party(data: &GameData, seed: u64) -> Vec<BattleUnitInit> 
                 .unwrap();
                 loadout.equip(data, inst, a_idx).unwrap();
             }
-            let pet = generate_pet(data, 3_000 + slot as u64, pet_id, Grade::A, &mut rng).unwrap();
+            let pet = generate_pet(data, 3_000 + slot as u64, pet_id, Grade::Yi, &mut rng).unwrap();
             let mut u = BattleUnitInit::hero(
                 uref(BattleSide::TeamA, slot as u8),
                 name,

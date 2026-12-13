@@ -1,0 +1,30 @@
+id: pet_zhuying_boy
+name: 竹影剑童
+category: creature
+description: 墨竹灵童，翠竹仙袍与青玉短锋
+tags:
+- pet
+- catalog_v2
+- humanoid_spirit
+palette:
+  primary: '#16A34A'
+  secondary: '#ECFDF5'
+  accent: '#FACC15'
+  eye: '#14532D'
+  blush: '#F9A8D4'
+  glow: '#4ADE80'
+creature:
+  archetype: humanoid_spirit
+  prop: blade
+animations:
+- idle
+- walk
+- attack
+- hit
+- dead
+render:
+  frame_size: 160
+  directions: 8
+  pitch_deg: 25
+  ssaa: 2
+  outline_px: 1.1

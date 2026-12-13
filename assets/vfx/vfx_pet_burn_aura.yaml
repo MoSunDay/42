@@ -1,0 +1,7 @@
+id: vfx_pet_burn_aura
+name: 灵兽燃魂 · 赤焰环绕灵光
+category: vfx
+description: 世界级帮战灵兽燃魂 (+10%全属性) 专属赤金烈焰灵光环绕
+palette: { primary: "#FF4500", secondary: "#FBBF24", core: "#FFFBEB", accent: "#DC2626" }
+vfx: { type: pet_burn_aura, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

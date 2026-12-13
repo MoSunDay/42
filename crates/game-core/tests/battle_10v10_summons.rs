@@ -20,7 +20,7 @@ fn five_pet_roster(data: &GameData, seed: u64) -> Vec<game_core::PetInstance> {
     ];
     ids.iter()
         .enumerate()
-        .map(|(i, aid)| generate_pet(data, 900 + i as u64, aid, Grade::A, &mut rng).unwrap())
+        .map(|(i, aid)| generate_pet(data, 900 + i as u64, aid, Grade::Yi, &mut rng).unwrap())
         .collect()
 }
 
@@ -50,6 +50,9 @@ fn starter_plus_four_resummons_total_five_and_sixth_or_dead_pet_rejected() {
     );
     enemy_b.stats.patk = 8_000; // guaranteed 1-shot on any front-row pet
     enemy_b.stats.spd = 900;
+    enemy_b
+        .initial_statuses
+        .push(StatusEffect::new("perception", 99, 1)); // pierces 云灵团 stealth_opening
 
     let mut eng = BattleEngine::new(
         BattleInitState::new(
@@ -71,16 +74,27 @@ fn starter_plus_four_resummons_total_five_and_sixth_or_dead_pet_rejected() {
     assert_eq!(eng.unit(a0_pet).unwrap().name, "云灵团");
     assert!(eng.unit(a0_pet).unwrap().alive);
 
-    // Turn 1: enemy kills starter pet (slot 0)
-    eng.submit_pair_commands(a0, TurnCommand::Defend, Some(TurnCommand::Defend))
-        .unwrap();
-    eng.submit_command(b0, TurnCommand::BasicAttack { target: a0_pet })
-        .unwrap();
-    let t1 = eng.resolve_turn(&data).unwrap();
-    assert!(t1
-        .events
-        .iter()
-        .any(|e| matches!(e, BattleEvent::UnitDefeated { unit } if *unit == a0_pet)));
+    // Turn 1 (or 2 if blessed_revive triggers once): enemy kills starter pet (slot 0)
+    let mut defeated_seen = false;
+    for _ in 0..2 {
+        if !eng.unit(a0_pet).unwrap().alive {
+            break;
+        }
+        eng.submit_pair_commands(a0, TurnCommand::Defend, Some(TurnCommand::Defend))
+            .unwrap();
+        eng.submit_command(b0, TurnCommand::BasicAttack { target: a0_pet })
+            .unwrap();
+        let t1 = eng.resolve_turn(&data).unwrap();
+        if t1
+            .events
+            .iter()
+            .any(|e| matches!(e, BattleEvent::UnitDefeated { unit } if *unit == a0_pet))
+        {
+            defeated_seen = true;
+            break;
+        }
+    }
+    assert!(defeated_seen);
     assert!(!eng.unit(a0_pet).unwrap().alive);
 
     // Re-summoning already-defeated slot 0 MUST be strictly rejected (`PetAlreadyDefeated`)!
@@ -116,12 +130,17 @@ fn starter_plus_four_resummons_total_five_and_sixth_or_dead_pet_rejected() {
             assert!(eng.unit(a0_pet).unwrap().shield > 0);
         }
 
-        // Kill newly summoned pet so next turn we summon the next one
-        eng.submit_pair_commands(a0, TurnCommand::Defend, Some(TurnCommand::Defend))
-            .unwrap();
-        eng.submit_command(b0, TurnCommand::BasicAttack { target: a0_pet })
-            .unwrap();
-        eng.resolve_turn(&data).unwrap();
+        // Kill newly summoned pet (up to 2 strikes if blessed_revive triggers once)
+        for _ in 0..2 {
+            if !eng.unit(a0_pet).unwrap().alive {
+                break;
+            }
+            eng.submit_pair_commands(a0, TurnCommand::Defend, Some(TurnCommand::Defend))
+                .unwrap();
+            eng.submit_command(b0, TurnCommand::BasicAttack { target: a0_pet })
+                .unwrap();
+            eng.resolve_turn(&data).unwrap();
+        }
         assert!(!eng.unit(a0_pet).unwrap().alive);
     }
 
@@ -144,6 +163,114 @@ fn starter_plus_four_resummons_total_five_and_sixth_or_dead_pet_rejected() {
         BattleEvent::ActionSkipped { actor, reason }
         if *actor == a0 && reason.contains("BattleSummonLimitReached")
     )));
+}
+
+#[test]
+fn twenty_carried_pets_allow_high_slot_summons_but_strictly_cap_battle_at_five() {
+    let data = GameData::load_embedded().unwrap();
+    assert_eq!(data.pets.max_loadout_slots, 20);
+    assert_eq!(data.pets.max_battle_summons, 5);
+
+    let a0 = uref(BattleSide::TeamA, 0);
+    let a0_pet = pet_slot_for_owner(a0).unwrap();
+    let b0 = uref(BattleSide::TeamB, 0);
+
+    let mut rng = DeterministicRng::new(2026_2005);
+    let archetypes = [
+        "pet_yunling",
+        "pet_xuanjia_turtle",
+        "pet_jiuwei_fox",
+        "pet_cangyuan_chi",
+        "pet_moyu_golem",
+    ];
+    let carried_20: Vec<(u8, game_core::PetInstance)> = (0..20u8)
+        .map(|slot| {
+            let aid = archetypes[(slot as usize) % archetypes.len()];
+            let mut pet = generate_pet(&data, 20_000 + slot as u64, aid, Grade::Yi, &mut rng).unwrap();
+            pet.name = format!("携宠#{:02}", slot + 1);
+            (slot, pet)
+        })
+        .collect();
+
+    let mut hero_a = BattleUnitInit::hero(
+        a0,
+        "二十宠御灵师",
+        ClassId::Jishi,
+        "hero_xuancaie",
+        compute_character_base_stats(&data, ClassId::Jishi).unwrap(),
+    )
+    .with_slotted_pet_roster(carried_20);
+    hero_a.stats.hp = 30_000;
+
+    let mut enemy_b = BattleUnitInit::hero(
+        b0,
+        "木桩试炼",
+        ClassId::Tianjian,
+        "hero_jianxiake",
+        compute_character_base_stats(&data, ClassId::Tianjian).unwrap(),
+    );
+    enemy_b.stats.hp = 30_000;
+
+    let mut eng = BattleEngine::new(
+        BattleInitState::new(
+            2005,
+            BattleContext::GuildWar {
+                war_epoch: 1,
+                map_id: "M06".into(),
+            },
+            99,
+            vec![hero_a, enemy_b],
+        ),
+        &data,
+    )
+    .unwrap();
+
+    // All 20 carried pets enter battle; starter #0 auto-deploys as summon 1/5
+    assert_eq!(eng.unit(a0).unwrap().pet_roster.len(), 20);
+    assert_eq!(eng.unit(a0).unwrap().summons_used, 1);
+    assert_eq!(eng.unit(a0_pet).unwrap().name, "携宠#01");
+
+    // Player freely picks 4 tactical replacements from high carried slots (7, 12, 18, 19) -> total 5/5!
+    for (step, slot) in [7u8, 12, 18, 19].into_iter().enumerate() {
+        eng.submit_pair_commands(
+            a0,
+            TurnCommand::SummonPet { loadout_slot: slot },
+            Some(TurnCommand::Defend),
+        )
+        .unwrap();
+        eng.submit_command(b0, TurnCommand::Defend).unwrap();
+        let res = eng.resolve_turn(&data).unwrap();
+        let want_used = (step + 2) as u8;
+        let want_name = format!("携宠#{:02}", slot + 1);
+        assert!(
+            res.events.iter().any(|e| matches!(
+                e,
+                BattleEvent::PetSummoned { owner, pet_name, summons_used, .. }
+                if *owner == a0 && *pet_name == want_name && *summons_used == want_used
+            )),
+            "expected PetSummoned({want_name}, {want_used}), got events: {:?}",
+            res.events
+        );
+        assert_eq!(eng.unit(a0_pet).unwrap().name, want_name);
+    }
+
+    assert_eq!(eng.unit(a0).unwrap().summons_used, 5);
+    assert_eq!(eng.remaining_summons(&data, a0), 0);
+
+    // Even though 15 carried pets (e.g. slot 15) are still alive & un-summoned, 6th summon MUST be rejected!
+    assert_eq!(
+        eng.validate_summon_pet(&data, a0, 15)
+            .unwrap_err()
+            .error_code(),
+        GameErrorCode::BattleSummonLimitReached
+    );
+    // Out-of-bounds slot 20 (21st slot) MUST be rejected with PetLoadoutLimitReached!
+    assert_eq!(
+        eng.validate_summon_pet(&data, a0, 20)
+            .unwrap_err()
+            .error_code(),
+        GameErrorCode::PetLoadoutLimitReached
+    );
 }
 
 #[test]

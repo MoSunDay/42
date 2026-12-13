@@ -1,7 +1,10 @@
 //! 10v10 Turn-Based Battle protocol types (5 characters + 5 active summon pets per side).
 
-use game_data::{ClassId, MedicineCategory};
+use game_data::{ClassId, FormationPos, Grade, MedicineCategory, PartyEffectKind};
 use serde::{Deserialize, Serialize};
+
+use crate::appearance::HeroAppearance;
+use crate::types::EquippedAppearanceEntry;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BattleContext {
@@ -57,6 +60,19 @@ pub struct StatusEffectView {
     pub value: u32,
 }
 
+/// Public & Fog-of-War-ready Pet System v2 metadata carried on pet `BattleUnitSnapshot`s.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct BattlePetMeta {
+    #[serde(default)]
+    pub skills: Vec<String>,
+    #[serde(default)]
+    pub grade: Option<Grade>,
+    #[serde(default)]
+    pub rating_score: u16,
+    #[serde(default)]
+    pub burn_active: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BattleUnitSnapshot {
     pub unit_ref: UnitRef,
@@ -76,6 +92,26 @@ pub struct BattleUnitSnapshot {
     pub medicines_used: u8,    // out of 10 max medicines per battle
     pub turn_medicines_taken: u8, // resets each turn; >=2 triggers 25/50/75/100% decay
     pub statuses: Vec<StatusEffectView>,
+    #[serde(default)]
+    pub formation_pos: FormationPos,
+    #[serde(default)]
+    pub party_effect: PartyEffectKind,
+    #[serde(default)]
+    pub equipped_appearances: Vec<EquippedAppearanceEntry>,
+    #[serde(default)]
+    pub appearance: Option<HeroAppearance>,
+    #[serde(default)]
+    pub pet_meta: Option<BattlePetMeta>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BattleCommandMarkEntry {
+    pub target: UnitRef,
+    pub mark_id: String,
+    pub custom_label: String,
+    pub set_by_char_id: u64,
+    pub set_by_name: String,
+    pub persist_on_down: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -185,5 +221,25 @@ pub enum BattleEvent {
     BattleFinished {
         winner: Option<BattleSide>,
         total_turns: u16,
+    },
+    /// Lightweight presentation event emitted when a unit raises its active `Defend` stance.
+    UnitDefended {
+        unit: UnitRef,
+    },
+    /// Lightweight presentation event emitted when a target physically evades an attack (`轻身`).
+    UnitDodged {
+        actor: UnitRef,
+        target: UnitRef,
+    },
+    /// Lightweight presentation event emitted when a unit succeeds in retreating from a PVE battle.
+    UnitRetreated {
+        actor: UnitRef,
+        side: BattleSide,
+    },
+    /// Lightweight presentation event emitted when an alive pet is recalled to make room for a new summon.
+    PetRecalled {
+        owner: UnitRef,
+        pet_unit: UnitRef,
+        pet_name: String,
     },
 }

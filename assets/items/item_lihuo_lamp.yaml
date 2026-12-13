@@ -1,6 +1,9 @@
 id: item_lihuo_lamp
 name: 离火双曜灯
 category: item
+item_category: artifact
+item_sub_category: offensive
+bound_item_def_ids: [art_lihuo_lamp]
 description: 二十四战术法器之一 · 单体法术二连爆发赤焰双曜宝灯
 tags: [item, artifact, offensive]
 palette: { primary: "#7C2D12", secondary: "#FED7AA", accent: "#F5C242", weapon_glow: "#F97316" }

@@ -22,7 +22,7 @@ impl RgbaImage {
 
     pub fn filled(width: u32, height: u32, rgba: [u8; 4]) -> Self {
         let mut img = Self::new(width, height);
-        for px in img.data.chunks_exact_mut(4) {
+        for px in img.data.as_chunks_mut::<4>().0 {
             px.copy_from_slice(&rgba);
         }
         img
@@ -237,7 +237,20 @@ impl RgbaImage {
     }
 
     pub fn non_transparent_pixels(&self) -> usize {
-        self.data.chunks_exact(4).filter(|p| p[3] > 8).count()
+        self.data.as_chunks::<4>().0.iter().filter(|p| p[3] > 8).count()
+    }
+
+    #[cfg(feature = "png-io")]
+    pub fn to_png_bytes(&self) -> Result<Vec<u8>, String> {
+        let mut buf = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut buf, self.width, self.height);
+            encoder.set_color(png::ColorType::Rgba);
+            encoder.set_depth(png::BitDepth::Eight);
+            let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+            writer.write_image_data(&self.data).map_err(|e| e.to_string())?;
+        }
+        Ok(buf)
     }
 
     #[cfg(feature = "png-io")]
@@ -270,14 +283,14 @@ impl RgbaImage {
             png::ColorType::Rgba => bytes.to_vec(),
             png::ColorType::Rgb => {
                 let mut out = Vec::with_capacity((w * h * 4) as usize);
-                for ch in bytes.chunks_exact(3) {
+                for ch in bytes.as_chunks::<3>().0 {
                     out.extend_from_slice(&[ch[0], ch[1], ch[2], 255]);
                 }
                 out
             }
             png::ColorType::GrayscaleAlpha => {
                 let mut out = Vec::with_capacity((w * h * 4) as usize);
-                for ch in bytes.chunks_exact(2) {
+                for ch in bytes.as_chunks::<2>().0 {
                     out.extend_from_slice(&[ch[0], ch[0], ch[0], ch[1]]);
                 }
                 out

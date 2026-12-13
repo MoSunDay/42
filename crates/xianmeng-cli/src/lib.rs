@@ -8,8 +8,10 @@
 
 pub mod agent_loop;
 pub mod cli;
+pub mod cli_item;
 pub mod output;
 pub mod playbook;
+pub mod playbook_items;
 pub mod runner;
 pub mod transport;
 
@@ -19,12 +21,14 @@ pub use agent_loop::{
     PersonaStrategicReasoner, RollingAgentMemory, StrategicDecisionBackend, StrategicTurnPlan,
     XIANMENG_PERSONAS_JSON, XIANMENG_SKILL_MD,
 };
-pub use cli::{AgentAction, AutoAction, CliArgs, CliCommand};
+pub use cli::{AgentAction, AutoAction, CliArgs, CliCommand, PartyAction};
+pub use cli_item::ItemAction;
 pub use output::{
     build_compact_state_summary, cli_json_schema, estimate_tokens, CliErrorDetail, CliExitCode,
     CliOutput,
 };
 pub use playbook::{AmbushPolicy, TaixuStrategy, WarPrepPlan};
+pub use playbook_items::{SurplusMarketStep, WarPrepItemHooks};
 pub use runner::execute_cli;
 pub use transport::{CliWsClient, SavedSession};
 
@@ -47,7 +51,7 @@ mod tests {
         assert_eq!(v["ok"], true);
         assert_eq!(v["protocol_version"], shared_proto::PROTOCOL_VERSION);
         let schema = cli_json_schema();
-        assert_eq!(schema["exit_codes"]["0"].is_string(), true);
-        assert_eq!(schema["exit_codes"]["3"].is_string(), true);
+        assert!(schema["exit_codes"]["0"].is_string());
+        assert!(schema["exit_codes"]["3"].is_string());
     }
 }

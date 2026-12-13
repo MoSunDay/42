@@ -3,7 +3,7 @@ name = "shared-proto"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Shared Native & WASM binary wire protocol for 《仙盟问道》"
+description = "Shared Native & WASM binary wire protocol for 《仙盟斩道》"
 
 [dependencies]
 game-data.workspace = true

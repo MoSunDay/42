@@ -1,6 +1,9 @@
 id: item_huanhun_gourd
 name: 九转还魂葫芦
 category: item
+item_category: artifact
+item_sub_category: major_tactic
+bound_item_def_ids: [art_guixu_gourd]
 description: 传说级战斗急救丹药葫芦 — 暖金宝葫芦、朱红丝绦与鎏金丹印
 tags:
 - item

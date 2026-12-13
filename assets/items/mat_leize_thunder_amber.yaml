@@ -1,0 +1,12 @@
+id: mat_leize_thunder_amber
+name: 雷泽紫电珀
+category: item
+item_category: material
+item_sub_category: regional_forge
+bound_item_def_ids: [mat_leize_thunder_amber]
+description: 雷泽古墟雷劫凝结的紫电灵琥珀
+tags: [item, material, regional_forge]
+palette: { primary: "#5B21B6", secondary: "#EDE9FE", accent: "#F5C242", ribbon: "#A78BFA", weapon_glow: "#7DD3FC" }
+item: { type: amber_shard, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

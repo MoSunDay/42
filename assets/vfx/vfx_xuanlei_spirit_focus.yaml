@@ -1,0 +1,7 @@
+id: vfx_xuanlei_spirit_focus
+name: 玄雷殿 · 聚灵归元
+category: vfx
+description: 玄雷殿蓄力法暴特效 · 雷火三色漩涡汇聚过载灵核
+palette: { primary: "#8B5CF6", secondary: "#F97316", core: "#FFFBEB", accent: "#38BDF8" }
+vfx: { type: thunder_fire_converge, frames: 18, fps: 16 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -14,20 +14,17 @@ use game_ai::{
     StarMansionFormation, StrategyConfig, TeamDecisionPlanner,
 };
 use game_core::{
-    compute_character_base_stats, generate_equipment, generate_pet, ArtifactInstance,
-    ArtifactLoadout, BattleEngine, BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
+    compute_character_base_stats, generate_pet, ArtifactInstance, ArtifactLoadout, BattleEngine,
+    BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
 };
-use game_data::{ClassId, EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade};
-use rusqlite::params;
+use game_data::{ClassId, GameData, Grade};
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleContext, BattleSide, DailyQuotaEntry, GameErrorCode};
 
-use crate::auth::{equip_slot_to_str, AuthCharService};
-use crate::daily::{
-    grant_artifact_in_tx, grant_enlightenment_stone_in_tx, grant_gems_in_tx, grant_silver_in_tx,
-    next_reward_item_id, DailyQuotaService,
-};
-use crate::db::{grade_str, now_unix_ms, Database, DbError};
+use crate::auth::AuthCharService;
+use crate::daily::DailyQuotaService;
+use crate::db::{Database, DbError};
+use crate::loot::{tx_dispatch_loot_table, LootContext};
 use crate::world::WorldManager;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -443,152 +440,18 @@ impl WorldChallengeManager {
                 });
             }
 
-            let mut rng =
-                DeterministicRng::new(loot_seed ^ char_id.wrapping_mul(0xBF58_476D) ^ spawn.spawn_id);
-            let mut rewards = Vec::new();
-            let mut s_grade_alert: Option<String> = None;
-
-            match spawn.kind {
-                WorldSpawnKind::StarMansion(_) => {
-                    let base_silver = data.economy.silver_faucets_per_clear.star_mansions as i64;
-                    let silver = if is_map_owner {
-                        base_silver * (100 + data.economy.guild_owner_daily_bonus_pct as i64) / 100
-                    } else {
-                        base_silver
-                    };
-                    grant_silver_in_tx(tx, char_id, silver)?;
-                    rewards.push(format!("银两 +{silver}"));
-
-                    // High-tier gem (Lv3..Lv5; Lv5 is tradable!)
-                    let gem_kind = regional_gem_for_map(&spawn.map_id);
-                    let gem_lvl = match rng.next_u64() % 100 {
-                        0..=24 => 5,
-                        25..=64 => 4,
-                        _ => 3,
-                    };
-                    grant_gems_in_tx(tx, data, char_id, gem_kind, gem_lvl, 1)?;
-                    rewards.push(format!("{gem_lvl} 级宝石 x1"));
-
-                    // Medium/high tactic artifact (B/A)
-                    let star_arts = [
-                        "art_ganlin_chalice",
-                        "art_pojun_sword",
-                        "art_lihuo_lamp",
-                        "art_suxue_cup",
-                        "art_suohun_bell",
-                    ];
-                    let art_id = star_arts[(rng.next_u64() as usize) % star_arts.len()];
-                    let art_grade = if matches!(art_id, "art_suxue_cup" | "art_suohun_bell")
-                        || rng.next_u64() % 100 < 40
-                    {
-                        Grade::A
-                    } else {
-                        Grade::B
-                    };
-                    grant_artifact_in_tx(tx, data, char_id, art_id, art_grade, 4)?;
-                    rewards.push(format!("{:?} 级法器「{art_id}」x1", art_grade));
-
-                    // Enlightenment stone (B/A)
-                    let schools = [
-                        EnlightenmentSchool::Yanyang,
-                        EnlightenmentSchool::Youming,
-                        EnlightenmentSchool::Jifeng,
-                        EnlightenmentSchool::Qinglian,
-                    ];
-                    let school = schools[(rng.next_u64() as usize) % schools.len()];
-                    let st_grade = if rng.next_u64() % 100 < 35 {
-                        Grade::A
-                    } else {
-                        Grade::B
-                    };
-                    grant_enlightenment_stone_in_tx(tx, char_id, school, st_grade, 1)?;
-                    rewards.push(format!("{:?} 级点化石 x1", st_grade));
-                }
-                WorldSpawnKind::HexagramTrial(_) => {
-                    let base_silver = data.economy.silver_faucets_per_clear.hexagram_trials as i64;
-                    let silver = if is_map_owner {
-                        base_silver * (100 + data.economy.guild_owner_daily_bonus_pct as i64) / 100
-                    } else {
-                        base_silver
-                    };
-                    grant_silver_in_tx(tx, char_id, silver)?;
-                    rewards.push(format!("银两 +{silver}"));
-
-                    // Guaranteed A/S tradable equipment blank!
-                    let eq_grade = if rng.next_u64() % 100 < 15 {
-                        Grade::S
-                    } else {
-                        Grade::A
-                    };
-                    let slots = EquipSlot::all();
-                    let slot = slots[(rng.next_u64() as usize) % slots.len()];
-                    let eq_id = next_reward_item_id();
-                    let eq = generate_equipment(data, eq_id, slot, eq_grade, &mut rng)
-                        .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-                    let affixes_json = serde_json::to_string(&eq.affixes)?;
-                    tx.execute(
-                        "INSERT INTO items_equipment (
-                            item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                            affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                            extension_charges, enlightenment_json, tradable, location, version, updated_at
-                         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL, 0, 0, NULL, 0, NULL, 1, 'bag', 1, ?9)",
-                        params![
-                            eq_id as i64,
-                            char_id as i64,
-                            equip_slot_to_str(slot),
-                            eq.name,
-                            grade_str(eq_grade),
-                            eq.primary_value as i64,
-                            eq.secondary_value as i64,
-                            affixes_json,
-                            now_unix_ms()
-                        ],
-                    )?;
-                    rewards.push(format!("{:?} 级可交易装备「{}」x1", eq_grade, eq.name));
-                    if eq_grade == Grade::S {
-                        s_grade_alert = Some(format!("六十四卦掉落 S 级极品装备「{}」", eq.name));
-                    }
-
-                    // Top Major Tactic Artifact (A/S, 100% tradable!)
-                    let major_arts = [
-                        ("art_taiqing_vase", Grade::A),
-                        ("art_liangyi_mirror", Grade::A),
-                        ("art_xuanhuang_bell", Grade::A),
-                        ("art_suohun_bell", Grade::A),
-                        ("art_guixu_gourd", Grade::S),
-                    ];
-                    let (art_id, min_g) = major_arts[(rng.next_u64() as usize) % major_arts.len()];
-                    let max_g = data
-                        .artifact(art_id)
-                        .map(|a| a.max_grade)
-                        .unwrap_or(Grade::A);
-                    let rolled = if min_g == Grade::S || rng.next_u64() % 100 < 15 {
-                        Grade::S
-                    } else {
-                        Grade::A
-                    };
-                    let art_grade = rolled.min(max_g).max(min_g);
-                    grant_artifact_in_tx(tx, data, char_id, art_id, art_grade, 6)?;
-                    rewards.push(format!("{:?} 级大法器「{art_id}」x1", art_grade));
-                    if art_grade == Grade::S && s_grade_alert.is_none() {
-                        s_grade_alert = Some(format!("六十四卦掉落 S 级大法器「{art_id}」"));
-                    }
-
-                    // Ultra-rare S-grade 「太虚定灵玉」 drop roll (exact 0.35% = 35 / 10_000!)
-                    let rate_bps =
-                        (data.economy.spirit_anchor_jade_budget.hexagram_drop_rate_pct * 100.0)
-                            .round() as u64;
-                    if (rng.next_u64() % 10_000) < rate_bps {
-                        tx.execute(
-                            "UPDATE characters SET spirit_anchor_jades = spirit_anchor_jades + 1, version = version + 1
-                             WHERE char_id = ?1",
-                            [char_id as i64],
-                        )?;
-                        rewards.push("【S 级至宝】太虚定灵玉 x1！".into());
-                        s_grade_alert = Some("六十四卦爆出 S 级至宝「太虚定灵玉」！".into());
-                    }
-                }
-            }
+            let table_id = match spawn.kind {
+                WorldSpawnKind::StarMansion(_) => "lt_star_mansions",
+                WorldSpawnKind::HexagramTrial(_) => "lt_hexagram_trials",
+            };
+            let loot_out = tx_dispatch_loot_table(
+                tx,
+                data,
+                char_id,
+                table_id,
+                LootContext::new(activity_id, loot_seed ^ spawn.spawn_id)
+                    .with_map(&spawn.map_id, is_map_owner),
+            )?;
 
             let summary = format!(
                 "击败「{}」（{}，{} 回合）！今日进度 {}/{}",
@@ -605,24 +468,12 @@ impl WorldChallengeManager {
                 title: spawn.title.clone(),
                 victory: true,
                 turns_played,
-                s_grade_alert,
+                s_grade_alert: loot_out.s_grade_alert,
                 summary,
-                rewards_summary: rewards,
+                rewards_summary: loot_out.summary_lines,
                 updated_quota,
             })
         })
-    }
-}
-
-fn regional_gem_for_map(map_id: &str) -> GemKind {
-    match map_id {
-        "M03" => GemKind::Changsheng,
-        "M04" => GemKind::Xuantie,
-        "M05" => GemKind::Biyu,
-        "M06" => GemKind::Chiyang,
-        "M07" => GemKind::Xuanling,
-        "M08" => GemKind::Liufeng,
-        _ => GemKind::Chiyang,
     }
 }
 
@@ -649,7 +500,8 @@ fn build_challenger_squad(
             }
         }
     }
-    let pet0 = generate_pet(data, 700_000, "pet_yunling", Grade::A, &mut rng).unwrap();
+    let pet0 = generate_pet(data, 700_000, "pet_yunling", Grade::Yi, &mut rng).unwrap();
+    let lead_apps = shared_proto::extract_equipped_appearances(&snap.equipment);
     let mut lead = BattleUnitInit::hero(
         shared_proto::UnitRef {
             side: BattleSide::TeamA,
@@ -662,7 +514,8 @@ fn build_challenger_squad(
     )
     .with_build(build0)
     .with_artifacts(loadout0)
-    .with_pet_roster(vec![pet0]);
+    .with_pet_roster(vec![pet0])
+    .with_equipped_appearances(lead_apps);
     lead.initial_rage = 80;
     out.push(lead);
 
@@ -681,7 +534,7 @@ fn build_challenger_squad(
         stats.pdef = (stats.pdef as f32 * 1.8) as u32;
         stats.mdef = (stats.mdef as f32 * 1.8) as u32;
         stats.spd = (stats.spd as f32 * 1.7) as u32;
-        let pet = generate_pet(data, 700_001 + idx as u64, pet_arch, Grade::A, &mut rng).unwrap();
+        let pet = generate_pet(data, 700_001 + idx as u64, pet_arch, Grade::Yi, &mut rng).unwrap();
         let mut h = BattleUnitInit::hero(
             shared_proto::UnitRef {
                 side: BattleSide::TeamA,

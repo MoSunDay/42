@@ -9,19 +9,18 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
-use game_core::{generate_equipment, DeterministicRng};
+use game_core::DeterministicRng;
 use game_data::{EquipSlot, GameData, GemKind, Grade};
-use rusqlite::{params, OptionalExtension};
+use crate::db::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use shared_proto::{
-    GameErrorCode, PotentialSettlementItem, ServerMsg, WarSettlementReport,
+    EquipBurnSettlementItem, GameErrorCode, PetBurnSettlementItem, PotentialSettlementItem,
+    ServerMsg, WarSettlementReport,
 };
 
-use crate::auth::{equip_slot_to_str, AuthCharService};
-use crate::daily::{
-    grant_artifact_in_tx, grant_gems_in_tx, grant_silver_in_tx, next_reward_item_id,
-};
-use crate::db::{grade_str, now_unix_ms, Database, DbError};
+use crate::auth::AuthCharService;
+use crate::daily::{grant_artifact_in_tx, grant_gems_in_tx, grant_silver_in_tx};
+use crate::db::{now_unix_ms, Database, DbError};
 use crate::guild::GuildManager;
 use crate::guild_war::{GuildWarManager, MapWarWinner, WarMemberMerit};
 use crate::net::session::SessionManager;
@@ -79,7 +78,12 @@ pub struct AtomicWarSettlementOutcome {
     pub map_winners: Vec<(String, u64, String)>,
     pub destroyed_count: u32,
     pub extended_count: u32,
+    pub destroyed_pets_count: u32,
+    pub withered_burn_count: u32,
+    pub renewed_burn_count: u32,
     pub affected_items: Vec<PotentialSettlementItem>,
+    pub affected_pets: Vec<PetBurnSettlementItem>,
+    pub affected_burn_items: Vec<EquipBurnSettlementItem>,
     pub spawned_auction_lots: Vec<WarAuctionLot>,
 }
 
@@ -140,16 +144,16 @@ impl WarAuctionManager {
         let aid = arts[(rng.next_u64() as usize) % arts.len()];
         let spec = data.artifact(aid).unwrap();
         let rolled = if rng.next_u64() % 100 < 20 {
-            Grade::S
+            Grade::Jia
         } else {
-            Grade::A
+            Grade::Yi
         };
         let art_grade = rolled.max(spec.min_grade).min(spec.max_grade);
         created.push(self.new_lot(
             war_epoch,
             guild_id,
             map_id,
-            format!("{:?}级法器「{}」", art_grade, spec.name),
+            format!("{}法器「{}」", art_grade.zh_title(), spec.name),
             AuctionLotAsset::Artifact {
                 artifact_id: aid.to_string(),
                 grade: art_grade,
@@ -181,9 +185,9 @@ impl WarAuctionManager {
 
         // 3. Grade A/S Equipment Blank
         let eq_grade = if rng.next_u64() % 100 < 20 {
-            Grade::S
+            Grade::Jia
         } else {
-            Grade::A
+            Grade::Yi
         };
         let slots = EquipSlot::all();
         let slot = slots[(rng.next_u64() as usize) % slots.len()];
@@ -191,7 +195,7 @@ impl WarAuctionManager {
             war_epoch,
             guild_id,
             map_id,
-            format!("{:?}级极品装备胚子({:?})", eq_grade, slot),
+            format!("{}极品装备胚子({:?})", eq_grade.zh_title(), slot),
             AuctionLotAsset::EquipmentBlank {
                 slot,
                 grade: eq_grade,
@@ -208,7 +212,7 @@ impl WarAuctionManager {
                 war_epoch,
                 guild_id,
                 map_id,
-                "【S级至宝】太虚定灵玉".into(),
+                "【甲品至宝】太虚定灵玉".into(),
                 AuctionLotAsset::SpiritAnchorJade { count: 1 },
                 50_000,
             ));
@@ -368,7 +372,7 @@ impl WarAuctionManager {
 
         let tax_pct = data.economy.war_auction_tax_pct as u64;
         let member_ids = GuildManager::list_member_ids(db, guild_id)?;
-        let mut rng = DeterministicRng::new(seed ^ (war_epoch as u64 * 997) ^ guild_id);
+        let _rng = DeterministicRng::new(seed ^ (war_epoch as u64 * 997) ^ guild_id);
 
         db.with_immediate_tx(|tx| {
             let mut lots_sold = 0usize;
@@ -392,29 +396,17 @@ impl WarAuctionManager {
                     } => {
                         grant_gems_in_tx(tx, data, winner_cid, *gem_kind, *level, *count)?;
                     }
-                    AuctionLotAsset::EquipmentBlank { slot, grade } => {
-                        let eq_id = next_reward_item_id();
-                        let eq = generate_equipment(data, eq_id, *slot, *grade, &mut rng)
-                            .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-                        let affixes_json = serde_json::to_string(&eq.affixes)?;
-                        tx.execute(
-                            "INSERT INTO items_equipment (
-                                item_id, owner_char_id, slot, name, grade, primary_value, secondary_value,
-                                affixes_json, gem_kind, gem_level, potential_active, activated_war_epoch,
-                                extension_charges, enlightenment_json, tradable, location, version, updated_at
-                             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL, 0, 0, NULL, 0, NULL, 1, 'bag', 1, ?9)",
-                            params![
-                                eq_id as i64,
-                                winner_cid as i64,
-                                equip_slot_to_str(*slot),
-                                eq.name,
-                                grade_str(*grade),
-                                eq.primary_value as i64,
-                                eq.secondary_value as i64,
-                                affixes_json,
-                                now_unix_ms()
+                    AuctionLotAsset::EquipmentBlank { .. } => {
+                        // Craft -> Identify ONLY: award rare regional forging materials + 九转续燃灵药!
+                        crate::db::tx_grant_crafting_materials_in_tx(
+                            tx,
+                            winner_cid as i64,
+                            &[
+                                ("mat_taixu_prime_essence".into(), 3),
+                                ("mat_jianzhong_star_steel".into(), 3),
                             ],
                         )?;
+                        crate::db::tx_grant_burn_renewal_elixirs_in_tx(tx, winner_cid as i64, 1)?;
                     }
                     AuctionLotAsset::SpiritAnchorJade { count } => {
                         tx.execute(
@@ -518,8 +510,18 @@ pub fn settle_war_epoch_atomic(
         .collect();
     let epoch_merits = guild_war.member_merits();
 
-    // 1 + 2. SINGLE ACID `BEGIN IMMEDIATE` TRANSACTION: Idempotency Check + Territory Handoff + Potential Destruction/Renewal!
-    let (already_settled, destroyed_count, extended_count, affected_items) =
+    // 1 + 2. SINGLE ACID `BEGIN IMMEDIATE` TRANSACTION: Idempotency + Territory + Potential Gear + Burned Pets + Burned Gear!
+    let (
+        already_settled,
+        destroyed_count,
+        extended_count,
+        affected_items,
+        destroyed_pets_count,
+        affected_pets,
+        withered_burn_count,
+        renewed_burn_count,
+        affected_burn_items,
+    ) =
         db.with_immediate_tx(|tx| {
             let existing_stage: Option<String> = tx
                 .query_row(
@@ -529,7 +531,17 @@ pub fn settle_war_epoch_atomic(
                 )
                 .optional()?;
             if existing_stage.as_deref() == Some("settled") {
-                return Ok((true, 0u32, 0u32, Vec::new()));
+                return Ok((
+                    true,
+                    0u32,
+                    0u32,
+                    Vec::new(),
+                    0u32,
+                    Vec::new(),
+                    0u32,
+                    0u32,
+                    Vec::new(),
+                ));
             }
 
             let now = now_unix_ms();
@@ -638,6 +650,14 @@ pub fn settle_war_epoch_atomic(
                 }
             }
 
+            // B2. Global scan & atomic destruction of ALL burned pets (`burn_war_epoch <= war_epoch`)!
+            let (destroyed_pets, pet_items) =
+                crate::pet_service::settle_war_epoch_burned_pets_in_tx(tx, war_epoch, now)?;
+
+            // B3. Global scan & atomic withering/renewal of ALL +10% burning equipment (`burn_war_epoch <= war_epoch`)!
+            let (withered_burn, renewed_burn, burn_items) =
+                crate::equip_forge::settle_war_epoch_burned_equipment_in_tx(tx, war_epoch, now)?;
+
             // C. Record historical territory-epoch honor credits & per-epoch MVP atomically!
             crate::territory_honor::TerritoryHonorService::record_epoch_honors_in_tx(
                 tx,
@@ -654,7 +674,17 @@ pub fn settle_war_epoch_atomic(
                 params![war_epoch as i64, now],
             )?;
 
-            Ok((false, destroyed, extended, items))
+            Ok((
+                false,
+                destroyed,
+                extended,
+                items,
+                destroyed_pets,
+                pet_items,
+                withered_burn,
+                renewed_burn,
+                burn_items,
+            ))
         })?;
 
     if already_settled {
@@ -664,7 +694,12 @@ pub fn settle_war_epoch_atomic(
             map_winners: map_winners_tuples,
             destroyed_count: 0,
             extended_count: 0,
+            destroyed_pets_count: 0,
+            withered_burn_count: 0,
+            renewed_burn_count: 0,
             affected_items: vec![],
+            affected_pets: vec![],
+            affected_burn_items: vec![],
             spawned_auction_lots: vec![],
         });
     }
@@ -696,12 +731,22 @@ pub fn settle_war_epoch_atomic(
         spawned_auction_lots.extend(lots);
     }
 
-    // 5. Push personalized 《帮战装备消耗战报》 (`ServerMsg::WarSettlement`) + refreshed `CharSnapshot`
+    // 5. Push personalized 《帮战装备与燃魂灵兽战报》 (`ServerMsg::WarSettlement`) + refreshed `CharSnapshot`
     let mut by_owner: HashMap<u64, Vec<PotentialSettlementItem>> = HashMap::new();
     for it in &affected_items {
         by_owner.entry(it.owner_char_id).or_default().push(it.clone());
     }
+    let mut pets_by_owner: HashMap<u64, Vec<PetBurnSettlementItem>> = HashMap::new();
+    for pt in &affected_pets {
+        pets_by_owner.entry(pt.owner_char_id).or_default().push(pt.clone());
+    }
+    let mut burn_by_owner: HashMap<u64, Vec<EquipBurnSettlementItem>> = HashMap::new();
+    for bi in &affected_burn_items {
+        burn_by_owner.entry(bi.owner_char_id).or_default().push(bi.clone());
+    }
     let mut notify_cids: HashSet<u64> = by_owner.keys().copied().collect();
+    notify_cids.extend(pets_by_owner.keys().copied());
+    notify_cids.extend(burn_by_owner.keys().copied());
     for w in winners {
         if let Ok(mids) = GuildManager::list_member_ids(db, w.winner_guild_id) {
             notify_cids.extend(mids);
@@ -710,10 +755,13 @@ pub fn settle_war_epoch_atomic(
 
     for cid in notify_cids {
         let personal_items = by_owner.remove(&cid).unwrap_or_default();
-        // Refresh potential aura in AOI if all their potential gear was destroyed
+        let personal_pets = pets_by_owner.remove(&cid).unwrap_or_default();
+        let personal_burn_items = burn_by_owner.remove(&cid).unwrap_or_default();
+        // Refresh potential aura & 6-slot equipped appearances (withered burn / destroyed gear) in AOI!
         if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(db, data, cid, today) {
             let has_pot = snap.equipment.iter().any(|e| e.equipped && e.potential_active);
-            world.update_entity_flags(cid, Some(has_pot), None, None);
+            let apps = shared_proto::extract_equipped_appearances(&snap.equipment);
+            world.update_entity_appearance(cid, apps, Some(has_pot));
 
             let report = WarSettlementReport {
                 war_epoch,
@@ -721,6 +769,11 @@ pub fn settle_war_epoch_atomic(
                 destroyed_count,
                 extended_count,
                 personal_items,
+                destroyed_pets_count,
+                personal_pets,
+                withered_burn_count,
+                renewed_burn_count,
+                personal_burn_items,
             };
             if sessions.send_to_char(cid, ServerMsg::WarSettlement(report)) {
                 let _ = sessions.send_to_char(cid, ServerMsg::CharSnapshot(Box::new(snap)));
@@ -734,7 +787,12 @@ pub fn settle_war_epoch_atomic(
         map_winners: map_winners_tuples,
         destroyed_count,
         extended_count,
+        destroyed_pets_count,
+        withered_burn_count,
+        renewed_burn_count,
         affected_items,
+        affected_pets,
+        affected_burn_items,
         spawned_auction_lots,
     })
 }

@@ -1,0 +1,7 @@
+id: vfx_pet_meteor_rock
+name: 灵兽岩法 · 陨石坠地爆裂
+category: vfx
+description: 土系主动宠技陨石诀专属破土坠落岩晶巨石与碎石冲击波特效
+palette: { primary: "#78716C", secondary: "#F59E0B", core: "#FEF08A", accent: "#B45309" }
+vfx: { type: pet_meteor_rock, frames: 18, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

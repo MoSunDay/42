@@ -31,7 +31,7 @@ fn loadout_enforces_10_slots_dedup_same_artifact_recharge_and_a_plus_tradable() 
 
     // 11th slot strictly rejected (both equip_next_free and explicit slot=10)
     let eleventh =
-        ArtifactInstance::new(&data, 200, &data.artifacts.artifacts[10].id, Grade::A, 5).unwrap();
+        ArtifactInstance::new(&data, 200, &data.artifacts.artifacts[10].id, Grade::Yi, 5).unwrap();
     assert_eq!(
         loadout
             .equip_next_free(&data, eleventh.clone())
@@ -48,7 +48,7 @@ fn loadout_enforces_10_slots_dedup_same_artifact_recharge_and_a_plus_tradable() 
     );
 
     // Duplicate artifact template in another slot rejected
-    let dup = ArtifactInstance::new(&data, 201, &data.artifacts.artifacts[0].id, Grade::A, 3).unwrap();
+    let dup = ArtifactInstance::new(&data, 201, &data.artifacts.artifacts[0].id, Grade::Yi, 3).unwrap();
     assert_eq!(
         loadout.equip(&data, dup, 1).unwrap_err().error_code(),
         GameErrorCode::DuplicateArtifactEquipped
@@ -56,7 +56,7 @@ fn loadout_enforces_10_slots_dedup_same_artifact_recharge_and_a_plus_tradable() 
 
     // Same-artifact recharge: mismatch rejected, same-template adds grade charges up to 30, then full rejected
     let mismatch =
-        ArtifactInstance::new(&data, 202, &data.artifacts.artifacts[1].id, Grade::A, 1).unwrap();
+        ArtifactInstance::new(&data, 202, &data.artifacts.artifacts[1].id, Grade::Yi, 1).unwrap();
     assert_eq!(
         loadout
             .recharge_slot(&data, 0, mismatch)
@@ -66,19 +66,19 @@ fn loadout_enforces_10_slots_dedup_same_artifact_recharge_and_a_plus_tradable() 
     );
 
     let same_s =
-        ArtifactInstance::new(&data, 203, &data.artifacts.artifacts[0].id, Grade::S, 1).unwrap();
+        ArtifactInstance::new(&data, 203, &data.artifacts.artifacts[0].id, Grade::Jia, 1).unwrap();
     // 5 + 8 (S grade) = 13
     assert_eq!(loadout.recharge_slot(&data, 0, same_s).unwrap(), 13);
     // Push to max 30
     for i in 0..3 {
         let f =
-            ArtifactInstance::new(&data, 210 + i, &data.artifacts.artifacts[0].id, Grade::S, 1)
+            ArtifactInstance::new(&data, 210 + i, &data.artifacts.artifacts[0].id, Grade::Jia, 1)
                 .unwrap();
         let _ = loadout.recharge_slot(&data, 0, f).unwrap();
     }
     assert_eq!(loadout.get(0).unwrap().charges, 30);
     let overfull =
-        ArtifactInstance::new(&data, 220, &data.artifacts.artifacts[0].id, Grade::A, 1).unwrap();
+        ArtifactInstance::new(&data, 220, &data.artifacts.artifacts[0].id, Grade::Yi, 1).unwrap();
     assert_eq!(
         loadout
             .recharge_slot(&data, 0, overfull)
@@ -87,21 +87,18 @@ fn loadout_enforces_10_slots_dedup_same_artifact_recharge_and_a_plus_tradable() 
         GameErrorCode::ArtifactChargeFull
     );
 
-    // A/S tradable redline: C/B rejected, A/S permitted
-    let c_art = ArtifactInstance::new(&data, 300, "art_chengfeng_seal", Grade::C, 2).unwrap();
-    let b_art = ArtifactInstance::new(&data, 301, "art_pojun_sword", Grade::B, 3).unwrap();
-    let a_art = ArtifactInstance::new(&data, 302, "art_pojun_sword", Grade::A, 5).unwrap();
-    let s_art = ArtifactInstance::new(&data, 303, "art_taiqing_vase", Grade::S, 8).unwrap();
+    // Bing+ (丙/乙/甲) tradable redline: Wu/Ding rejected, Bing/Yi/Jia permitted
+    let c_art = ArtifactInstance::new(&data, 300, "art_chengfeng_seal", Grade::Ding, 2).unwrap();
+    let b_art = ArtifactInstance::new(&data, 301, "art_pojun_sword", Grade::Bing, 3).unwrap();
+    let a_art = ArtifactInstance::new(&data, 302, "art_pojun_sword", Grade::Yi, 5).unwrap();
+    let s_art = ArtifactInstance::new(&data, 303, "art_taiqing_vase", Grade::Jia, 8).unwrap();
     assert!(!c_art.is_tradable());
-    assert!(!b_art.is_tradable());
+    assert!(b_art.is_tradable());
     assert_eq!(
         c_art.assert_tradable().unwrap_err().error_code(),
         GameErrorCode::GradeBelowATradeForbidden
     );
-    assert_eq!(
-        b_art.assert_tradable().unwrap_err().error_code(),
-        GameErrorCode::GradeBelowATradeForbidden
-    );
+    assert!(b_art.assert_tradable().is_ok());
     assert!(a_art.assert_tradable().is_ok());
     assert!(s_art.assert_tradable().is_ok());
 }
@@ -114,7 +111,7 @@ fn pvp_consumes_charge_and_blocks_at_zero_while_pve_consumes_zero() {
 
     let make_loadout = |charges: u16| {
         let mut l = ArtifactLoadout::new();
-        let inst = ArtifactInstance::new(&data, 1, "art_chengfeng_seal", Grade::A, charges).unwrap();
+        let inst = ArtifactInstance::new(&data, 1, "art_chengfeng_seal", Grade::Yi, charges).unwrap();
         l.equip(&data, inst, 0).unwrap();
         l
     };
@@ -209,10 +206,10 @@ fn suohun_bell_ultra_fast_rage_drain_cancels_enemy_major_artifact_without_wastin
     let b0 = uref(BattleSide::TeamB, 0);
 
     let mut l_a = ArtifactLoadout::new();
-    l_a.equip(&data, ArtifactInstance::new(&data, 1, "art_suohun_bell", Grade::A, 5).unwrap(), 0)
+    l_a.equip(&data, ArtifactInstance::new(&data, 1, "art_suohun_bell", Grade::Yi, 5).unwrap(), 0)
         .unwrap();
     let mut l_b = ArtifactLoadout::new();
-    l_b.equip(&data, ArtifactInstance::new(&data, 2, "art_taiqing_vase", Grade::S, 5).unwrap(), 0)
+    l_b.equip(&data, ArtifactInstance::new(&data, 2, "art_taiqing_vase", Grade::Jia, 5).unwrap(), 0)
         .unwrap();
 
     let mut a = hero(&data, BattleSide::TeamA, 0, ClassId::Lingxu, "控怒甲").with_artifacts(l_a);

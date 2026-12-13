@@ -1,0 +1,12 @@
+id: book_pet_special
+name: 灵兽稀世特技秘卷
+category: item
+item_category: container
+item_sub_category: choice_box
+bound_item_def_ids: [box_pet_book_choice]
+description: 鎏金御敕灵兽稀世特技秘卷
+tags: [item, pet_book, book_special]
+palette: { primary: "#92400E", secondary: "#FEF9C3", accent: "#FACC15", ribbon: "#D97706", weapon_glow: "#FDE047" }
+item: { type: skill_book, rarity: grade_s }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

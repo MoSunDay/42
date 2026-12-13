@@ -1,0 +1,12 @@
+id: med_mp_ningqi_ding
+name: 凝气灵香
+category: item
+item_category: medicine
+item_sub_category: restore_mp
+bound_item_def_ids: [med_mp_ningqi_ding]
+description: 丁品回蓝凝气小香盏
+tags: [item, medicine, restore_mp]
+palette: { primary: "#1D4ED8", secondary: "#DBEAFE", accent: "#D4AF37", ribbon: "#3B82F6", weapon_glow: "#60A5FA" }
+item: { type: jade_censer, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

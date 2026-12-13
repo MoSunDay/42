@@ -1,0 +1,37 @@
+      <!-- TAB 2: ASSETS CRUD MANAGEMENT -->
+      <section class="tab-panel" id="tab-assets">
+        <div class="toolbar">
+          <div class="cat-pills" id="assetsCatPills">
+            <button class="cat-pill active" data-cat="all">全部</button>
+            <button class="cat-pill" data-cat="character">主角人物</button>
+            <button class="cat-pill" data-cat="npc">城镇NPC</button>
+            <button class="cat-pill" data-cat="creature">灵兽/怪物</button>
+            <button class="cat-pill" data-cat="mount">仙侠坐骑</button>
+            <button class="cat-pill" data-cat="item">物品/法宝</button>
+            <button class="cat-pill" data-cat="scene">2.5D场景</button>
+            <button class="cat-pill" data-cat="vfx">技能特效</button>
+            <button class="cat-pill" data-cat="external">外部导入3D</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="text" class="search-input" id="assetsSearch" placeholder="搜索 ID / 名称 / 描述...">
+            <button class="btn primary" id="btnNewAssetList">+ 新建蓝图</button>
+          </div>
+        </div>
+
+        <div class="table-wrap panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>预览</th>
+                <th>资产名称 / ID</th>
+                <th>品类</th>
+                <th>染色 / 简介</th>
+                <th>3D 网格</th>
+                <th>状态</th>
+                <th style="text-align:right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="assetsTableBody"></tbody>
+          </table>
+        </div>
+      </section>

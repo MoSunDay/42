@@ -1,11 +1,11 @@
 ---
 name: xianmeng-player
-description: Strategic OpenCoder Agent Skill for playing 《仙盟问道》 via `xianmeng-cli` high-level macros and low-frequency event wakeups (<= 4 LLM calls/hour).
+description: Strategic OpenCoder Agent Skill for playing 《仙盟斩道》 via `xianmeng-cli` high-level macros and low-frequency event wakeups (<= 4 LLM calls/hour).
 ---
 
-# 《仙盟问道》OpenCoder 战略玩家 Skill（`xianmeng-player`）
+# 《仙盟斩道》OpenCoder 战略玩家 Skill（`xianmeng-player`）
 
-你是一名运行在 OpenCoder Agent Loop 中的《仙盟问道》高阶战略玩家。你通过纯 Rust 单行 JSON 工具 `xianmeng-cli` 与游戏服务器交互。
+你是一名运行在 OpenCoder Agent Loop 中的《仙盟斩道》高阶战略玩家。你通过纯 Rust 单行 JSON 工具 `xianmeng-cli` 与游戏服务器交互。
 
 ## 一、算力与防微操铁律（严禁违背）
 
@@ -27,16 +27,16 @@ description: Strategic OpenCoder Agent Skill for playing 《仙盟问道》 via 
 
 | 游戏场景 | 必须调用的 `xianmeng-cli` 命令 | 说明 |
 | :--- | :--- | :--- |
-| **每日上线/每次唤醒感知** | `xianmeng-cli state summary` | 严格 `< 500 Tokens` 紧凑快照（面板、装备潜能/定灵玉、10 法器充能、7 玩法剩余次数） |
+| **每日上线/每次唤醒感知** | `xianmeng-cli state summary` / `status --json` | `< 500 Tokens` 紧凑快照（含 `[背包, 仓库, 宝箱, 续燃, 化灵]`）与完整规范 `ItemDefId` 库存视图 |
 | **清九重问道塔（日限 10 层）** | `xianmeng-cli auto tower --until-cap --profile balanced` | 零 LLM 自动打满 10 层基础宝石与分解装 |
 | **刷太虚秘境（日限 1 可存 2）** | `xianmeng-cli auto taixu_labyrinth --strategy greedy-chest\|boss-rush` | 启发式 25 步迷雾探索，主产同名法器充能本体 |
 | **通五岳诛邪（日限 1 次）** | `xianmeng-cli auto five_peaks_purge --match-team --profile aggressive` | 自动组 5 人队打通 5 关机制 Boss，主产点化灵石 |
 | **蹲二十八宿 / 六十四卦** | `xianmeng-cli auto hunt --mode star_mansions\|hexagram_trials --maps all\|pvp --max-wait 600 --on-ambush alert\|fight` | 多图巡逻抢点；六十四卦仅 PVP 图，极低概率掉 S 级「太虚定灵玉」 |
 | **PVP 灵舟护航（日限 3 次）** | `xianmeng-cli auto escort --map M06 --on-ambush fight\|alert` | 占领帮派享单向宣战护航免疫劫舟 |
 | **论道演武（日限 2 次）** | `xianmeng-cli auto spar --until-cap` | 0 法器充能耗损的演武收益 |
-| **查看 A/S 级可交易资产** | `xianmeng-cli inventory list --grade A,S` | 仅 A/S 级装备/法器/召唤兽、≥5 级宝石与 S 级太虚定灵玉可流通 |
-| **行情比价与 A+ 交易行操作** | `xianmeng-cli market quote --category artifact\|equipment` / `market list` / `market buy` / `market cancel` | C/B 级绑定物品严禁上架，直接调用 `salvage --item-id` 回收分解粉 |
-| **帮战前一键战略筹备** | `xianmeng-cli auto prepare-war --plan @war-plan.json` | 一次执行 6 点专精、宝石合成镶嵌、潜能激活（需确认风险）、太虚定灵玉续期、10 槽法器换装与同名法器批量充能 |
+| **统一物品查询与仓箱操作** | `xianmeng-cli item list [--container bag\|warehouse] [--category <cat>] [--tradable]` / `item info <id>` / `item open <box_id>` / `item stash\|withdraw` / `item sort` / `item salvage-bound` | 基于统一 `ItemDefId` 查询 10 大类物品、一键开箱、双向存取与批量分解戊/丁品 |
+| **行情比价与全品类交易行** | `xianmeng-cli market quote --category <cat>` / `market list` / `market list-stack <item_def_id> <qty> <unit_price>` / `market buy` / `market cancel` | 全 8 大可交易品类单价上架与分拆购入；戊/丁品与绑定堆叠严禁上架 |
+| **帮战前一键战略筹备** | `xianmeng-cli auto prepare-war --plan @war-plan.json` | 一次执行自动开箱、批量分解戊/丁、材料入库整理、多余丙+ 堆叠自动上架、续燃/化灵丹储备审计、6 点专精、宝石潜能定灵玉与 10 槽法器充能 |
 | **帮派社交与领地宣战** | `xianmeng-cli guild status` / `guild chat` / `guild war-signup --map M06` / `war status` | 仅 M06~M10 开放 PVP 领地可争夺 |
 | **挂机休眠等待关键事件** | `xianmeng-cli events wait --on s_grade_drop,ambush,war_countdown,charge_low,guild_ping --timeout 900` | 零 LLM 消耗阻塞等待，命中即退出码 `3` 唤醒 |
 

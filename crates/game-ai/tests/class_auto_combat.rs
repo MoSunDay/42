@@ -25,7 +25,7 @@ fn lingxu_snipes_high_rage_with_suohun_bell_and_cleanses_sealed_healer() {
     lx_art
         .equip(
             &data,
-            ArtifactInstance::new(&data, 1, "art_suohun_bell", Grade::A, 6).unwrap(),
+            ArtifactInstance::new(&data, 1, "art_suohun_bell", Grade::Yi, 6).unwrap(),
             0,
         )
         .unwrap();
@@ -185,7 +185,7 @@ fn jishi_five_tier_crisis_triggers_guixu_gourd_mass_revive_and_taiqing_cleanse()
     let mut art = ArtifactLoadout::new();
     art.equip(
         &data,
-        ArtifactInstance::new(&data, 10, "art_guixu_gourd", Grade::S, 5).unwrap(),
+        ArtifactInstance::new(&data, 10, "art_guixu_gourd", Grade::Jia, 5).unwrap(),
         0,
     )
     .unwrap();
@@ -230,7 +230,7 @@ fn jishi_five_tier_crisis_triggers_guixu_gourd_mass_revive_and_taiqing_cleanse()
     let mut art2 = ArtifactLoadout::new();
     art2.equip(
         &data,
-        ArtifactInstance::new(&data, 11, "art_taiqing_vase", Grade::S, 5).unwrap(),
+        ArtifactInstance::new(&data, 11, "art_taiqing_vase", Grade::Jia, 5).unwrap(),
         0,
     )
     .unwrap();
@@ -317,7 +317,7 @@ fn strategy_config_focus_role_and_profiles_produce_observable_tactical_divergenc
     let mut art = ArtifactLoadout::new();
     art.equip(
         &data,
-        ArtifactInstance::new(&data, 20, "art_pojun_sword", Grade::A, 2).unwrap(), // low charges = 2!
+        ArtifactInstance::new(&data, 20, "art_pojun_sword", Grade::Yi, 2).unwrap(), // low charges = 2!
         0,
     )
     .unwrap();
