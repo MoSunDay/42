@@ -198,6 +198,19 @@ pub fn tx_use_item(
                 granted,
             })
         }
+        ItemDomainRef::VigorTalisman { .. } => {
+            let out = crate::life_adapter::talisman::use_vigor_talisman_in_tx(tx, data, char_id, qty)?;
+            Ok(UseItemOutcome {
+                item_def_id: def.id.as_str().to_string(),
+                qty_consumed: out.talismans_consumed,
+                effect_summary: format!(
+                    "使用了「{}」×{}，精力 +{}（当前 {}，今日剩余可用 {} 张）",
+                    def.name, out.talismans_consumed, out.vigor_restored,
+                    out.next_state.current_vigor, out.daily_remaining_uses
+                ),
+                granted: Vec::new(),
+            })
+        }
         ItemDomainRef::Medicine { .. } => {
             tx_consume_items(tx, data, char_id, &cost, "use_world_medicine")?;
             Ok(UseItemOutcome {

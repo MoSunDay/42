@@ -1,0 +1,7 @@
+id: vfx_capture_orb_fail
+name: 秘境捕兽 · 挣脱崩散
+category: vfx
+description: 野生召唤兽挣脱捕灵结界时的裂片爆散与灵波震荡特效
+palette: { primary: "#FB923C", secondary: "#CBD5E1", core: "#FFF7ED", accent: "#EF4444" }
+vfx: { type: capture_orb_fail, frames: 14, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

@@ -81,20 +81,46 @@ impl WebSocketTransport {
             _on_close: on_close,
         })
     }
+
+    /// Detach browser callbacks cleanly and close the underlying WebSocket connection.
+    pub fn close(&self) {
+        self.ws.set_onopen(None);
+        self.ws.set_onmessage(None);
+        self.ws.set_onerror(None);
+        self.ws.set_onclose(None);
+        *self.state.borrow_mut() = TransportState::Disconnected;
+        let _ = self.ws.close();
+    }
+}
+
+impl Drop for WebSocketTransport {
+    fn drop(&mut self) {
+        self.close();
+    }
 }
 
 impl PlatformTransport for WebSocketTransport {
     fn state(&self) -> TransportState {
-        self.state.borrow().clone()
+        match self.ws.ready_state() {
+            WebSocket::CONNECTING => TransportState::Connecting,
+            WebSocket::OPEN => TransportState::Connected,
+            WebSocket::CLOSING | WebSocket::CLOSED => TransportState::Disconnected,
+            _ => self.state.borrow().clone(),
+        }
     }
 
     fn send(&mut self, msg: &ClientMsg) -> Result<(), String> {
+        if self.ws.ready_state() != WebSocket::OPEN {
+            *self.state.borrow_mut() = TransportState::Disconnected;
+            return Err("WebSocket is not open".into());
+        }
         let seq = self.next_seq;
         self.next_seq = self.next_seq.wrapping_add(1);
         let bytes = encode_frame(seq, msg).map_err(|e| format!("Encode ClientMsg: {e}"))?;
-        self.ws
-            .send_with_u8_array(&bytes)
-            .map_err(|e| format!("WebSocket binary send failed: {e:?}"))
+        self.ws.send_with_u8_array(&bytes).map_err(|e| {
+            *self.state.borrow_mut() = TransportState::Disconnected;
+            format!("WebSocket binary send failed: {e:?}")
+        })
     }
 
     fn poll_incoming(&mut self) -> Vec<ServerMsg> {
@@ -266,6 +292,13 @@ pub(super) enum PendingWorldInteraction {
     Portal {
         label: String,
         target_map_id: String,
+        wx: f32,
+        wz: f32,
+    },
+    #[serde(rename = "pet_realm_spawn")]
+    PetRealmSpawn {
+        spawn_id: u64,
+        label: String,
         wx: f32,
         wz: f32,
     },

@@ -105,10 +105,52 @@ pub fn render_paperdoll_tryon_preview(
     ))
 }
 
+/// Pure head-and-shoulders 3D Hero Portrait rasterizer (custom face + hair + equipped helmet/armor).
+pub fn render_hero_bust_portrait(
+    catalog: &AssetCatalog,
+    hero_asset_id: &str,
+    entries: &[EquippedAppearanceEntry],
+    size: u32,
+) -> Result<RgbaImage, String> {
+    let (raw_base, custom_app) = match hero_asset_id.split_once('@') {
+        Some((hid, code)) => (hid, shared_proto::decode_appearance_code(code)),
+        None => (hero_asset_id, None),
+    };
+    let base_id = if catalog.has_visual(raw_base) {
+        raw_base
+    } else {
+        "hero_plain_male"
+    };
+    let resolved_bp = catalog.resolve_visual(base_id)?;
+    let effective_bp = match custom_app {
+        Some(ref app) => xianforge_core::apply_hero_appearance_patch(
+            &resolved_bp,
+            &crate::paperdoll_cache::hero_appearance_to_patch(app),
+        ),
+        None => resolved_bp,
+    };
+    let pieces: Vec<_> = entries.iter().filter_map(appearance_entry_to_piece).collect();
+    let model = compose_character_with_equipment(&effective_bp, &pieces)?;
+    let sz = size.clamp(48, 256);
+    Ok(rasterize_turntable_framed(&model, 12.0, 7.0, 0.77, 0.25, sz, sz))
+}
+
 /// Pure orthographic Z-buffered 3D full-body turntable renderer with warm Guofeng ink-gold backdrop.
 pub fn rasterize_fullbody_turntable(
     model: &AssetModel,
     yaw_deg: f32,
+    width: u32,
+    height: u32,
+) -> RgbaImage {
+    rasterize_turntable_framed(model, yaw_deg, 14.0, 0.50, 0.62, width, height)
+}
+
+fn rasterize_turntable_framed(
+    model: &AssetModel,
+    yaw_deg: f32,
+    pitch_deg: f32,
+    y_focus_frac: f32,
+    half_h_frac: f32,
     width: u32,
     height: u32,
 ) -> RgbaImage {
@@ -139,10 +181,10 @@ pub fn rasterize_fullbody_turntable(
     let parts = model.posed_parts(Some("idle"), 0);
     let (bmin, bmax) = model.rest_bounds();
     let span_y = (bmax.y - bmin.y).max(1.25);
-    let center = Vec3::new(0.0, bmin.y + span_y * 0.50, 0.0);
-    let half_h_world = (span_y * 0.62).max(0.95);
+    let center = Vec3::new(0.0, bmin.y + span_y * y_focus_frac, 0.0);
+    let half_h_world = (span_y * half_h_frac).max(0.32);
 
-    let view = Mat4::isometric_camera(yaw_deg, 14.0, center, 10.0);
+    let view = Mat4::isometric_camera(yaw_deg, pitch_deg, center, 10.0);
     let v_nm = view.normal_matrix();
     let half_w = w as f32 * 0.5;
     let half_h = h as f32 * 0.5;

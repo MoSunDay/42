@@ -3,12 +3,16 @@
 use game_data::Grade;
 use wasm_bindgen::prelude::*;
 
+use xianforge_core::core::math3d::Vec3;
+
 use crate::render_core::{Camera25D, SceneDrawRequest};
 use crate::screen_fx::ScreenPostFxFrame;
 use crate::scene_layout::{
-    append_battle_arena_draws, append_real_map_draws, map_clear_rgba, map_theme, TILE_GROUND_Y,
-    TILE_MESH_SCALE, TILE_WORLD_SIZE,
+    append_battle_arena_draws, append_pet_realm_hourly_spawn_draws, append_real_map_draws,
+    map_clear_rgba, map_theme,
 };
+use crate::ui::ui_creator_backdrop::paint_xianxia_creator_backdrop;
+use crate::ui::ui_creator_stage::CreatorStageMetrics;
 
 use super::WasmBrowserClient;
 
@@ -22,6 +26,7 @@ impl WasmBrowserClient {
             0.016
         };
         self.last_frame_sec = time_sec;
+        self.tick_background_tabs(time_sec, dt);
 
         if self.in_battle {
             self.battle_state.tick(dt);
@@ -37,11 +42,18 @@ impl WasmBrowserClient {
         } else if self.scene_state.mode == "world" {
             self.step_world_locomotion(dt, time_sec);
         } else if self.scene_state.mode == "create" {
-            self.camera = if self.scene_state.login_closeup {
-                Camera25D::login_face_closeup()
+            let target_zoom = if self.auth_creator_ui.closeup != (self.auth_creator_ui.creator_zoom >= 0.5) {
+                if self.auth_creator_ui.closeup { 1.0 } else { 0.0 }
             } else {
-                Camera25D::login_showcase()
+                self.auth_creator_ui.creator_zoom
             };
+            let blend = 1.0 - (-dt * 12.0).exp();
+            self.creator_zoom_anim = (self.creator_zoom_anim + (target_zoom - self.creator_zoom_anim) * blend)
+                .clamp(0.0, 1.0);
+            if (target_zoom - self.creator_zoom_anim).abs() < 0.002 {
+                self.creator_zoom_anim = target_zoom;
+            }
+            self.camera = Camera25D::login_creator_interpolated(self.creator_zoom_anim);
         } else {
             self.camera = Camera25D::login_showcase();
         }
@@ -60,8 +72,12 @@ impl WasmBrowserClient {
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
 
-        let (_, tile, fallback_clear) = map_theme(&self.scene_state.map_id);
-        let clear_col = if self.scene_state.mode == "world" && !self.in_battle {
+        let (_, _, fallback_clear) = map_theme(&self.scene_state.map_id);
+        let is_creator_stage =
+            !self.in_battle && self.dojo_state.is_none() && self.scene_state.mode == "create";
+        let clear_col = if is_creator_stage {
+            [0.0, 0.0, 0.0, 0.0]
+        } else if self.scene_state.mode == "world" && !self.in_battle {
             self.active_map
                 .as_ref()
                 .map(map_clear_rgba)
@@ -105,6 +121,17 @@ impl WasmBrowserClient {
                     time_sec,
                     self.scene_state.has_territory_lord,
                 );
+                if self.scene_state.map_id == self.game_data.pet_realm.map_id {
+                    append_pet_realm_hourly_spawn_draws(
+                        &mut draws,
+                        &self.catalog,
+                        map,
+                        &self.world_hud_ui.pet_realm.active_spawns,
+                        &self.camera,
+                        aspect,
+                        time_sec,
+                    );
+                }
             }
 
             // 2. Glowing click-to-move destination waypoint marker (elevation-grounded!)
@@ -186,53 +213,32 @@ impl WasmBrowserClient {
                 }
                 draws.push(r);
             }
-        } else {
-            // Login courtyard backdrop & plain-white-robed character creator stage
-            if self.catalog.has_visual(tile) {
-                for gx in -5i32..=5 {
-                    for gz in -3i32..=3 {
-                        let wx = gx as f32 * TILE_WORLD_SIZE;
-                        let wz = gz as f32 * TILE_WORLD_SIZE;
-                        let shade = if (gx + gz).rem_euclid(2) == 1 { 0.94 } else { 1.0 };
-                        let mut t = SceneDrawRequest::new(tile, [wx, TILE_GROUND_Y, wz]);
-                        t.yaw_deg = 45.0;
-                        t.scale = TILE_MESH_SCALE;
-                        t.dye_tint = [shade, shade, shade, 0.18];
-                        t.cast_shadow = false;
-                        t.anim_name = None;
-                        draws.push(t);
-                    }
-                }
-            }
-            if self.catalog.has_visual("scene_changan_pavilion") {
-                let mut pav = SceneDrawRequest::new("scene_changan_pavilion", [0.0, 0.0, -3.1]);
-                pav.scale = 1.35;
-                draws.push(pav);
-            }
-            if self.scene_state.mode == "create" {
-                // Centered plain-white-robed character creator showcase (steady stance, zero auto-sway)
-                let login_app = self
-                    .scene_state
-                    .login_appearance
-                    .clone()
-                    .unwrap_or_default();
-                let base_plain_id = shared_proto::base_hero_asset_for_gender(login_app.gender);
-                let creator_aid = crate::paperdoll_cache::paperdoll_asset_key_with_appearance(
-                    base_plain_id,
-                    Some(&login_app),
-                    &[],
-                );
-                let mut r = SceneDrawRequest::new(creator_aid, [0.0, 0.0, 0.55]);
-                r.scale = 1.12;
-                r.yaw_deg = self.showcase_yaw_deg;
-                r.anim_name = Some("idle".to_string());
-                r.time_sec = if self.scene_state.login_closeup {
-                    0.0
-                } else {
-                    time_sec * 0.35
-                };
-                draws.push(r);
-            }
+        } else if self.scene_state.mode == "create" {
+            // Painterly Xianxia sky/mountains/cloud-sea + floating jade lotus terrace rendered in Pass 1;
+            // Pass 2 renders ONLY the crisp 3D character + contact shadow cleanly composited on top!
+            let login_app = self
+                .scene_state
+                .login_appearance
+                .clone()
+                .unwrap_or_default();
+            let base_plain_id = shared_proto::base_hero_asset_for_gender(login_app.gender);
+            let creator_aid = crate::paperdoll_cache::paperdoll_asset_key_with_appearance(
+                base_plain_id,
+                Some(&login_app),
+                &[],
+            );
+            let mut r = SceneDrawRequest::new(creator_aid, [0.0, 0.0, 0.55]);
+            r.scale = 1.12;
+            r.yaw_deg = self.showcase_yaw_deg.rem_euclid(360.0);
+            r.anim_name = Some("idle".to_string());
+            // Loop cleanly within the 8-frame @ 7fps breathing period (< 3.0s) so idle never flashes dead face_ko
+            const IDLE_PERIOD_SEC: f32 = 8.0 / 7.0;
+            r.time_sec = if self.creator_zoom_anim > 0.72 {
+                0.0
+            } else {
+                (time_sec * 0.35).rem_euclid(IDLE_PERIOD_SEC)
+            };
+            draws.push(r);
         }
 
         let (render_time, screen_fx) = if self.in_battle {
@@ -256,6 +262,9 @@ impl WasmBrowserClient {
         } else {
             (time_sec, ScreenPostFxFrame::default())
         };
+        if is_creator_stage {
+            self.render_creator_backdrop_pass(&view, time_sec);
+        }
         self.renderer.set_screen_post_fx(screen_fx);
         let stats = self
             .renderer
@@ -274,6 +283,82 @@ impl WasmBrowserClient {
         self.render_egui_overlay_pass(&view, time_sec, stats.triangles_submitted);
         self.renderer.queue().present(output);
         Ok(stats.triangles_submitted as u32)
+    }
+}
+
+impl WasmBrowserClient {
+    /// Pass 1 for Stage 2 Character Creation: render the painterly Xianxia panorama & camera-projected
+    /// Floating White-Jade Lotus Terrace directly onto `view` BEFORE the 3D hero alpha-over pass.
+    fn render_creator_backdrop_pass(&mut self, view: &wgpu::TextureView, time_sec: f32) {
+        let phys_w = self.surface_config.width.max(1);
+        let phys_h = self.surface_config.height.max(1);
+        let ppp = self.egui_host.pixels_per_point().max(0.5);
+        let logical_w = (phys_w as f32) / ppp;
+        let logical_h = (phys_h as f32) / ppp;
+
+        let foot_uv = self
+            .camera
+            .project_to_norm(Vec3::new(0.0, 0.0, 0.55), phys_w, phys_h)
+            .unwrap_or([0.5, 0.716]);
+        let right_uv = self
+            .camera
+            .project_to_norm(Vec3::new(1.42, 0.0, 0.55), phys_w, phys_h)
+            .unwrap_or([0.70, 0.716]);
+        let back_uv = self
+            .camera
+            .project_to_norm(Vec3::new(0.0, 0.0, 0.55 - 1.42), phys_w, phys_h)
+            .unwrap_or([0.5, 0.62]);
+        let hero_y = 1.12 + self.creator_zoom_anim * 0.34;
+        let hero_uv = self
+            .camera
+            .project_to_norm(Vec3::new(0.0, hero_y, 0.55), phys_w, phys_h)
+            .unwrap_or([0.5, 0.48]);
+
+        let metrics = CreatorStageMetrics {
+            foot_pos: egui::pos2(foot_uv[0] * logical_w, foot_uv[1] * logical_h),
+            hero_center: egui::pos2(hero_uv[0] * logical_w, hero_uv[1] * logical_h),
+            rx: ((right_uv[0] - foot_uv[0]).abs() * logical_w).clamp(110.0, logical_w * 0.42),
+            ry: ((foot_uv[1] - back_uv[1]).abs() * logical_h).clamp(24.0, logical_h * 0.22),
+            yaw_deg: self.showcase_yaw_deg.rem_euclid(360.0),
+            zoom: self.creator_zoom_anim,
+            time_sec,
+        };
+
+        let mut raw_input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(logical_w, logical_h),
+            )),
+            time: Some(time_sec as f64),
+            ..Default::default()
+        };
+        raw_input
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .native_pixels_per_point = Some(ppp);
+
+        let full_output = self.backdrop_egui_ctx.run_ui(raw_input, |ui| {
+            let screen = ui.ctx().content_rect();
+            let bg_painter = ui.ctx().layer_painter(egui::LayerId::background());
+            paint_xianxia_creator_backdrop(&bg_painter, screen, &metrics);
+        });
+        crate::gpu::render_egui_output_to_view(
+            self.renderer.device(),
+            self.renderer.queue(),
+            &mut self.backdrop_egui_renderer,
+            &self.backdrop_egui_ctx,
+            view,
+            phys_w,
+            phys_h,
+            wgpu::LoadOp::Clear(wgpu::Color {
+                r: 0.02,
+                g: 0.05,
+                b: 0.12,
+                a: 1.0,
+            }),
+            full_output,
+        );
     }
 }
 

@@ -55,6 +55,9 @@ pub struct EquipmentRow {
     pub location: String,
     pub destroyed_epoch: Option<i64>,
     pub version: i64,
+    pub crafter_name: Option<String>,
+    pub crafter_badge: Option<String>,
+    pub guaranteed_min_grade: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -256,8 +259,9 @@ impl Database {
                     primary_value, secondary_value, affixes_json, gem_kind, gem_level,
                     potential_active, activated_war_epoch, extension_charges,
                     burn_active, burn_war_epoch, burn_renewal_charges, burn_withered_epoch,
-                    enlightenment_json, tradable, location, destroyed_epoch, version, updated_at
-                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, 1, ?24)",
+                    enlightenment_json, tradable, location, destroyed_epoch, version, updated_at,
+                    guaranteed_min_grade
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, 1, ?24, ?25)",
                 params![
                     row.item_id,
                     row.owner_char_id,
@@ -282,7 +286,8 @@ impl Database {
                     if row.tradable { 1 } else { 0 },
                     row.location,
                     row.destroyed_epoch,
-                    now_unix_ms()
+                    now_unix_ms(),
+                    row.guaranteed_min_grade
                 ],
             )?;
             Ok(())

@@ -287,6 +287,7 @@ impl AssetCatalog {
         for entry in VISUAL_BLUEPRINTS
             .iter()
             .chain(super::item_blueprints::ITEM_BLUEPRINTS.iter())
+            .chain(super::life_vfx_blueprints::LIFE_VFX_BLUEPRINTS.iter())
             .chain(super::pet_blueprints::EXPANDED_PET_BLUEPRINTS.iter())
         {
             let val = parse_yaml(entry.source)
@@ -377,13 +378,14 @@ impl AssetCatalog {
                 .iter()
                 .map(|b| b.source.len())
                 .sum::<usize>()
+            + super::life_vfx_blueprints::LIFE_VFX_BLUEPRINTS.iter().map(|b| b.source.len()).sum::<usize>()
             + MAP_BLUEPRINTS.iter().map(|b| b.source.len()).sum::<usize>()
             + AUDIO_BLUEPRINTS.iter().map(|b| b.source.len()).sum::<usize>()
     }
 
     pub fn total_visual_blueprints() -> usize {
         VISUAL_BLUEPRINTS.len()
-            + super::item_blueprints::ITEM_BLUEPRINTS.len()
+            + super::item_blueprints::ITEM_BLUEPRINTS.len() + super::life_vfx_blueprints::LIFE_VFX_BLUEPRINTS.len()
             + super::pet_blueprints::EXPANDED_PET_BLUEPRINTS.len()
     }
 
@@ -750,6 +752,7 @@ impl AssetCatalog {
         let vfx_verified = VISUAL_BLUEPRINTS
             .iter()
             .chain(super::pet_blueprints::EXPANDED_PET_BLUEPRINTS.iter())
+            .chain(super::life_vfx_blueprints::LIFE_VFX_BLUEPRINTS.iter())
             .filter(|b| b.group == "vfx")
             .count();
         let bgm_verified = AUDIO_BLUEPRINTS.iter().filter(|b| b.group == "bgm").count();

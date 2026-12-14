@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use shared_proto::GameErrorCode;
 
 use crate::equipment::{EquipmentInstance, GradeWeights, PotentialState};
+use crate::forge_sacrifice::apply_grade_floor;
 use crate::error::CoreError;
 use crate::rng::DeterministicRng;
 
@@ -81,6 +82,18 @@ pub fn craft_unidentified_equipment(
     appearance_id: &str,
     materials: &mut MaterialInventory,
 ) -> Result<EquipmentInstance, CoreError> {
+    craft_unidentified_equipment_with_floor(data, item_id, appearance_id, materials, None)
+}
+
+/// Forge an UNIDENTIFIED equipment blank with an optional guaranteed minimum five-tier grade
+/// locked in from the character's forge sacrifice pool (`打造祭炼`).
+pub fn craft_unidentified_equipment_with_floor(
+    data: &GameData,
+    item_id: u64,
+    appearance_id: &str,
+    materials: &mut MaterialInventory,
+    guaranteed_min_grade: Option<Grade>,
+) -> Result<EquipmentInstance, CoreError> {
     let app = data.equipment_appearance(appearance_id).ok_or_else(|| {
         CoreError::rejected(
             GameErrorCode::BadRequest,
@@ -116,6 +129,7 @@ pub fn craft_unidentified_equipment(
         tradable: false,
         equipped: false,
         destroyed_epoch: None,
+        guaranteed_min_grade,
     })
 }
 
@@ -148,26 +162,29 @@ pub fn identify_equipment_with_grade(
         .map(|a| a.name.as_str())
         .unwrap_or(slot_spec.name.as_str());
 
-    item.grade = grade;
+    let final_grade = apply_grade_floor(grade, item.guaranteed_min_grade);
+    item.grade = final_grade;
     item.identified = true;
-    item.primary_value = slot_spec.fixed_primary(grade);
-    item.secondary_value = slot_spec.fixed_secondary(grade);
+    item.guaranteed_min_grade = None;
+    item.primary_value = slot_spec.fixed_primary(final_grade);
+    item.secondary_value = slot_spec.fixed_secondary(final_grade);
     item.affixes.clear();
-    item.tradable = grade.is_tradable();
-    item.name = format!("{}·{}", grade.zh_title(), style_name);
-    Ok(grade)
+    item.tradable = final_grade.is_tradable();
+    item.name = format!("{}·{}", final_grade.zh_title(), style_name);
+    Ok(final_grade)
 }
 
-/// Appraise/identify a crafted equipment blank by rolling its five-tier `Grade` (`戊..甲`)
-/// and locking that tier's exact fixed base stats.
+/// Appraise/identify a crafted equipment blank by rolling its five-tier `Grade` (`戊..甲`),
+/// enforcing any sacrifice `guaranteed_min_grade` floor, and locking exact fixed base stats.
 pub fn identify_equipment(
     data: &GameData,
     item: &mut EquipmentInstance,
     weights: GradeWeights,
     rng: &mut DeterministicRng,
 ) -> Result<Grade, CoreError> {
-    let grade = weights.roll(rng);
-    identify_equipment_with_grade(data, item, grade)
+    let rolled = weights.roll(rng);
+    let final_grade = apply_grade_floor(rolled, item.guaranteed_min_grade);
+    identify_equipment_with_grade(data, item, final_grade)
 }
 
 /// Ignite Burn (燃烧) on an identified equipment piece, granting a flat `+10%` stat boost

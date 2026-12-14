@@ -20,7 +20,7 @@ pub const FORMATION_GRID_COLS: u8 = 5;
 pub const FORMATION_GRID_ROWS: u8 = 3;
 
 /// Distance along the 45° battlefield normal from arena center to front hero row (`row = 0`).
-pub const BASE_FRONT_ROW_OFFSET: f32 = 1.80;
+pub const BASE_FRONT_ROW_OFFSET: f32 = 2.35;
 
 /// Immutable paired `(formation_pos, effect)` assignment for one hero member slot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

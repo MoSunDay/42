@@ -213,7 +213,10 @@ pub(super) async fn handle(
                 member_char_id,
                 effect,
             ) {
-                Ok(mut_res) => broadcast_mutation(state, mut_res, Some((cid, out_tx))).await,
+                Ok(mut_res) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PartyFormationAdjusted { effect_id: format!("{effect:?}").to_ascii_lowercase() }); // GuideDomainEvent::PartyFormationAdjusted
+                    broadcast_mutation(state, mut_res, Some((cid, out_tx))).await;
+                }
                 Err(code) => send_err(out_tx, code, party_error_text(code)).await,
             }
         }
@@ -222,9 +225,36 @@ pub(super) async fn handle(
                 .parties
                 .apply_effect_to_all(&state.db, &state.data, &state.world, cid, effect)
             {
-                Ok(mut_res) => broadcast_mutation(state, mut_res, Some((cid, out_tx))).await,
+                Ok(mut_res) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PartyFormationAdjusted { effect_id: format!("{effect:?}").to_ascii_lowercase() }); // ApplyEffectToAll_guide_hook
+                    broadcast_mutation(state, mut_res, Some((cid, out_tx))).await;
+                }
                 Err(code) => send_err(out_tx, code, party_error_text(code)).await,
             }
+        }
+        PartyCommand::PostWorldRecruit {
+            activity_ids,
+            needed_classes,
+            min_members,
+            message,
+        } => {
+            super::handlers_chat::handle_post_world_recruit(
+                state,
+                cid,
+                activity_ids,
+                needed_classes,
+                min_members,
+                message,
+                out_tx,
+            )
+            .await;
+        }
+        PartyCommand::ListGlobalRecruits {
+            activity_id,
+            goal_tag,
+        } => {
+            super::handlers_chat::handle_list_global_recruits(state, activity_id, goal_tag, out_tx)
+                .await;
         }
         PartyCommand::ApplyFormationPreset { preset_id } => {
             match state.parties.apply_formation_preset(
@@ -234,7 +264,10 @@ pub(super) async fn handle(
                 cid,
                 &preset_id,
             ) {
-                Ok(mut_res) => broadcast_mutation(state, mut_res, Some((cid, out_tx))).await,
+                Ok(mut_res) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PartyFormationAdjusted { effect_id: preset_id.clone() }); // ApplyFormationPreset_guide_hook
+                    broadcast_mutation(state, mut_res, Some((cid, out_tx))).await;
+                }
                 Err(code) => send_err(out_tx, code, party_error_text(code)).await,
             }
         }
@@ -256,10 +289,28 @@ pub(super) async fn broadcast_mutation(
             .parties
             .snapshot_for_party(pid, &state.db, &state.data, &state.world)
     });
+    if let Some(pid) = mut_res.party_id {
+        state.world_chat.sync_party_snapshot(pid, snap.as_ref());
+    }
 
-    for cid in mut_res.affected_char_ids {
+    for &cid in &mut_res.affected_char_ids {
         let msg = ServerMsg::PartySnapshot(snap.clone());
         deliver(state, cid, msg, caller_override).await;
+    }
+    if let Some(ref s) = snap {
+        let alert = ServerMsg::AgentAlert {
+            kind: shared_proto::AgentEventKind::PartyUpdated,
+            summary: format!("队伍 #{} 成员更新（{} 人）", s.party_id, s.members.len()),
+            detail_json: format!(
+                r#"{{"party_id":{},"leader_char_id":{},"member_count":{}}}"#,
+                s.party_id,
+                s.leader_char_id,
+                s.members.len()
+            ),
+        };
+        state
+            .sessions
+            .broadcast_agent_alert_to_subscribers(shared_proto::AgentEventKind::PartyUpdated, alert);
     }
     for cid in mut_res.cleared_char_ids {
         deliver(state, cid, ServerMsg::PartySnapshot(None), caller_override).await;

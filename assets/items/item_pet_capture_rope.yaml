@@ -1,0 +1,12 @@
+id: item_pet_capture_rope
+name: 缚灵索
+category: item
+item_category: treasure
+item_sub_category: pet_capture_tool
+bound_item_def_ids: [item_pet_capture_rope]
+description: 金丝缠绕的秘境捕兽仙索，战斗中投掷提升野生召唤兽捕获率
+tags: [item, treasure, pet_capture_tool]
+palette: { primary: "#B45309", secondary: "#FDE68A", accent: "#F59E0B", ribbon: "#D97706", weapon_glow: "#FCD34D" }
+item: { type: capture_rope, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

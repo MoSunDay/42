@@ -23,6 +23,22 @@ pub const UI_BLUEPRINTS: &[EmbeddedBlueprint] = &[
     EmbeddedBlueprint { id: "ui_emblem_gender_female", group: "ui", source: include_str!("../../../../assets/ui/ui_emblem_gender_female.yaml") },
     EmbeddedBlueprint { id: "ui_emblem_back", group: "ui", source: include_str!("../../../../assets/ui/ui_emblem_back.yaml") },
     EmbeddedBlueprint { id: "ui_emblem_lotus", group: "ui", source: include_str!("../../../../assets/ui/ui_emblem_lotus.yaml") },
+    EmbeddedBlueprint { id: "ui_life_emblem_forge", group: "ui", source: include_str!("../../../../assets/ui/ui_life_emblem_forge.yaml") },
+    EmbeddedBlueprint { id: "ui_life_emblem_alchemy", group: "ui", source: include_str!("../../../../assets/ui/ui_life_emblem_alchemy.yaml") },
+    EmbeddedBlueprint { id: "ui_life_emblem_artifact", group: "ui", source: include_str!("../../../../assets/ui/ui_life_emblem_artifact.yaml") },
+    EmbeddedBlueprint { id: "ui_life_emblem_taming", group: "ui", source: include_str!("../../../../assets/ui/ui_life_emblem_taming.yaml") },
+    EmbeddedBlueprint { id: "ui_life_seal_gold_sovereign", group: "ui", source: include_str!("../../../../assets/ui/ui_life_seal_gold_sovereign.yaml") },
+    EmbeddedBlueprint { id: "ui_life_seal_purple_sage", group: "ui", source: include_str!("../../../../assets/ui/ui_life_seal_purple_sage.yaml") },
+    EmbeddedBlueprint { id: "ui_life_seal_cinnabar_virtuoso", group: "ui", source: include_str!("../../../../assets/ui/ui_life_seal_cinnabar_virtuoso.yaml") },
+    EmbeddedBlueprint { id: "ui_life_seal_cyan_jade", group: "ui", source: include_str!("../../../../assets/ui/ui_life_seal_cyan_jade.yaml") },
+    EmbeddedBlueprint { id: "ui_life_seal_ink_jade", group: "ui", source: include_str!("../../../../assets/ui/ui_life_seal_ink_jade.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_wu_minus", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_wu_minus.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_wu", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_wu.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_ding", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_ding.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_bing", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_bing.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_yi", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_yi.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_jia", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_jia.yaml") },
+    EmbeddedBlueprint { id: "ui_star_tier_jia_plus", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_jia_plus.yaml") },
 ];
 
 /// Look up an embedded pure-text declarative UI YAML blueprint by ID.

@@ -1,0 +1,12 @@
+id: med_cleanse_debuff_yulou_bing
+name: 玉露清秽散
+category: item
+item_category: medicine
+item_sub_category: cleanse_debuff
+bound_item_def_ids: [med_cleanse_debuff_yulou_bing]
+description: 丙品可交易涤秽精丹青炉（翡翠清露）
+tags: [item, medicine, cleanse_debuff]
+palette: { primary: "#059669", secondary: "#D1FAE5", accent: "#E6C26E", ribbon: "#10B981", weapon_glow: "#6EE7B7" }
+item: { type: jade_censer, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

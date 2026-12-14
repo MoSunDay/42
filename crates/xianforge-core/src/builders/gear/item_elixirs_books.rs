@@ -221,6 +221,71 @@ pub fn try_build_elixir_or_book_item(
             true
         }
 
+        "capture_rope" => {
+            // Coiled golden-silk capture lasso with central jade clasp & trailing ribbons
+            for (i, (r, dy, tilt)) in [(0, (0.24, -0.05, [24.0, 12.0, -14.0])), (1, (0.21, 0.05, [-20.0, -18.0, 16.0]))] {
+                let (v, f) = make_torus(r, 0.044, 24, 10, [0.0, dy, 0.0], false);
+                let v = xform_verts(v, [0.0; 3], tilt, [1.0; 3]);
+                model.add_part(make_mesh_part(format!("rope_coil_{i}"), "item_root", v, f, if i == 0 { p.pri } else { p.acc }, mat_gold.clone(), 0.0, Some(p.sec), false));
+            }
+            let (v, f) = make_sphere(0.088, 0.088, 0.068, 10, 14, [0.0, 0.0, 0.14]);
+            model.add_part(make_mesh_part("rope_clasp", "item_root", v, f, p.glow, mat_jade.clone(), 0.0, Some(p.sec), false));
+            let (v, f) = make_ribbon(
+                &[Vec3::new(0.06, 0.02, 0.12), Vec3::new(0.24, 0.16, 0.06), Vec3::new(0.32, 0.28, -0.04)],
+                &[0.028, 0.036, 0.018], 0.012, 4,
+            );
+            model.add_part(make_mesh_part("rope_tail_hi", "item_root", v, f, p.rib, MaterialSpec::silk("rope_silk"), 0.0, None, false));
+            let (v, f) = make_ribbon(
+                &[Vec3::new(-0.06, -0.02, 0.12), Vec3::new(-0.22, -0.18, 0.08), Vec3::new(-0.30, -0.28, 0.02)],
+                &[0.026, 0.034, 0.016], 0.012, 4,
+            );
+            model.add_part(make_mesh_part("rope_tail_lo", "item_root", v, f, p.glow, mat_glow, 0.0, None, false));
+            true
+        }
+
+        "capture_jade_net" => {
+            // Cyan-jade octagonal capture hoop + woven energy lattice + 4 corner talismans + orb core
+            let (v, f) = make_torus(0.28, 0.036, 16, 8, [0.0; 3], false);
+            let v = xform_verts(v, [0.0; 3], [22.0, -16.0, 0.0], [1.0; 3]);
+            model.add_part(make_mesh_part("net_jade_hoop", "item_root", v, f, p.pri, mat_jade.clone(), 0.0, Some(p.sec), false));
+            for i in 0..4 {
+                let a = (i as f32) * TAU / 4.0 + 0.4;
+                let (v, f) = make_box(0.50, 0.022, 0.022, [0.0; 3], 0.004);
+                let v = xform_verts(v, [0.0; 3], [22.0, a.to_degrees(), 0.0], [1.0; 3]);
+                model.add_part(make_mesh_part(format!("net_strand_{i}"), "item_root", v, f, p.glow, mat_glow.clone(), 0.0, None, false));
+                let (v, f) = make_crystal(0.056, 0.13, 6, [a.cos() * 0.28, a.sin() * 0.24, 0.04]);
+                model.add_part(make_mesh_part(format!("net_corner_{i}"), "item_root", v, f, p.acc, mat_gold.clone(), 0.0, Some(p.sec), false));
+            }
+            let (v, f) = make_sphere(0.11, 0.11, 0.11, 10, 14, [0.0, 0.0, 0.04]);
+            model.add_part(make_mesh_part("net_spirit_core", "item_root", v, f, p.sec, mat_glow, 0.0, Some(p.glow), false));
+            true
+        }
+
+        "lure_incense" => {
+            // Tripod emerald-bronze spirit incense censer with glowing coals & rising fragrance wisps
+            let prof = [(0.14, -0.24), (0.24, -0.18), (0.27, -0.04), (0.22, 0.08), (0.26, 0.13), (0.19, 0.15)];
+            let (v, f) = make_lathe(&prof, 22, 1.0, true, true, [0.0; 3], (0.0, TAU));
+            model.add_part(make_mesh_part("incense_body", "item_root", v, f, p.pri, mat_jade.clone(), 0.0, Some(p.sec), false));
+            for i in 0..3 {
+                let a = (i as f32) * TAU / 3.0;
+                let (v, f) = make_cylinder(0.036, 0.046, 0.14, 10, 1.0, -0.34, true, true);
+                let v = xform_verts(v, [a.cos() * 0.14, 0.0, a.sin() * 0.14], [0.0; 3], [1.0; 3]);
+                model.add_part(make_mesh_part(format!("incense_leg_{i}"), "item_root", v, f, p.acc, mat_gold.clone(), 0.0, None, false));
+            }
+            for sx in [-1.0f32, 1.0] {
+                let (v, f) = make_torus(0.072, 0.022, 14, 6, [sx * 0.25, 0.02, 0.0], false);
+                model.add_part(make_mesh_part(if sx < 0.0 { "incense_ear_l" } else { "incense_ear_r" }, "item_root", v, f, p.acc, mat_gold.clone(), 0.0, None, false));
+            }
+            let (v, f) = make_sphere(0.14, 0.06, 0.14, 10, 14, [0.0, 0.12, 0.0]);
+            model.add_part(make_mesh_part("incense_coal", "item_root", v, f, p.glow, mat_glow.clone(), 0.0, None, false));
+            let (v, f) = make_ribbon(
+                &[Vec3::new(0.0, 0.14, 0.0), Vec3::new(0.09, 0.25, 0.04), Vec3::new(-0.07, 0.36, -0.02)],
+                &[0.028, 0.042, 0.018], 0.012, 5,
+            );
+            model.add_part(make_mesh_part("incense_smoke", "item_root", v, f, p.sec, mat_glow, 0.0, Some(p.glow), false));
+            true
+        }
+
         _ => false,
     }
 }

@@ -83,4 +83,16 @@ pub const AUDIO_BLUEPRINTS: &[EmbeddedBlueprint] = &[
     EmbeddedBlueprint { id: "sfx_swing_fan_whip", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_swing_fan_whip.yaml") },
     EmbeddedBlueprint { id: "sfx_swing_hammer_axe", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_swing_hammer_axe.yaml") },
     EmbeddedBlueprint { id: "sfx_swing_string_orb", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_swing_string_orb.yaml") },
+    // --- 4 Pet Realm Capture & Hourly Spawn SFX ---
+    EmbeddedBlueprint { id: "sfx_capture_throw", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_capture_throw.yaml") },
+    EmbeddedBlueprint { id: "sfx_capture_success", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_capture_success.yaml") },
+    EmbeddedBlueprint { id: "sfx_capture_fail", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_capture_fail.yaml") },
+    EmbeddedBlueprint { id: "sfx_hourly_spawn_gong", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_hourly_spawn_gong.yaml") },
+    EmbeddedBlueprint { id: "sfx_life_forge_hammer", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_life_forge_hammer.yaml") },
+    EmbeddedBlueprint { id: "sfx_life_alchemy_bell", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_life_alchemy_bell.yaml") },
+    EmbeddedBlueprint { id: "sfx_life_artifact_resonate", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_life_artifact_resonate.yaml") },
+    EmbeddedBlueprint { id: "sfx_life_jia_celebrate", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_life_jia_celebrate.yaml") },
+    // --- 2 XianTier Star-Selection & 7★ 甲+ Burn Gong SFX Blueprints ---
+    EmbeddedBlueprint { id: "sfx_star_tier_select", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_star_tier_select.yaml") },
+    EmbeddedBlueprint { id: "sfx_star_tier_jia_plus_gong", group: "sfx", source: include_str!("../../../../assets/audio/sfx/sfx_star_tier_jia_plus_gong.yaml") },
 ];

@@ -1,0 +1,219 @@
+# 《仙盟斩道》首批 16 种声明式国风基础材质库（映射 GPU 4x4 材质图集 Slot 1..=16）
+materials:
+  glazed_roof_tile:
+    slot: 1
+    name: "琉璃青瓦"
+    params: { shadow: "#162B38", mid: "#2C5B6E", hi: "#78B2BE", metal: 0.16 }
+    graph:
+      - { id: tiles, op: roof_tiles, params: { cols: 6, rows: 6, seed: 11 } }
+      - { id: grain, op: fbm, params: { period_x: 4, period_y: 4, octaves: 3, seed: 19 } }
+      - { id: h, op: blend, inputs: { a: tiles, b: grain }, params: { mode: multiply, factor: 0.24 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$shadow"], [0.55, "$mid"], [1.0, "$hi"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 2.6 } }
+      - { id: ao, op: cavity_ao, inputs: { src: h }, params: { strength: 0.85 } }
+      - { id: rough, op: levels, inputs: { src: h }, params: { in_min: 0.0, in_max: 1.0, out_min: 0.56, out_max: 0.22 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, roughness: rough }, params: { metallic: "$metal" } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  white_jade_marble:
+    slot: 2
+    name: "汉白玉雕石"
+    params: { dark: "#B7C1C8", base: "#E9ECEB", warm: "#F9F4E8" }
+    graph:
+      - { id: slabs, op: flagstone, params: { cols: 3, rows: 3, mortar: 0.035, seed: 23 } }
+      - { id: vein, op: domain_warp, params: { period_x: 3, period_y: 3, octaves: 3, strength: 0.26, seed: 29 } }
+      - { id: h, op: blend, inputs: { a: slabs, b: vein }, params: { mode: overlay, factor: 0.28 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$dark"], [0.45, "$base"], [1.0, "$warm"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 1.8 } }
+      - { id: ao, op: cavity_ao, inputs: { src: slabs }, params: { strength: 0.65 } }
+      - { id: rough, op: levels, inputs: { src: vein }, params: { out_min: 0.42, out_max: 0.24 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, roughness: rough }, params: { metallic: 0.06 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  mossy_flagstone:
+    slot: 3
+    name: "青苔古砖"
+    params: { mortar: "#303B34", stone: "#6C7884", hi: "#9EAAB2", moss: "#4B7351" }
+    graph:
+      - { id: stones, op: flagstone, params: { cols: 4, rows: 4, mortar: 0.065, seed: 31 } }
+      - { id: moss_n, op: fbm, params: { period_x: 4, period_y: 4, octaves: 4, seed: 37 } }
+      - { id: crevice, op: invert, inputs: { src: stones } }
+      - { id: moss_m, op: blend, inputs: { a: crevice, b: moss_n }, params: { mode: multiply, factor: 0.85 } }
+      - { id: moss_mask, op: levels, inputs: { src: moss_m }, params: { in_min: 0.18, in_max: 0.58, out_min: 0.0, out_max: 1.0 } }
+      - { id: stone_col, op: color_ramp, inputs: { src: stones }, params: { stops: [[0.0, "$mortar"], [0.55, "$stone"], [1.0, "$hi"]] } }
+      - { id: moss_col, op: constant_color, params: { color: "$moss" } }
+      - { id: albedo, op: blend, inputs: { a: stone_col, b: moss_col, mask: moss_mask }, params: { mode: mix, factor: 0.88 } }
+      - { id: normal, op: sobel_normal, inputs: { src: stones }, params: { strength: 2.8 } }
+      - { id: ao, op: cavity_ao, inputs: { src: stones }, params: { strength: 0.90 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, mask: moss_mask }, params: { roughness: 0.78, metallic: 0.02 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  vermilion_lacquer_wood:
+    slot: 4
+    name: "朱漆雕木"
+    params: { dark: "#4C1514", mid: "#8E2822", hi: "#C14533", planks: 4, rings: 9.0, rough_min: 0.34, rough_max: 0.56 }
+    graph:
+      - { id: wood, op: wood_grain, params: { planks: "$planks", rings: "$rings", seed: 41 } }
+      - { id: albedo, op: color_ramp, inputs: { src: wood }, params: { stops: [[0.0, "$dark"], [0.52, "$mid"], [1.0, "$hi"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: wood }, params: { strength: 1.9 } }
+      - { id: ao, op: cavity_ao, inputs: { src: wood }, params: { strength: 0.65 } }
+      - { id: rough, op: levels, inputs: { src: wood }, params: { out_min: "$rough_max", out_max: "$rough_min" } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, roughness: rough }, params: { metallic: 0.08 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  brushed_gilt_gold:
+    slot: 5
+    name: "拉丝鎏金"
+    params: { dark: "#7D561E", mid: "#D5A74A", hi: "#FFF0B8", metal: 0.90, rough_min: 0.16, rough_max: 0.34 }
+    graph:
+      - { id: metal_h, op: bronze_patina, params: { brush_freq: 26, patina_scale: 3, seed: 51 } }
+      - { id: fret, op: cloud_fret, params: { repeat_x: 3, repeat_y: 3, line_w: 0.07 } }
+      - { id: h, op: blend, inputs: { a: metal_h, b: fret }, params: { mode: overlay, factor: 0.32 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$dark"], [0.55, "$mid"], [1.0, "$hi"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 1.7 } }
+      - { id: ao, op: cavity_ao, inputs: { src: h }, params: { strength: 0.55 } }
+      - { id: rough, op: levels, inputs: { src: h }, params: { out_min: "$rough_max", out_max: "$rough_min" } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, roughness: rough }, params: { metallic: "$metal" } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  ancient_bronze_patina:
+    slot: 6
+    name: "青铜古器"
+    params: { bronze_dark: "#3A3122", bronze_hi: "#8E7A4B", patina: "#4D8E7D" }
+    graph:
+      - { id: base, op: bronze_patina, params: { brush_freq: 18, patina_scale: 4, seed: 61 } }
+      - { id: fret, op: cloud_fret, params: { repeat_x: 4, repeat_y: 4, line_w: 0.08 } }
+      - { id: h, op: blend, inputs: { a: base, b: fret }, params: { mode: overlay, factor: 0.42 } }
+      - { id: pat_m, op: levels, inputs: { src: base }, params: { in_min: 0.55, in_max: 0.18, out_min: 0.0, out_max: 1.0 } }
+      - { id: bcol, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$bronze_dark"], [1.0, "$bronze_hi"]] } }
+      - { id: pcol, op: constant_color, params: { color: "$patina" } }
+      - { id: albedo, op: blend, inputs: { a: bcol, b: pcol, mask: pat_m }, params: { mode: mix, factor: 0.78 } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 2.3 } }
+      - { id: ao, op: cavity_ao, inputs: { src: h }, params: { strength: 0.80 } }
+      - { id: metal_map, op: invert, inputs: { src: pat_m } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, metallic: metal_map }, params: { roughness: 0.44 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  mutton_fat_jade:
+    slot: 7
+    name: "羊脂白玉"
+    params: { deep: "#9CC9BC", mid: "#DDF0E6", hi: "#F7FBF8" }
+    graph:
+      - { id: cloud, op: domain_warp, params: { period_x: 3, period_y: 3, octaves: 4, strength: 0.30, seed: 71 } }
+      - { id: albedo, op: color_ramp, inputs: { src: cloud }, params: { stops: [[0.0, "$deep"], [0.55, "$mid"], [1.0, "$hi"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: cloud }, params: { strength: 0.75 } }
+      - { id: orm, op: pack_orm, params: { ao: 0.96, roughness: 0.18, metallic: 0.12 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  shu_brocade_silk:
+    slot: 8
+    name: "蜀锦暗花绸"
+    params: { deep: "#25486A", mid: "#3D6C94", thread: "#E4C47A" }
+    graph:
+      - { id: silk, op: brocade_silk, params: { repeat: 4, weave_freq: 28, seed: 81 } }
+      - { id: albedo, op: color_ramp, inputs: { src: silk }, params: { stops: [[0.0, "$deep"], [0.58, "$mid"], [0.92, "$thread"], [1.0, "#FFF2C8"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: silk }, params: { strength: 1.6 } }
+      - { id: ao, op: cavity_ao, inputs: { src: silk }, params: { strength: 0.48 } }
+      - { id: rough, op: levels, inputs: { src: silk }, params: { out_min: 0.62, out_max: 0.28 } }
+      - { id: metal, op: levels, inputs: { src: silk }, params: { in_min: 0.70, in_max: 0.96, out_min: 0.0, out_max: 0.45 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, roughness: rough, metallic: metal } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  xuan_paper_linen:
+    slot: 9
+    name: "宣纸麻布"
+    params: { dark: "#CFC2A8", mid: "#EAE0CA", hi: "#F7F1E2" }
+    graph:
+      - { id: paper, op: xuan_paper, params: { density: 6, seed: 91 } }
+      - { id: wash, op: ink_wash, params: { period_x: 3, period_y: 3, bleed: 0.35, seed: 97 } }
+      - { id: h, op: blend, inputs: { a: paper, b: wash }, params: { mode: multiply, factor: 0.16 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$dark"], [0.55, "$mid"], [1.0, "$hi"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: paper }, params: { strength: 1.1 } }
+      - { id: ao, op: cavity_ao, inputs: { src: paper }, params: { strength: 0.35 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao }, params: { roughness: 0.86, metallic: 0.0 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  ink_mountain_rock:
+    slot: 10
+    name: "水墨远山岩"
+    params: { shadow: "#273440", mid: "#566873", ridge: "#9AB0B4" }
+    graph:
+      - { id: rock, op: rock_fissure, params: { scale_x: 4, scale_y: 6, crack_w: 0.07, seed: 101 } }
+      - { id: wash, op: ink_wash, params: { period_x: 3, period_y: 3, bleed: 0.60, seed: 107 } }
+      - { id: h, op: blend, inputs: { a: rock, b: wash }, params: { mode: overlay, factor: 0.35 } }
+      - { id: edge, op: edge_mask, inputs: { src: h }, params: { threshold: 0.06, sharpness: 6.0 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$shadow"], [0.55, "$mid"], [1.0, "$ridge"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 3.1 } }
+      - { id: ao, op: cavity_ao, inputs: { src: h }, params: { strength: 0.88 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, mask: edge }, params: { roughness: 0.82, metallic: 0.04 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  volcanic_basalt_magma:
+    slot: 11
+    name: "焦黑火山玄武"
+    params: { crust: "#1D1719", rock: "#3A2F33", lava: "#FF5A1F", core: "#FFE270" }
+    graph:
+      - { id: cracks, op: worley, params: { period_x: 5, period_y: 5, mode: f2_minus_f1, jitter: 0.90, seed: 111 } }
+      - { id: rock, op: rock_fissure, params: { scale_x: 5, scale_y: 5, crack_w: 0.09, seed: 111 } }
+      - { id: lava_m, op: levels, inputs: { src: cracks }, params: { in_min: 0.14, in_max: 0.0, out_min: 0.0, out_max: 1.0 } }
+      - { id: albedo, op: color_ramp, inputs: { src: rock }, params: { stops: [[0.0, "$crust"], [1.0, "$rock"]] } }
+      - { id: emissive, op: color_ramp, inputs: { src: lava_m }, params: { stops: [[0.0, "#000000", 0.0], [0.45, "$lava", 0.65], [1.0, "$core", 1.0]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: rock }, params: { strength: 3.2 } }
+      - { id: ao, op: cavity_ao, inputs: { src: rock }, params: { strength: 0.85 } }
+      - { id: orm, op: pack_orm, inputs: { ao: ao, mask: lava_m }, params: { roughness: 0.74, metallic: 0.08 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm, emissive: emissive }
+
+  kunlun_frost_crystal:
+    slot: 12
+    name: "玄冰晶岩"
+    params: { deep: "#2A5684", mid: "#7CC8EC", hi: "#EDF8FF" }
+    graph:
+      - { id: facet, op: worley, params: { period_x: 5, period_y: 5, mode: f1, jitter: 0.78, seed: 121 } }
+      - { id: ridge, op: ridged_fbm, params: { period_x: 4, period_y: 4, octaves: 4, seed: 127 } }
+      - { id: h, op: blend, inputs: { a: facet, b: ridge }, params: { mode: screen, factor: 0.45 } }
+      - { id: glint, op: levels, inputs: { src: h }, params: { in_min: 0.72, in_max: 1.0, out_min: 0.0, out_max: 0.48 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$deep"], [0.55, "$mid"], [1.0, "$hi"]] } }
+      - { id: emissive, op: color_ramp, inputs: { src: glint }, params: { stops: [[0.0, "#000000", 0.0], [1.0, "#8FE7FF", 0.45]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 2.5 } }
+      - { id: orm, op: pack_orm, params: { ao: 0.94, roughness: 0.16, metallic: 0.25 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm, emissive: emissive }
+
+  peach_bark_wood:
+    slot: 13
+    name: "桃木树皮"
+    extends: vermilion_lacquer_wood
+    params: { dark: "#2F1E18", mid: "#5C3D2E", hi: "#87614C", planks: 2, rings: 14.0, rough_min: 0.72, rough_max: 0.90 }
+
+  botanical_petal_vein:
+    slot: 14
+    name: "工笔花瓣叶脉"
+    params: { base: "#E99AB2", tip: "#FCE7EE", vein: "#C86788" }
+    graph:
+      - { id: warp, op: domain_warp, params: { period_x: 4, period_y: 8, octaves: 3, strength: 0.16, seed: 141 } }
+      - { id: rib, op: perlin, params: { period_x: 12, period_y: 2, seed: 149 } }
+      - { id: h, op: blend, inputs: { a: warp, b: rib }, params: { mode: overlay, factor: 0.38 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$vein"], [0.45, "$base"], [1.0, "$tip"]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 1.2 } }
+      - { id: orm, op: pack_orm, params: { ao: 0.95, roughness: 0.58, metallic: 0.0 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm }
+
+  spirit_rune_jade:
+    slot: 15
+    name: "灵纹发光玉"
+    params: { jade: "#1C5A5C", hi: "#52C7BE", glow: "#7BFFF0" }
+    graph:
+      - { id: fret, op: cloud_fret, params: { repeat_x: 3, repeat_y: 3, line_w: 0.09 } }
+      - { id: mist, op: domain_warp, params: { period_x: 3, period_y: 3, octaves: 3, strength: 0.22, seed: 151 } }
+      - { id: h, op: blend, inputs: { a: mist, b: fret }, params: { mode: max, factor: 0.75 } }
+      - { id: rune_m, op: levels, inputs: { src: fret }, params: { in_min: 0.52, in_max: 0.90, out_min: 0.0, out_max: 1.0 } }
+      - { id: albedo, op: color_ramp, inputs: { src: h }, params: { stops: [[0.0, "$jade"], [0.65, "$hi"], [1.0, "$glow"]] } }
+      - { id: emissive, op: color_ramp, inputs: { src: rune_m }, params: { stops: [[0.0, "#000000", 0.0], [1.0, "$glow", 0.85]] } }
+      - { id: normal, op: sobel_normal, inputs: { src: h }, params: { strength: 2.0 } }
+      - { id: orm, op: pack_orm, inputs: { mask: rune_m }, params: { ao: 0.94, roughness: 0.20, metallic: 0.18 } }
+    outputs: { albedo: albedo, normal: normal, orm: orm, emissive: emissive }
+
+  dark_forged_iron:
+    slot: 16
+    name: "暗金锻铁"
+    extends: brushed_gilt_gold
+    params: { dark: "#1B202C", mid: "#3A4458", hi: "#8292AB", metal: 0.82, rough_min: 0.28, rough_max: 0.48 }

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use xianforge_core::core::math3d::Vec3;
 
 use crate::catalog::AssetCatalog;
-use crate::evaluate_blended_bone_palette;
+use crate::anim_blend::evaluate_blended_bone_palette_with_spring;
 use crate::render_core::{
     BonePaletteUniform, Camera25D, ProceduralMeshCache, SceneDrawRequest,
 };
@@ -146,12 +146,13 @@ impl WgpuRenderer {
             let slot_idx = standard_slot_cursor;
             standard_slot_cursor += 1;
             let palette_uni = if is_skeletal {
-                Some(evaluate_blended_bone_palette(
+                Some(evaluate_blended_bone_palette_with_spring(
                     model,
                     &compiled.bone_names,
                     req.anim_name.as_deref(),
                     req.time_sec,
                     req.anim_blend.as_ref(),
+                    Some(req.world_pos),
                 ))
             } else {
                 None

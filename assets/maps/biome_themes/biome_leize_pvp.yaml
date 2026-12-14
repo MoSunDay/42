@@ -1,0 +1,42 @@
+id: biome_leize_pvp
+name: 雷泽古墟 · 紫霄雷云泽国
+map_id: map_leize_pvp
+time_of_day: twilight
+water_color: "#234C8A"
+lighting:
+  sun_dir: [-0.46, 0.72, 0.52]
+  sun_color: "#D0DCFF"
+  shadow_tint: [0.30, 0.32, 0.64]
+  shadow_strength: 0.50
+  ssao_strength: 0.40
+  ambient_color: "#7682B8"
+  fog_color: "#1F284E"
+  fog_density: 0.30
+horizon:
+  sky_top: "#0E1330"
+  sky_bottom: "#2A3468"
+  ground_inner: "#263B68"
+  ground_outer: "#172448"
+  ridge_near: "#3A467C"
+  ridge_far: "#232B56"
+  cloud_mist_color: "#A8B8F8"
+  cloud_mist_alpha: 0.38
+  terrain_pattern: 3
+  base_y: -0.40
+  is_ocean: true
+  is_lava: false
+color_grading:
+  lut_preset: leize_violet_storm
+  saturation: 1.10
+  contrast: 1.12
+  warmth: -0.14
+  tint_highlights: [0.96, 0.98, 1.08]
+  tint_shadows: [0.88, 0.86, 1.08]
+weather:
+  kind: thunder
+  count: 76
+  color_a: "#A5B4FC"
+  color_b: "#E0E7FF"
+  alpha: 0.84
+scatter_rules:
+  - { kind: thunder_shard, density: 0.26, scale_min: 0.75, scale_max: 1.25 }

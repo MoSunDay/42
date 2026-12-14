@@ -1,19 +1,50 @@
 id: scene_stone_stairs
 name: 青玉白阶
 category: scene
-description: 五级白玉雕石台阶，衔接阶梯台地高差
+description: 五级白玉雕石台阶与雕栏边墙，衔接阶梯台地高差
 palette:
-  primary: '#8A99AA'
-  secondary: '#2E5B75'
-  accent: '#E5B84B'
-  stone: '#DCE2EA'
-  foliage: '#4F9A6E'
-  glow: '#FFF2C2'
-scene:
-  type: stone_stairs
+  primary: "#8A99AA"
+  secondary: "#2E5B75"
+  accent: "#E5B84B"
+  stone: "#DCE2EA"
+  foliage: "#4F9A6E"
+  glow: "#FFF2C2"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: step_1
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2 }
+      params: { size: [1.36, 0.12, 1.30], center: [0.0, 0.06, 0.0] }
+    - id: step_2
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2 }
+      params: { size: [1.36, 0.12, 1.04], center: [0.0, 0.18, -0.13] }
+    - id: step_3
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2 }
+      params: { size: [1.36, 0.12, 0.78], center: [0.0, 0.30, -0.26] }
+    - id: step_4
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2 }
+      params: { size: [1.36, 0.12, 0.52], center: [0.0, 0.42, -0.39] }
+    - id: step_5
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2 }
+      params: { size: [1.36, 0.12, 0.26], center: [0.0, 0.54, -0.52] }
+    - id: cheek_balustrades
+      op: sweep
+      color: primary
+      material: { shader: cloth, roughness: 0.42, texture_slot: 2 }
+      params:
+        shape: rect
+        path: [[0.72, 0.18, 0.62], [0.72, 0.72, -0.62]]
+        scales: [0.11, 0.11]
+        subdivisions: 4
+      modifiers: [{ op: mirror, axis: x }]

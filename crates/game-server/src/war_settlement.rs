@@ -658,13 +658,9 @@ pub fn settle_war_epoch_atomic(
             let (withered_burn, renewed_burn, burn_items) =
                 crate::equip_forge::settle_war_epoch_burned_equipment_in_tx(tx, war_epoch, now)?;
 
-            // C. Record historical territory-epoch honor credits & per-epoch MVP atomically!
-            crate::territory_honor::TerritoryHonorService::record_epoch_honors_in_tx(
-                tx,
-                war_epoch,
-                winners,
-                &epoch_merits,
-            )?;
+            // C. Record territory honors & roll over XianLife 4-track seasonal scores (60% retain).
+            crate::territory_honor::TerritoryHonorService::record_epoch_honors_in_tx(tx, war_epoch, winners, &epoch_merits)?;
+            crate::life_adapter::leaderboard::rollover_all_professions_in_tx(tx, data, war_epoch, now)?;
 
             // D. Seal war_epochs as 'settled' atomically!
             tx.execute(

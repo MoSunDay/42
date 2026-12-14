@@ -1,0 +1,27 @@
+id: ui_star_tier_jia
+category: ui
+name: "6★ 甲 · 赤金星印"
+ui:
+  screen: shared
+  kind: emblem_icon
+  width: 32
+  height: 32
+  slice_9: [0, 0, 0, 0]
+  radius: 8.0
+  alpha: 0
+  palette:
+    bg_top: "#5E2212"
+    bg_bot: "#2B0E06"
+    border: "#FBBF24"
+    highlight: "#FFF6CC"
+    accent: "#F59E0B"
+    inner_rim: "#8A3B14"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: false
+    jade_studs: false
+    top_specular_sheen: false
+    inner_scroll_glow: true
+    inset_shadow: false
+    side_rivets: false
+    glyph: sword_crest

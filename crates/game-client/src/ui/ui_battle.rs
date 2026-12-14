@@ -319,6 +319,9 @@ pub fn render_battle_egui_frame(
                             }
                         });
                 }
+                CommandTab::Capture => {
+                    ui.label("请在右侧战斗指令栏点击「捕捉」选择捕灵器具并指定目标。");
+                }
                 CommandTab::QuickActions => {
                     ui.horizontal(|ui| {
                         if ui.button("普攻").clicked() {

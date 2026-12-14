@@ -30,7 +30,7 @@ impl WakeupPriority {
             AgentEventKind::SGradeDrop | AgentEventKind::GuildPing | AgentEventKind::ChargeLow => {
                 Self::High
             }
-            AgentEventKind::QuotaDone => Self::Normal,
+            AgentEventKind::QuotaDone | AgentEventKind::PetRealmHourlySpawn | AgentEventKind::WorldRecruitMatch | AgentEventKind::PartyUpdated => Self::Normal,
         }
     }
 }

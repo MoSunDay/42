@@ -88,6 +88,8 @@ export const createWebAudioEngine = ({
   let activeBgmSource = null;
   let activeBgmDeckGain = null;
   let desiredBgmId = "";
+  let bgmVolumeMul = 0.8;
+  let sfxVolumeMul = 0.9;
 
   const bufferCache = new Map();
   const variantCounts = new Map();
@@ -135,7 +137,7 @@ export const createWebAudioEngine = ({
     }
 
     sfxGain = ctx.createGain();
-    sfxGain.gain.value = 0.92;
+    sfxGain.gain.value = 0.92 * sfxVolumeMul;
     sfxGain.connect(masterCompressor);
 
     bgmDuckGain = ctx.createGain();
@@ -143,7 +145,7 @@ export const createWebAudioEngine = ({
     bgmDuckGain.connect(masterCompressor);
 
     bgmBaseGain = ctx.createGain();
-    bgmBaseGain.gain.value = 0.72;
+    bgmBaseGain.gain.value = 0.72 * bgmVolumeMul;
     bgmBaseGain.connect(bgmDuckGain);
     return ctx;
   };
@@ -362,7 +364,22 @@ export const createWebAudioEngine = ({
     return unlocked;
   };
 
-  const getStats = () => Object.freeze({ unlocked, activeBgmId, activeVoices, cachedBuffers: bufferCache.size, ...stats });
+  const clampVol = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(1, Number(v))) : 1);
+  const setVolumes = (bgmMul, sfxMul) => {
+    bgmVolumeMul = clampVol(bgmMul);
+    sfxVolumeMul = clampVol(sfxMul);
+    const now = ctx?.currentTime ?? 0;
+    if (bgmBaseGain) {
+      try { bgmBaseGain.gain.setTargetAtTime(0.72 * bgmVolumeMul, now, 0.03); }
+      catch (_) { bgmBaseGain.gain.value = 0.72 * bgmVolumeMul; }
+    }
+    if (sfxGain) {
+      try { sfxGain.gain.setTargetAtTime(0.92 * sfxVolumeMul, now, 0.02); }
+      catch (_) { sfxGain.gain.value = 0.92 * sfxVolumeMul; }
+    }
+  };
+
+  const getStats = () => Object.freeze({ unlocked, activeBgmId, activeVoices, bgmVolumeMul, sfxVolumeMul, cachedBuffers: bufferCache.size, ...stats });
 
   return Object.freeze({
     unlock,
@@ -372,6 +389,7 @@ export const createWebAudioEngine = ({
     playSfx,
     playSfxBatch,
     setBgm,
+    setVolumes,
     triggerBgmDuck,
     getStats,
   });

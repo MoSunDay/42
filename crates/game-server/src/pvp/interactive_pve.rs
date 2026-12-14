@@ -1,11 +1,27 @@
-//! Interactive turn-based PVE encounter launcher (`dao_sparring` / `star_mansion` / `tower_trial` / `hexagram_boss`).
+//! Interactive turn-based PVE encounter launcher driven uniformly by `crates/xiantier` (`1★ 戊-` .. `7★ 甲+`).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
 
-use game_core::{compute_character_base_stats, BattleEngine, BattleInitState, BattleUnitInit};
-use game_data::{ClassId, FormationPos, GameData, PartyEffectKind};
-use shared_proto::{BattleContext, BattleSide, BattleSnapshot, GameErrorCode, ServerMsg, UnitRef};
+use game_ai::{
+    build_dao_sparring_squad_with_star, build_five_peaks_encounter_with_star,
+    build_hexagram_sovereign_squad_with_star, build_star_mansion_squad_with_star,
+    build_taixu_encounter_with_star, build_tower_guardian_encounter_with_star,
+    HexagramEncounterKind, StarMansionFormation,
+};
+use game_core::{
+    assemble_tiered_npc_unit, build_solo_matched_helpers, BattleEngine, BattleInitState,
+    BattleUnitInit,
+};
+use game_data::{ChallengeStar, ClassId, DialogueChallengeKind, FormationPos, GameData, PartyEffectKind};
+use shared_proto::{
+    BattleContext, BattleSide, BattleSnapshot, ChallengeTierServerEvent, GameErrorCode, ServerMsg,
+    TalentAllocation, UnitRef,
+};
+use xiantier::{
+    build_tier_preview_card, compute_reward_scale, error_code, recommend_star_for_char,
+    resolve_and_validate_star, score_character_loadout, BPS_SCALE,
+};
 
 use crate::auth::AuthCharService;
 use crate::db::{now_unix_ms, Database};
@@ -34,7 +50,7 @@ impl PvpBattleManager {
     }
 
     /// Launch a real-time interactive turn-based PVE battle carrying all `Following` party members
-    /// with their custom `FormationPos` and `PartyEffectKind` selections into `TeamA`.
+    /// (legacy compatibility wrapper defaulting star tier cleanly via `xiantier`).
     #[allow(clippy::too_many_arguments)]
     pub fn start_interactive_pve_with_party(
         &self,
@@ -47,6 +63,27 @@ impl PvpBattleManager {
         encounter: &str,
         today: i64,
     ) -> Result<BattleSnapshot, GameErrorCode> {
+        let (snap, _) = self.start_interactive_pve_with_star(
+            db, data, world, sessions, parties, char_id, encounter, None, today,
+        )?;
+        Ok(snap)
+    }
+
+    /// Launch a real-time interactive turn-based PVE battle explicitly parameterized by `ChallengeStar`,
+    /// returning both the initial `BattleSnapshot` and its `BattleTierAssigned` HUD event.
+    #[allow(clippy::too_many_arguments)]
+    pub fn start_interactive_pve_with_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        world: &WorldManager,
+        sessions: &SessionManager,
+        parties: &PartyManager,
+        char_id: u64,
+        encounter: &str,
+        requested_star: Option<ChallengeStar>,
+        today: i64,
+    ) -> Result<(BattleSnapshot, ChallengeTierServerEvent), GameErrorCode> {
         if parties.is_active_follower(char_id) {
             return Err(GameErrorCode::NotPartyLeader);
         }
@@ -66,19 +103,22 @@ impl PvpBattleManager {
                 }
             }
         }
-        let encounter_key = match encounter {
-            "star_mansion" | "star_mansions" => "star_mansion",
-            "tower_trial" | "nine_heavens_tower" => "tower_trial",
-            "hexagram_boss" | "hexagram_trials" => "hexagram_boss",
-            _ => "dao_sparring",
-        };
+
+        let kind = DialogueChallengeKind::from_encounter_key(encounter)
+            .unwrap_or(DialogueChallengeKind::DaoSparring);
+        let encounter_key = canonical_encounter_key(kind);
 
         let mut artifact_db_ids = HashMap::new();
         let mut participants = HashMap::new();
         let mut units = Vec::new();
+        let mut lead_snap = None;
+
         for (slot, spec) in team_a_specs.iter().enumerate() {
             let snap_char = AuthCharService::build_char_snapshot_at_day(db, data, spec.char_id, today)
                 .map_err(|e| e.error_code())?;
+            if slot == 0 {
+                lead_snap = Some(snap_char.clone());
+            }
             let uref = UnitRef {
                 side: BattleSide::TeamA,
                 slot: slot as u8,
@@ -89,292 +129,33 @@ impl PvpBattleManager {
             participants.insert(spec.char_id, uref);
         }
         let human_count = team_a_specs.len();
+        let lead_char = lead_snap.as_ref().ok_or(GameErrorCode::CharacterNotFound)?;
 
-        // Helper to build scaled NPC cultivator / boss combatants
-        let scale_stats = |mut s: shared_proto::CombatStats, hp_m: f32, atk_m: f32, def_m: f32, spd_m: f32| {
-            s.hp = ((s.hp as f32) * hp_m).round().max(400.0) as u32;
-            s.patk = ((s.patk as f32) * atk_m).round().max(120.0) as u32;
-            s.matk = ((s.matk as f32) * atk_m).round().max(120.0) as u32;
-            s.pdef = ((s.pdef as f32) * def_m).round().max(100.0) as u32;
-            s.mdef = ((s.mdef as f32) * def_m).round().max(100.0) as u32;
-            s.spd = ((s.spd as f32) * spd_m).round().max(120.0) as u32;
-            s
+        let resolved_star = match requested_star {
+            Some(s) => resolve_and_validate_star(data, kind, Some(s)).map_err(|e| error_code(&e))?,
+            None => {
+                let rec = recommend_star_for_char(lead_char);
+                resolve_and_validate_star(data, kind, Some(rec))
+                    .or_else(|_| resolve_and_validate_star(data, kind, None))
+                    .map_err(|e| error_code(&e))?
+            }
         };
-
-        let make_npc = |side: BattleSide,
-                        slot: u8,
-                        name: &str,
-                        class_id: ClassId,
-                        asset: &str,
-                        hp_m: f32,
-                        atk_m: f32,
-                        def_m: f32,
-                        spd_m: f32| {
-            let base = compute_character_base_stats(data, class_id).unwrap();
-            let mut u = BattleUnitInit::hero(
-                UnitRef { side, slot },
-                name,
-                class_id,
-                asset,
-                scale_stats(base, hp_m, atk_m, def_m, spd_m),
-            );
-            u.initial_rage = 30;
-            u
-        };
-
-        let make_pet_npc = |side: BattleSide, slot: u8, name: &str, asset: &str, hp_m: f32, atk_m: f32| {
-            let base = compute_character_base_stats(data, ClassId::Tianjian).unwrap();
-            BattleUnitInit::pet(
-                UnitRef { side, slot },
-                name,
-                asset,
-                scale_stats(base, hp_m, atk_m, 0.58, 0.90),
-            )
-        };
-
-        match encounter_key {
-            "star_mansion" => {
-                // 3v3+pets Star Mansion tactical fight (only fill NPC allies for unoccupied TeamA slots)
-                if human_count <= 1 {
-                    units.push(make_npc(
-                        BattleSide::TeamA,
-                        1,
-                        "济世护法",
-                        ClassId::Jishi,
-                        "hero_xuancaie",
-                        0.95,
-                        0.92,
-                        0.92,
-                        0.95,
-                    ));
-                }
-                if human_count <= 2 {
-                    units.push(make_npc(
-                        BattleSide::TeamA,
-                        2,
-                        "灵虚师姐",
-                        ClassId::Lingxu,
-                        "hero_lingxugong",
-                        0.90,
-                        0.90,
-                        0.88,
-                        1.05,
-                    ));
-                }
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    0,
-                    "角木蛟星君",
-                    ClassId::Xuanlei,
-                    "boss_star_mansion",
-                    1.15,
-                    0.88,
-                    0.84,
-                    0.95,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    1,
-                    "星宫剑卫",
-                    ClassId::Tianjian,
-                    "hero_jianxiake_xuanwu",
-                    0.85,
-                    0.82,
-                    0.80,
-                    0.90,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    2,
-                    "星宫灵侍",
-                    ClassId::Jishi,
-                    "hero_xuancaie",
-                    0.82,
-                    0.78,
-                    0.82,
-                    0.85,
-                ));
-                units.push(make_pet_npc(
-                    BattleSide::TeamB,
-                    5,
-                    "星宿灵狐",
-                    "pet_linghu",
-                    0.55,
-                    0.68,
-                ));
-            }
-            "tower_trial" => {
-                // 2v3 Tower Guardian challenge
-                if human_count <= 1 {
-                    units.push(make_npc(
-                        BattleSide::TeamA,
-                        1,
-                        "问道剑伴",
-                        ClassId::Tianjian,
-                        "hero_jianxiake",
-                        0.95,
-                        0.92,
-                        0.90,
-                        0.95,
-                    ));
-                }
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    0,
-                    "九重问道塔灵",
-                    ClassId::Xuanlei,
-                    "boss_five_peaks_demon",
-                    1.12,
-                    0.85,
-                    0.82,
-                    0.90,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    1,
-                    "玄石傀儡·左",
-                    ClassId::Tianjian,
-                    "mob_rune_golem",
-                    0.75,
-                    0.75,
-                    0.82,
-                    0.78,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    2,
-                    "玄石傀儡·右",
-                    ClassId::Lingxu,
-                    "mob_rune_golem",
-                    0.72,
-                    0.74,
-                    0.80,
-                    0.86,
-                ));
-            }
-            "hexagram_boss" => {
-                // 3v3+2pets Grand Hexagram Boss
-                if human_count <= 1 {
-                    units.push(make_npc(
-                        BattleSide::TeamA,
-                        1,
-                        "仙盟长老·济世",
-                        ClassId::Jishi,
-                        "hero_xuancaie",
-                        1.02,
-                        0.96,
-                        0.95,
-                        0.96,
-                    ));
-                }
-                if human_count <= 2 {
-                    units.push(make_npc(
-                        BattleSide::TeamA,
-                        2,
-                        "仙盟剑首·玄雷",
-                        ClassId::Xuanlei,
-                        "hero_longtaizi",
-                        0.96,
-                        0.98,
-                        0.90,
-                        0.94,
-                    ));
-                }
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    0,
-                    "乾天卦主",
-                    ClassId::Xuanlei,
-                    "boss_hexagram_sovereign",
-                    1.32,
-                    0.92,
-                    0.88,
-                    1.00,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    1,
-                    "离火天兵",
-                    ClassId::Tianjian,
-                    "hero_jianxiake_xuanwu",
-                    0.90,
-                    0.86,
-                    0.84,
-                    0.92,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    2,
-                    "坎水封师",
-                    ClassId::Lingxu,
-                    "hero_lingxugong",
-                    0.86,
-                    0.82,
-                    0.82,
-                    1.02,
-                ));
-                units.push(make_pet_npc(
-                    BattleSide::TeamB,
-                    5,
-                    "灵渊小神龙",
-                    "pet_xiaoshenlong",
-                    0.62,
-                    0.72,
-                ));
-            }
-            _ => {
-                // dao_sparring: crisp, super enjoyable 2v2+pets sparring
-                if human_count <= 1 {
-                    units.push(make_npc(
-                        BattleSide::TeamA,
-                        1,
-                        "青云师妹",
-                        ClassId::Jishi,
-                        "hero_xuancaie",
-                        0.92,
-                        0.88,
-                        0.88,
-                        0.92,
-                    ));
-                }
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    0,
-                    "演武剑修",
-                    ClassId::Tianjian,
-                    "hero_jianxiake_xuanwu",
-                    0.78,
-                    0.72,
-                    0.74,
-                    0.88,
-                ));
-                units.push(make_npc(
-                    BattleSide::TeamB,
-                    1,
-                    "演武雷使",
-                    ClassId::Xuanlei,
-                    "hero_longtaizi",
-                    0.74,
-                    0.72,
-                    0.72,
-                    0.84,
-                ));
-                units.push(make_pet_npc(
-                    BattleSide::TeamB,
-                    5,
-                    "仙灵泡泡",
-                    "pet_paopao",
-                    0.46,
-                    0.62,
-                ));
-            }
-        }
 
         let battle_id = self.next_battle_id.fetch_add(1, Ordering::Relaxed);
         let seed = battle_id
             .wrapping_mul(0x9E37_79B9_7F4A_7C15)
             ^ char_id.wrapping_mul(0xBF58_476D)
             ^ (now_unix_ms() as u64);
+
+        // Solo play: inject 4 random peer-level petless helpers forming 1 Healer + 1 Sealer + 3 DPS!
+        // 2-human party play preserves optional 3rd companion for non-DaoSparring modes.
+        let ally_star = resolved_star.max(ChallengeStar::Star2Wu);
+        append_friendly_companions(data, kind, lead_char, human_count, ally_star, seed, &mut units)?;
+
+        // Authoritative XianTier TeamB enemy squad
+        let enemy_units = build_interactive_enemy_squad(data, kind, resolved_star, human_count, seed)?;
+        units.extend(enemy_units);
+
         let init = BattleInitState::new(
             battle_id,
             BattleContext::PveActivity {
@@ -395,19 +176,209 @@ impl PvpBattleManager {
                 submitted_this_turn: HashSet::new(),
                 artifact_db_ids,
                 pve_encounter: Some(encounter_key.to_string()),
+                challenge_kind: Some(kind),
+                challenge_star: Some(resolved_star),
+                quota_day: Some(today),
                 side_marks: HashMap::new(),
                 side_deputies: HashMap::new(),
+                pet_realm_telemetry: game_ai::PetRealmCaptureTelemetry::new(),
             },
         );
+
+        let tier_event = build_battle_tier_assigned_event(
+            data,
+            battle_id,
+            kind,
+            resolved_star,
+            score_character_loadout(&lead_char.equipment, &lead_char.pets),
+        )?;
 
         for spec in &team_a_specs {
             world.update_entity_flags(spec.char_id, None, Some(true), None);
             sessions.set_active_battle_by_char(spec.char_id, Some(snap.clone()));
             if spec.char_id != char_id {
                 world.send_to_char(spec.char_id, ServerMsg::BattleStart(snap.clone()));
+                world.send_to_char(
+                    spec.char_id,
+                    ServerMsg::ChallengeTier(tier_event.clone()),
+                );
             }
         }
-        Ok(snap)
+        Ok((snap, tier_event))
     }
+}
 
+/// Build the `BattleTierAssigned` HUD badge event directly from `crates/xiantier`.
+pub fn build_battle_tier_assigned_event(
+    data: &GameData,
+    battle_id: u64,
+    kind: DialogueChallengeKind,
+    star: ChallengeStar,
+    loadout: xiantier::CharLoadoutScore,
+) -> Result<ChallengeTierServerEvent, GameErrorCode> {
+    let card = build_tier_preview_card(data, star, loadout).map_err(|e| error_code(&e))?;
+    let scale = compute_reward_scale(data, kind, star).map_err(|e| error_code(&e))?;
+    Ok(ChallengeTierServerEvent::BattleTierAssigned {
+        battle_id,
+        kind,
+        star,
+        tiangan_label: card.tiangan_badge,
+        equip_summary: card.equip_summary,
+        gem_level: card.gem_level,
+        burn_active: card.burn_active,
+        pet_summary: card.pet_summary,
+        silver_mult_bps: scale.silver_mult_bps,
+        material_qty_mult_bps: scale.material_qty_mult_bps,
+        extra_roll_summary: card.extra_roll_summary,
+    })
+}
+
+fn canonical_encounter_key(kind: DialogueChallengeKind) -> &'static str {
+    match kind {
+        DialogueChallengeKind::StarMansion => "star_mansion",
+        DialogueChallengeKind::HexagramTrial => "hexagram_boss",
+        DialogueChallengeKind::FivePeaksPurge => "five_peaks_purge",
+        DialogueChallengeKind::TaixuLabyrinth => "taixu_labyrinth",
+        DialogueChallengeKind::NineHeavensTower => "tower_trial",
+        DialogueChallengeKind::DaoSparring => "dao_sparring",
+        DialogueChallengeKind::PetRealmHourlyBoss => "pet_realm_hourly_boss",
+    }
+}
+
+fn append_friendly_companions(
+    data: &GameData,
+    kind: DialogueChallengeKind,
+    lead_char: &shared_proto::CharSnapshot,
+    human_count: usize,
+    ally_star: ChallengeStar,
+    seed: u64,
+    units: &mut Vec<BattleUnitInit>,
+) -> Result<(), GameErrorCode> {
+    if human_count == 1 {
+        let helpers = build_solo_matched_helpers(data, lead_char, lead_char.stats, seed)
+            .map_err(|e| e.error_code())?;
+        units.extend(helpers);
+        return Ok(());
+    }
+    let needs_third_ally = !matches!(kind, DialogueChallengeKind::DaoSparring);
+    if needs_third_ally && human_count == 2 {
+        let mage = assemble_tiered_npc_unit(
+            data,
+            UnitRef { side: BattleSide::TeamA, slot: 2 },
+            "仙盟剑首·玄雷",
+            ClassId::Xuanlei,
+            &[TalentAllocation { talent_id: "xl_aoe_focus".into(), rank: 3 }],
+            &["art_lihuo_lamp", "art_liangyi_mirror", "art_suxue_cup"],
+            &[(40_002, "pet_jiuwei_fox")],
+            ally_star,
+            BPS_SCALE,
+            seed ^ 0xA11E_0002,
+        )
+        .map_err(|e| e.error_code())?;
+        units.push(mage);
+    }
+    Ok(())
+}
+
+fn build_interactive_enemy_squad(
+    data: &GameData,
+    kind: DialogueChallengeKind,
+    star: ChallengeStar,
+    human_count: usize,
+    seed: u64,
+) -> Result<Vec<BattleUnitInit>, GameErrorCode> {
+    let squad = match kind {
+        DialogueChallengeKind::StarMansion => {
+            let forms = [
+                StarMansionFormation::AzureDragonControl,
+                StarMansionFormation::WhiteTigerBurst,
+                StarMansionFormation::VermilionBirdMagic,
+                StarMansionFormation::BlackTortoiseCounter,
+            ];
+            let form = forms[(seed as usize) % forms.len()];
+            build_star_mansion_squad_with_star(data, form, star, BattleSide::TeamB, seed)
+        }
+        DialogueChallengeKind::HexagramTrial => {
+            let kinds = [
+                HexagramEncounterKind::QianHeaven,
+                HexagramEncounterKind::KunEarth,
+                HexagramEncounterKind::JiJiHarmony,
+                HexagramEncounterKind::DaYouBlaze,
+            ];
+            let hk = kinds[(seed as usize) % kinds.len()];
+            build_hexagram_sovereign_squad_with_star(data, hk, star, BattleSide::TeamB, seed)
+        }
+        DialogueChallengeKind::FivePeaksPurge => {
+            build_five_peaks_encounter_with_star(data, 1, star, BattleSide::TeamB, seed).0
+        }
+        DialogueChallengeKind::TaixuLabyrinth => {
+            build_taixu_encounter_with_star(data, true, star, BattleSide::TeamB, seed)
+        }
+        DialogueChallengeKind::NineHeavensTower => {
+            build_tower_guardian_encounter_with_star(data, 1, star, BattleSide::TeamB, seed).0
+        }
+        DialogueChallengeKind::DaoSparring => {
+            if human_count >= 3 {
+                build_dao_sparring_squad_with_star(data, star, BattleSide::TeamB, seed)
+            } else {
+                // Crisp 2-hero sparring scaled strictly by `star` via xiantier.
+                // At 1★ 戊- novice sparring, apply a 6,500 bps training offset so freshly created
+                // characters (unequipped 素白中衣) survive turn 1 and clear the sparring drill.
+                let sparring_offset = if star == ChallengeStar::Star1WuMinus {
+                    6_500
+                } else {
+                    BPS_SCALE
+                };
+                let is_novice = star == ChallengeStar::Star1WuMinus;
+                let tj_talents: &[(&str, u8)] = if is_novice { &[] } else { &[("tj_single_focus", 2)] };
+                let xl_talents: &[(&str, u8)] = if is_novice { &[] } else { &[("xl_aoe_focus", 2)] };
+                let pets0: &[(u64, &str)] = if is_novice { &[] } else { &[(41_001, "pet_cangyuan_chi")] };
+                let to_allocs = |ts: &[(&str, u8)]| -> Vec<TalentAllocation> {
+                    ts.iter()
+                        .map(|(id, r)| TalentAllocation {
+                            talent_id: (*id).to_string(),
+                            rank: *r,
+                        })
+                        .collect()
+                };
+                let u0 = assemble_tiered_npc_unit(
+                    data,
+                    UnitRef { side: BattleSide::TeamB, slot: 0 },
+                    "演武剑修",
+                    ClassId::Tianjian,
+                    &to_allocs(tj_talents),
+                    &["art_pojun_sword", "art_guanri_cone"],
+                    pets0,
+                    star,
+                    sparring_offset,
+                    seed ^ 0xDA00_0001,
+                )
+                .map_err(|e| e.error_code())?;
+                let u1 = assemble_tiered_npc_unit(
+                    data,
+                    UnitRef { side: BattleSide::TeamB, slot: 1 },
+                    "演武雷使",
+                    ClassId::Xuanlei,
+                    &to_allocs(xl_talents),
+                    &["art_lihuo_lamp", "art_suxue_cup"],
+                    &[(41_002, "pet_yunling")],
+                    star,
+                    sparring_offset,
+                    seed ^ 0xDA00_0002,
+                )
+                .map_err(|e| e.error_code())?;
+                vec![u0, u1]
+            }
+        }
+        DialogueChallengeKind::PetRealmHourlyBoss => {
+            game_ai::build_pet_realm_guardian_squad_with_star(
+                data,
+                "azure_ward_guardians",
+                star,
+                BattleSide::TeamB,
+                seed,
+            )
+        }
+    };
+    Ok(squad)
 }

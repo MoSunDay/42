@@ -7,9 +7,100 @@ use shared_proto::{ClientMsg, GameErrorCode, ServerMsg};
 use tokio::sync::mpsc;
 
 use crate::auth::AuthCharService;
+use crate::auth_remember::{
+    authenticate_with_remember_token, issue_remember_token, revoke_remember_token,
+};
+use crate::db::now_unix_ms;
 use crate::net::session::OutboundCommand;
 
 use super::GatewayState;
+
+async fn release_previous_account_session(
+    state: &Arc<GatewayState>,
+    active_session_id: &mut Option<u64>,
+    next_account_id: u64,
+    out_tx: &mpsc::Sender<OutboundCommand>,
+) {
+    let Some(prev_sid) = *active_session_id else {
+        return;
+    };
+    if state
+        .sessions
+        .get_session_identity(prev_sid)
+        .is_some_and(|(prev_acc_id, _)| prev_acc_id == next_account_id)
+    {
+        return;
+    }
+    if let Some((_, Some(prev_cid))) = state
+        .sessions
+        .sign_out_session_if_current(prev_sid, out_tx)
+    {
+        state.world.leave_world(prev_cid);
+        if let Some(mut_res) = state.parties.on_player_disconnect(&state.world, prev_cid) {
+            super::handlers_party::broadcast_mutation(state, mut_res, None).await;
+        }
+    }
+    *active_session_id = None;
+}
+
+async fn complete_authenticated_login(
+    state: &Arc<GatewayState>,
+    active_session_id: &mut Option<u64>,
+    acc_id: u64,
+    username: String,
+    char_id: Option<u64>,
+    rotated_remember: Option<(String, i64)>,
+    out_tx: &mpsc::Sender<OutboundCommand>,
+) {
+    release_previous_account_session(state, active_session_id, acc_id, out_tx).await;
+    let (sid, token, battle) =
+        state
+            .sessions
+            .bind_login(acc_id, username.clone(), char_id, out_tx.clone());
+    *active_session_id = Some(sid);
+    let _ = out_tx
+        .send(OutboundCommand::Send(ServerMsg::LoginOk {
+            session_token: token,
+            has_char: char_id.is_some(),
+        }))
+        .await;
+    if let Some((remember_token, expires_at_ms)) = rotated_remember {
+        let _ = out_tx
+            .send(OutboundCommand::Send(ServerMsg::RememberTokenIssued {
+                username,
+                remember_token,
+                expires_at_ms,
+            }))
+            .await;
+    }
+    if let Some(cid) = char_id {
+        state.parties.on_player_reconnect(cid);
+        let st = Arc::clone(state);
+        let day = state.daily.current_day();
+        if let Ok(Ok(snap)) = tokio::task::spawn_blocking(move || {
+            AuthCharService::build_char_snapshot_at_day(&st.db, &st.data, cid, day)
+        })
+        .await
+        {
+            let _ = out_tx
+                .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
+                    snap,
+                ))))
+                .await;
+        }
+    }
+    if let Some(b) = battle {
+        let bid = b.battle_id;
+        let _ = out_tx
+            .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
+            .await;
+        if let Some(cid) = char_id {
+            if let Some(mark_msg) = state.pvp.reconnect_marks_for_char(bid, cid) {
+                let _ = out_tx.send(OutboundCommand::Send(mark_msg)).await;
+            }
+        }
+    }
+}
 
 pub(super) async fn handle(
     msg: ClientMsg,
@@ -45,6 +136,7 @@ pub(super) async fn handle(
             });
             match res {
                 Ok(acc_id) => {
+                    release_previous_account_session(state, active_session_id, acc_id, out_tx).await;
                     let (sid, token, battle) = state.sessions.bind_login(
                         acc_id,
                         username,
@@ -91,48 +183,134 @@ pub(super) async fn handle(
             });
             match res {
                 Ok((acc_id, char_id)) => {
-                    let (sid, token, battle) = state.sessions.bind_login(
+                    complete_authenticated_login(
+                        state,
+                        active_session_id,
                         acc_id,
                         username,
                         char_id,
-                        out_tx.clone(),
-                    );
-                    *active_session_id = Some(sid);
+                        None,
+                        out_tx,
+                    )
+                    .await;
+                }
+                Err(e) => {
                     let _ = out_tx
-                        .send(OutboundCommand::Send(ServerMsg::LoginOk {
-                            session_token: token,
-                            has_char: char_id.is_some(),
+                        .send(OutboundCommand::Send(ServerMsg::Error {
+                            code: e.error_code(),
+                            message: e.user_message(),
                         }))
                         .await;
-                    if let Some(cid) = char_id {
-                        state.parties.on_player_reconnect(cid);
-                        let st = Arc::clone(state);
-                        let day = state.daily.current_day();
-                        if let Ok(Ok(snap)) = tokio::task::spawn_blocking(move || {
-                            AuthCharService::build_char_snapshot_at_day(
-                                &st.db, &st.data, cid, day,
-                            )
-                        })
-                        .await
-                        {
-                            let _ = out_tx
-                                .send(OutboundCommand::Send(ServerMsg::CharSnapshot(
-                                    Box::new(snap),
-                                )))
-                                .await;
-                        }
-                    }
-                    if let Some(b) = battle {
-                        let bid = b.battle_id;
-                        let _ = out_tx
-                            .send(OutboundCommand::Send(ServerMsg::BattleReconnect(b)))
-                            .await;
-                        if let Some(cid) = char_id {
-                            if let Some(mark_msg) = state.pvp.reconnect_marks_for_char(bid, cid) {
-                                let _ = out_tx.send(OutboundCommand::Send(mark_msg)).await;
-                            }
-                        }
-                    }
+                }
+            }
+        }
+        ClientMsg::IssueRememberToken { device_label } => {
+            let Some((acc_id, _)) = (*active_session_id)
+                .and_then(|sid| state.sessions.get_session_identity(sid))
+            else {
+                let _ = out_tx
+                    .send(OutboundCommand::Send(ServerMsg::Error {
+                        code: GameErrorCode::AuthFailed,
+                        message: "请先登录账号".into(),
+                    }))
+                    .await;
+                return;
+            };
+            let _permit = state.db_blocking_sem.acquire().await;
+            let st = Arc::clone(state);
+            let now_ms = now_unix_ms();
+            let res = tokio::task::spawn_blocking(move || {
+                issue_remember_token(&st.db, acc_id, &device_label, now_ms)
+            })
+            .await
+            .unwrap_or_else(|e| {
+                Err(crate::db::DbError::rejected(
+                    GameErrorCode::InternalError,
+                    e.to_string(),
+                ))
+            });
+            match res {
+                Ok(issued) => {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::RememberTokenIssued {
+                            username: issued.username,
+                            remember_token: issued.remember_token,
+                            expires_at_ms: issued.expires_at_ms,
+                        }))
+                        .await;
+                }
+                Err(e) => {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::Error {
+                            code: e.error_code(),
+                            message: e.user_message(),
+                        }))
+                        .await;
+                }
+            }
+        }
+        ClientMsg::LoginWithRememberToken {
+            username,
+            remember_token,
+            rotate,
+        } => {
+            let _permit = state.db_blocking_sem.acquire().await;
+            let st = Arc::clone(state);
+            let now_ms = now_unix_ms();
+            let res = tokio::task::spawn_blocking(move || {
+                authenticate_with_remember_token(&st.db, &username, &remember_token, rotate, now_ms)
+            })
+            .await
+            .unwrap_or_else(|e| {
+                Err(crate::db::DbError::rejected(
+                    GameErrorCode::InternalError,
+                    e.to_string(),
+                ))
+            });
+            match res {
+                Ok(outcome) => {
+                    complete_authenticated_login(
+                        state,
+                        active_session_id,
+                        outcome.account_id,
+                        outcome.username,
+                        outcome.char_id,
+                        outcome.rotated_token,
+                        out_tx,
+                    )
+                    .await;
+                }
+                Err(e) => {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::Error {
+                            code: e.error_code(),
+                            message: e.user_message(),
+                        }))
+                        .await;
+                }
+            }
+        }
+        ClientMsg::RevokeRememberToken { remember_token } => {
+            let _permit = state.db_blocking_sem.acquire().await;
+            let st = Arc::clone(state);
+            let now_ms = now_unix_ms();
+            let res = tokio::task::spawn_blocking(move || {
+                revoke_remember_token(&st.db, &remember_token, now_ms)
+            })
+            .await
+            .unwrap_or_else(|e| {
+                Err(crate::db::DbError::rejected(
+                    GameErrorCode::InternalError,
+                    e.to_string(),
+                ))
+            });
+            match res {
+                Ok(revoked) => {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::RememberTokenRevoked {
+                            revoked,
+                        }))
+                        .await;
                 }
                 Err(e) => {
                     let _ = out_tx
@@ -146,7 +324,11 @@ pub(super) async fn handle(
         }
         ClientMsg::ResumeSession { token } => {
             match state.sessions.resume_session(&token, out_tx.clone()) {
-                Ok((sid, _acc_id, char_id, battle, active_token)) => {
+                Ok((sid, acc_id, char_id, battle, active_token)) => {
+                    if *active_session_id != Some(sid) {
+                        release_previous_account_session(state, active_session_id, acc_id, out_tx)
+                            .await;
+                    }
                     *active_session_id = Some(sid);
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::LoginOk {
@@ -323,6 +505,10 @@ pub(super) async fn handle(
             });
             match res {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(
+                        &state.db, &state.data, &state.sessions, cid,
+                        xianguide::GuideDomainEvent::SectSelected { class_id: format!("{:?}", snap.class_id).to_ascii_lowercase() },
+                    );
                     state.world.update_entity_identity(
                         cid,
                         snap.class_id,
@@ -416,6 +602,11 @@ pub(super) async fn handle(
                 &allocations,
             ) {
                 Ok(snap) => {
+                    let pts: u8 = snap.talents.iter().fold(0u8, |a, t| a.saturating_add(t.rank));
+                    let _ = crate::guide_adapter::emit_and_notify(
+                        &state.db, &state.data, &state.sessions, cid,
+                        xianguide::GuideDomainEvent::TalentsAllocated { points_spent: pts },
+                    );
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                             snap,

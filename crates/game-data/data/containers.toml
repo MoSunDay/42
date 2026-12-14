@@ -2,6 +2,23 @@
 # 每条 container_id 与 ItemCatalog 中 domain_ref.kind == "container" 的规范物品严格 1:1 双向校验。
 
 [[containers]]
+container_id = "box_newbie_starter_gift"
+description = "初入仙途迎新礼包：开启必得全套 6 部位绑定戊品装备，以及 2 件满能量（30/30）战术法器"
+max_batch_open = 10
+[containers.mode]
+kind = "fixed_bundle"
+grants = [
+  { item_def_id = "eq_weapon_qingfeng_sword", qty = 1, grade = "Wu", bound_override = true },
+  { item_def_id = "eq_helmet_qingyun_crown", qty = 1, grade = "Wu", bound_override = true },
+  { item_def_id = "eq_armor_qingyun_robe", qty = 1, grade = "Wu", bound_override = true },
+  { item_def_id = "eq_neck_qingyun_ribbon", qty = 1, grade = "Wu", bound_override = true },
+  { item_def_id = "eq_belt_qingyun_sash", qty = 1, grade = "Wu", bound_override = true },
+  { item_def_id = "eq_boots_qingyun_cloud", qty = 1, grade = "Wu", bound_override = true },
+  { item_def_id = "art_xuanjia_shield", qty = 1, grade = "Ding", initial_charges = 30, bound_override = true },
+  { item_def_id = "art_zhenyue_seal", qty = 1, grade = "Ding", initial_charges = 30, bound_override = true },
+]
+
+[[containers]]
 container_id = "box_gem_pouch_lv1_3"
 description = "初阶宝石灵囊：开启随机获得 1~3 级六大属性镶嵌宝石"
 max_batch_open = 50

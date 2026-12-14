@@ -73,6 +73,7 @@ fn build_rich_snapshot() -> CharSnapshot {
             artifact_uids: Vec::new(),
         },
         daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
     }
 }
 

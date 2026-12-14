@@ -132,6 +132,13 @@ pub(super) async fn handle(
                 .collect();
             salvage_items(&state.db, &state.data, cid, &mapped)
                 .map(|o| {
+                    let _ = crate::guide_adapter::emit_and_notify(
+                        &state.db,
+                        &state.data,
+                        &state.sessions,
+                        cid,
+                        xianguide::GuideDomainEvent::BoundItemSalvaged,
+                    );
                     format!(
                         "批量分解 {} 件绑定物品，获得熔炼灵尘 +{}（当前累计 {}）",
                         o.salvaged_count, o.dust_gained, o.total_dust

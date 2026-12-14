@@ -9,15 +9,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use game_ai::{
-    build_hexagram_sovereign_squad, build_star_mansion_squad, decide_hexagram_sovereign_turn,
+    build_hexagram_sovereign_squad_with_star, build_star_mansion_squad_with_star, decide_hexagram_sovereign_turn,
     decide_star_mansion_turn, CombatProfile, HexagramEncounterKind, PlayerTelemetryTracker,
     StarMansionFormation, StrategyConfig, TeamDecisionPlanner,
 };
 use game_core::{
-    compute_character_base_stats, generate_pet, ArtifactInstance, ArtifactLoadout, BattleEngine,
+    generate_pet, ArtifactInstance, ArtifactLoadout, BattleEngine,
     BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
 };
-use game_data::{ClassId, GameData, Grade};
+use game_data::{ChallengeStar, DialogueChallengeKind, GameData, Grade};
+use xiantier::{error_code as tier_error_code, resolve_and_validate_star};
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleContext, BattleSide, DailyQuotaEntry, GameErrorCode};
 
@@ -257,12 +258,27 @@ impl WorldChallengeManager {
         battle_id: u64,
         seed: u64,
     ) -> Result<BattleEngine, DbError> {
+        let kind = spawn_dialogue_kind(spawn.kind);
+        let default_star = resolve_and_validate_star(data, kind, None)
+            .unwrap_or(ChallengeStar::Star4Bing);
+        Self::build_npc_encounter_with_star(data, spawn, default_star, player_units, battle_id, seed)
+    }
+
+    /// Build a live 10v10 二十八宿 / 六十四卦 encounter strictly dressed & pet-matched to `star`.
+    pub fn build_npc_encounter_with_star(
+        data: &GameData,
+        spawn: &WorldChallengeSpawn,
+        star: ChallengeStar,
+        player_units: Vec<BattleUnitInit>,
+        battle_id: u64,
+        seed: u64,
+    ) -> Result<BattleEngine, DbError> {
         let npc_units = match spawn.kind {
             WorldSpawnKind::StarMansion(form) => {
-                build_star_mansion_squad(data, form, BattleSide::TeamB, seed)
+                build_star_mansion_squad_with_star(data, form, star, BattleSide::TeamB, seed)
             }
             WorldSpawnKind::HexagramTrial(hk) => {
-                build_hexagram_sovereign_squad(data, hk, BattleSide::TeamB, seed)
+                build_hexagram_sovereign_squad_with_star(data, hk, star, BattleSide::TeamB, seed)
             }
         };
         let mut all_units = player_units;
@@ -288,7 +304,21 @@ impl WorldChallengeManager {
         player_units: Vec<BattleUnitInit>,
         seed: u64,
     ) -> Result<(bool, u16), DbError> {
-        let mut engine = Self::build_npc_encounter(data, spawn, player_units, seed, seed)?;
+        let kind = spawn_dialogue_kind(spawn.kind);
+        let default_star = resolve_and_validate_star(data, kind, None)
+            .unwrap_or(ChallengeStar::Star4Bing);
+        Self::run_encounter_with_smart_npc_and_star(data, spawn, default_star, player_units, seed)
+    }
+
+    /// Simulate a turn-by-turn encounter against smart NPCs assembled strictly at `star`.
+    pub fn run_encounter_with_smart_npc_and_star(
+        data: &GameData,
+        spawn: &WorldChallengeSpawn,
+        star: ChallengeStar,
+        player_units: Vec<BattleUnitInit>,
+        seed: u64,
+    ) -> Result<(bool, u16), DbError> {
+        let mut engine = Self::build_npc_encounter_with_star(data, spawn, star, player_units, seed, seed)?;
         let mut tracker = PlayerTelemetryTracker::new();
         let player_strat = StrategyConfig::from_profile(CombatProfile::GuildWarAllIn);
 
@@ -350,6 +380,28 @@ impl WorldChallengeManager {
         forced_outcome: Option<bool>,
         loot_seed: u64,
     ) -> Result<ChallengeSettlement, DbError> {
+        self.execute_challenge_with_star(
+            db, data, daily, world, char_id, activity_id, map_id, spawn_id, party_size, None, forced_outcome, loot_seed,
+        )
+    }
+
+    /// Star-parameterized authoritative 二十八宿 / 六十四卦 execution (`star = None` preserves legacy baseline).
+    #[allow(clippy::too_many_arguments)]
+    pub fn execute_challenge_with_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        world: &WorldManager,
+        char_id: u64,
+        activity_id: &str,
+        map_id: &str,
+        spawn_id: u64,
+        party_size: u8,
+        requested_star: Option<ChallengeStar>,
+        forced_outcome: Option<bool>,
+        loot_seed: u64,
+    ) -> Result<ChallengeSettlement, DbError> {
         // 1. Validate map/PVP/party/daily quota BEFORE locking spawn
         daily.validate_entry(db, data, char_id, activity_id, map_id, party_size, 1)?;
 
@@ -358,12 +410,17 @@ impl WorldChallengeManager {
             .try_claim_spawn(spawn_id, activity_id, map_id, char_id)
             .map_err(|code| DbError::rejected(code, "无法抢占该挑战刷新点"))?;
 
+        let kind = spawn_dialogue_kind(spawn.kind);
+        let resolved_star = resolve_and_validate_star(data, kind, requested_star)
+            .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?;
+        let explicit_star = requested_star.map(|_| resolved_star);
+
         // 3. Resolve battle (either live smart-NPC battle or explicit outcome for deterministic tests)
         let (victory, turns_played) = match forced_outcome {
             Some(v) => (v, 6),
             None => {
                 let player_squad = build_challenger_squad(db, data, char_id, loot_seed)?;
-                Self::run_encounter_with_smart_npc(data, &spawn, player_squad, loot_seed)?
+                Self::run_encounter_with_smart_npc_and_star(data, &spawn, resolved_star, player_squad, loot_seed)?
             }
         };
 
@@ -382,19 +439,32 @@ impl WorldChallengeManager {
                     == Some(owner_gid as i64)
             });
 
-        // 6. Settle quota & loot atomically in SQLite
+        // 6. Settle quota, loot & unified battle vigor atomically
         let today = daily.current_day();
-        self.settle_loot_in_db(
+        let mut settlement = self.settle_loot_in_db(
             db,
             data,
             char_id,
             &spawn,
+            explicit_star,
             victory,
             turns_played,
             is_map_owner,
             today,
             loot_seed,
-        )
+        )?;
+        let (tag, bkind) = match spawn.kind.activity_id() {
+            "star_mansions" => (31u64, xianlife::ports::BattleKind::StarMansions),
+            _ => (32u64, xianlife::ports::BattleKind::HexagramTrials),
+        };
+        if let Ok(settled) = crate::life_adapter::battle_vigor::settle_pve_vigor_with_star(
+            db, data, tag, bkind, &[char_id], victory, turns_played, explicit_star.map(|s| (kind, s)),
+        ) {
+            for s in settled {
+                settlement.rewards_summary.push(s.summary_line);
+            }
+        }
+        Ok(settlement)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -404,6 +474,7 @@ impl WorldChallengeManager {
         data: &GameData,
         char_id: u64,
         spawn: &WorldChallengeSpawn,
+        explicit_star: Option<ChallengeStar>,
         victory: bool,
         turns_played: u16,
         is_map_owner: bool,
@@ -449,8 +520,15 @@ impl WorldChallengeManager {
                 data,
                 char_id,
                 table_id,
-                LootContext::new(activity_id, loot_seed ^ spawn.spawn_id)
-                    .with_map(&spawn.map_id, is_map_owner),
+                {
+                    let base_ctx = LootContext::new(activity_id, loot_seed ^ spawn.spawn_id)
+                        .with_map(&spawn.map_id, is_map_owner);
+                    if let Some(s) = explicit_star {
+                        base_ctx.with_challenge_star(data, spawn_dialogue_kind(spawn.kind), s)
+                    } else {
+                        base_ctx
+                    }
+                },
             )?;
 
             let summary = format!(
@@ -470,7 +548,17 @@ impl WorldChallengeManager {
                 turns_played,
                 s_grade_alert: loot_out.s_grade_alert,
                 summary,
-                rewards_summary: loot_out.summary_lines,
+                rewards_summary: {
+                    let mut lines = loot_out.summary_lines;
+                    if let Some(s) = explicit_star {
+                        if let Ok(rec) = crate::challenge_dialogue::record_challenge_star_clear_in_tx(
+                            tx, data, char_id, spawn_dialogue_kind(spawn.kind), s, turns_played,
+                        ) {
+                            lines.extend(rec.milestone_summary_lines);
+                        }
+                    }
+                    lines
+                },
                 updated_quota,
             })
         })
@@ -507,9 +595,9 @@ fn build_challenger_squad(
             side: BattleSide::TeamA,
             slot: 0,
         },
-        snap.name,
+        snap.name.clone(),
         snap.class_id,
-        snap.hero_asset_id,
+        snap.hero_asset_id.clone(),
         snap.stats,
     )
     .with_build(build0)
@@ -519,36 +607,19 @@ fn build_challenger_squad(
     lead.initial_rage = 80;
     out.push(lead);
 
-    let helpers = [
-        (ClassId::Lingxu, "盟友·灵虚", "pet_yunling"),
-        (ClassId::Tianjian, "盟友·天剑", "pet_cangyuan_chi"),
-        (ClassId::Xuanlei, "盟友·玄雷", "pet_jiuwei_fox"),
-        (ClassId::Jishi, "盟友·济世", "pet_xuanjia_turtle"),
-    ];
-    for (idx, (cid, name, pet_arch)) in helpers.into_iter().enumerate() {
-        let cls = data.class(cid).unwrap();
-        let mut stats = compute_character_base_stats(data, cid).unwrap();
-        stats.hp = (stats.hp as f32 * 2.0) as u32;
-        stats.patk = (stats.patk as f32 * 1.9) as u32;
-        stats.matk = (stats.matk as f32 * 1.9) as u32;
-        stats.pdef = (stats.pdef as f32 * 1.8) as u32;
-        stats.mdef = (stats.mdef as f32 * 1.8) as u32;
-        stats.spd = (stats.spd as f32 * 1.7) as u32;
-        let pet = generate_pet(data, 700_001 + idx as u64, pet_arch, Grade::Yi, &mut rng).unwrap();
-        let mut h = BattleUnitInit::hero(
-            shared_proto::UnitRef {
-                side: BattleSide::TeamA,
-                slot: (idx + 1) as u8,
-            },
-            name,
-            cid,
-            cls.hero_asset_id.clone(),
-            stats,
-        )
-        .with_pet_roster(vec![pet]);
+    let mut helpers = game_core::build_solo_matched_helpers(data, &snap, snap.stats, seed)
+        .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+    for h in &mut helpers {
         h.initial_rage = 80;
-        out.push(h);
     }
+    out.extend(helpers);
 
     Ok(out)
+}
+
+fn spawn_dialogue_kind(kind: WorldSpawnKind) -> DialogueChallengeKind {
+    match kind {
+        WorldSpawnKind::StarMansion(_) => DialogueChallengeKind::StarMansion,
+        WorldSpawnKind::HexagramTrial(_) => DialogueChallengeKind::HexagramTrial,
+    }
 }

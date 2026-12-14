@@ -1,0 +1,16 @@
+[package]
+name = "xiantier"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "XianTier: standalone, pure-functional, zero-IO dialogue-challenge star difficulty (1★ 戊- .. 7★ 甲+) & reward scaling domain crate"
+
+[dependencies]
+game-data = { workspace = true }
+shared-proto = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

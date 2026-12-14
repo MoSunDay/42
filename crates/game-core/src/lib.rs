@@ -6,22 +6,28 @@ pub mod enlightenment;
 pub mod equipment;
 pub mod equipment_lifecycle;
 pub mod error;
+pub mod forge_sacrifice;
 pub mod formation;
 pub mod gems;
 pub mod items;
 pub mod medicines;
+pub mod npc_equipment;
+pub mod npc_tier_assembly;
 pub mod pet_burn;
 pub mod pet_fusion;
 pub mod pet_growth;
 pub mod pet_rating;
+pub mod pet_wild_gen;
 pub mod pets;
 pub mod potential_settlement;
 pub mod rng;
+pub mod solo_helpers;
 pub mod stats;
 
 pub use artifacts::{ArtifactInstance, ArtifactLoadout, MAX_ARTIFACT_SLOTS};
 pub use battle::{
-    build_pet_battle_unit, compute_seal_hit_chance, owner_for_pet, pet_slot_for_owner,
+    build_pet_battle_unit, build_wild_pet_unit_init, compute_capture_rate_bps,
+    resolve_effective_captures, CaptureToolConsumption, CapturedBattlePet, compute_seal_hit_chance, owner_for_pet, pet_slot_for_owner,
     replay_and_verify, sha256, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
     BattleInitState, BattlePetEntry, BattlePhase, BattleRecorder, BattleReplay, BattleSummary,
     BattleTurnCommands, BattleUnit, BattleUnitInit, InMemoryReplayStore, ReplayHighlightMeta,
@@ -40,9 +46,20 @@ pub use equipment::{
     generate_equipment_with_appearance, EquipmentInstance, GradeWeights, PotentialState,
 };
 pub use equipment_lifecycle::{
-    burn_equipment, craft_unidentified_equipment, identify_equipment,
-    identify_equipment_with_grade, renew_equipment_burn_with_elixir, settle_world_guild_war_burn,
-    EquipmentBurnOutcome, EquipmentBurnSettlementOutcome, MaterialInventory,
+    burn_equipment, craft_unidentified_equipment, craft_unidentified_equipment_with_floor,
+    identify_equipment, identify_equipment_with_grade, renew_equipment_burn_with_elixir,
+    settle_world_guild_war_burn, EquipmentBurnOutcome, EquipmentBurnSettlementOutcome,
+    MaterialInventory,
+};
+pub use forge_sacrifice::{
+    apply_grade_floor, apply_grade_floor_to_weights, apply_sacrifice_to_pool,
+    compute_guaranteed_min_grade, compute_raw_sacrifice_value, compute_sacrifice_value,
+    empty_forge_sacrifice_pool, forge_sacrifice_to_snapshot, has_active_sacrifice,
+    is_equipment_snapshot_sacrifice_eligible, is_sacrifice_pool_full,
+    next_sacrifice_threshold_hint, sacrifice_value_for_grade, validate_equipment_for_sacrifice,
+    ForgeSacrificePool, FORGE_SACRIFICE_BING_THRESHOLD, FORGE_SACRIFICE_BING_VALUE,
+    FORGE_SACRIFICE_JIA_THRESHOLD, FORGE_SACRIFICE_JIA_VALUE, FORGE_SACRIFICE_YI_THRESHOLD,
+    FORGE_SACRIFICE_YI_VALUE,
 };
 pub use error::CoreError;
 pub use formation::{
@@ -60,6 +77,13 @@ pub use items::{
     default_bound_on_grant, evaluate_tradable, plan_bound_first_consume, plan_stack_merge,
     resolve_canonical_item_id, resolve_legacy_stack_key, split_stack, BagSortKey, ConsumeSplitPlan,
     ItemRuleError, StackMergePlan, TradeCheckInput,
+};
+pub use npc_equipment::{
+    apply_npc_equipment_bonus, generate_npc_random_equipment, NpcRandomLoadout, NPC_EQUIP_SLOTS,
+};
+pub use npc_tier_assembly::{
+    assemble_tiered_npc_artifacts, assemble_tiered_npc_pet, assemble_tiered_npc_stats,
+    assemble_tiered_npc_stats_with_stage_offset, assemble_tiered_npc_unit, TieredNpcGearAssembly,
 };
 pub use medicines::{
     apply_medicine, apply_medicine_from_inventory, assert_medicine_tradable,
@@ -80,6 +104,10 @@ pub use pet_growth::{
     apply_skill_upgrade_pill, learn_low_pet_book, list_upgradable_low_skills, PetBookLearnOutcome,
     PetSkillUpgradeOutcome,
 };
+pub use pet_wild_gen::{
+    roll_guaranteed_bing_plus_pet, roll_hidden_encounter_wild_pet_count,
+    roll_pet_realm_hidden_step_trigger, roll_weighted_index, roll_wild_random_pet,
+};
 pub use pet_rating::{
     apply_pet_passive_skills_and_burn, evaluate_pet_rating, migrate_legacy_traits_to_skills,
     normalize_and_dedup_skills, validate_pet_skill_slots, MAX_PET_SKILLS, MAX_PET_SPECIAL_SKILLS,
@@ -93,6 +121,10 @@ pub use potential_settlement::{
     SettlementAuditEntry, WarSettlementEngine, WarSettlementOutcome,
 };
 pub use rng::DeterministicRng;
+pub use solo_helpers::{
+    build_solo_matched_helpers, infer_player_matched_grade, plan_solo_helper_classes,
+    scale_helper_stats_to_player,
+};
 pub use stats::{
     add_stat, compute_character_base_stats, compute_character_stats, compute_pet_stats,
     compute_pet_stats_full, compute_wanderer_base_stats, compute_wanderer_stats,

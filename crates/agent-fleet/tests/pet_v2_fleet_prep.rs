@@ -95,6 +95,7 @@ fn fleet_pet_prep_plans_books_fusion_pills_loadout_and_optional_war_burn() {
         }],
         inventory: Default::default(),
         daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
     };
 
     let safe_plan = plan_pre_war_pet_prep(&data, &snap, false);

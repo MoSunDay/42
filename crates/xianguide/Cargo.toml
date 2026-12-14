@@ -1,0 +1,15 @@
+[package]
+name = "xianguide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "XianGuide: standalone, pure-functional, zero-IO newbie guide state machine, quiz engine, starter-kit rules, and AI training telemetry contracts"
+
+[dependencies]
+game-data = { workspace = true }
+shared-proto = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+thiserror = { workspace = true }
+sha2 = "0.10"

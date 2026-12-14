@@ -53,37 +53,46 @@ pub fn make_sphere(rx: f32, ry: f32, rz: f32, rings: usize, sectors: usize, cent
 
 /// Sculpted natural human-anime Guofeng head (三庭五眼 proportions — smooth soft cheeks,
 /// natural gentle jawline & chin, subtle brow/eye socket planes, ZERO alien cone-chin!).
+/// Pure human-head surface deformation shared by `make_human_head` and conformed facial patches.
+pub fn deform_human_head_local(v: Vec3, ry: f32, rz: f32) -> Vec3 {
+    let yn = v.y / ry.max(1e-5); // -1 (chin) .. +1 (top of skull)
+    let zn = v.z / rz.max(1e-5); // +1 (front face)
+
+    // Gentle natural human jawline (subtle 16% taper below cheek line, smooth rounded chin!)
+    let cheek_soft = (-((yn + 0.14) / 0.36).powi(2)).exp() * 0.032;
+    let jaw_t = ((-yn - 0.32) / 0.68).clamp(0.0, 1.0);
+    let jaw_taper = 1.0 - 0.16 * jaw_t * jaw_t;
+    // Slightly fuller back of cranium (natural human skull silhouette in side/3-4 view!)
+    let cranium_back = if zn < -0.15 && yn > -0.15 {
+        1.0 + 0.07 * (-zn - 0.15) * ((yn + 0.15) / 1.15).clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    // Very gentle front face plane so eyes/brows sit naturally without bulging
+    let front_plane = if zn > 0.55 {
+        1.0 - 0.045 * ((zn - 0.55) / 0.45).powi(2)
+    } else {
+        1.0
+    };
+    let chin_z = if yn < -0.45 {
+        1.0 - 0.09 * ((-yn - 0.45) / 0.55).clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    Vec3::new(
+        v.x * (1.0 + cheek_soft) * jaw_taper,
+        v.y,
+        v.z * front_plane * cranium_back * chin_z,
+    )
+}
+
 pub fn make_human_head(rx: f32, ry: f32, rz: f32, center: [f32; 3]) -> MeshData {
     let (mut verts, faces) = make_sphere(rx, ry, rz, 20, 28, [0.0, 0.0, 0.0]);
     for v in &mut verts {
-        let yn = v.y / ry.max(1e-5); // -1 (chin) .. +1 (top of skull)
-        let zn = v.z / rz.max(1e-5); // +1 (front face)
-
-        // Gentle natural human jawline (subtle 16% taper below cheek line, smooth rounded chin!)
-        let cheek_soft = (-((yn + 0.14) / 0.36).powi(2)).exp() * 0.032;
-        let jaw_t = ((-yn - 0.32) / 0.68).clamp(0.0, 1.0);
-        let jaw_taper = 1.0 - 0.16 * jaw_t * jaw_t;
-        // Slightly fuller back of cranium (natural human skull silhouette in side/3-4 view!)
-        let cranium_back = if zn < -0.15 && yn > -0.15 {
-            1.0 + 0.07 * (-zn - 0.15) * ((yn + 0.15) / 1.15).clamp(0.0, 1.0)
-        } else {
-            1.0
-        };
-        // Very gentle front face plane so eyes/brows sit naturally without bulging
-        let front_plane = if zn > 0.55 {
-            1.0 - 0.045 * ((zn - 0.55) / 0.45).powi(2)
-        } else {
-            1.0
-        };
-        let chin_z = if yn < -0.45 {
-            1.0 - 0.09 * ((-yn - 0.45) / 0.55).clamp(0.0, 1.0)
-        } else {
-            1.0
-        };
-
-        v.x = v.x * (1.0 + cheek_soft) * jaw_taper + center[0];
-        v.y += center[1];
-        v.z = v.z * front_plane * cranium_back * chin_z + center[2];
+        let d = deform_human_head_local(*v, ry, rz);
+        v.x = d.x + center[0];
+        v.y = d.y + center[1];
+        v.z = d.z + center[2];
     }
     (verts, faces)
 }
@@ -490,32 +499,40 @@ pub fn make_almond_patch(
     center: [f32; 3],
 ) -> MeshData {
     let [cx, cy, cz] = center;
-    let mut verts = Vec::with_capacity(21);
+    let ring = 20usize;
+    let mut verts = Vec::with_capacity(1 + ring * 2);
     let eval = |th: f32, ph: f32| -> Vec3 {
         let (sp, cp) = ph.sin_cos();
         let (st, ct) = th.sin_cos();
         Vec3::new(cx + rx * sp * ct, cy + ry * cp, cz + rz * sp * st)
     };
     verts.push(eval(theta_c, phi_c));
-    let ring = 20usize;
     let (stilt, ctilt) = tilt.sin_cos();
-    for k in 0..ring {
-        let ang = 2.0 * PI * (k as f32) / (ring as f32);
-        let u0 = ang.cos();
-        // Almond pinch narrows vertical height near left/right corners (|u0| -> 1)
-        let pinch = 1.0 - almond * (u0 * u0);
-        let v0 = ang.sin() * pinch;
-        let ur = u0 * ctilt - v0 * stilt;
-        let vr = u0 * stilt + v0 * ctilt;
-        let th = theta_c + 0.5 * theta_span * ur;
-        let ph = phi_c + 0.5 * phi_span * vr;
-        verts.push(eval(th, ph));
+    for &rad in &[0.55_f32, 1.0_f32] {
+        for k in 0..ring {
+            let ang = 2.0 * PI * (k as f32) / (ring as f32);
+            let u0 = ang.cos() * rad;
+            // Almond pinch narrows vertical height near left/right corners (|u0| -> 1)
+            let pinch = 1.0 - almond * (u0 * u0);
+            let v0 = ang.sin() * rad * pinch;
+            let ur = u0 * ctilt - v0 * stilt;
+            let vr = u0 * stilt + v0 * ctilt;
+            let th = theta_c + 0.5 * theta_span * ur;
+            let ph = phi_c + 0.5 * phi_span * vr;
+            verts.push(eval(th, ph));
+        }
     }
-    let mut faces = Vec::with_capacity(ring);
+    let mut faces = Vec::with_capacity(ring * 3);
     let ru = ring as u32;
     for k in 0..ru {
         let kn = (k + 1) % ru;
-        faces.push([0, 1 + k, 1 + kn]);
+        let i0 = 1 + k;
+        let i1 = 1 + kn;
+        let o0 = 1 + ru + k;
+        let o1 = 1 + ru + kn;
+        faces.push([0, i0, i1]);
+        faces.push([i0, o0, o1]);
+        faces.push([i0, o1, i1]);
     }
     (verts, faces)
 }

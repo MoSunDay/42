@@ -62,7 +62,7 @@ fn all_81_item_yaml_blueprints_compile_and_cover_all_210_items_with_zero_orphans
         }
         assert!(compiled_ids.insert(stem), "duplicate blueprint id");
     }
-    assert_eq!(compiled_ids.len(), 81, "expected 81 compiled item blueprints");
+    assert_eq!(compiled_ids.len(), 93, "expected 93 compiled item blueprints");
 
     // 2. Parse all 210 ItemDef icon bindings from crates/game-data/data/items/*_items.toml
     let mut used_icons = BTreeSet::new();
@@ -89,7 +89,7 @@ fn all_81_item_yaml_blueprints_compile_and_cover_all_210_items_with_zero_orphans
             by_cat_icons.entry(cat).or_default().insert(icon_id);
         }
     }
-    assert_eq!(total_items, 210, "expected 210 canonical ItemDefs");
+    assert_eq!(total_items, 222, "expected 222 canonical ItemDefs");
 
     // Include legacy base icon references still kept in medicines.toml & enlightenment.toml
     for legacy_icon in [
@@ -111,9 +111,9 @@ fn all_81_item_yaml_blueprints_compile_and_cover_all_210_items_with_zero_orphans
     );
 
     // 4. Verify strong visual differentiation across categories
-    assert_eq!(by_cat_icons["material"].len(), 11, "all 11 materials must have distinct icons");
-    assert_eq!(by_cat_icons["treasure"].len(), 4, "all 4 treasures must have distinct icons");
-    assert_eq!(by_cat_icons["medicine"].len(), 9, "all 9 medicines must have distinct icons");
+    assert_eq!(by_cat_icons["material"].len(), 13, "all 13 materials must have distinct icons");
+    assert_eq!(by_cat_icons["treasure"].len(), 10, "all 10 treasures must have distinct icons");
+    assert_eq!(by_cat_icons["medicine"].len(), 13, "all 13 medicines must have distinct icons");
     assert_eq!(by_cat_icons["enlightenment"].len(), 4, "all 4 enlightenment schools must have distinct icons");
     assert_eq!(by_cat_icons["pet_book"].len(), 4, "pet book families must use 4 distinct family icons");
     assert_eq!(by_cat_icons["container"].len(), 5, "all 5 containers must have distinct icons");

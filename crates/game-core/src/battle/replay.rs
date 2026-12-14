@@ -430,6 +430,7 @@ impl ReplayStore for InMemoryReplayStore {
             BattleContext::GuildWar { war_epoch, map_id } => (Some(*war_epoch), Some(map_id.clone())),
             BattleContext::PvpWild { map_id } => (None, Some(map_id.clone())),
             BattleContext::PveActivity { .. } => (None, None),
+            BattleContext::PetRealm { map_id, .. } => (None, Some(map_id.clone())),
         };
         let meta = ReplayHighlightMeta {
             battle_id: summary.battle_id,

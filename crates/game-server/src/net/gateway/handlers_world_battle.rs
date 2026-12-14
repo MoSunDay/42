@@ -82,6 +82,10 @@ pub(super) async fn handle(
                     ) {
                         Ok((entered_msg, px, py)) => {
                             state.anticheat.anchor_movement(cid, &map_id, px, py, now_unix_ms());
+                            let _ = crate::guide_adapter::emit_and_notify(
+                                &state.db, &state.data, &state.sessions, cid,
+                                xianguide::GuideDomainEvent::EnteredMap { map_id: map_id.clone() },
+                            );
                             let st = Arc::clone(state);
                             let mid = map_id.clone();
                             let _ = tokio::task::spawn_blocking(move || {
@@ -90,9 +94,23 @@ pub(super) async fn handle(
                                 )
                             })
                             .await;
+                            state.pet_realm.reset_steps(cid);
                             let _ = out_tx
                                 .send(OutboundCommand::Send(entered_msg))
                                 .await;
+                            if map_id == state.data.pet_realm.map_id {
+                                if let Ok(status_msg) = state.pet_realm.query_status(
+                                    &state.db,
+                                    &state.data,
+                                    cid,
+                                    &map_id,
+                                    now_unix_ms(),
+                                ) {
+                                    let _ = out_tx
+                                        .send(OutboundCommand::Send(status_msg))
+                                        .await;
+                                }
+                            }
 
                             // Atomic cross-map transfer for all `Following` party members when leader changes map
                             if let Some((party_id, followers)) =
@@ -119,6 +137,7 @@ pub(super) async fn handle(
                                             let _ = WorldManager::persist_location(
                                                 &state.db, fid, &map_id, fx, fy,
                                             );
+                                            state.pet_realm.reset_steps(fid);
                                             let _ = f_out
                                                 .send(OutboundCommand::Send(f_entered))
                                                 .await;
@@ -247,6 +266,17 @@ pub(super) async fn handle(
                                 WorldManager::persist_location(&state.db, mcid, &map_id, mx, my);
                         }
                         let _ = out_tx.send(OutboundCommand::Send(self_sync)).await;
+                        super::handlers_pet_realm::on_post_move_step(
+                            state,
+                            acc_id,
+                            cid,
+                            &map_id,
+                            old_pos,
+                            (x, y),
+                            client_kind,
+                            out_tx,
+                        )
+                        .await;
                     }
                     Err(code) => {
                         let _ = out_tx
@@ -262,7 +292,23 @@ pub(super) async fn handle(
                     Ok((map_id, self_sync)) => {
                         let _ =
                             WorldManager::persist_location(&state.db, cid, &map_id, x, y);
+                        let _ = crate::guide_adapter::emit_and_notify(
+                            &state.db, &state.data, &state.sessions, cid,
+                            xianguide::GuideDomainEvent::WorldHudExplored,
+                        );
                         let _ = out_tx.send(OutboundCommand::Send(self_sync)).await;
+                        let old_pos = leader_old_pos.unwrap_or((x, y));
+                        super::handlers_pet_realm::on_post_move_step(
+                            state,
+                            acc_id,
+                            cid,
+                            &map_id,
+                            old_pos,
+                            (x, y),
+                            client_kind,
+                            out_tx,
+                        )
+                        .await;
                     }
                     Err(code) => {
                         let _ = out_tx
@@ -344,17 +390,20 @@ pub(super) async fn handle(
                     .await;
                 return;
             };
-            if let Err(code) = state.pvp.submit_turn_command(
+            let turn_res = state.pvp.submit_turn_command(
                 &state.db,
                 &state.data,
                 &state.world,
                 &state.sessions,
+                &state.pet_realm,
                 cid,
                 battle_id,
                 turn,
                 char_cmd,
                 pet_cmd,
-            ) {
+            );
+            flush_suspicious_vigor_signals(state, client_kind);
+            if let Err(code) = turn_res {
                 let _ = out_tx
                     .send(OutboundCommand::Send(ServerMsg::Error {
                         code,
@@ -380,16 +429,19 @@ pub(super) async fn handle(
                     .await;
                 return;
             };
-            if let Err(code) = state.pvp.submit_team_turn_commands(
+            let team_res = state.pvp.submit_team_turn_commands(
                 &state.db,
                 &state.data,
                 &state.world,
                 &state.sessions,
+                &state.pet_realm,
                 cid,
                 battle_id,
                 turn,
                 commands,
-            ) {
+            );
+            flush_suspicious_vigor_signals(state, client_kind);
+            if let Err(code) = team_res {
                 let _ = out_tx
                     .send(OutboundCommand::Send(ServerMsg::Error {
                         code,
@@ -416,7 +468,8 @@ pub(super) async fn handle(
                     .await;
                 return;
             };
-            if let Err(code) = state.pvp.set_battle_command_mark(
+            let mark_tag = mark_id.clone().unwrap_or_else(|| "clear".into());
+            match state.pvp.set_battle_command_mark(
                 &state.world,
                 cid,
                 battle_id,
@@ -424,12 +477,20 @@ pub(super) async fn handle(
                 mark_id,
                 custom_label,
             ) {
-                let _ = out_tx
-                    .send(OutboundCommand::Send(ServerMsg::Error {
-                        code,
-                        message: "设置战术标记失败（仅队长或副指挥可操作）".into(),
-                    }))
-                    .await;
+                Ok(()) => {
+                    let _ = crate::guide_adapter::emit_and_notify(
+                        &state.db, &state.data, &state.sessions, cid,
+                        xianguide::GuideDomainEvent::BattleMarkSet { mark_id: mark_tag },
+                    );
+                }
+                Err(code) => {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::Error {
+                            code,
+                            message: "设置战术标记失败（仅队长或副指挥可操作）".into(),
+                        }))
+                        .await;
+                }
             }
         }
         ClientMsg::SetBattleDeputyCommander {
@@ -465,5 +526,30 @@ pub(super) async fn handle(
             }
         }
         _ => {}
+    }
+}
+
+fn flush_suspicious_vigor_signals(state: &GatewayState, client_kind: xian_shield_wire::ShieldClientKind) {
+    for sig in crate::life_adapter::battle_vigor::drain_suspicious_vigor_signals() {
+        let acc_id = state
+            .sessions
+            .find_account_id_by_char(sig.char_id)
+            .unwrap_or(sig.char_id);
+        let opp_acc_id = sig
+            .opponent_char_id
+            .map(|ocid| state.sessions.find_account_id_by_char(ocid).unwrap_or(ocid));
+        let now_u64 = crate::db::now_unix_ms().max(0) as u64;
+        let _ = state.anticheat.record_life_vigor_win_trade_pair(
+            acc_id,
+            sig.char_id,
+            opp_acc_id,
+            sig.opponent_char_id,
+            sig.battle_id,
+            sig.same_opp_wins_24h,
+            sig.quick_retreat,
+            now_u64,
+            state.shield.current_mode(),
+            client_kind,
+        );
     }
 }

@@ -391,6 +391,18 @@ impl TeamDecisionPlanner {
             }
         }
 
+        // 8. PetRealm anti-overkill safety lock & smart capture heuristic for TeamA auto-combat / pets
+        if features.my_side == BattleSide::TeamA
+            && matches!(engine.context(), shared_proto::BattleContext::PetRealm { .. })
+        {
+            crate::pet_realm_capture_policy::apply_pet_realm_capture_policy(
+                engine, data, features, blackboard, actor, feat,
+                &crate::pet_realm_capture_policy::CaptureToolInventory::bare_handed_default(),
+                &crate::pet_realm_capture_policy::PetRealmCapturePolicyConfig::default(),
+                &[], &mut candidates,
+            );
+        }
+
         candidates
     }
 }

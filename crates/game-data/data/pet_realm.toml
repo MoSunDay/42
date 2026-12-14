@@ -1,0 +1,90 @@
+# Dedicated Pet Progression Realm (`L01` 万灵栖境·百兽灵渊) Declarative Rulebook
+# Governs walking hidden encounters (暗雷), hourly guaranteed Bing+ visible spawns (明雷),
+# deterministic in-battle capture curves, challenging guardian NPC squads, and daily yield pacing.
+
+map_id = "L01"
+safe_region_kinds = ["plaza"]
+encounter_region_kinds = ["capture", "shrine"]
+hidden_loot_table_id = "lt_pet_realm_hidden"
+hourly_boss_loot_table_id = "lt_pet_realm_hourly_boss"
+lure_incense_item_id = "item_pet_lure_incense"
+lure_incense_duration_secs = 1800
+
+[hidden_encounter]
+# Authoritative verified-step accumulator curve
+grace_steps = 6
+pity_steps = 22
+base_step_trigger_bps = 650
+step_escalation_bps = 450
+# Probability (in bps, out of 10000) that a hidden encounter spawns a wild catchable summon
+wild_pet_chance_bps = 3500
+lure_bonus_bps = 2000
+double_wild_chance_bps = 300
+# Random skill count distribution across 1..=6 slots (weights sum strictly to 10000 bps)
+min_random_skills = 1
+max_random_skills = 6
+skill_count_weights_bps = [1200, 2600, 2800, 2000, 1000, 400]
+# Per-slot random tier distribution across general Low/High & rare Special skills (sum = 10000 bps)
+low_skill_weight_bps = 7200
+high_skill_weight_bps = 2300
+special_skill_weight_bps = 500
+# Daily high-yield loot fatigue (never prevents catching pets; paces bonus loot inflation)
+full_yield_daily_encounters = 40
+reduced_yield_daily_encounters = 80
+reduced_yield_bps = 5000
+floor_yield_bps = 2000
+
+[hourly_spawn]
+interval_secs = 3600
+lifetime_secs = 3300
+spawns_per_wave = 1
+# Core redline: hourly visible encounter summon is ALWAYS Bing (丙) grade or higher (Bing / Yi / Jia)
+min_grade = "Bing"
+# Anti-cheese redline: captured Bing+ summon is escrowed until all challenging guardian NPCs are defeated
+require_victory_for_capture = true
+# Target grade weights within Bing+ tier (sum strictly to 10000 bps)
+grade_weight_bing_bps = 6200
+grade_weight_yi_bps = 3000
+grade_weight_jia_bps = 800
+# Challenging Guardian NPC formations protecting the hourly Bing+ summon
+guardian_formations = [
+    "azure_ward_guardians",
+    "thunder_flame_guardians",
+    "iron_bastion_guardians",
+    "blade_vanguard_guardians",
+]
+# Scenic spawn anchor coordinates inside map_wanling_sanctuary (56x42)
+spawn_anchors = [
+    { x = 28, y = 21, label = "万灵古坛·正中灵台" },
+    { x = 14, y = 12, label = "青林灵坪·古松泉眼" },
+    { x = 42, y = 13, label = "碧潭栖泽·莲心浮屿" },
+    { x = 41, y = 31, label = "炎石兽窟·炽晶祭石" },
+    { x = 15, y = 30, label = "幽篁秘径·灵石阵眼" },
+]
+
+[capture_rules]
+speed_factor = 1.05
+min_rate_bps = 500
+max_rate_bps = 9500
+# Low-HP capture bonus curve (full HP baseline -> maximum bonus at <= low_hp_floor_pct)
+base_rate_full_hp_bps = 2200
+max_low_hp_bonus_bps = 5600
+low_hp_floor_pct = 20
+# Control status bonus (sealed / dazed / confused)
+control_status_bonus_bps = 1000
+# Grade difficulty modifiers in bps (strictly harder as grade rises Wu -> Jia)
+grade_mod_wu_bps = 1400
+grade_mod_ding_bps = 700
+grade_mod_bing_bps = -400
+grade_mod_yi_bps = -1200
+grade_mod_jia_bps = -2200
+
+[[capture_rules.tools]]
+item_def_id = "item_pet_capture_rope"
+bonus_bps = 1500
+bing_plus_bonus_bps = 0
+
+[[capture_rules.tools]]
+item_def_id = "item_pet_capture_jade_net"
+bonus_bps = 2000
+bing_plus_bonus_bps = 1500

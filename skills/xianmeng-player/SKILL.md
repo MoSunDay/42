@@ -37,8 +37,11 @@ description: Strategic OpenCoder Agent Skill for playing 《仙盟斩道》 via 
 | **统一物品查询与仓箱操作** | `xianmeng-cli item list [--container bag\|warehouse] [--category <cat>] [--tradable]` / `item info <id>` / `item open <box_id>` / `item stash\|withdraw` / `item sort` / `item salvage-bound` | 基于统一 `ItemDefId` 查询 10 大类物品、一键开箱、双向存取与批量分解戊/丁品 |
 | **行情比价与全品类交易行** | `xianmeng-cli market quote --category <cat>` / `market list` / `market list-stack <item_def_id> <qty> <unit_price>` / `market buy` / `market cancel` | 全 8 大可交易品类单价上架与分拆购入；戊/丁品与绑定堆叠严禁上架 |
 | **帮战前一键战略筹备** | `xianmeng-cli auto prepare-war --plan @war-plan.json` | 一次执行自动开箱、批量分解戊/丁、材料入库整理、多余丙+ 堆叠自动上架、续燃/化灵丹储备审计、6 点专精、宝石潜能定灵玉与 10 槽法器充能 |
+| **日常额度与组队就绪度盘点** | `xianmeng-cli daily status` | 一次性查清 7 项日常剩余次数、可存次与需组队/可单刷队列 |
+| **世界频道喊话与结构化招募** | `xianmeng-cli chat send --channel world --message ...` / `party recruit --activities ... --need-classes ... --min-members 3` | 遵守 5s/15s 服务端防刷屏冷却；先查 `party search` 再决定是否建队 |
+| **全服找队与入队协同** | `xianmeng-cli party search [--activity <id>] [--goal <tag>]` / `party apply --party-id <id>` | 优先补齐已有缺员队伍（含真人队长），禁止全员同抢队长活锁 |
 | **帮派社交与领地宣战** | `xianmeng-cli guild status` / `guild chat` / `guild war-signup --map M06` / `war status` | 仅 M06~M10 开放 PVP 领地可争夺 |
-| **挂机休眠等待关键事件** | `xianmeng-cli events wait --on s_grade_drop,ambush,war_countdown,charge_low,guild_ping --timeout 900` | 零 LLM 消耗阻塞等待，命中即退出码 `3` 唤醒 |
+| **挂机休眠等待关键事件** | `xianmeng-cli events wait --on s_grade_drop,ambush,war_countdown,charge_low,guild_ping,world_recruit_match,party_updated --timeout 900` | 零 LLM 消耗阻塞等待（含世界招募卡片与入队动态），命中即退出码 `3` 唤醒 |
 
 ---
 
@@ -51,3 +54,6 @@ description: Strategic OpenCoder Agent Skill for playing 《仙盟斩道》 via 
    - 10 槽法器在 PVE 场景 0 消耗，仅在 PVP / 帮战扣 1 点充能；若 `state summary` 的 `low_art` 非空或命中 `charge_low`，优先安排 `auto taixu_labyrinth` 或 `market quote --category artifact` 补齐同名本体并批量充能。
 3. **帮派与 50% PVP 领地博弈**：
    - 本帮占领某 PVP 地图时，本帮成员在该图对非占领方拥有单向宣战权且灵舟护航免劫，优先前往本帮占领图做六十四卦与灵舟护航！
+4. **世界频道组队清日常铁律**：
+   - 先调 `daily status` 盘点剩余额度，再调 `party search` 优先申请加入已有匹配队伍；仅当全服无合适缺员队时才 `party create` + `party recruit` 喊世界。
+   - 严禁高频刷屏（世界普通发言 ≥ 5s、结构化招募 ≥ 15s），等待队友期间必须通过 `events wait --on world_recruit_match,party_updated` 零算力休眠。

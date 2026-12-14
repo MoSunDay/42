@@ -103,7 +103,8 @@ pub fn append_real_map_draws(
     }
 }
 
-/// Append sculpted 2.5D Guofeng turn-based battle arena floor & biome backdrop landmarks.
+/// Append sculpted 2.5D Guofeng Xianxia Battle Sanctuary floor, curated uncropped landmarks,
+/// sculpted bronze censers, warm stone lanterns, corner garden flora & GPU weather particles.
 pub fn append_battle_arena_draws(
     draws: &mut Vec<SceneDrawRequest>,
     catalog: &AssetCatalog,
@@ -117,19 +118,76 @@ pub fn append_battle_arena_draws(
     arena.time_sec = time_sec;
     draws.push(arena);
 
-    if catalog.has_visual(landmark) {
-        let mut bg = SceneDrawRequest::new(landmark, [0.0, 0.0, -5.2]);
-        bg.scale = 1.45;
-        bg.time_sec = time_sec;
-        draws.push(bg);
-    }
-    if catalog.has_visual("scene_lantern_post") {
-        for sx in [-5.2f32, 5.2] {
-            let mut l = SceneDrawRequest::new("scene_lantern_post", [sx, 0.0, -3.9]);
-            l.scale = 1.08;
-            l.time_sec = time_sec;
-            draws.push(l);
+    let mut place = |aid: &str, pos: [f32; 3], scale: f32, yaw_deg: f32| {
+        if catalog.has_visual(aid) {
+            let mut r = SceneDrawRequest::new(aid, pos);
+            r.scale = scale;
+            r.yaw_deg = yaw_deg;
+            r.time_sec = time_sec;
+            draws.push(r);
         }
-    }
-}
+    };
 
+    // 1. Gracefully framed north sanctuary focal landmark perched on its raised shrine plinth
+    let (north_landmark, north_scale) = match map_id {
+        "M01" => ("scene_stone_torii", 0.78f32),
+        "M02" | "M03" => ("scene_peach_tree", 0.94),
+        "M04" => ("scene_mozhu_bamboo", 0.96),
+        "M05" => ("scene_longgong_coral", 0.92),
+        "M06" => ("scene_jianzhong_stele", 0.88),
+        "M07" => ("scene_leize_thunder_pillar", 0.82),
+        "M08" => ("scene_ice_arch", 0.86),
+        "M09" => ("scene_huoshan_lava_altar", 0.88),
+        "M10" => ("scene_youming_rift_altar", 0.86),
+        _ => (landmark, 0.80),
+    };
+    place(north_landmark, [0.0, -0.20, -6.18], north_scale, 0.0);
+
+    // 2. Twin sculpted bronze incense burners perched cleanly on dedicated north terrace pedestals
+    let censer_aid = match map_id {
+        "M09" => "scene_brazier_fire",
+        "M08" => "scene_crystal_cluster",
+        "M05" => "scene_crystal_cluster",
+        _ => "scene_incense_burner",
+    };
+    place(censer_aid, [-2.55, -0.18, -5.65], 0.80, 12.0);
+    place(censer_aid, [2.55, -0.18, -5.65], 0.80, -12.0);
+
+    // 3. Four warm glowing stone lantern posts on the outer terrace (zero fighter or balustrade occlusion)
+    for &(lx, ly, lz, sc) in &[
+        (-6.20f32, -0.22f32, -4.15f32, 0.82f32),
+        (6.20, -0.22, -4.15, 0.82),
+        (-7.75, -0.22, 2.05, 0.82),
+        (7.75, -0.22, 2.05, 0.82),
+    ] {
+        place("scene_lantern_post", [lx, ly, lz], sc, 0.0);
+    }
+
+    // 4. Biome-curated corner garden flora & scenic ornaments perched on the 4 sculpted corner islets
+    let (flora_north, flora_south, accent_prop, weather_kind) = match map_id {
+        "M02" | "M03" => ("scene_peach_tree", "scene_willow_tree", "scene_flower_bush", "petals"),
+        "M04" => ("scene_mozhu_bamboo", "scene_pine_ancient", "scene_flower_bush", "fireflies"),
+        "M05" => ("scene_longgong_coral", "scene_crystal_cluster", "scene_lotus_pond", "bubbles"),
+        "M06" => ("scene_pine_ancient", "scene_jianzhong_stele", "scene_sword_rack", "fireflies"),
+        "M07" => ("scene_xuanlei_conduit", "scene_crystal_cluster", "scene_rock_mountain", "thunder"),
+        "M08" => ("scene_crystal_cluster", "scene_pine_ancient", "scene_rock_mountain", "snow"),
+        "M09" => ("scene_volcanic_vent", "scene_rock_mountain", "scene_brazier_fire", "embers"),
+        "M10" => ("scene_crystal_cluster", "scene_yinyang_stele", "scene_dead_tree", "wisps"),
+        _ => ("scene_peach_tree", "scene_pine_ancient", "scene_flower_bush", "petals"),
+    };
+    // Upper corner garden trees framing left & right skyline
+    place(flora_north, [-7.85, -0.10, -5.05], 0.96, 22.0);
+    place(flora_north, [7.85, -0.10, -5.05], 0.96, -24.0);
+    // Mid-flank & lower corner islets framing the lotus pond corners cleanly
+    place(flora_south, [-8.35, -0.14, 5.85], 0.88, 18.0);
+    place(flora_south, [8.35, -0.14, 5.85], 0.88, -18.0);
+    place(accent_prop, [-6.55, -0.22, -5.75], 0.78, 16.0);
+    place(accent_prop, [6.55, -0.22, -5.75], 0.78, -16.0);
+
+    // 5. GPU-animated ambient petals / snow / embers / fireflies drifting across the battle sky
+    let mut wreq = SceneDrawRequest::new(format!("__weather__:{weather_kind}"), [0.0, 0.0, 0.0]);
+    wreq.cast_shadow = false;
+    wreq.anim_name = None;
+    wreq.time_sec = time_sec;
+    draws.push(wreq);
+}

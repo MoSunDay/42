@@ -118,6 +118,9 @@ async fn growth_ui_full_e2e_equipment_potential_modal_taixu_jade_enlightenment_a
             location: "bag".into(),
             destroyed_epoch: None,
             version: 1,
+            crafter_name: None,
+            crafter_badge: None,
+            guaranteed_min_grade: None,
         })
         .expect("insert S weapon");
 

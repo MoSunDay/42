@@ -1,14 +1,20 @@
 //! Offscreen HDR (`Rgba16Float` with automatic `Rgba8Unorm` fallback) + 4-level Dual Kawase Bloom
 //! + Guofeng ACES tone mapping & screen-space vignette post-processing pipeline.
 
+pub mod color_grading;
 mod setup;
 pub mod shaders;
 mod targets;
 
 use bytemuck::{Pod, Zeroable};
+use xianforge_core::BiomeColorGrading;
 
 use crate::screen_fx::{ScreenPostFxFrame, MAX_SHOCKWAVES};
 
+pub use color_grading::{
+    generate_biome_lut_strip, generate_identity_lut_strip, grade_rgb_for_biome,
+    sample_lut_strip_cpu, LUT_DIM, LUT_HEIGHT, LUT_WIDTH,
+};
 use targets::PostProcessTargets;
 
 /// Number of half-resolution Kawase Bloom pyramid levels (`1/2, 1/4, 1/8, 1/16`).
@@ -25,6 +31,10 @@ pub struct PostProcessConfig {
     pub kawase_offset: f32,
     pub exposure: f32,
     pub vignette_tint: [f32; 3],
+    /// Biome 3D LUT blend weight (`0.0` = neutral identity, typical map value `0.70..0.85`).
+    pub lut_strength: f32,
+    /// Optional subtle Xuan-paper fibrous grain (`0.0` = off, typical `0.02..0.05`).
+    pub paper_grain_strength: f32,
 }
 
 impl PostProcessConfig {
@@ -33,24 +43,29 @@ impl PostProcessConfig {
         if hdr_enabled {
             Self {
                 bloom_enabled: true,
-                bloom_threshold: 0.92,
-                bloom_knee: 0.28,
-                bloom_strength: 0.44,
+                // Selective HDR Emissive onset at 1.06 - 0.14 = 0.92 (spares SDR robes/stone <= 0.90)
+                bloom_threshold: 1.06,
+                bloom_knee: 0.14,
+                bloom_strength: 0.42,
                 bloom_scatter: 0.72,
                 kawase_offset: 1.0,
                 exposure: 1.0,
                 vignette_tint: [0.02, 0.03, 0.08],
+                lut_strength: 0.0,
+                paper_grain_strength: 0.0,
             }
         } else {
             Self {
                 bloom_enabled: true,
                 bloom_threshold: 0.72,
-                bloom_knee: 0.22,
+                bloom_knee: 0.20,
                 bloom_strength: 0.38,
                 bloom_scatter: 0.70,
                 kawase_offset: 1.0,
                 exposure: 1.0,
                 vignette_tint: [0.02, 0.03, 0.08],
+                lut_strength: 0.0,
+                paper_grain_strength: 0.0,
             }
         }
     }
@@ -73,6 +88,8 @@ pub struct PostProcessUniform {
     pub shockwaves: [[f32; 4]; MAX_SHOCKWAVES],
     /// Ring width for each of the 4 shockwave slots
     pub shockwave_widths: [f32; MAX_SHOCKWAVES],
+    /// x = lut_strength, y = paper_grain_strength, z/w = reserved
+    pub color_grade_params: [f32; 4],
 }
 
 /// Probe adapter texture format capabilities to choose `Rgba16Float` HDR or graceful `Rgba8Unorm` fallback.
@@ -103,6 +120,9 @@ pub(crate) struct PostProcessState {
     downsample_pipeline: wgpu::RenderPipeline,
     upsample_pipeline: wgpu::RenderPipeline,
     composite_pipeline: wgpu::RenderPipeline,
+    composite_over_pipeline: wgpu::RenderPipeline,
+    lut_texture: wgpu::Texture,
+    lut_view: wgpu::TextureView,
     targets: Option<PostProcessTargets>,
 }
 
@@ -131,6 +151,19 @@ impl PostProcessState {
         self.screen_fx = screen_fx;
     }
 
+    pub(crate) fn apply_biome_grading(
+        &mut self,
+        queue: &wgpu::Queue,
+        grading: &BiomeColorGrading,
+        lut_strength: f32,
+        paper_grain_strength: f32,
+    ) {
+        let strip = generate_biome_lut_strip(grading);
+        color_grading::upload_lut_strip(queue, &self.lut_texture, &strip);
+        self.config.lut_strength = lut_strength.clamp(0.0, 1.0);
+        self.config.paper_grain_strength = paper_grain_strength.clamp(0.0, 0.15);
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn encode_postprocess(
         &self,
@@ -141,6 +174,7 @@ impl PostProcessState {
         height: u32,
         vignette_strength: f32,
         time_sec: f32,
+        preserve_backdrop: bool,
     ) {
         let targets = self
             .targets
@@ -186,6 +220,12 @@ impl PostProcessState {
             ],
             shockwaves: fx.shockwaves,
             shockwave_widths: fx.shockwave_widths,
+            color_grade_params: [
+                self.config.lut_strength.clamp(0.0, 1.0),
+                self.config.paper_grain_strength.clamp(0.0, 0.15),
+                0.0,
+                0.0,
+            ],
         };
         queue.write_buffer(&self.uniform_buf, 0, bytemuck::bytes_of(&uniform));
 
@@ -220,12 +260,17 @@ impl PostProcessState {
             }
         }
 
+        let (load_op, comp_pipe) = if preserve_backdrop {
+            (wgpu::LoadOp::Load, &self.composite_over_pipeline)
+        } else {
+            (wgpu::LoadOp::Clear(wgpu::Color::BLACK), &self.composite_pipeline)
+        };
         Self::run_fs_pass(
             encoder,
             "hdr_guofeng_composite",
             output_view,
-            wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-            &self.composite_pipeline,
+            load_op,
+            comp_pipe,
             &targets.composite_bg,
         );
     }

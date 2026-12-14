@@ -242,6 +242,14 @@ pub fn build_compact_state_summary(snap: &CharSnapshot, data: &GameData) -> Valu
             snap.stats.mdef,
             snap.stats.spd
         ],
+        "forge_sacrifice": {
+            "bing": snap.forge_sacrifice.bing_count,
+            "yi": snap.forge_sacrifice.yi_count,
+            "jia": snap.forge_sacrifice.jia_count,
+            "val": snap.forge_sacrifice.sacrifice_value,
+            "max": snap.forge_sacrifice.max_value,
+            "floor": snap.forge_sacrifice.guaranteed_min_grade.map(|g| g.zh_name()),
+        },
         "gear": gear,
         "art": arts,
         "low_art": low_charge_slots,
@@ -328,6 +336,20 @@ pub fn cli_json_schema() -> Value {
             "item.sort",
             "item.open",
             "item.salvage-bound",
+            "life.profile",
+            "life.learn",
+            "life.respec",
+            "life.leaderboard",
+            "life.craft",
+            "life.talisman.craft",
+            "life.talisman.use",
+            "life.commissions",
+            "life.commission.create",
+            "life.commission.accept",
+            "life.commission.cancel",
+            "challenge.offer",
+            "challenge.start",
+            "challenge.records",
             "market.quote",
             "market.list",
             "market.list-stack",
@@ -358,6 +380,10 @@ pub fn cli_json_schema() -> Value {
             "guild.leave",
             "guild.chat",
             "guild.war-signup",
+            "chat.send",
+            "daily.status",
+            "party.recruit",
+            "party.search",
             "war.status",
             "pvp.challenge",
             "auto-combat.set",
@@ -368,10 +394,30 @@ pub fn cli_json_schema() -> Value {
             "auto.hunt",
             "auto.escort",
             "auto.prepare-war",
+            "pet-realm.status",
+            "pet-realm.enter",
+            "pet-realm.use-lure",
+            "pet-realm.patrol",
+            "pet-realm.engage",
+            "battle.capture",
             "auto.spar",
+            "auto.pet_realm_hunt",
             "agent.personas",
             "agent.skill",
             "agent.run"
-        ]
+        ],
+        "challenge_star_option": {
+            "flag": "--star",
+            "accepted_values": ["1", "2", "3", "4", "5", "6", "7", "wu-", "wu", "ding", "bing", "yi", "jia", "jia+", "戊-", "戊", "丁", "丙", "乙", "甲", "甲+"],
+            "default_behavior": "Auto-recommended via xiantier::recommend_star_for_char or server default_star",
+            "supported_commands": [
+                "challenge.start",
+                "auto.tower",
+                "auto.taixu_labyrinth",
+                "auto.five_peaks_purge",
+                "auto.hunt",
+                "auto.spar"
+            ]
+        }
     })
 }

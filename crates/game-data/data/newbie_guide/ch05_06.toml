@@ -1,0 +1,139 @@
+# XianGuide Chapters 05 & 06 (Steps 18..22): 24 Artifacts, Medicine Resistance, Party & Formation
+
+[[steps]]
+id = "ch5_01_equip_artifact_dock"
+chapter_id = "ch5"
+order = 1
+prereq_step_ids = ["ch4_04_pet_fusion_and_loadout"]
+title = "认识 24 件战术法器与 10 槽法器带"
+objective_zh = "打开养成→法器面板，了解高/中/小三档战术法器定位，将教学法器装配至 10 槽法器带。"
+why_it_matters_zh = "法器消耗战意 (Rage) 施放，可实现全体净化（太清净露瓶）、全体法减/物盾（两仪玄光镜/混沌玄黄钟）或绝境群拉（归墟造化葫），是翻盘核心。"
+ui_anchor_id = "growth.tab_artifacts"
+quick_jump_target = "panel:growth:artifacts"
+referenced_artifact_ids = [
+  "art_taiqing_vase",
+  "art_liangyi_mirror",
+  "art_xuanhuang_bell",
+  "art_guixu_gourd",
+  "art_cangqiong_drum",
+]
+predicates = [{ kind = "artifact_equipped" }]
+starter_kit_id = "kit_ch5_artifact_med"
+reward_silver = 5000
+
+[[steps]]
+id = "ch5_02_artifact_recharge_rule"
+chapter_id = "ch5"
+order = 2
+prereq_step_ids = ["ch5_01_equip_artifact_dock"]
+title = "法器充能与 PVE 0 耗 / PVP 扣 1 铁律"
+objective_zh = "使用同名法器本体为已装配法器执行 1 次充能，并答对 PVE/PVP 充能消耗反事实测验。"
+why_it_matters_zh = "同本体或天工灵韵坯按戊1/丁2/丙3/乙5/甲8点补能；PVE 战斗放法器 0 消耗，PVP/帮战每次施放扣 1 点充能，战前务必检查充能余量。"
+ui_anchor_id = "growth.btn_artifact_recharge"
+quick_jump_target = "panel:growth:artifacts"
+predicates = [
+  { kind = "artifact_recharged" },
+  { kind = "quiz_passed", quiz_id = "quiz_ch5_artifact_charge" },
+]
+reward_silver = 6000
+
+[steps.quiz_card]
+quiz_id = "quiz_ch5_artifact_charge"
+question_zh = "在论道演武或九重问道塔等 PVE 战斗中施放法器会扣除几点充能？"
+counterfactual_prompt_zh = "如果切换到野外 PVP 或帮派领地战施放同一法器，充能消耗会变成几点？"
+options_zh = [
+  "PVE 扣 1 点，PVP 扣 2 点",
+  "PVE 扣 0 点（免耗），PVP/帮战每次施放扣 1 点",
+  "PVE 与 PVP 均永不扣充能",
+]
+correct_option_idx = 1
+explanation_zh = "PVE 战斗施放法器 0 充能消耗，可放心练招；仅 PVP 与帮派领地战每次施放扣 1 点充能。"
+canonical_cli_action = "xianmeng-cli artifact recharge --slot 0 --item-id <id>"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_artifact_pve_free_pvp_cost_one"
+domain = "artifact"
+subject = "artifact_cast"
+relation = "consumes_charge"
+object = "pve_zero_and_pvp_one_charge_per_cast"
+numeric_bound = "pve_cost == 0, pvp_cost == 1"
+
+[[steps]]
+id = "ch5_03_medicine_resistance_drill"
+chapter_id = "ch5"
+order = 3
+prereq_step_ids = ["ch5_02_artifact_recharge_rule"]
+title = "法器战意与四类丹药抗药实战演练"
+objective_zh = "进入法器抗药教学关，实战完成 1 次战意法器施放与丹药使用，观察单场 10 药与同回合阶梯抗药警告。"
+why_it_matters_zh = "回血复活/回蓝/解封/去异常 4 类丹药每场限用 10 次；同回合前 2 药满效，第 3~6 药依次衰减 -25%/-50%/-75%/-100%，切忌同回合盲目堆药。"
+ui_anchor_id = "battle.artifact_dock"
+quick_jump_target = "drill:drill_artifact_med"
+predicates = [
+  { kind = "battle_artifact_cast" },
+  { kind = "battle_medicine_used", min_same_turn = 1 },
+  { kind = "battle_won", drill_id = "drill_artifact_med" },
+]
+reward_silver = 8000
+reward_items = [{ item_def_id = "box_minor_artifact_choice", count = 1, bound = true }]
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_medicine_battle_cap_and_resistance"
+domain = "medicine"
+subject = "battle_medicine_usage"
+relation = "enforces_diminishing_returns"
+object = "max_10_per_battle_and_same_turn_reduction_0_0_25_50_75_100"
+numeric_bound = "max_per_battle == 10, free_same_turn == 2"
+
+[[steps]]
+id = "ch6_01_party_and_formation"
+chapter_id = "ch6"
+order = 1
+prereq_step_ids = ["ch5_03_medicine_resistance_drill"]
+title = "五人组队与 5×3 双向制衡自由阵法"
+objective_zh = "打开队伍与阵法面板 (Alt+T)，体验调整 5×3 自由阵位与双向制衡效果，并答对阵法规则小测。"
+why_it_matters_zh = "6 种阵势预设可自由拖拽，5 种阵位效果严守双向制衡（输出+15%伤/+15%易伤、减伤-15%/-15%、速度+11%速/-32%血、血牛+45%血/-11%速），且召唤兽严格不吃阵法数值、仅宠跟人走。"
+ui_anchor_id = "hud.btn_party"
+quick_jump_target = "panel:party:formation"
+referenced_formation_effects = ["balanced", "offense", "damage_reduction", "speed", "vitality"]
+predicates = [
+  { kind = "party_formation_adjusted" },
+  { kind = "quiz_passed", quiz_id = "quiz_ch6_formation_tradeoff" },
+]
+reward_silver = 6000
+
+[steps.quiz_card]
+quiz_id = "quiz_ch6_formation_tradeoff"
+question_zh = "将角色站位设为「速度」阵位 (+11% 战斗速度) 时会附带什么代价？前排召唤兽是否同步获得加速？"
+counterfactual_prompt_zh = "若改为「血牛」阵位，角色属性会如何双向变化？"
+options_zh = [
+  "无任何代价，且召唤兽同步 +11% 速度",
+  "人物气血上限 -32%，且召唤兽不吃阵法数值（仅宠跟人走）",
+  "人物输出 -15%，召唤兽继承一半加速",
+]
+correct_option_idx = 1
+explanation_zh = "全部阵位效果均为双向制衡：速度位 +11% 速但 -32% 血，血牛位 +45% 血但 -11% 速；召唤兽严格不吃阵法数值。"
+canonical_cli_action = "xianmeng-cli party formation --effect speed"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_formation_bidirectional_no_pets"
+domain = "formation"
+subject = "party_formation_effect"
+relation = "applies_tradeoff_exclusively_to_heroes"
+object = "no_pure_positive_effect_and_applies_to_pets_false"
+numeric_bound = "speed=(+11%,-32%hp), vitality=(+45%hp,-11%spd)"
+
+[[steps]]
+id = "ch6_02_battle_marks"
+chapter_id = "ch6"
+order = 2
+prereq_step_ids = ["ch6_01_party_and_formation"]
+title = "团队战斗指挥标记与自动预设"
+objective_zh = "进入阵法协同演练关，使用 1 次团队战斗指令标记（集火/封印/守尸等）并赢得演练胜利。"
+why_it_matters_zh = "指挥标记仅对己方可见，可与副指挥协同快速对齐 5 人集火目标、控怒顺序与守尸节奏，并可搭配自动作战预设减负。"
+ui_anchor_id = "battle.btn_marks"
+quick_jump_target = "drill:drill_formation_marks"
+predicates = [
+  { kind = "battle_mark_set" },
+  { kind = "battle_won", drill_id = "drill_formation_marks" },
+]
+reward_silver = 6000

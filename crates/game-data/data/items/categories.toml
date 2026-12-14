@@ -38,10 +38,14 @@ sub_categories = [
   { id = "regional_forge", parent = "material", zh_name = "区域锻造主材", sort_order = 601, market_visible = true },
   { id = "apex_essence", parent = "material", zh_name = "先天秘境灵魄", sort_order = 602, market_visible = true },
   { id = "salvage_dust", parent = "material", zh_name = "熔炼灵尘", sort_order = 603, market_visible = false },
+  { id = "alchemy_herb", parent = "material", zh_name = "炼丹草木药引", sort_order = 604, market_visible = true },
   # 至宝 (3)
   { id = "potential_anchor", parent = "treasure", zh_name = "潜能定灵至宝", sort_order = 701, market_visible = true },
   { id = "burn_renewal", parent = "treasure", zh_name = "续燃延契灵药", sort_order = 702, market_visible = true },
   { id = "pet_elixir", parent = "treasure", zh_name = "灵兽破境灵丹", sort_order = 703, market_visible = true },
+  { id = "pet_capture_tool", parent = "treasure", zh_name = "秘境捕兽秘宝", sort_order = 704, market_visible = true },
+  { id = "life_talisman", parent = "treasure", zh_name = "精力流转灵符", sort_order = 705, market_visible = true },
+  { id = "artifact_essence", parent = "treasure", zh_name = "法器灵韵凝晶", sort_order = 706, market_visible = true },
   # 灵诀 (5)
   { id = "book_phys", parent = "pet_book", zh_name = "物理灵诀", sort_order = 801, market_visible = true },
   { id = "book_magic", parent = "pet_book", zh_name = "法术灵诀", sort_order = 802, market_visible = true },

@@ -11,6 +11,7 @@ use crate::battle_scene::{
     effective_speed_multiplier, BattleClientState, FloatingTextKind,
     PlaybackSpeedPreset,
 };
+use crate::platform::PlatformTransport;
 use crate::render_core::Camera25D;
 
 use super::WasmBrowserClient;
@@ -32,18 +33,37 @@ impl WasmBrowserClient {
         let mut best: Option<(f32, UnitRef, String)> = None;
         for u in &snap.units {
             let (pos, _) = self.battle_state.unit_world_pos(u.unit_ref);
-            let center = Vec3::new(pos[0], if u.is_pet { 0.55 } else { 0.95 }, pos[2]);
-            if let Some([pu, pv]) = cam.project_to_norm(center, w, h) {
-                let d = ((pu - norm_x).powi(2) + (pv - norm_y).powi(2)).sqrt();
-                if d < 0.068 && best.as_ref().is_none_or(|b| d < b.0) {
-                    best = Some((d, u.unit_ref, u.name.clone()));
+            let ys = if u.is_pet { [0.55f32, 1.20f32] } else { [0.95f32, 1.85f32] };
+            for cy in ys {
+                let center = Vec3::new(pos[0], cy, pos[2]);
+                if let Some([pu, pv]) = cam.project_to_norm(center, w, h) {
+                    let d = ((pu - norm_x).powi(2) + (pv - norm_y).powi(2)).sqrt();
+                    if d < 0.088 && best.as_ref().is_none_or(|b| d < b.0) {
+                        best = Some((d, u.unit_ref, u.name.clone()));
+                    }
                 }
             }
         }
         if let Some((_, uref, name)) = best {
-            self.battle_state.selected_target = Some(uref);
+            let mut committed = false;
+            if self.battle_rail_ui.pending_action.is_some() {
+                let mut outbound = Vec::new();
+                committed = self.battle_rail_ui.try_commit_picked_target(
+                    &mut self.battle_state,
+                    uref,
+                    &mut outbound,
+                );
+                if let Some(ref mut tr) = self.transport {
+                    for msg in &outbound {
+                        let _ = tr.send(msg);
+                    }
+                }
+            } else {
+                self.battle_state.selected_target = Some(uref);
+            }
             serde_json::json!({
                 "selected": true,
+                "committed": committed,
                 "side": uref.side,
                 "slot": uref.slot,
                 "name": name,
@@ -316,6 +336,18 @@ impl WasmBrowserClient {
             .find(|m| m.id == self.active_map_id)
             .map(|m| m.bgm_asset_id.clone())
             .unwrap_or_else(|| "bgm_changan_city".to_string())
+    }
+
+    /// Return the active battle targeting cursor kind for browser CSS SVG cursor styling:
+    /// `"default" | "battle_attack" | "battle_skill" | "battle_medicine" | "battle_artifact" | "battle_protect" | "battle_capture"`.
+    pub fn desired_cursor_kind(&self) -> String {
+        if !self.in_battle || !self.rust_battle_ui_enabled {
+            return "default".to_string();
+        }
+        crate::ui::ui_battle_cursor::battle_cursor_kind_str(
+            self.battle_rail_ui.pending_action.as_ref(),
+        )
+        .to_string()
     }
 
     /// Drain an interaction that just completed upon walking up to a clicked NPC or Portal.

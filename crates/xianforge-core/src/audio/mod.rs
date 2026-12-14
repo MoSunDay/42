@@ -14,7 +14,7 @@ pub use dsp_primitives::{
 };
 pub use instruments::{render_instrument_note, NoteParams, SAMPLE_RATE};
 pub use sfx_catalog::{
-    resolve_artifact_sfx, resolve_mechanism_sfx, resolve_three_beat_audio, resolve_vfx_sfx,
+    resolve_artifact_sfx, resolve_mechanism_sfx, resolve_star_tier_sfx, resolve_three_beat_audio, resolve_vfx_sfx,
     resolve_weapon_swing_sfx, ThreeBeatAudioPlan, ALL_CANONICAL_SFX_IDS,
 };
 

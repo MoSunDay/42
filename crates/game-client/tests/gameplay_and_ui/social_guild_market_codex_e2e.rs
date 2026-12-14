@@ -262,6 +262,9 @@ async fn social_ui_e2e_guild_hall_war_settlement_ten_map_codex_and_aplus_market(
                 location: "bag".into(),
                 destroyed_epoch: None,
                 version: 1,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             })
             .unwrap();
     }

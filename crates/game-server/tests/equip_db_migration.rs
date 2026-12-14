@@ -175,7 +175,7 @@ fn legacy_four_tier_sqlite_migrates_losslessly_to_five_tier_schema() {
             Ok(rows)
         })
         .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
     // Verify v6 widened `character_pets.loadout_slot` to allow carried slot 19 (20th pet) while rejecting 20
     db.with_immediate_tx(|tx| {
@@ -303,6 +303,9 @@ fn unidentified_blank_burn_state_materials_and_elixirs_roundtrip() {
             location: "bag".into(),
             destroyed_epoch: None,
             version: 1,
+            crafter_name: None,
+            crafter_badge: None,
+            guaranteed_min_grade: None,
         })
         .unwrap();
 
@@ -332,6 +335,9 @@ fn unidentified_blank_burn_state_materials_and_elixirs_roundtrip() {
             location: "bag".into(),
             destroyed_epoch: None,
             version: 1,
+            crafter_name: None,
+            crafter_badge: None,
+            guaranteed_min_grade: None,
         })
         .unwrap();
 

@@ -11,7 +11,8 @@
 use shared_proto::{default_appearance_for_gender, ClientMsg, HeroGender};
 
 use crate::assets::catalog::AssetCatalog;
-use crate::ui::ui_auth_creator::{AuthCreatorUiState, AuthStage, DEFAULT_LOGIN_STATUS};
+use crate::ui::ui_auth_creator::AuthCreatorUiState;
+use crate::ui::ui_creator_scenery::paint_creator_foreground_atmosphere;
 use crate::ui::ui_face_presets::{
     chip_grid, parse_hex_rgb, swatch_row, BROW_STYLES, EYE_COLORS, EYE_STYLES, FACE_SHAPES,
     HAIR_COLORS, HAIR_STYLES, LIP_HUES, MOUTH_STYLES, SKIN_TONES,
@@ -33,6 +34,14 @@ pub(crate) fn render_creator_overlays(
     showcase_yaw_deg: &mut f32,
     outbound: &mut Vec<ClientMsg>,
 ) {
+    let screen = ctx.content_rect();
+    let fg_painter = ctx.layer_painter(egui::LayerId::background());
+    paint_creator_foreground_atmosphere(
+        &fg_painter,
+        screen,
+        state.last_frame_sec as f32,
+        state.creator_zoom,
+    );
     render_top_toolbar(ctx, state, catalog, showcase_yaw_deg);
     render_left_body_rail(ctx, state, catalog);
     render_right_face_rail(ctx, state, catalog);
@@ -59,13 +68,12 @@ fn render_top_toolbar(
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
                         let body_bg = if !state.closeup { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
-                        if skinned_button(ui, skin, catalog, body_bg, None, None, "全身素衣", egui::vec2(78.0, 28.0), if !state.closeup { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
-                            state.closeup = false;
+                        if skinned_button(ui, skin, catalog, body_bg, None, None, "远景全身", egui::vec2(78.0, 28.0), if !state.closeup { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).on_hover_text("切换远景全身视角（滚轮向下 / 双击角色 / 按 Z）").clicked() {
+                            state.set_closeup(false);
                         }
                         let face_bg = if state.closeup { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
-                        if skinned_button(ui, skin, catalog, face_bg, None, None, "近景捏脸", egui::vec2(78.0, 28.0), if state.closeup { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
-                            state.closeup = true;
-                            *yaw_deg = 0.0;
+                        if skinned_button(ui, skin, catalog, face_bg, None, None, "近景捏脸", egui::vec2(78.0, 28.0), if state.closeup { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).on_hover_text("切换近景面部特写（滚轮向上 / 双击角色 / 按 Z）").clicked() {
+                            state.set_closeup(true);
                         }
                         ui.separator();
                         if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_dice"), "随机捏脸", egui::vec2(92.0, 28.0), TEXT_PRIMARY, 11.5, true).clicked() {
@@ -79,7 +87,7 @@ fn render_top_toolbar(
                         }
                         ui.separator();
                         ui.label(egui::RichText::new("旋转").size(11.0).color(TEXT_SECONDARY));
-                        ui.add(egui::Slider::new(yaw_deg, -180.0..=180.0).show_value(false));
+                        circular_yaw_dial(ui, yaw_deg);
                     });
                 },
             );
@@ -169,7 +177,7 @@ fn render_right_face_rail(
     catalog: Option<&AssetCatalog>,
 ) {
     egui::Area::new(egui::Id::new("xm_rust_creator_right"))
-        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 68.0))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 60.0))
         .show(ctx, |ui| {
             let mut skin = std::mem::take(&mut state.skin);
             show_skinned_panel(
@@ -185,12 +193,13 @@ fn render_right_face_rail(
                         ui.label(egui::RichText::new("3D 精细捏脸工坊 · 实时渲染").size(13.5).strong().color(GOLD_HI));
                     });
                     paint_skinned_divider(ui, skin, catalog, 292.0);
-                    let scroll_h = (ctx.content_rect().height() - 188.0).clamp(340.0, 520.0);
+                    let scroll_h = (ctx.content_rect().height() - 134.0).clamp(400.0, 560.0);
                     egui::ScrollArea::vertical()
                         .max_height(scroll_h)
                         .min_scrolled_height(scroll_h)
                         .auto_shrink([false, true])
                         .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing.y = 3.0;
                         ui.label(egui::RichText::new("脸型轮廓").size(11.0).color(TEXT_SECONDARY));
                         if let Some(v) = chip_grid(ui, skin, catalog, 4, FACE_SHAPES, &state.appearance.face_shape) {
                             state.appearance.face_shape = v;
@@ -267,12 +276,8 @@ fn render_bottom_confirm_bar(
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 7.0;
                         if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_back"), "返回登录", egui::vec2(92.0, 32.0), TEXT_PRIMARY, 11.5, true).clicked() {
-                            state.stage = AuthStage::Login;
-                            state.pending = None;
-                            state.pending_since_sec = None;
-                            state.closeup = false;
-                            state.status_is_error = false;
-                            state.status_text = DEFAULT_LOGIN_STATUS.to_string();
+                            state.reset_to_login(false, None);
+                            state.logout_requested = true;
                         }
                         ui.separator();
                         ui.label(egui::RichText::new("道号").size(12.0).strong().color(GOLD_HI));
@@ -317,4 +322,67 @@ fn render_bottom_confirm_bar(
             );
             state.skin = skin;
         });
+}
+
+/// Continuous 360-degree Guofeng turntable compass dial (zero 180-degree jump, endless circular drag).
+fn circular_yaw_dial(ui: &mut egui::Ui, yaw_deg: &mut f32) {
+    *yaw_deg = yaw_deg.rem_euclid(360.0);
+    let dial_size = 30.0_f32;
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(dial_size, dial_size), egui::Sense::click_and_drag());
+    let center = rect.center();
+    let radius = dial_size * 0.5 - 2.0;
+
+    if resp.double_clicked() {
+        *yaw_deg = 0.0;
+    } else if resp.dragged() || resp.clicked() {
+        if let Some(pos) = resp.interact_pointer_pos() {
+            let v = pos - center;
+            if v.length_sq() > 4.0 {
+                // 0 deg = top (front face), clockwise positive in [0, 360)
+                *yaw_deg = v.x.atan2(-v.y).to_degrees().rem_euclid(360.0);
+            }
+        }
+    }
+
+    let p = ui.painter();
+    p.circle_filled(center, radius, BG_INSET);
+    p.circle_stroke(
+        center,
+        radius,
+        egui::Stroke::new(
+            1.3,
+            if resp.hovered() || resp.dragged() {
+                GOLD_HI
+            } else {
+                crate::ui::ui_theme::BORDER_GOLD
+            },
+        ),
+    );
+    p.circle_stroke(center, radius * 0.56, egui::Stroke::new(0.6, BORDER_SUBTLE));
+
+    for k in 0..4 {
+        let a = (k as f32) * std::f32::consts::FRAC_PI_2;
+        let dir = egui::vec2(a.sin(), -a.cos());
+        let tick_col = if k == 0 { GOLD_HI } else { BORDER_SUBTLE };
+        p.line_segment(
+            [center + dir * (radius - 3.5), center + dir * (radius - 0.8)],
+            egui::Stroke::new(if k == 0 { 1.4 } else { 0.9 }, tick_col),
+        );
+    }
+
+    let rad = yaw_deg.to_radians();
+    let dir = egui::vec2(rad.sin(), -rad.cos());
+    let tip = center + dir * (radius - 2.5);
+    p.line_segment([center, tip], egui::Stroke::new(1.6, JADE_HI));
+    p.circle_filled(center, 2.1, crate::ui::ui_theme::BORDER_GOLD);
+    p.circle_filled(tip, 3.2, GOLD_HI);
+
+    let disp_deg = yaw_deg.round().rem_euclid(360.0) as i32;
+    ui.label(
+        egui::RichText::new(format!("{disp_deg:>3}°"))
+            .size(11.0)
+            .monospace()
+            .color(GOLD_HI),
+    );
+    resp.on_hover_text("360° 环形拖拽旋转角色（双击回正正面）");
 }

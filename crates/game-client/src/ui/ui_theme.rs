@@ -150,6 +150,37 @@ pub fn render_stat_bar(
     );
 }
 
+/// Compact parameterized dark-ink frame helper shared across HUD/Bag/Battle.
+pub fn boxed_frame(fill: egui::Color32, stroke: egui::Color32, width: f32, radius: u8, mx: i8, my: i8) -> egui::Frame {
+    egui::Frame::new()
+        .fill(fill)
+        .stroke(egui::Stroke::new(width, stroke))
+        .corner_radius(egui::CornerRadius::same(radius))
+        .inner_margin(egui::Margin::symmetric(mx, my))
+}
+
+/// Paint a rounded bordered procedural texture tile with centered text fallback.
+#[allow(clippy::too_many_arguments)]
+pub fn paint_tex_tile(
+    p: &egui::Painter,
+    rect: egui::Rect,
+    tid: Option<egui::TextureId>,
+    bg: egui::Color32,
+    stroke: egui::Color32,
+    radius: f32,
+    fallback: &str,
+    font_px: f32,
+    fg: egui::Color32,
+) {
+    p.rect_filled(rect, radius, bg);
+    if let Some(id) = tid {
+        p.image(id, rect.shrink(1.0), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+    } else if !fallback.is_empty() {
+        p.text(rect.center(), egui::Align2::CENTER_CENTER, fallback, egui::FontId::proportional(font_px), fg);
+    }
+    p.rect_stroke(rect, radius, egui::Stroke::new(1.2, stroke), egui::StrokeKind::Inside);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

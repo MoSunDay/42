@@ -21,6 +21,10 @@ const ALL_NEW_ITEM_TYPES: &[(&str, &str, &str, &str)] = &[
     ("jade_censer", "#065F46", "#D1FAE5", "#34D399"),
     ("skill_book", "#7C2D12", "#FEF3C7", "#FB923C"),
     ("gem_pouch", "#9D174D", "#FCE7F3", "#FBBF24"),
+    // 3 Pet Realm capture & lure tools
+    ("capture_rope", "#B45309", "#FDE68A", "#FCD34D"),
+    ("capture_jade_net", "#0369A1", "#BAE6FD", "#7DD3FC"),
+    ("lure_incense", "#15803D", "#BBF7D0", "#6EE7B7"),
 ];
 
 /// Compute axis-aligned bounding box of all vertices in `model`.

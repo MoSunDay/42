@@ -84,13 +84,21 @@ fn all_declarative_ui_blueprints_validate_render_and_stay_compact() {
         "ui_emblem_gender_female",
         "ui_emblem_back",
         "ui_emblem_lotus",
+        "ui_star_tier_wu_minus",
+        "ui_star_tier_wu",
+        "ui_star_tier_ding",
+        "ui_star_tier_bing",
+        "ui_star_tier_yi",
+        "ui_star_tier_jia",
+        "ui_star_tier_jia_plus",
     ] {
         assert!(ids.contains(required), "missing required UI blueprint '{required}'");
     }
 
     assert!(
-        total_bytes <= 16 * 1024,
-        "Declarative UI blueprints must remain ultra-compact (< 16 KiB raw total), got {total_bytes} B"
+        total_bytes <= 24 * 1024 && total_bytes / ids.len().max(1) <= 640,
+        "Declarative UI blueprints must remain ultra-compact (<= 24 KiB raw total & <= 640 B/blueprint), got {total_bytes} B across {} blueprints",
+        ids.len()
     );
 }
 

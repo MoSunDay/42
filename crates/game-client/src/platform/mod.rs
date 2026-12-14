@@ -2,6 +2,9 @@
 //! binary WebSocket `/ws` transport (`shared-proto`), WebAudio/Native audio unlock & worker bridge,
 //! and single-file compressed `BlueprintBundle` first-screen fast boot.
 
+pub mod account_store;
+pub mod tab_alerts;
+pub mod tab_manager;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod native;
 #[cfg(target_arch = "wasm32")]

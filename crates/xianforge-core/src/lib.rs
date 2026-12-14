@@ -7,15 +7,19 @@
 #![allow(dead_code)]
 
 pub mod audio;
+pub mod baker;
 pub mod builders;
 pub mod core;
 pub mod image;
 pub mod maps_core;
+pub mod material_graph;
+pub mod mesh_graph;
 pub mod skill_icons;
 pub mod ui_blueprint;
 pub mod ui_gen;
 
 pub use crate::audio::{synthesize_audio_blueprint, AudioBuffer};
+pub use crate::baker::{bake_asset_model, bake_asset_model_in_place, BakeConfig, BakedModelStats};
 pub use crate::builders::actors::appearance_custom::{
     apply_hero_appearance_patch, compute_sculpted_head_radii, HeroAppearancePatch,
 };
@@ -42,8 +46,17 @@ pub use crate::core::motion_spec::{
 pub use crate::core::palette::{rarity_palette, RarityPalette};
 pub use crate::core::quat::{slerp_euler_zyx_deg, Quat};
 pub use crate::image::RgbaImage;
+pub use crate::mesh_graph::{
+    compile_mesh_graph_blueprint, compile_mesh_graph_with_variant, compile_mesh_graph_yaml,
+};
+pub use crate::material_graph::{
+    bake_material_graph, parse_material_library_yaml, resolve_material_blueprint,
+    validate_material_graph, BakedMaterialMaps, MaterialBakeCache, MaterialGraphBlueprint,
+};
 pub use crate::maps_core::{
-    analyze_map_connectivity, elevation_level_to_world_y, expected_stair_yaw, find_walkable_path,
+    analyze_map_connectivity, biome_theme_for_map, load_all_biome_themes, parse_biome_theme_yaml,
+    resolve_biome_theme, BiomeColorGrading, BiomeHorizon, BiomeLighting, BiomeScatterRule,
+    BiomeTheme, BiomeWeather, BIOME_THEME_YAMLS, elevation_level_to_world_y, expected_stair_yaw, find_walkable_path,
     find_walkable_path_nearest, is_architectural_terrace_tile, stair_uphill_dir, terrain_spec,
     validate_world_portal_graph, MapAtmosphere, MapConnectivity, MapData, MapDecal, MapMarker,
     MapProp, MapRegion, TerrainSpec, TERRAIN_PALETTE,

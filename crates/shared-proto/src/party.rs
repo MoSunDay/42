@@ -151,4 +151,16 @@ pub enum PartyCommand {
     ApplyEffectToAll { effect: PartyEffectKind },
     /// One-click apply a named `5×3` coordinate preset from `party_formation.toml` (leader only).
     ApplyFormationPreset { preset_id: String },
+    /// Broadcast a validated structured recruitment card on the server-wide World channel (leader only).
+    PostWorldRecruit {
+        activity_ids: Vec<String>,
+        needed_classes: Vec<ClassId>,
+        min_members: u8,
+        message: String,
+    },
+    /// Query all active server-wide daily/activity recruitment cards across maps.
+    ListGlobalRecruits {
+        activity_id: Option<String>,
+        goal_tag: Option<PartyGoalTag>,
+    },
 }

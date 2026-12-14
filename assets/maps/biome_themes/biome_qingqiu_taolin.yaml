@@ -1,0 +1,47 @@
+id: biome_qingqiu_taolin
+name: 青丘灵林 · 落英绯霞桃源
+map_id: map_qingqiu_taolin
+time_of_day: day
+water_color: "#2CA39C"
+lighting:
+  sun_dir: [0.52, 0.74, 0.42]
+  sun_color: "#FFE8DF"
+  shadow_tint: [0.50, 0.48, 0.68]
+  shadow_strength: 0.40
+  ssao_strength: 0.34
+  ambient_color: "#9DB2C6"
+  fog_color: "#4C5878"
+  fog_density: 0.26
+horizon:
+  sky_top: "#222A4E"
+  sky_bottom: "#5D5E82"
+  ground_inner: "#3E8660"
+  ground_outer: "#2B5B4E"
+  ridge_near: "#538B72"
+  ridge_far: "#455876"
+  cloud_mist_color: "#F3D7E4"
+  cloud_mist_alpha: 0.40
+  terrain_pattern: 10
+  base_y: -0.24
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: qingqiu_peach_blossom
+  saturation: 1.10
+  contrast: 1.03
+  warmth: 0.12
+  tint_highlights: [1.05, 0.97, 0.98]
+  tint_shadows: [0.90, 0.89, 1.04]
+weather:
+  kind: petals
+  count: 88
+  color_a: "#FFA4C8"
+  color_b: "#FFE4EE"
+  alpha: 0.90
+scatter_rules:
+  - { kind: peach_petals, density: 0.55, scale_min: 0.70, scale_max: 1.30 }
+  - { kind: spirit_fern, density: 0.34, scale_min: 0.80, scale_max: 1.25 }
+variants:
+  moonlight:
+    time_of_day: moonlight
+    lighting: { sun_dir: [-0.38, 0.76, 0.52], fog_color: "#25294A", shadow_tint: [0.34, 0.34, 0.60] }

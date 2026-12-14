@@ -15,6 +15,7 @@ use shared_proto::{
     BattleContext, BattleEvent, BattleSide, BattleSnapshot, GameErrorCode, TurnCommand, UnitRef,
 };
 
+use crate::battle::capture::{resolve_effective_captures, CaptureToolConsumption, CapturedBattlePet};
 use crate::battle::unit::BattleUnit;
 use crate::rng::DeterministicRng;
 use crate::CoreError;
@@ -35,6 +36,10 @@ pub struct BattleEngine {
     retreated_side: Option<BattleSide>,
     #[serde(default)]
     pub(in crate::battle) elixir_echo_used_sides: [bool; 2],
+    #[serde(default)]
+    pub(in crate::battle) captured_pets: Vec<CapturedBattlePet>,
+    #[serde(default)]
+    pub(in crate::battle) capture_tools_consumed: Vec<CaptureToolConsumption>,
 }
 
 impl BattleEngine {
@@ -87,6 +92,8 @@ impl BattleEngine {
             pending_commands: BTreeMap::new(),
             retreated_side: None,
             elixir_echo_used_sides: [false, false],
+            captured_pets: Vec::new(),
+            capture_tools_consumed: Vec::new(),
         };
         engine.sync_preplaced_pet_formation_positions();
         engine.auto_deploy_starter_pets(data)?;
@@ -115,6 +122,26 @@ impl BattleEngine {
 
     pub const fn is_finished(&self) -> bool {
         matches!(self.phase, BattlePhase::Finished { .. })
+    }
+
+    pub fn captured_pets(&self) -> &[CapturedBattlePet] {
+        &self.captured_pets
+    }
+
+    pub fn effective_captured_pets(&self) -> Vec<&CapturedBattlePet> {
+        let winner = match self.phase {
+            BattlePhase::Finished { winner } => winner,
+            _ => None,
+        };
+        resolve_effective_captures(&self.captured_pets, winner, self.retreated_side)
+    }
+
+    pub fn capture_tools_consumed(&self) -> &[CaptureToolConsumption] {
+        &self.capture_tools_consumed
+    }
+
+    pub const fn retreated_side(&self) -> Option<BattleSide> {
+        self.retreated_side
     }
 
     pub fn unit(&self, unit_ref: UnitRef) -> Option<&BattleUnit> {

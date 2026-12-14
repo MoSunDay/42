@@ -591,6 +591,9 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     crate::validate_pet_skills::validate_pet_skills(data, &mut errors);
     crate::validate_items::validate_item_catalog(data, &all_map_ids, &activity_ids, &mut errors);
     crate::validate_loot::validate_loot_tables(data, &all_map_ids, &mut errors);
+    crate::validate_pet_realm::validate_pet_realm(data, &mut errors);
+    crate::validate_guide::validate_newbie_guide(data, &all_map_ids, &activity_ids, &mut errors);
+    crate::validate_challenge_tiers::validate_challenge_tiers(data, &activity_ids, &mut errors);
 
     if errors.is_empty() {
         Ok(())

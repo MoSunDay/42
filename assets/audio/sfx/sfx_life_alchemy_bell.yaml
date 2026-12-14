@@ -1,0 +1,32 @@
+id: sfx_life_alchemy_bell
+name: 丹炉开盖 · 紫金钟磬丹香
+category: audio
+tags: [sfx, life_skill, alchemy]
+audio:
+  kind: sfx
+  duration: 0.84
+  reverb: 0.32
+  master_gain: 0.86
+  variants: 3
+  seed: 422
+  layers:
+    - type: sweep
+      start_hz: 330
+      end_hz: 987.77
+      waveform: sine
+      duration: 0.42
+      gain: 0.48
+    - type: chime_arp
+      root_midi: 72
+      scale: pentatonic_zhi
+      notes: 5
+      instrument: bell
+      delay: 0.12
+      duration: 0.58
+      gain: 0.72
+    - type: bell_modal
+      base_hz: 1046.5
+      delay: 0.28
+      duration: 0.48
+      brightness: 0.82
+      gain: 0.52

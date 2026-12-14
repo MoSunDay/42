@@ -33,6 +33,10 @@ pub const EXPANDED_PET_BLUEPRINTS: &[EmbeddedBlueprint] = &[
     EmbeddedBlueprint { id: "pet_youming_serpent", group: "creatures", source: include_str!("../../../../assets/creatures/pet_youming_serpent.yaml") },
     // --- 5 Dedicated Independent Pet Burn, Meteor Rock & Special Pet Skill Procedural VFX Blueprints ---
     EmbeddedBlueprint { id: "vfx_pet_burn_aura", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_pet_burn_aura.yaml") },
+    EmbeddedBlueprint { id: "vfx_capture_rope", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_capture_rope.yaml") },
+    EmbeddedBlueprint { id: "vfx_capture_orb_success", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_capture_orb_success.yaml") },
+    EmbeddedBlueprint { id: "vfx_capture_orb_fail", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_capture_orb_fail.yaml") },
+    EmbeddedBlueprint { id: "vfx_hourly_grade_halo", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_hourly_grade_halo.yaml") },
     EmbeddedBlueprint { id: "vfx_pet_meteor_rock", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_pet_meteor_rock.yaml") },
     EmbeddedBlueprint { id: "vfx_pet_dragon_rend", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_pet_dragon_rend.yaml") },
     EmbeddedBlueprint { id: "vfx_pet_karma_duality", group: "vfx", source: include_str!("../../../../assets/vfx/vfx_pet_karma_duality.yaml") },

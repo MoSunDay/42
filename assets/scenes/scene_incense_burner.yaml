@@ -3,17 +3,53 @@ name: 镇城鎏金宝鼎
 category: scene
 description: 三足青铜鎏金仙鼎，青烟灵韵缭绕
 palette:
-  primary: '#7A5B32'
-  secondary: '#3D4C5C'
-  accent: '#F2C44D'
-  stone: '#D7DFE8'
-  foliage: '#4F9A6E'
-  glow: '#6BF2D8'
-scene:
-  type: incense_burner
+  primary: "#7A5B32"
+  secondary: "#3D4C5C"
+  accent: "#F2C44D"
+  stone: "#D7DFE8"
+  foliage: "#4F9A6E"
+  glow: "#6BF2D8"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: stone_pedestal
+      op: loft
+      color: stone
+      material: { shader: cloth, roughness: 0.40, texture_slot: 2 }
+      params:
+        shape: oct
+        rings: [{ y: 0.0, r: 0.56 }, { y: 0.18, r: 0.48 }]
+    - id: tripod_legs
+      op: cylinder
+      color: primary
+      material: { shader: metal, metallic: 0.76, roughness: 0.30, texture_slot: 6 }
+      params: { r_bot: 0.055, r_top: 0.075, height: 0.42, sectors: 8, center: [0.0, 0.38, 0.0] }
+      modifiers: [{ op: radial_array, count: 3, radius: 0.28, angle_span_deg: 360.0 }]
+    - id: bronze_cauldron_belly
+      op: loft
+      color: primary
+      material: { shader: metal, metallic: 0.80, roughness: 0.26, texture_slot: 6 }
+      params:
+        shape: circle
+        sides: 14
+        rings:
+          - { y: 0.48, r: 0.28 }
+          - { y: 0.72, r: 0.46 }
+          - { y: 0.96, r: 0.38 }
+          - { y: 1.06, r: 0.42 }
+    - id: gilded_upright_ears
+      op: torus
+      color: accent
+      material: { shader: metal, metallic: 0.88, roughness: 0.18, texture_slot: 5 }
+      params: { major_r: 0.12, minor_r: 0.032, xy_plane: true, center: [0.42, 1.12, 0.0] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: spirit_incense_wisp
+      op: ribbon
+      color: glow
+      material: { shader: jade, emissive: 0.84, opacity: 0.72, double_sided: true, texture_slot: 15 }
+      params:
+        path: [[0.0, 1.08, 0.0], [0.10, 1.38, 0.05], [-0.08, 1.72, -0.04], [0.06, 2.04, 0.02]]
+        widths: [0.14, 0.20, 0.14, 0.04]
+        thickness: 0.02
+        subdivisions: 6

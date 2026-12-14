@@ -1,0 +1,216 @@
+# XianLife Declarative Rules & Anti-Monopoly Calibration Table
+# Single source of truth validated at startup by `crates/xianlife/src/spec/validate.rs`.
+
+[vigor]
+min = 0
+max = 1000
+starter = 120
+offline_regen_per_hour = 0
+pvp_quick_retreat_min_turns = 2
+pvp_quick_retreat_floor_gain = 2
+
+[vigor.talisman]
+item_def_id = "item_vigor_talisman"
+craft_vigor_cost = 100
+craft_silver_cost = 2000
+restore_vigor = 80
+daily_use_limit = 5
+grants_life_score = false
+
+[[vigor.battle_rules]]
+battle_kind = "guild_war"
+win_gain = 80
+loss_penalty = 35
+
+[[vigor.battle_rules]]
+battle_kind = "spirit_convoy_pvp"
+win_gain = 55
+loss_penalty = 30
+
+[[vigor.battle_rules]]
+battle_kind = "pvp_wild"
+win_gain = 45
+loss_penalty = 25
+
+[[vigor.battle_rules]]
+battle_kind = "hexagram_trials"
+win_gain = 50
+loss_penalty = 25
+
+[[vigor.battle_rules]]
+battle_kind = "pet_realm_hourly_boss"
+win_gain = 50
+loss_penalty = 25
+
+[[vigor.battle_rules]]
+battle_kind = "five_peaks_purge"
+win_gain = 45
+loss_penalty = 20
+
+[[vigor.battle_rules]]
+battle_kind = "star_mansions"
+win_gain = 40
+loss_penalty = 20
+
+[[vigor.battle_rules]]
+battle_kind = "taixu_labyrinth"
+win_gain = 35
+loss_penalty = 18
+
+[[vigor.battle_rules]]
+battle_kind = "nine_heavens_tower"
+win_gain = 25
+loss_penalty = 12
+
+[[vigor.battle_rules]]
+battle_kind = "dao_sparring"
+win_gain = 20
+loss_penalty = 12
+
+[[vigor.battle_rules]]
+battle_kind = "interactive_pve"
+win_gain = 20
+loss_penalty = 12
+
+[[vigor.battle_rules]]
+battle_kind = "pet_realm_ambush"
+win_gain = 15
+loss_penalty = 10
+
+[[vigor.pvp_same_opponent_decay]]
+max_wins_inclusive = 3
+scale_bps = 10000
+floor_gain = 2
+
+[[vigor.pvp_same_opponent_decay]]
+max_wins_inclusive = 6
+scale_bps = 5000
+floor_gain = 2
+
+[[vigor.pvp_same_opponent_decay]]
+max_wins_inclusive = 10
+scale_bps = 2000
+floor_gain = 2
+
+[[vigor.pvp_same_opponent_decay]]
+max_wins_inclusive = 999999
+scale_bps = 0
+floor_gain = 2
+
+[[vigor.daily_gain_soft_caps]]
+max_daily_gained_exclusive = 400
+scale_bps = 10000
+floor_gain = 2
+
+[[vigor.daily_gain_soft_caps]]
+max_daily_gained_exclusive = 700
+scale_bps = 6000
+floor_gain = 2
+
+[[vigor.daily_gain_soft_caps]]
+max_daily_gained_exclusive = 1000
+scale_bps = 2500
+floor_gain = 2
+
+[[vigor.daily_gain_soft_caps]]
+max_daily_gained_exclusive = 999999
+scale_bps = 0
+floor_gain = 2
+
+[profession]
+max_active_professions = 1
+respec_cooldown_days = 7
+respec_silver_cost = 100000
+clear_season_score_on_respec = true
+
+[ranking]
+# 生活积分分为两部分：总积分（永久累计，永不清零）与排行积分（7天一周期，周期结束清零，结算结果于新周期公示并全程生效，周而复始）
+cycle_days = 7
+epoch_rollover_retain_bps = 0
+hard_cap_bps = 1500
+min_top1_bps = 1200
+max_top1_to_top10_gap_bps = 350
+unranked_score_threshold = 200
+unranked_scored_bonus_bps = 400
+rookie_ramp_max_bps = 350
+commission_score_bonus_bps = 1000
+
+[[ranking.tiers]]
+min_rank = 1
+max_rank = 1
+bonus_bps = 1500
+badge = "gold_sovereign"
+
+[[ranking.tiers]]
+min_rank = 2
+max_rank = 3
+bonus_bps = 1350
+badge = "purple_gold_sage"
+
+[[ranking.tiers]]
+min_rank = 4
+max_rank = 10
+bonus_bps = 1200
+badge = "cinnabar_virtuoso"
+
+[[ranking.tiers]]
+min_rank = 11
+max_rank = 30
+bonus_bps = 1000
+badge = "cyan_jade_grandmaster"
+
+[[ranking.tiers]]
+min_rank = 31
+max_rank = 80
+bonus_bps = 800
+badge = "ink_jade_master"
+
+[[ranking.tiers]]
+min_rank = 81
+max_rank = 200
+bonus_bps = 600
+badge = "silver_craftsman"
+
+[equip_forge]
+base_wu_bps = 2000
+base_ding_bps = 3500
+base_bing_bps = 3000
+base_yi_bps = 1300
+base_jia_bps = 200
+jia_shift_mult_bps = 15000
+yi_shift_mult_bps = 12000
+bing_shift_mult_bps = 6000
+max_jia_weight_bps = 260
+
+[alchemy]
+combat_double_yield_base_bps = 500
+combat_double_yield_bonus_scale_bps = 8000
+combat_double_yield_hard_cap_bps = 2000
+elixir_material_refund_base_bps = 1000
+elixir_material_refund_bonus_scale_bps = 10000
+
+[artifact_craft]
+base_initial_charges = 6
+bonus_charge_scale_per_10k_bps = 20
+max_bonus_initial_charges = 3
+essence_extra_proc_scale_bps = 10000
+
+[beast_taming]
+book_open_2_base_bps = 4000
+book_open_2_bonus_scale_bps = 4000
+book_open_3_base_bps = 2500
+book_open_3_bonus_scale_bps = 3000
+book_open_4_bonus_scale_bps = 2000
+protect_weight_reduction_mult_bps = 20000
+min_protected_slot_weight_bps = 6500
+fusion_aptitude_shift_scale_bps = 1330
+fusion_special_base_bps = 3000
+fusion_special_bonus_scale_bps = 2000
+fusion_special_hard_cap_bps = 3500
+fusion_general_bonus_scale_bps = 650
+fusion_general_bonus_hard_cap_bps = 400
+
+[commission]
+market_tax_bps = 500
+default_expire_hours = 24
+min_fee_silver = 1000

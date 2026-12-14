@@ -1,23 +1,64 @@
 id: scene_lantern_post
 name: 长安灯笼石柱
 category: scene
-description: 2.5D 城市场景灯光物件 — 朱红木柱、汉白玉座与微风轻晃红灯笼
-tags:
-- scene
-- prop
-- lighting
+description: 2.5D 城市场景灯光物件 — 汉白玉座、弯臂朱柱、八棱镂金灯笼与垂坠红穗
+tags: [scene, prop, lighting]
 palette:
-  primary: '#A83232'
-  accent: '#EBB94B'
-  stone: '#CBD5E1'
-  glow: '#FF6A3D'
-scene:
-  type: lantern_post
-animations:
-- idle
-render:
-  frame_size: 160
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
-  outline_px: 1.15
+  primary: "#A83232"
+  accent: "#EBB94B"
+  stone: "#CBD5E1"
+  glow: "#FF7838"
+animations: [idle]
+render: { frame_size: 160, directions: 1, pitch_deg: 26, ssaa: 2, outline_px: 1.15 }
+mesh_graph:
+  nodes:
+    - id: carved_jade_base
+      op: loft
+      color: stone
+      material: { shader: cloth, roughness: 0.40, texture_slot: 2 }
+      params:
+        shape: oct
+        rings: [{ y: 0.0, r: 0.24 }, { y: 0.14, r: 0.20 }, { y: 0.28, r: 0.12 }]
+    - id: lacquer_pole
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.44, texture_slot: 4 }
+      params: { r_bot: 0.055, r_top: 0.044, height: 1.66, sectors: 8, center: [0.0, 1.08, 0.0] }
+    - id: curved_iron_arm
+      op: sweep
+      color: accent
+      material: { shader: metal, metallic: 0.82, roughness: 0.24, texture_slot: 5 }
+      params:
+        shape: circle
+        path: [[0.0, 1.76, 0.0], [0.16, 1.94, 0.0], [0.38, 1.92, 0.0], [0.46, 1.76, 0.0]]
+        scales: [0.032, 0.028, 0.024, 0.020]
+        subdivisions: 5
+    - id: lantern_glow_body
+      op: loft
+      color: glow
+      material: { shader: jade, emissive: 0.96, roughness: 0.20, texture_slot: 9 }
+      params:
+        shape: oct
+        rings:
+          - { y: 1.38, r: 0.09, center: [0.46, 1.38, 0.0] }
+          - { y: 1.48, r: 0.17, center: [0.46, 1.48, 0.0] }
+          - { y: 1.62, r: 0.17, center: [0.46, 1.62, 0.0] }
+          - { y: 1.72, r: 0.09, center: [0.46, 1.72, 0.0] }
+    - id: lantern_gold_caps
+      op: loft
+      color: accent
+      material: { shader: metal, metallic: 0.88, roughness: 0.18, texture_slot: 5 }
+      params:
+        shape: oct
+        rings:
+          - { y: 1.70, r: 0.18, center: [0.46, 1.70, 0.0] }
+          - { y: 1.78, r: 0.06, center: [0.46, 1.78, 0.0] }
+    - id: silk_tassel
+      op: ribbon
+      color: primary
+      material: { shader: cloth, roughness: 0.45, double_sided: true, texture_slot: 7 }
+      params:
+        path: [[0.46, 1.38, 0.0], [0.48, 1.24, 0.02], [0.45, 1.08, -0.01]]
+        widths: [0.055, 0.048, 0.032]
+        thickness: 0.015
+        subdivisions: 4

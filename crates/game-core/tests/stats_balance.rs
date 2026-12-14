@@ -75,6 +75,9 @@ fn make_geared_set(
                 tradable: grade.is_tradable(),
                 equipped: true,
                 container: shared_proto::ItemContainer::Equipped,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             }
         })
         .collect()

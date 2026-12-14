@@ -3,17 +3,39 @@ name: 碧叶红莲丛
 category: scene
 description: 水面碧玉荷叶与盛放仙莲
 palette:
-  primary: '#F4729E'
-  secondary: '#2A7A58'
-  accent: '#FACC15'
-  stone: '#94A3B8'
-  foliage: '#2D8C5E'
-  glow: '#FFE478'
-scene:
-  type: lotus_pond
+  primary: "#F4729E"
+  secondary: "#2A7A58"
+  accent: "#FACC15"
+  stone: "#94A3B8"
+  foliage: "#2D8C5E"
+  glow: "#FFE478"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: lotus_pad_main
+      op: loft
+      color: foliage
+      material: { shader: cloth, roughness: 0.48, texture_slot: 14 }
+      params:
+        shape: oct
+        rings: [{ y: 0.02, r: 0.46 }, { y: 0.05, r: 0.42 }, { y: 0.04, r: 0.08 }]
+    - id: lotus_pad_ring
+      op: loft
+      color: secondary
+      material: { shader: cloth, roughness: 0.50, texture_slot: 14 }
+      params:
+        shape: oct
+        rings: [{ y: 0.015, r: 0.30 }, { y: 0.04, r: 0.27 }, { y: 0.03, r: 0.06 }]
+      modifiers: [{ op: radial_array, count: 4, radius: 0.52, angle_span_deg: 360.0 }]
+    - id: lotus_outer_petals
+      op: ellipsoid
+      color: primary
+      material: { shader: cloth, roughness: 0.42, texture_slot: 14 }
+      params: { radii: [0.10, 0.14, 0.16], center: [0.0, 0.16, 0.14] }
+      modifiers: [{ op: radial_array, count: 6, radius: 0.0, angle_span_deg: 360.0 }]
+    - id: lotus_golden_core
+      op: sphere
+      color: glow
+      material: { shader: jade, emissive: 0.62, roughness: 0.28 }
+      params: { radius: 0.09, center: [0.0, 0.18, 0.0] }

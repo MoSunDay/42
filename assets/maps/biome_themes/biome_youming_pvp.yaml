@@ -1,0 +1,42 @@
+id: biome_youming_pvp
+name: 幽冥裂谷 · 碧磷幽紫鬼域
+map_id: map_youming_pvp
+time_of_day: abyss
+water_color: "#226668"
+lighting:
+  sun_dir: [-0.44, 0.74, 0.50]
+  sun_color: "#B4F0E0"
+  shadow_tint: [0.28, 0.22, 0.48]
+  shadow_strength: 0.54
+  ssao_strength: 0.45
+  ambient_color: "#6C5E96"
+  fog_color: "#1C1430"
+  fog_density: 0.34
+horizon:
+  sky_top: "#0C081A"
+  sky_bottom: "#2A1D48"
+  ground_inner: "#261E3C"
+  ground_outer: "#161026"
+  ridge_near: "#3D2D60"
+  ridge_far: "#24193E"
+  cloud_mist_color: "#6EF2D2"
+  cloud_mist_alpha: 0.26
+  terrain_pattern: 12
+  base_y: -0.42
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: youming_jade_abyss
+  saturation: 1.08
+  contrast: 1.14
+  warmth: -0.18
+  tint_highlights: [0.90, 1.05, 1.02]
+  tint_shadows: [0.92, 0.82, 1.10]
+weather:
+  kind: wisps
+  count: 64
+  color_a: "#6CF7D6"
+  color_b: "#B78CFF"
+  alpha: 0.86
+scatter_rules:
+  - { kind: soul_stone, density: 0.30, scale_min: 0.75, scale_max: 1.25 }

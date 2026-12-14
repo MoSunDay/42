@@ -122,10 +122,17 @@ fn encode_item_features(def: &ItemDef, data: &GameData) -> [f32; ITEM_SEMANTIC_D
                 f[30] = if m.can_revive { 1.0 } else { 0.0 };
             }
         }
-        ItemDomainRef::SpiritAnchorJade | ItemDomainRef::BurnRenewalElixir => {
+        ItemDomainRef::SpiritAnchorJade
+        | ItemDomainRef::BurnRenewalElixir
+        | ItemDomainRef::VigorTalisman { .. }
+        | ItemDomainRef::ArtifactEssence { .. } => {
             f[31] = 1.0; // war-epoch persistence/renewal treasure
         }
-        ItemDomainRef::PetUpgradePill | ItemDomainRef::PetWashPill | ItemDomainRef::PetSkillBook { .. } => {
+        ItemDomainRef::PetUpgradePill
+        | ItemDomainRef::PetWashPill
+        | ItemDomainRef::PetCaptureTool { .. }
+        | ItemDomainRef::PetLureIncense { .. }
+        | ItemDomainRef::PetSkillBook { .. } => {
             f[31] = 0.6;
         }
         ItemDomainRef::Container { .. } => {

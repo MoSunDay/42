@@ -3,10 +3,16 @@
 use game_data::{ClassId, EnlightenmentSchool, EquipSlot, GemKind, Grade, ItemCategory, ItemSubCategory};
 use serde::{Deserialize, Serialize};
 
+use crate::pet_realm::PetRealmSpawnView;
+
 use crate::appearance::HeroAppearance;
 use crate::battle::*;
+use crate::challenge_tier::{ChallengeTierCommand, ChallengeTierServerEvent};
+use crate::chat::{ChatChannelKind, PartyRecruitCard};
 use crate::errors::GameErrorCode;
 use crate::inventory::{InventoryAction, InventoryView};
+use crate::life_skill::{LifeCommand, LifeServerEvent};
+use crate::guide::{GuideClientMsg, GuideServerMsg};
 use crate::party::*;
 use crate::types::*;
 
@@ -19,6 +25,9 @@ pub enum AgentEventKind {
     ChargeLow,
     GuildPing,
     QuotaDone,
+    PetRealmHourlySpawn,
+    WorldRecruitMatch,
+    PartyUpdated,
 }
 
 impl AgentEventKind {
@@ -83,6 +92,8 @@ pub enum ClientMsg {
     UnequipItem { slot: EquipSlot },
     CraftEquipment { appearance_id: String },
     IdentifyEquipment { item_id: u64 },
+    /// Sacrifice an identified Bing/Yi/Jia bag equipment into the persistent forge sacrifice pool (`打造祭炼`).
+    SacrificeEquipmentForForge { item_id: u64 },
     BurnEquipment { item_id: u64, confirmed: bool },
     RenewEquipmentBurn { item_id: u64 },
     SynthGem { gem_kind: GemKind, level: u8 },
@@ -166,9 +177,46 @@ pub enum ClientMsg {
     // Unified XianItem Inventory Container Protocol (`bag` / `warehouse` / `use` / `salvage` / `sort` / `open`)
     Inventory(InventoryAction),
 
+    // XianLife Standalone Life-Skill, Vigor Talisman, Ranking & Commission Protocol
+    Life(LifeCommand),
+
+    // XianTier Unified Dialogue-Challenge Star Difficulty Protocol
+    ChallengeTier(ChallengeTierCommand),
+
+    // XianGuide Full-Lifecycle Newbie Guide, Quizzes & AI Coach Protocol
+    Guide(GuideClientMsg),
+
+    // Pet Progression Realm (L01 万灵栖境)
+    QueryPetRealmStatus {
+        map_id: String,
+    },
+    EngagePetRealmSpawn {
+        spawn_id: u64,
+    },
+    UsePetLureIncense,
+
     // Agent CLI / Fleet event subscription
     SubscribeAgentEvents {
         kinds: Vec<AgentEventKind>,
+    },
+
+    // Persistent Remember-Account Token Protocol (zero plaintext password storage)
+    IssueRememberToken {
+        device_label: String,
+    },
+    LoginWithRememberToken {
+        username: String,
+        remember_token: String,
+        rotate: bool,
+    },
+    RevokeRememberToken {
+        remember_token: String,
+    },
+
+    // Unified Multi-Channel MMO Chat (`World` / `Party` / `Guild` / `Map`)
+    SendChat {
+        channel: ChatChannelKind,
+        message: String,
     },
 }
 
@@ -274,10 +322,62 @@ pub enum ServerMsg {
         deputy_char_ids: Vec<u64>,
     },
 
+    // Pet Progression Realm (L01 万灵栖境) status, hourly Bing+ spawn updates & capture notices
+    PetRealmStatus {
+        map_id: String,
+        active_spawns: Vec<PetRealmSpawnView>,
+        next_hourly_spawn_ms: u64,
+        lure_expires_at_ms: Option<u64>,
+        hidden_step_aura_pct: u8,
+    },
+    PetRealmSpawnUpdate {
+        map_id: String,
+        spawn: Option<PetRealmSpawnView>,
+        notice: String,
+    },
+    PetCapturedNotice {
+        pet: PetSnapshot,
+        source: String,
+        escrowed: bool,
+    },
+
+    // XianLife Standalone Life-Skill, Vigor Talisman, Ranking & Commission Events
+    Life(LifeServerEvent),
+
+    // XianTier Unified Dialogue-Challenge Star Difficulty Events
+    ChallengeTier(ChallengeTierServerEvent),
+
+    // XianGuide Newbie Guide Notifications, Quiz Feedback & Coach Reports
+    Guide(GuideServerMsg),
+
     // High-value wakeup alert for OpenCoder Agent Loop
     AgentAlert {
         kind: AgentEventKind,
         summary: String,
         detail_json: String,
+    },
+
+    // Persistent Remember-Account Token Issued / Rotated / Revoked
+    RememberTokenIssued {
+        username: String,
+        remember_token: String,
+        expires_at_ms: i64,
+    },
+    RememberTokenRevoked {
+        revoked: bool,
+    },
+
+    // Multi-Channel Chat Broadcast & Global Recruitment Directory
+    ChatBroadcast {
+        channel: ChatChannelKind,
+        sender_char_id: u64,
+        sender_name: String,
+        sender_class: ClassId,
+        message: String,
+        sent_at_ms: i64,
+        recruit_card: Option<PartyRecruitCard>,
+    },
+    GlobalRecruitList {
+        recruits: Vec<PartyRecruitCard>,
     },
 }

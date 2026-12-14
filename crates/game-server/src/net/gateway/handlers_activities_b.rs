@@ -56,6 +56,8 @@ pub(super) async fn handle(
                 seed,
             ) {
                 Ok(res) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::ActivityProgressed { activity_id: "nine_heavens_tower".into(), progress_steps: res.floor as u32, won: res.victory });
+                    let summary_copy = res.summary.clone();
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
                             activity_id: "nine_heavens_tower".into(),
@@ -63,6 +65,20 @@ pub(super) async fn handle(
                             rewards_summary: res.rewards_summary,
                         }))
                         .await;
+                    if let Some(team) = state.parties.following_combatants_for(cid) {
+                        if team.len() > 1 && res.victory {
+                            let mids: Vec<u64> = team.into_iter().map(|s| s.char_id).collect();
+                            crate::party_coop_daily::settle_and_notify_following_teammates(
+                                state,
+                                cid,
+                                &mids,
+                                "nine_heavens_tower",
+                                &summary_copy,
+                                seed,
+                            )
+                            .await;
+                        }
+                    }
                     if let Ok(snap) = AuthCharService::build_char_snapshot_at_day(
                         &state.db,
                         &state.data,
@@ -270,6 +286,8 @@ pub(super) async fn handle(
             });
             match spar_res {
                 Ok((outcome, snap)) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::BattleCompleted { battle_kind: "dao_sparring".into(), drill_id: Some("drill_first_spar".into()), won: true });
+                    let summary_copy = outcome.summary.clone();
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
                             activity_id: outcome.activity_id,
@@ -277,6 +295,20 @@ pub(super) async fn handle(
                             rewards_summary: outcome.rewards_summary,
                         }))
                         .await;
+                    if let Some(team) = state.parties.following_combatants_for(cid) {
+                        if team.len() > 1 {
+                            let mids: Vec<u64> = team.into_iter().map(|s| s.char_id).collect();
+                            crate::party_coop_daily::settle_and_notify_following_teammates(
+                                state,
+                                cid,
+                                &mids,
+                                "dao_sparring",
+                                &summary_copy,
+                                cid ^ 202633,
+                            )
+                            .await;
+                        }
+                    }
                     if let Some(snap) = snap {
                         let _ = out_tx
                             .send(OutboundCommand::Send(ServerMsg::CharSnapshot(

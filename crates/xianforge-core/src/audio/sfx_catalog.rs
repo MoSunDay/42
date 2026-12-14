@@ -81,6 +81,14 @@ pub const ALL_CANONICAL_SFX_IDS: &[&str] = &[
     "sfx_swing_fan_whip",
     "sfx_swing_hammer_axe",
     "sfx_swing_string_orb",
+    // --- 4 Pet Realm Capture & Hourly Spawn SFX ---
+    "sfx_capture_throw",
+    "sfx_capture_success",
+    "sfx_capture_fail",
+    "sfx_hourly_spawn_gong",
+    // --- 2 XianTier Star-Selection & 7★ 甲+ Burn Gong SFX ---
+    "sfx_star_tier_select",
+    "sfx_star_tier_jia_plus_gong",
 ];
 
 /// Canonical VFX Blueprint ID -> primary Impact SFX ID (single source of truth across Studio & client).
@@ -92,6 +100,15 @@ pub fn resolve_vfx_sfx(vfx_id: &str) -> &'static str {
         "vfx_pet_karma_duality" => "sfx_pet_karma_duality",
         "vfx_pet_nirvana_ember" => "sfx_pet_nirvana_ember",
         "vfx_pet_burn_aura" => "sfx_pet_burn_ignite",
+        "vfx_capture_rope" => "sfx_capture_throw",
+        "vfx_capture_orb_success" => "sfx_capture_success",
+        "vfx_capture_orb_fail" => "sfx_capture_fail",
+        "vfx_hourly_grade_halo" => "sfx_hourly_spawn_gong",
+        // XianLife 仙工百艺
+        "vfx_life_forge_jia" => "sfx_life_forge_hammer",
+        "vfx_life_alchemy_double" => "sfx_life_alchemy_bell",
+        "vfx_life_artifact_cast" => "sfx_life_artifact_resonate",
+        "vfx_life_taming_guard" => "sfx_life_jia_celebrate",
         // 灵虚宫
         "vfx_seal_talisman" => "sfx_seal_talisman",
         "vfx_ice_freeze" => "sfx_ice_cage",
@@ -264,5 +281,14 @@ pub fn resolve_three_beat_audio(
         windup_sfx: windup,
         impact_sfx: impact,
         tail_sfx: tail,
+    }
+}
+
+/// Resolve procedural SFX blueprint ID for selecting or launching a star tier (`1..=7`).
+pub const fn resolve_star_tier_sfx(star_u8: u8) -> &'static str {
+    if star_u8 >= 7 {
+        "sfx_star_tier_jia_plus_gong"
+    } else {
+        "sfx_star_tier_select"
     }
 }

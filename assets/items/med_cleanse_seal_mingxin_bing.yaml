@@ -1,0 +1,12 @@
+id: med_cleanse_seal_mingxin_bing
+name: 明心破妄丸
+category: item
+item_category: medicine
+item_sub_category: cleanse_seal
+bound_item_def_ids: [med_cleanse_seal_mingxin_bing]
+description: 丙品可交易解封精丹玉匣（琥珀明金）
+tags: [item, medicine, cleanse_seal]
+palette: { primary: "#D97706", secondary: "#FEF3C7", accent: "#F5C242", ribbon: "#F59E0B", weapon_glow: "#FDE68A" }
+item: { type: pill_casket, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

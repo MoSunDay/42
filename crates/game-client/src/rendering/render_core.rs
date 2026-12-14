@@ -24,9 +24,9 @@ pub const DEFAULT_WORLD_HALF_HEIGHT: f32 = 6.8;
 pub const MIN_WORLD_HALF_HEIGHT: f32 = 4.6;
 pub const MAX_WORLD_HALF_HEIGHT: f32 = 10.5;
 pub const DEFAULT_BATTLE_PITCH_DEG: f32 = 36.0;
-pub const DEFAULT_BATTLE_HALF_HEIGHT: f32 = 4.0;
+pub const DEFAULT_BATTLE_HALF_HEIGHT: f32 = 4.85;
 
-/// Packed 64-byte GPU vertex uploaded directly from `xianforge-core` 3D IR (zero PNGs).
+/// Packed 96-byte GPU vertex uploaded from `xianforge-core` 3D IR (UV + Tangent + 4-Bone LBS + Material Slot).
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Pod, Zeroable)]
 pub struct GpuVertex {
@@ -35,9 +35,35 @@ pub struct GpuVertex {
     pub color: [f32; 3],
     /// `[metallic, roughness, emissive, opacity]`
     pub mat_params: [f32; 4],
-    /// `bits 0..3 = shader_id, bit 4 = unlit, bit 5 = outline, bits 8..15 = bone_index`
+    /// `bits 0..3 = shader_id, bit 4 = unlit, bit 5 = outline, bit 6 = occluder,
+    /// bits 8..15 = primary bone_index, bits 16..31 = material_atlas_slot (0 = untextured)`
     pub flags_and_bone: u32,
+    /// Per-vertex texture coordinates `[u, v]` (pre-scaled by `MaterialSpec::uv_scale`).
+    pub uv: [f32; 2],
+    /// Orthogonalized tangent `[tx, ty, tz, handedness]` (`w in {-1.0, +1.0}`).
+    pub tangent: [f32; 4],
+    /// Packed 4x u8 bone indices (`j0 | (j1<<8) | (j2<<16) | (j3<<24)`).
+    pub skin_joints: u32,
+    /// Packed 4x u8 normalized weights summing to 255 (`0` => rigid `flags_and_bone >> 8` fast path).
+    pub skin_weights: u32,
     pub _pad: [u32; 2],
+}
+
+impl Default for GpuVertex {
+    fn default() -> Self {
+        Self {
+            pos: [0.0; 3],
+            normal: [0.0, 1.0, 0.0],
+            color: [1.0; 3],
+            mat_params: [0.0, 0.5, 0.0, 1.0],
+            flags_and_bone: 0,
+            uv: [0.0, 0.0],
+            tangent: [1.0, 0.0, 0.0, 1.0],
+            skin_joints: 0,
+            skin_weights: 0,
+            _pad: [0, 0],
+        }
+    }
 }
 
 impl GpuVertex {
@@ -189,6 +215,29 @@ impl Camera25D {
             roll_deg: 0.0,
             distance: 18.0,
             outline_px: 1.05,
+            vignette_strength: 0.0,
+        }
+    }
+
+    /// Smoothly interpolate between full-body far view (`zoom = 0.0`) and face close-up (`zoom = 1.0`).
+    pub fn login_creator_interpolated(zoom: f32) -> Self {
+        let z = zoom.clamp(0.0, 1.0);
+        let s = z * z * (3.0 - 2.0 * z);
+        let far = Self::login_showcase();
+        let near = Self::login_face_closeup();
+        let lerp = |a: f32, b: f32| a + (b - a) * s;
+        Self {
+            target: Vec3::new(
+                lerp(far.target.x, near.target.x),
+                lerp(far.target.y, near.target.y),
+                lerp(far.target.z, near.target.z),
+            ),
+            half_height: lerp(far.half_height, near.half_height),
+            yaw_deg: 0.0,
+            pitch_deg: lerp(far.pitch_deg, near.pitch_deg),
+            roll_deg: 0.0,
+            distance: lerp(far.distance, near.distance),
+            outline_px: lerp(far.outline_px, near.outline_px),
             vignette_strength: 0.0,
         }
     }
@@ -415,7 +464,13 @@ pub fn compile_model_to_gpu_mesh(model: &AssetModel) -> CompiledMeshData {
         let unlit_bit = if part.material.unlit { 1u32 << 4 } else { 0 };
         let outline_bit = if part.material.outline { 1u32 << 5 } else { 0 };
         let occluder_bit = if model.category == "scene" { 1u32 << 6 } else { 0 };
-        let flags_and_bone = shader_id | unlit_bit | outline_bit | occluder_bit | (bone_idx << 8);
+        let mat_slot_bits = (part.material.texture_slot as u32) << 16;
+        let flags_and_bone =
+            shader_id | unlit_bit | outline_bit | occluder_bit | (bone_idx << 8) | mat_slot_bits;
+        let (part_uvs, part_tangents) = xianforge_core::core::uv_gen::resolve_part_uvs_and_tangents(part);
+        let has_smooth = part.has_smooth_skinning();
+        let uv_scale = part.material.uv_scale;
+        let max_bones_u8 = bone_names.len().min(MAX_GPU_BONES) as u8;
 
         let is_vfx_part = model.category == "vfx"
             || part.material.shader == xianforge_core::core::ir::ShaderType::Vfx;
@@ -434,6 +489,26 @@ pub fn compile_model_to_gpu_mesh(model: &AssetModel) -> CompiledMeshData {
             let v = part.vertices[i];
             let n = part.normals.get(i).copied().unwrap_or(Vec3::UP);
             let c = part.colors.get(i).copied().unwrap_or(Vec3::ONE);
+            let raw_uv = part_uvs.get(i).copied().unwrap_or([0.0, 0.0]);
+            let mut tangent = part_tangents.get(i).copied().unwrap_or([1.0, 0.0, 0.0, 1.0]);
+            if let Some(&iw) = part.ink_weights.get(i) {
+                if iw > 0.01 {
+                    tangent[3] = if tangent[3] < 0.0 { -iw.clamp(0.25, 2.0) } else { iw.clamp(0.25, 2.0) };
+                }
+            }
+            let (skin_joints, skin_weights) = if has_smooth {
+                let (nj, nw) = xianforge_core::core::uv_gen::normalize_skin_weights(
+                    part.skin_joints[i],
+                    part.skin_weights[i],
+                    max_bones_u8,
+                );
+                (
+                    xianforge_core::core::uv_gen::pack_skin_joints(nj),
+                    xianforge_core::core::uv_gen::pack_skin_weights_unorm8(nw),
+                )
+            } else {
+                (0, 0)
+            };
             verts_out.push(GpuVertex {
                 pos: [v.x, v.y, v.z],
                 normal: [n.x, n.y, n.z],
@@ -445,6 +520,10 @@ pub fn compile_model_to_gpu_mesh(model: &AssetModel) -> CompiledMeshData {
                     part.material.opacity,
                 ],
                 flags_and_bone,
+                uv: [raw_uv[0] * uv_scale[0], raw_uv[1] * uv_scale[1]],
+                tangent,
+                skin_joints,
+                skin_weights,
                 _pad: [0, 0],
             });
         }
@@ -670,26 +749,8 @@ impl ProceduralMeshCache {
             }
             return Ok(&self.entries[asset_id]);
         }
-        if let Some(map_grid_id) = asset_id.strip_prefix("__terrain__:") {
-            let map = catalog.load_map(map_grid_id)?;
-            let gpu_mesh = crate::map_renderer::compile_map_terrain_mesh(&map);
-            let mut dummy = AssetModel::new(asset_id, &map.name, "terrain");
-            dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
-            self.entries.insert(asset_id.to_string(), (dummy, gpu_mesh));
-            return Ok(&self.entries[asset_id]);
-        }
-        if let Some(weather) = asset_id.strip_prefix("__weather__:") {
-            let gpu_mesh = crate::map_renderer::compile_weather_particles_mesh(weather);
-            let mut dummy = AssetModel::new(asset_id, weather, "weather");
-            dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
-            self.entries.insert(asset_id.to_string(), (dummy, gpu_mesh));
-            return Ok(&self.entries[asset_id]);
-        }
-        if let Some(map_id) = asset_id.strip_prefix("__arena__:") {
-            let gpu_mesh = crate::map_renderer::compile_battle_arena_mesh(map_id);
-            let mut dummy = AssetModel::new(asset_id, map_id, "terrain");
-            dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
-            self.entries.insert(asset_id.to_string(), (dummy, gpu_mesh));
+        if let Some(compiled) = crate::map_renderer::try_compile_synthetic_map_asset(catalog, asset_id)? {
+            self.entries.insert(asset_id.to_string(), compiled);
             return Ok(&self.entries[asset_id]);
         }
         if let Some(vfx_spec) = asset_id.strip_prefix("__vfx_fx__:") {

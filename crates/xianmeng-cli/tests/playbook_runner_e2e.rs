@@ -289,6 +289,9 @@ async fn playbooks_complete_all_7_daily_activities_zero_llm_and_war_prep_and_amb
             location: "bag".into(),
             destroyed_epoch: None,
             version: 1,
+            crafter_name: None,
+            crafter_badge: None,
+            guaranteed_min_grade: None,
         })
         .unwrap();
     assert_eq!(

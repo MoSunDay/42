@@ -243,7 +243,9 @@ pub(super) fn command_speed_factor(data: &GameData, cmd: &TurnCommand) -> f32 {
     match cmd {
         TurnCommand::Protect { .. } => 1.85,
         TurnCommand::Defend => 1.80,
-        TurnCommand::Retreat => 1.20,
+        // Highest priority so players can cleanly flee PVE encounters even against faster 6★/7★ bosses (PVP still rejects Retreat).
+        TurnCommand::Retreat => 9.99,
+        TurnCommand::CapturePet { .. } => data.pet_realm.capture_rules.speed_factor,
         TurnCommand::UseMedicine { .. } => 1.10,
         TurnCommand::BasicAttack { .. } | TurnCommand::SummonPet { .. } => 1.00,
         TurnCommand::UseSkill { skill_id, .. } => data

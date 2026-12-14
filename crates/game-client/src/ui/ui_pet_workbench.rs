@@ -42,7 +42,8 @@ pub fn show_pet_workbench_window<F>(
             ui.set_min_size(egui::vec2(840.0, 520.0));
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut state.active_tab, PetWorkbenchTab::RosterAndSkills, "召唤兽");
-                ui.selectable_value(&mut state.active_tab, PetWorkbenchTab::FusionFurnace, "炼妖合宠");
+                let fuse_resp = ui.selectable_value(&mut state.active_tab, PetWorkbenchTab::FusionFurnace, "炼妖合宠");
+                crate::ui::guide::register_ui_anchor(ui.ctx(), "pets.tab_fusion", fuse_resp.rect);
                 ui.selectable_value(&mut state.active_tab, PetWorkbenchTab::SpeciesCodex, "灵兽图鉴");
                 ui.selectable_value(&mut state.active_tab, PetWorkbenchTab::BattleMedicines, "战备药囊");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

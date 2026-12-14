@@ -37,7 +37,7 @@ pub(super) fn build_burst_particles_mesh(spec: &str, variant: &str) -> CompiledM
                 color: [1.0, 0.96, 0.88],
                 mat_params: [uv[0], uv[1], mode, 0.92],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
         inds.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
@@ -108,7 +108,7 @@ pub(super) fn build_energy_orb_mesh(spec: &str, variant: &str) -> CompiledMeshDa
                 color: [1.0, 0.95, 0.88],
                 mat_params: [u, -1.0, 0.95, 0.86],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
             additive_vertices.push(GpuVertex {
                 pos: [dx, dy, z],
@@ -116,7 +116,7 @@ pub(super) fn build_energy_orb_mesh(spec: &str, variant: &str) -> CompiledMeshDa
                 color: [1.0, 0.95, 0.88],
                 mat_params: [u, 1.0, 0.95, 0.86],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
         for i in 0..segs as u32 {
@@ -184,7 +184,7 @@ pub(super) fn build_sky_beam_mesh(spec: &str, variant: &str) -> CompiledMeshData
                 color: [1.0, 0.98, 0.94],
                 mat_params: [u, -1.0, 1.0, 0.92],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
             additive_vertices.push(GpuVertex {
                 pos: [jag_x + dx, y, jag_z + dz],
@@ -192,7 +192,7 @@ pub(super) fn build_sky_beam_mesh(spec: &str, variant: &str) -> CompiledMeshData
                 color: [1.0, 0.98, 0.94],
                 mat_params: [u, 1.0, 1.0, 0.92],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
         for i in 0..segs as u32 {
@@ -247,7 +247,7 @@ pub(super) fn build_hit_spark_cross_mesh(spec: &str) -> CompiledMeshData {
                 color: [1.0, 0.99, 0.94],
                 mat_params: [0.5, 0.5, emissive, 0.96],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
         inds.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);

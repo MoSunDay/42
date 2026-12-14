@@ -48,7 +48,7 @@ pub(super) fn append_portal_beams_and_waterfalls(
                     color: [col.x, col.y, col.z],
                     mat_params: [u, 0.0, 0.0, opacity],
                     flags_and_bone: flags,
-                    _pad: [0, 0],
+                    ..GpuVertex::default()
                 });
                 verts.push(GpuVertex {
                     pos: [cx + ca * (radius * 0.82), base_y + height, cz + sa * (radius * 0.82)],
@@ -56,7 +56,7 @@ pub(super) fn append_portal_beams_and_waterfalls(
                     color: [col.x, col.y, col.z],
                     mat_params: [u, 1.0, 0.0, opacity],
                     flags_and_bone: flags,
-                    _pad: [0, 0],
+                    ..GpuVertex::default()
                 });
             }
             for i in 0..segs {
@@ -85,10 +85,10 @@ pub(super) fn append_portal_beams_and_waterfalls(
         push_quad(
             verts,
             inds,
-            GpuVertex { pos: [cx - w, base_y, cz + 0.12], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [0.0, 0.0, 1.0, 0.72], flags_and_bone: flags, _pad: [0, 0] },
-            GpuVertex { pos: [cx + w, base_y, cz + 0.12], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [1.0, 0.0, 1.0, 0.72], flags_and_bone: flags, _pad: [0, 0] },
-            GpuVertex { pos: [cx + w * 0.85, top_y, cz - 0.08], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [1.0, 1.0, 1.0, 0.72], flags_and_bone: flags, _pad: [0, 0] },
-            GpuVertex { pos: [cx - w * 0.85, top_y, cz - 0.08], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [0.0, 1.0, 1.0, 0.72], flags_and_bone: flags, _pad: [0, 0] },
+            GpuVertex { pos: [cx - w, base_y, cz + 0.12], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [0.0, 0.0, 1.0, 0.72], flags_and_bone: flags, ..GpuVertex::default() },
+            GpuVertex { pos: [cx + w, base_y, cz + 0.12], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [1.0, 0.0, 1.0, 0.72], flags_and_bone: flags, ..GpuVertex::default() },
+            GpuVertex { pos: [cx + w * 0.85, top_y, cz - 0.08], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [1.0, 1.0, 1.0, 0.72], flags_and_bone: flags, ..GpuVertex::default() },
+            GpuVertex { pos: [cx - w * 0.85, top_y, cz - 0.08], normal: [0.0, 0.2, 0.98], color: [col.x, col.y, col.z], mat_params: [0.0, 1.0, 1.0, 0.72], flags_and_bone: flags, ..GpuVertex::default() },
         );
     }
 }
@@ -192,7 +192,7 @@ fn append_ring_inner(
             color: [col.x, col.y, col.z],
             mat_params: [0.2, 0.4, emissive, a_in],
             flags_and_bone: flags,
-            _pad: [0, 0],
+            ..GpuVertex::default()
         });
         verts.push(GpuVertex {
             pos: [x_out, y_out, z_out],
@@ -200,7 +200,7 @@ fn append_ring_inner(
             color: [col.x, col.y, col.z],
             mat_params: [0.2, 0.4, emissive, a_out],
             flags_and_bone: flags,
-            _pad: [0, 0],
+            ..GpuVertex::default()
         });
     }
     for i in 0..segs {
@@ -250,7 +250,7 @@ pub(super) fn append_disc(
             color: [col.x, col.y, col.z],
             mat_params: [0.0, 0.6, emissive, pa],
             flags_and_bone: flags,
-            _pad: [0, 0],
+            ..GpuVertex::default()
         });
     }
     for i in 0..segs {
@@ -294,10 +294,10 @@ pub(super) fn append_decal_geometry(
                 push_quad(
                     verts,
                     inds,
-                    GpuVertex { pos: [cx + ca * r0 - px, y + 0.002, cz + sa * r0 - pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, d.alpha * 0.85], flags_and_bone: flags, _pad: [0, 0] },
-                    GpuVertex { pos: [cx + ca * r0 + px, y + 0.002, cz + sa * r0 + pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, d.alpha * 0.85], flags_and_bone: flags, _pad: [0, 0] },
-                    GpuVertex { pos: [cx + ca * r1 + px, y + 0.002, cz + sa * r1 + pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, a_end], flags_and_bone: flags, _pad: [0, 0] },
-                    GpuVertex { pos: [cx + ca * r1 - px, y + 0.002, cz + sa * r1 - pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, a_end], flags_and_bone: flags, _pad: [0, 0] },
+                    GpuVertex { pos: [cx + ca * r0 - px, y + 0.002, cz + sa * r0 - pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, d.alpha * 0.85], flags_and_bone: flags, ..GpuVertex::default() },
+                    GpuVertex { pos: [cx + ca * r0 + px, y + 0.002, cz + sa * r0 + pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, d.alpha * 0.85], flags_and_bone: flags, ..GpuVertex::default() },
+                    GpuVertex { pos: [cx + ca * r1 + px, y + 0.002, cz + sa * r1 + pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, a_end], flags_and_bone: flags, ..GpuVertex::default() },
+                    GpuVertex { pos: [cx + ca * r1 - px, y + 0.002, cz + sa * r1 - pz], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.2, 0.4, 0.45, a_end], flags_and_bone: flags, ..GpuVertex::default() },
                 );
             }
         }
@@ -334,10 +334,10 @@ pub(super) fn append_decal_geometry(
                 push_quad(
                     verts,
                     inds,
-                    GpuVertex { pos: [cx - px, y + 0.003, cz - pz], normal: [0.0, 1.0, 0.0], color: [vein_col.x, vein_col.y, vein_col.z], mat_params: [0.1, 0.4, 1.0, d.alpha * 0.85], flags_and_bone: flags, _pad: [0, 0] },
-                    GpuVertex { pos: [cx + px, y + 0.003, cz + pz], normal: [0.0, 1.0, 0.0], color: [vein_col.x, vein_col.y, vein_col.z], mat_params: [0.1, 0.4, 1.0, d.alpha * 0.85], flags_and_bone: flags, _pad: [0, 0] },
-                    GpuVertex { pos: [cx + ca * len + px * 0.2, y + 0.003, cz + sa * len + pz * 0.2], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.1, 0.4, 0.9, 0.0], flags_and_bone: flags, _pad: [0, 0] },
-                    GpuVertex { pos: [cx + ca * len - px * 0.2, y + 0.003, cz + sa * len - pz * 0.2], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.1, 0.4, 0.9, 0.0], flags_and_bone: flags, _pad: [0, 0] },
+                    GpuVertex { pos: [cx - px, y + 0.003, cz - pz], normal: [0.0, 1.0, 0.0], color: [vein_col.x, vein_col.y, vein_col.z], mat_params: [0.1, 0.4, 1.0, d.alpha * 0.85], flags_and_bone: flags, ..GpuVertex::default() },
+                    GpuVertex { pos: [cx + px, y + 0.003, cz + pz], normal: [0.0, 1.0, 0.0], color: [vein_col.x, vein_col.y, vein_col.z], mat_params: [0.1, 0.4, 1.0, d.alpha * 0.85], flags_and_bone: flags, ..GpuVertex::default() },
+                    GpuVertex { pos: [cx + ca * len + px * 0.2, y + 0.003, cz + sa * len + pz * 0.2], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.1, 0.4, 0.9, 0.0], flags_and_bone: flags, ..GpuVertex::default() },
+                    GpuVertex { pos: [cx + ca * len - px * 0.2, y + 0.003, cz + sa * len - pz * 0.2], normal: [0.0, 1.0, 0.0], color: [col.x, col.y, col.z], mat_params: [0.1, 0.4, 0.9, 0.0], flags_and_bone: flags, ..GpuVertex::default() },
                 );
             }
         }

@@ -332,7 +332,7 @@ impl DirectedParticlePool {
                     color: col,
                     mat_params: [0.5, 0.5, 1.35, alpha],
                     flags_and_bone: flags,
-                    _pad: [0, 0],
+                    ..GpuVertex::default()
                 });
             }
             inds.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);

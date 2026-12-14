@@ -53,6 +53,9 @@ pub enum GameErrorCode {
     PetLoadoutLimitReached,
     BattleSummonLimitReached,
     PetAlreadyDefeated,
+    TargetNotCapturable,
+    PetRosterFull,
+    PetRealmSpawnUnavailable,
 
     // Medicines (10/battle limit) & battle validation
     BattleNotFound,
@@ -85,6 +88,25 @@ pub enum GameErrorCode {
     FormationPositionOverlap,
     FormationPositionOutOfBounds,
     PartyCrossMapBlocked,
+
+    // XianLife independent life-skill, vigor & commission domain errors
+    LifeProfessionAlreadyLearned,
+    LifeProfessionNotLearned,
+    LifeProfessionMismatch,
+    LifeRespecOnCooldown,
+    InsufficientVigor,
+    VigorAlreadyFull,
+    DailyTalismanLimitReached,
+    CommissionNotFound,
+    CommissionLockedOrExpired,
+
+    // XianGuide newbie guide, quiz, starter-kit & replay domain errors
+    GuideStepLocked,
+    GuideStepNotCompleted,
+    GuideRewardAlreadyClaimed,
+    GuideStarterKitUnavailable,
+    GuideQuizInvalid,
+    GuideSkipConfirmationRequired,
 
     // Infra
     RateLimited,

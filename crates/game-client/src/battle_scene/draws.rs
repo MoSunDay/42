@@ -180,7 +180,9 @@ impl BattleClientState {
                 req.time_sec = anim_time;
                 req.anim_blend = anim_blend;
                 let pet_burn_active = u.pet_meta.as_ref().is_some_and(|m| m.burn_active);
-                req.potential_ignited = u.alive && (u.rage >= 100 || pet_burn_active);
+                let equip_burn_active = !u.is_pet && u.equipped_appearances.iter().any(|a| a.burn_active);
+                let any_burn_active = pet_burn_active || equip_burn_active;
+                req.potential_ignited = u.alive && (u.rage >= 100 || any_burn_active);
                 if let Some(flash) = self.unit_hit_flashes.get(&u.unit_ref) {
                     req.dye_tint = flash.to_flash_dye_tint();
                 } else if u.alive && u.statuses.iter().any(|s| s.key == "stealth") {
@@ -221,7 +223,7 @@ impl BattleClientState {
                         ([1.0, 0.30, 0.26], [1.0, 0.84, 0.42], "__vfx_fx__:circle:sword")
                     };
                     append_unit_foot_ring(pos, mesh, pcol, scol, 0.98, -time_sec * 56.0, 0.78, &mut draws);
-                } else if u.alive && pet_burn_active {
+                } else if u.alive && any_burn_active {
                     append_unit_foot_ring(
                         pos,
                         "__vfx_fx__:circle:lotus",
@@ -307,30 +309,31 @@ pub(super) fn battle_context_label(ctx: &BattleContext) -> String {
         BattleContext::PveActivity { activity_id, stage } => {
             format!("PVE 玩法 · {activity_id} 第 {stage} 关")
         }
+        BattleContext::PetRealm { map_id, .. } => format!("灵兽秘境 · {map_id}"),
     }
 }
 
 fn append_formation_floor_arrays(time_sec: f32, out: &mut Vec<SceneDrawRequest>) {
     // Ally bottom-right 45-degree formation rune array (celadon jade + gilded gold)
     append_unit_foot_ring(
-        [1.88, 0.015, 1.58],
+        [2.85, 0.015, 2.40],
         "__vfx_fx__:circle:bagua",
-        [0.24, 0.86, 0.68],
-        [0.95, 0.82, 0.42],
-        3.15,
-        time_sec * 6.0,
-        0.34,
+        [0.06, 0.24, 0.20],
+        [0.24, 0.20, 0.09],
+        2.05,
+        time_sec * 4.0,
+        0.04,
         out,
     );
-    // Enemy top-left 45-degree formation rune array (crimson + amber gold)
+    // Enemy top-left 45-degree formation rune array (ultra-subtle crimson + bronze)
     append_unit_foot_ring(
-        [-1.88, 0.015, -1.58],
+        [-2.85, 0.015, -2.40],
         "__vfx_fx__:circle:bagua",
-        [0.92, 0.30, 0.28],
-        [0.98, 0.74, 0.34],
-        3.15,
-        -time_sec * 6.0,
-        0.32,
+        [0.24, 0.08, 0.07],
+        [0.24, 0.17, 0.07],
+        2.05,
+        -time_sec * 4.0,
+        0.04,
         out,
     );
 }

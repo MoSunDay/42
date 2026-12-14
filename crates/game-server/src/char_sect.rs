@@ -163,6 +163,16 @@ pub fn create_wanderer(
             )?;
         }
 
+        // 5. Grant 1× bound newbie registration starter gift box (`初入仙途迎新礼包`):
+        //    opening grants a full 6-slot bound Wu outfit + 2 full-charge (30/30) tactical artifacts.
+        crate::inventory::tx_grant_items(
+            tx,
+            data,
+            cid as u64,
+            &[crate::inventory::ItemGrant::bound("box_newbie_starter_gift", 1)],
+            "newbie_starter_gift",
+        )?;
+
         Ok(cid as u64)
     })?;
 

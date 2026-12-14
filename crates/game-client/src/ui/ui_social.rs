@@ -4,7 +4,9 @@
 //! delegating Bing+ Free Market (with Live 3D Try-On Turntable) & War Settlement Report Modal
 //! to [`super::ui_social_market`]. Zero static PNGs, zero `?` tofu glyphs!
 
-use shared_proto::{ActivityCommand, ClientMsg, GuildRank};
+use game_data::DialogueChallengeKind;
+use shared_proto::{ClientMsg, GuildRank};
+use crate::ui::challenge_tier_state::build_open_dialogue_msg;
 
 use crate::assets::catalog::AssetCatalog;
 use crate::social_panel::{SocialPanelState, SocialTab};
@@ -70,7 +72,12 @@ pub fn show_social_window_with_catalog(
                             ] {
                                 let sel = state.active_tab == tab;
                                 let bg = if sel { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
-                                if skinned_button(ui, skin, catalog, bg, None, None, lbl, egui::vec2(w, 28.0), if sel { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
+                                let resp = skinned_button(ui, skin, catalog, bg, None, None, lbl, egui::vec2(w, 28.0), if sel { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true);
+                                if tab == SocialTab::WorldDropCodex {
+                                    crate::ui::guide::register_ui_anchor(ui.ctx(), "social.tab_codex", resp.rect);
+                                    crate::ui::guide::register_ui_anchor(ui.ctx(), "social.activity_taixu", resp.rect);
+                                }
+                                if resp.clicked() {
                                     state.active_tab = tab;
                                 }
                             }
@@ -233,24 +240,18 @@ fn render_codex_tab(
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(5.0, 4.0);
         ui.strong("[快捷挑战]");
-        for (lbl, enc) in [
-            ("道法切磋", "dao_sparring"),
-            ("二十八宿", "star_mansion"),
-            ("问道塔试炼", "tower_trial"),
-            ("六十四卦", "hexagram_boss"),
+        for (lbl, kind, color, width, floor) in [
+            ("道法切磋", DialogueChallengeKind::DaoSparring, GOLD_HI, 80.0, None),
+            ("二十八宿", DialogueChallengeKind::StarMansion, GOLD_HI, 80.0, None),
+            ("六十四卦", DialogueChallengeKind::HexagramTrial, GOLD_HI, 80.0, None),
+            ("五岳诛邪", DialogueChallengeKind::FivePeaksPurge, JADE_HI, 76.0, None),
+            ("太虚秘境", DialogueChallengeKind::TaixuLabyrinth, JADE_HI, 76.0, None),
+            ("九重问道塔", DialogueChallengeKind::NineHeavensTower, JADE_HI, 88.0, Some(1)),
+            ("万灵明雷", DialogueChallengeKind::PetRealmHourlyBoss, JADE_HI, 76.0, None),
         ] {
-            if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, lbl, egui::vec2(82.0, 24.0), GOLD_HI, 11.0, true).clicked() {
-                outbound.push(ClientMsg::Activity(ActivityCommand::StartInteractiveBattle { encounter: enc.to_string() }));
+            if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, lbl, egui::vec2(width, 24.0), color, 11.0, true).clicked() {
+                outbound.push(build_open_dialogue_msg(kind, "M01", None, floor));
             }
-        }
-        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "五岳诛邪", egui::vec2(76.0, 24.0), JADE_HI, 11.0, true).clicked() {
-            outbound.push(ClientMsg::Activity(ActivityCommand::EnterFivePeaks));
-        }
-        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "太虚秘境", egui::vec2(76.0, 24.0), JADE_HI, 11.0, true).clicked() {
-            outbound.push(ClientMsg::Activity(ActivityCommand::EnterTaixuLabyrinth));
-        }
-        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "九重问道塔", egui::vec2(88.0, 24.0), JADE_HI, 11.0, true).clicked() {
-            outbound.push(ClientMsg::Activity(ActivityCommand::EnterNineHeavensTower { floor: 1 }));
         }
     });
     ui.separator();

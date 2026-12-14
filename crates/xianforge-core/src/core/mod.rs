@@ -7,3 +7,4 @@ pub mod motion_spec;
 pub mod palette;
 pub mod primitives;
 pub mod quat;
+pub mod uv_gen;

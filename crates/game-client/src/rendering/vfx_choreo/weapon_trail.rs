@@ -160,7 +160,7 @@ impl WeaponRibbonTrail {
                 color: [1.0, 0.98, 0.92],
                 mat_params: [u, -1.0, 2.0, alpha],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
             additive_vertices.push(GpuVertex {
                 pos: [tp.x, tp.y, tp.z],
@@ -168,7 +168,7 @@ impl WeaponRibbonTrail {
                 color: [1.0, 0.99, 0.94],
                 mat_params: [u, 1.0, 2.0, alpha],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
 
             translucent_vertices.push(GpuVertex {
@@ -177,7 +177,7 @@ impl WeaponRibbonTrail {
                 color: [0.08, 0.09, 0.14],
                 mat_params: [u, -1.0, 2.0, alpha * 0.56],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
             translucent_vertices.push(GpuVertex {
                 pos: [tp.x, tp.y, tp.z],
@@ -185,7 +185,7 @@ impl WeaponRibbonTrail {
                 color: [0.12, 0.14, 0.22],
                 mat_params: [u, 1.0, 2.0, alpha * 0.42],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
 

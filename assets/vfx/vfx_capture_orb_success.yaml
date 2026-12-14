@@ -1,0 +1,7 @@
+id: vfx_capture_orb_success
+name: 秘境捕兽 · 灵珠收服
+category: vfx
+description: 成功收服野生召唤兽时的金玉聚灵珠、双环印契与青莲升腾特效
+palette: { primary: "#34D399", secondary: "#60A5FA", core: "#FFFBEB", accent: "#FBBF24" }
+vfx: { type: capture_orb_success, frames: 18, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

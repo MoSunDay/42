@@ -8,7 +8,7 @@ use crate::platform::{PlatformTransport, TransportState};
 use crate::render_core::Camera25D;
 use crate::scene_layout::{
     can_step_world_point, clamp_camera_to_map, lerp_angle_deg, tile_to_world, world_to_tile_f32,
-    PLAYER_WALK_SPEED, TILE_WORLD_SIZE,
+    HOURLY_SPAWN_ENGAGE_RADIUS_WORLD, PLAYER_WALK_SPEED, TILE_WORLD_SIZE,
 };
 
 use super::transport::PendingWorldInteraction;
@@ -81,6 +81,7 @@ impl WasmBrowserClient {
             let (tx, tz, trigger_r) = match pending {
                 PendingWorldInteraction::Npc { wx, wz, .. } => (*wx, *wz, TILE_WORLD_SIZE * 1.75),
                 PendingWorldInteraction::Portal { wx, wz, .. } => (*wx, *wz, TILE_WORLD_SIZE * 1.15),
+                PendingWorldInteraction::PetRealmSpawn { wx, wz, .. } => (*wx, *wz, HOURLY_SPAWN_ENGAGE_RADIUS_WORLD),
             };
             let d = ((tx - self.player_wx).powi(2) + (tz - self.player_wz).powi(2)).sqrt();
             if d <= trigger_r || self.walk_path.is_empty() {
@@ -100,11 +101,7 @@ impl WasmBrowserClient {
             let dx = peer.target_wx - peer.wx;
             let dz = peer.target_wz - peer.wz;
             let dist = (dx * dx + dz * dz).sqrt();
-            if dist <= 0.06 {
-                peer.wx = peer.target_wx;
-                peer.wz = peer.target_wz;
-                peer.is_walking = false;
-            } else if dist > 12.0 {
+            if dist <= 0.06 || dist > 12.0 {
                 peer.wx = peer.target_wx;
                 peer.wz = peer.target_wz;
                 peer.is_walking = false;

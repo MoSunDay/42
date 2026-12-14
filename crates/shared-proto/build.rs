@@ -9,16 +9,22 @@ use std::fs;
 use std::path::Path;
 
 const SCHEMA_SOURCES: &[&str] = &[
+    "../game-data/src/challenge_tier_schema.rs",
     "../game-data/src/item_schema/taxonomy.rs",
     "../game-data/src/party_schema.rs",
     "../game-data/src/schema.rs",
     "src/appearance.rs",
     "src/battle.rs",
+    "src/challenge_tier.rs",
+    "src/chat.rs",
     "src/errors.rs",
+    "src/guide.rs",
     "src/idempotency.rs",
     "src/inventory.rs",
+    "src/life_skill.rs",
     "src/messages.rs",
     "src/party.rs",
+    "src/pet_realm.rs",
     "src/types.rs",
 ];
 

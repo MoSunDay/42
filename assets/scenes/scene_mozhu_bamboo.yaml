@@ -1,8 +1,38 @@
 id: scene_mozhu_bamboo
 name: 墨竹山庄 · 幽篁翠竹丛
 category: scene
-description: 墨竹山庄安全区核心地标 · 翠玉青竹丛林
+description: 墨竹山庄安全区核心地标 · 翠玉青竹丛林与纤细竹叶簇
 palette: { primary: "#2E7D5B", secondary: "#1F5740", accent: "#C5A869", foliage: "#4ADE80", glow: "#86EFAC" }
-scene: { type: bamboo_grove }
 animations: [idle]
 render: { frame_size: 192, directions: 1, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: bamboo_stalk_center
+      op: sweep
+      color: primary
+      material: { shader: jade, roughness: 0.36, texture_slot: 8 }
+      params:
+        shape: circle
+        path: [[0.0, 0.0, 0.0], [0.06, 0.85, 0.04], [0.18, 1.72, 0.08], [0.36, 2.48, 0.14]]
+        scales: [0.062, 0.056, 0.048, 0.032]
+        subdivisions: 6
+    - id: bamboo_stalk_ring
+      op: sweep
+      color: secondary
+      material: { shader: jade, roughness: 0.38, texture_slot: 8 }
+      params:
+        shape: circle
+        path: [[0.28, 0.0, 0.0], [0.34, 0.78, 0.05], [0.48, 1.54, 0.10], [0.66, 2.18, 0.16]]
+        scales: [0.052, 0.046, 0.038, 0.025]
+        subdivisions: 5
+      modifiers: [{ op: radial_array, count: 4, radius: 0.0, angle_span_deg: 360.0 }]
+    - id: bamboo_leaf_sprays
+      op: ribbon
+      color: foliage
+      material: { shader: cloth, roughness: 0.54, double_sided: true, texture_slot: 14 }
+      params:
+        path: [[0.22, 1.88, 0.08], [0.58, 1.98, 0.22], [0.92, 1.84, 0.30]]
+        widths: [0.10, 0.22, 0.04]
+        thickness: 0.012
+        subdivisions: 4
+      modifiers: [{ op: radial_array, count: 6, radius: 0.0, angle_span_deg: 360.0 }]

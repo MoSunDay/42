@@ -62,6 +62,17 @@ pub(super) fn compile_summon_or_medicine(
             medicine_id,
             ..
         } => (*actor, *target, false, medicine_id.clone()),
+        BattleEvent::CaptureAttempted {
+            actor,
+            target,
+            tool_item_def_id,
+            ..
+        } => (
+            *actor,
+            *target,
+            false,
+            tool_item_def_id.clone().unwrap_or_else(|| "barehand".to_string()),
+        ),
         _ => unreachable!(),
     };
     let ev = events[*idx].clone();

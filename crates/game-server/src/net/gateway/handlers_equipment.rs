@@ -40,6 +40,7 @@ pub(super) async fn handle(
                 item_id,
             ) {
                 Ok(out) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::BoundItemSalvaged);
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
                             activity_id: "salvage".into(),
@@ -93,6 +94,7 @@ pub(super) async fn handle(
                 item_id,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::EquipEquipped { slot: "equip".into() });
                     sync_aoi_appearance(state, cid, &snap);
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
@@ -136,6 +138,7 @@ pub(super) async fn handle(
                 target_level,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::GemSocketed { gem_kind: format!("{gem_kind:?}").to_ascii_lowercase(), level: target_level });
                     sync_aoi_appearance(state, cid, &snap);
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
@@ -259,6 +262,7 @@ pub(super) async fn handle(
                 stone_grade,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::EquipEnlightened { school: format!("{school:?}").to_ascii_lowercase() });
                     sync_aoi_appearance(state, cid, &snap);
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
@@ -303,11 +307,73 @@ pub(super) async fn handle(
             match equip_forge::craft_equipment_and_sync(&state.db, &state.data, cid, &appearance_id)
             {
                 Ok((blank, snap)) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::EquipCrafted { appearance_id: blank.appearance_id.clone() });
+                    let floor_note = blank
+                        .guaranteed_min_grade
+                        .map(|g| format!("（祭炼保底：不低于{}）", g.zh_title()))
+                        .unwrap_or_default();
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
                             activity_id: "craft_equipment".into(),
-                            summary: format!("打造成功：获得未鉴定坯件「{}」，请前往鉴定揭晓天干品阶", blank.name),
-                            rewards_summary: vec![format!("未鉴定装备「{}」×1", blank.name)],
+                            summary: format!(
+                                "打造成功：获得未鉴定坯件「{}」{}，请前往鉴定揭晓天干品阶",
+                                blank.name, floor_note
+                            ),
+                            rewards_summary: vec![format!("未鉴定装备「{}」{}×1", blank.name, floor_note)],
+                        }))
+                        .await;
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(snap))))
+                        .await;
+                }
+                Err(e) => {
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::Error {
+                            code: e.error_code(),
+                            message: e.to_string(),
+                        }))
+                        .await;
+                }
+            }
+        }
+        ClientMsg::SacrificeEquipmentForForge { item_id } => {
+            let Some(cid) = active_session_id
+                .and_then(|sid| state.sessions.get_session_identity(sid))
+                .and_then(|(_, cid)| cid)
+            else {
+                send_no_char(out_tx).await;
+                return;
+            };
+            match equip_forge::sacrifice_equipment_for_forge_and_sync(
+                &state.db,
+                &state.data,
+                cid,
+                item_id,
+            ) {
+                Ok((out, snap)) => {
+                    let floor_desc = out
+                        .pool
+                        .guaranteed_min_grade
+                        .map(|g| format!("不低于{}", g.zh_title()))
+                        .unwrap_or_else(|| "无".to_string());
+                    let _ = out_tx
+                        .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
+                            activity_id: "forge_sacrifice".into(),
+                            summary: format!(
+                                "祭炼成功：投入「{}」（+{} 祭炼值）｜已祭炼 丙×{} 乙×{} 甲×{}｜祭炼值 {}/{}｜当前保底：{}",
+                                out.sacrificed_name,
+                                out.added_value,
+                                out.pool.bing_count,
+                                out.pool.yi_count,
+                                out.pool.jia_count,
+                                out.pool.sacrifice_value,
+                                out.pool.max_value,
+                                floor_desc,
+                            ),
+                            rewards_summary: vec![format!(
+                                "祭炼值 {}/{}（保底：{}）",
+                                out.pool.sacrifice_value, out.pool.max_value, floor_desc
+                            )],
                         }))
                         .await;
                     let _ = out_tx
@@ -336,6 +402,7 @@ pub(super) async fn handle(
             match equip_forge::identify_equipment_and_sync(&state.db, &state.data, cid, item_id, seed)
             {
                 Ok((eq, snap)) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::EquipIdentified { slot: format!("{:?}", eq.slot).to_ascii_lowercase(), grade: format!("{:?}", eq.grade) });
                     let trade_tag = if eq.tradable { "可交易" } else { "绑定" };
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::ActivityFeedback {
@@ -424,7 +491,8 @@ async fn send_snap_or_err_with_aoi(
     res: Result<shared_proto::CharSnapshot, crate::db::DbError>,
 ) {
     match res {
-        Ok(snap) => {
+        Ok(
+snap) => {
             sync_aoi_appearance(state, cid, &snap);
             let _ = out_tx
                 .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(snap))))

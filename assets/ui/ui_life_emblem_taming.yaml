@@ -1,0 +1,13 @@
+id: ui_life_emblem_taming
+category: ui
+name: "御灵·镇兽符徽印"
+ui:
+  screen: shared
+  kind: emblem_icon
+  width: 32
+  height: 32
+  slice_9: [0, 0, 0, 0]
+  radius: 8.0
+  alpha: 0
+  palette: { bg_top: "#381B34", bg_bot: "#1A0B18", border: "#D97BFF", highlight: "#FCE8FF", accent: "#4CE0B3", inner_rim: "#5A2954" }
+  ornaments: { double_gilt_rim: false, corner_cloud_scroll: false, jade_studs: false, top_specular_sheen: false, inner_scroll_glow: false, inset_shadow: false, side_rivets: false, glyph: spark }

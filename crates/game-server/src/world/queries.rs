@@ -2,7 +2,7 @@
 
 use game_data::GameData;
 use crate::db::{params, OptionalExtension};
-use shared_proto::{EntitySummary, EquippedAppearanceEntry, GameErrorCode};
+use shared_proto::{EntitySummary, EquippedAppearanceEntry, GameErrorCode, ServerMsg};
 use tokio::sync::mpsc;
 use xianforge_core::maps_core::find_walkable_path;
 
@@ -39,6 +39,21 @@ impl WorldManager {
             Some(g) => g.is_walkable(x as usize, y as usize),
             None => x < MAP_WIDTH && y < MAP_HEIGHT,
         }
+    }
+
+    /// Return all MapData v2 region kinds covering `(x, y)` on `map_id`.
+    pub fn region_kinds_at(&self, map_id: &str, x: u16, y: u16) -> Vec<String> {
+        let st = self.inner.lock().unwrap();
+        let Some(grid) = st.scenes.get(map_id).and_then(|s| s.grid.as_ref()) else {
+            return Vec::new();
+        };
+        let ux = x as usize;
+        let uy = y as usize;
+        grid.regions
+            .iter()
+            .filter(|r| ux >= r.x && ux < r.x + r.w && uy >= r.y && uy < r.y + r.h)
+            .map(|r| r.kind.clone())
+            .collect()
     }
 
     /// Return integer elevation layer (`0..=5`) at `(x, y)` on `map_id`.
@@ -277,6 +292,66 @@ impl WorldManager {
     }
 
     /// Fetch a clone of an online world entity's outbound WebSocket channel (for party broadcasts/transfers).
+    /// Broadcast `msg` to every currently resident online entity on `map_id`.
+    pub fn broadcast_to_map(&self, map_id: &str, msg: ServerMsg) -> usize {
+        let senders: Vec<mpsc::Sender<OutboundCommand>> = {
+            let st = self.inner.lock().unwrap();
+            let Some(scene) = st.scenes.get(map_id) else {
+                return 0;
+            };
+            scene.entities.values().map(|e| e.outbound.clone()).collect()
+        };
+        let mut sent = 0usize;
+        for tx in senders {
+            if tx.try_send(OutboundCommand::Send(msg.clone())).is_ok() {
+                sent += 1;
+            }
+        }
+        sent
+    }
+
+    /// Broadcast `msg` non-blockingly to EVERY currently online entity across all maps.
+    pub fn broadcast_all(&self, msg: ServerMsg) -> usize {
+        let senders: Vec<mpsc::Sender<OutboundCommand>> = {
+            let st = self.inner.lock().unwrap();
+            st.scenes
+                .values()
+                .flat_map(|scene| scene.entities.values().map(|e| e.outbound.clone()))
+                .collect()
+        };
+        let mut sent = 0usize;
+        for tx in senders {
+            if tx.try_send(OutboundCommand::Send(msg.clone())).is_ok() {
+                sent += 1;
+            }
+        }
+        sent
+    }
+
+    /// Broadcast `msg` non-blockingly to a specific set of character IDs.
+    pub fn broadcast_to_chars(&self, char_ids: &[u64], msg: ServerMsg) -> usize {
+        let senders: Vec<mpsc::Sender<OutboundCommand>> = {
+            let st = self.inner.lock().unwrap();
+            char_ids
+                .iter()
+                .filter_map(|cid| {
+                    let mid = st.char_map.get(cid)?;
+                    st.scenes
+                        .get(mid)
+                        .and_then(|s| s.entities.get(cid))
+                        .map(|e| e.outbound.clone())
+                })
+                .collect()
+        };
+        let mut sent = 0usize;
+        for tx in senders {
+            if tx.try_send(OutboundCommand::Send(msg.clone())).is_ok() {
+                sent += 1;
+            }
+        }
+        sent
+    }
+
     pub fn get_outbound_sender(&self, char_id: u64) -> Option<mpsc::Sender<OutboundCommand>> {
         let st = self.inner.lock().unwrap();
         let map_id = st.char_map.get(&char_id)?;

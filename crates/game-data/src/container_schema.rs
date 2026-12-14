@@ -38,7 +38,7 @@ pub struct ContainerRuleSpec {
     pub mode: ContainerMode,
 }
 
-/// Opening rule variant: random loot table roll OR explicit player choice from allowlisted items.
+/// Opening rule variant: random loot table roll, explicit player choice, or fixed starter bundle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ContainerMode {
@@ -47,6 +47,11 @@ pub enum ContainerMode {
     },
     PlayerChoice {
         options: Vec<ContainerChoiceOption>,
+    },
+    /// Fixed deterministic bundle granting every listed item atomically on open
+    /// (e.g. bound newbie registration gift granting a full 6-slot Wu starter outfit + 2 full-charge artifacts).
+    FixedBundle {
+        grants: Vec<ContainerChoiceOption>,
     },
 }
 

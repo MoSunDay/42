@@ -1,0 +1,12 @@
+id: item_vigor_talisman
+name: 凝精灵符
+category: item
+item_category: treasure
+item_sub_category: life_talisman
+bound_item_def_ids: [item_vigor_talisman]
+description: 精力凝炼而成的丙品可交易灵符，内蕴金翠战意灵纹
+tags: [item, treasure, life_talisman]
+palette: { primary: "#0F766E", secondary: "#CCFBF1", accent: "#F5C242", ribbon: "#14B8A6", weapon_glow: "#5EEAD4" }
+item: { type: scroll, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

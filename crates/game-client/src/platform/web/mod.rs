@@ -7,10 +7,19 @@
 mod assets_export;
 mod battle_api;
 mod egui_bridge;
+mod challenge_bridge;
+mod guide_bridge;
+mod life_bridge;
 mod locomotion;
 mod overlay_battle;
 mod overlay_world;
+mod pet_realm_bridge;
 mod render;
+mod session_reset;
+mod shortcuts;
+mod tab_background;
+mod tab_ops;
+mod tab_session;
 mod transport;
 mod ui_items_bridge;
 mod world_map;
@@ -43,6 +52,21 @@ use crate::scene_layout::{map_spawn_tile, tile_to_world};
 /// conventional fixed-angle turn-based camera, real 10-map pathfinding & click-to-move,
 /// live `BattleClientState` event playback, binary `/ws`, and WebAudio unlock.
 #[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = console, js_name = error)]
+    fn console_error_panic(s: &str);
+}
+
+fn install_wasm_panic_hook() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        std::panic::set_hook(Box::new(|info| {
+            console_error_panic(&format!("[WASM PANIC] {info}"));
+        }));
+    });
+}
+
+#[wasm_bindgen]
 pub struct WasmBrowserClient {
     surface: wgpu::Surface<'static>,
     surface_config: wgpu::SurfaceConfiguration,
@@ -54,6 +78,7 @@ pub struct WasmBrowserClient {
     camera: Camera25D,
     world_zoom: f32,
     showcase_yaw_deg: f32,
+    creator_zoom_anim: f32,
     scene_state: BrowserSceneState,
     // Loaded real MapData for the current world map
     active_map_id: String,
@@ -81,18 +106,22 @@ pub struct WasmBrowserClient {
     dojo_speed_scale: f32,
     // Transport & audio
     transport: Option<WebSocketTransport>,
+    last_ws_url: Option<String>,
     audio_ctx: Option<AudioContext>,
     audio_unlock: AudioUnlockState,
     boot_info: PlatformBootInfo,
     // Pure-Rust WASM `egui 0.36` + `egui-wgpu 0.36` unified UI overlay runtime
     egui_host: crate::ui::egui_host::EguiHostState,
     egui_renderer: egui_wgpu::Renderer,
+    backdrop_egui_ctx: egui::Context,
+    backdrop_egui_renderer: egui_wgpu::Renderer,
     pet_workbench: crate::ui::pet_workbench::PetWorkbenchState,
     rust_pet_panel_open: bool,
     item_ui: crate::ui::item_workbench_host::XianItemUiState,
     battle_rail_ui: crate::ui::ui_battle_rail::BattleRailUiState,
     rust_battle_ui_enabled: bool,
     auth_creator_ui: crate::ui::ui_auth_creator::AuthCreatorUiState,
+    remembered_accounts: crate::platform::account_store::RememberedAccountStore,
     sect_hall_ui: crate::ui::ui_sect_hall::SectHallUiState,
     rust_auth_ui_enabled: bool,
     world_hud_ui: crate::ui::ui_world_hud::WorldHudUiState,
@@ -104,6 +133,24 @@ pub struct WasmBrowserClient {
     rust_growth_panel_open: bool,
     social_panel: crate::ui::social_panel::SocialPanelState,
     rust_social_panel_open: bool,
+    life_ui: crate::ui::life_state::LifeClientState,
+    life_wb_sel: crate::ui::life_workbench::LifeWorkbenchSelection,
+    guide_ui: crate::ui::guide::GuideClientState,
+    challenge_dialogue_ui: crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState,
+    // Shared multi-tab host state (1..=5 isolated GameSessionTabs sharing single GPU/asset host)
+    shared_cjk_font_bytes: Option<Vec<u8>>,
+    shared_egui_ppp: f32,
+    default_ws_url: Option<String>,
+    tab_slots: Vec<Option<tab_session::GameSessionTab>>,
+    active_tab_idx: usize,
+    active_tab_id: u32,
+    next_tab_id: u32,
+    active_tab_alert: crate::platform::tab_manager::TabAlertKind,
+    active_tab_unread: u16,
+    active_tab_last_ping_sec: f32,
+    active_tab_last_reconnect_sec: f32,
+    bg_alert_chime_pending: bool,
+    multi_tab_bar_ui: crate::ui::ui_multi_tab_bar::MultiTabBarUiState,
 }
 
 
@@ -114,6 +161,7 @@ impl WasmBrowserClient {
         canvas_id: &str,
         bundle_json: Option<String>,
     ) -> Result<WasmBrowserClient, JsValue> {
+        install_wasm_panic_hook();
         let window = web_sys::window().ok_or_else(|| JsValue::from_str("Missing browser window"))?;
         let document = window
             .document()
@@ -228,6 +276,12 @@ impl WasmBrowserClient {
             format,
             egui_wgpu::RendererOptions::default(),
         );
+        let backdrop_egui_ctx = egui::Context::default();
+        let backdrop_egui_renderer = egui_wgpu::Renderer::new(
+            renderer.device(),
+            format,
+            egui_wgpu::RendererOptions::default(),
+        );
         let pet_workbench = crate::ui::pet_workbench::PetWorkbenchState::new(game_data.clone());
         let growth_panel = crate::ui::growth_panel::GrowthPanelState::new(game_data.clone());
         let social_panel = crate::ui::social_panel::SocialPanelState::new(game_data.clone());
@@ -272,6 +326,7 @@ impl WasmBrowserClient {
             camera: Camera25D::login_showcase(),
             world_zoom: DEFAULT_WORLD_HALF_HEIGHT,
             showcase_yaw_deg: 0.0,
+            creator_zoom_anim: 0.0,
             scene_state: BrowserSceneState::default(),
             active_map_id: "M01".to_string(),
             active_map: initial_map,
@@ -294,18 +349,27 @@ impl WasmBrowserClient {
             dojo_state: None,
             dojo_speed_scale: 1.0,
             transport: None,
+            last_ws_url: None,
             audio_ctx: None,
             audio_unlock: AudioUnlockState::LockedUntilGesture,
             boot_info,
             egui_host,
             egui_renderer,
+            backdrop_egui_ctx,
+            backdrop_egui_renderer,
             pet_workbench,
             rust_pet_panel_open: false,
             item_ui: crate::ui::item_workbench_host::XianItemUiState::new(),
             battle_rail_ui: crate::ui::ui_battle_rail::BattleRailUiState::default(),
             rust_battle_ui_enabled: true,
-            auth_creator_ui: crate::ui::ui_auth_creator::AuthCreatorUiState::new(),
-            sect_hall_ui: crate::ui::ui_sect_hall::SectHallUiState::default(),
+            auth_creator_ui: {
+                let store = crate::platform::account_store::load_remembered_accounts();
+                let mut auth_ui = crate::ui::ui_auth_creator::AuthCreatorUiState::new();
+                auth_ui.hydrate_from_store(&store, crate::platform::account_store::current_unix_ms());
+                auth_ui
+            },
+            remembered_accounts: crate::platform::account_store::load_remembered_accounts(),
+            sect_hall_ui: crate::ui::ui_sect_hall::SectHallUiState { delegated_to_xianguide: true, ..crate::ui::ui_sect_hall::SectHallUiState::default() },
             rust_auth_ui_enabled: true,
             world_hud_ui: crate::ui::ui_world_hud::WorldHudUiState::default(),
             world_chat_ui: crate::ui::ui_world_chat::WorldChatUiState::default(),
@@ -316,6 +380,23 @@ impl WasmBrowserClient {
             rust_growth_panel_open: false,
             social_panel,
             rust_social_panel_open: false,
+            life_ui: crate::ui::life_state::LifeClientState::default(),
+            life_wb_sel: crate::ui::life_workbench::LifeWorkbenchSelection::default(),
+            guide_ui: crate::ui::guide::GuideClientState::new(),
+            challenge_dialogue_ui: crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState::default(),
+            shared_cjk_font_bytes: None,
+            shared_egui_ppp: 1.0,
+            default_ws_url: None,
+            tab_slots: vec![None],
+            active_tab_idx: 0,
+            active_tab_id: 1,
+            next_tab_id: 2,
+            active_tab_alert: crate::platform::tab_manager::TabAlertKind::None,
+            active_tab_unread: 0,
+            active_tab_last_ping_sec: 0.0,
+            active_tab_last_reconnect_sec: 0.0,
+            bg_alert_chime_pending: false,
+            multi_tab_bar_ui: crate::ui::ui_multi_tab_bar::MultiTabBarUiState::default(),
         })
     }
 

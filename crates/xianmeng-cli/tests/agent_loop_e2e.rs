@@ -166,6 +166,9 @@ async fn five_distinct_personas_run_accelerated_two_hour_cycle_under_4_llm_calls
                 location: "bag".into(),
                 destroyed_epoch: None,
                 version: 1,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             })
             .unwrap();
         gw.state

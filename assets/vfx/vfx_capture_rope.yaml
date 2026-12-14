@@ -1,0 +1,7 @@
+id: vfx_capture_rope
+name: 秘境捕兽 · 缚灵飞索
+category: vfx
+description: 投掷缚灵索或玄玉捕灵网缠绕野生可抓召唤兽的金玉灵光缠绕特效
+palette: { primary: "#F59E0B", secondary: "#38BDF8", core: "#FFFBEB", accent: "#FBBF24" }
+vfx: { type: capture_rope, frames: 16, fps: 18 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

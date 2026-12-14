@@ -1,0 +1,33 @@
+id: sfx_life_jia_celebrate
+name: 仙工喜报 · 出甲高技古筝涟漪
+category: audio
+tags: [sfx, life_skill, celebrate, beast_taming]
+audio:
+  kind: sfx
+  duration: 0.94
+  reverb: 0.36
+  master_gain: 0.90
+  variants: 3
+  seed: 424
+  layers:
+    - type: chime_arp
+      root_midi: 76
+      scale: pentatonic_gong
+      notes: 6
+      descending: false
+      instrument: guzheng
+      delay: 0.02
+      duration: 0.74
+      gain: 0.78
+    - type: bell_modal
+      base_hz: 1567.98
+      delay: 0.22
+      duration: 0.60
+      brightness: 0.92
+      gain: 0.60
+    - type: pluck
+      instrument: guzheng
+      base_hz: 1046.5
+      delay: 0.40
+      duration: 0.48
+      gain: 0.54

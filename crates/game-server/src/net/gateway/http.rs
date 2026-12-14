@@ -201,6 +201,27 @@ pub(super) async fn handle_tcp_connection(
         return Ok(());
     }
 
+    if method == "GET"
+        && (raw_path == "/life/leaderboard" || raw_path.starts_with("/life/leaderboard?"))
+    {
+        let next_epoch = state.current_war_epoch.load(Ordering::Relaxed).saturating_add(1);
+        match crate::life_adapter::leaderboard::query_leaderboard_http_json(
+            &state.db,
+            &state.data,
+            &raw_path,
+            next_epoch,
+        ) {
+            Ok(body) => {
+                let _ = write_http_response(&mut stream, "200 OK", "application/json", &body).await;
+            }
+            Err(e) => {
+                let msg = format!(r#"{{"error":"{e}"}}"#);
+                let _ = write_http_response(&mut stream, "500 Internal Server Error", "application/json", msg.as_bytes()).await;
+            }
+        }
+        return Ok(());
+    }
+
     if raw_path == "/honors" {
         match TerritoryHonorService::collect_honor_board(&state.db, &state.data, &state.world)
             .and_then(|h| Ok(serde_json::to_vec(&h)?))

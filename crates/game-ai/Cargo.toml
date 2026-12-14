@@ -20,5 +20,6 @@ dynareason-policy = ["dep:serde_json"]
 game-core.workspace = true
 game-data.workspace = true
 shared-proto.workspace = true
+xiantier.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, optional = true }

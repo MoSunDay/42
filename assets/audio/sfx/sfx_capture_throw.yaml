@@ -1,0 +1,26 @@
+id: sfx_capture_throw
+name: 缚灵飞索 · 投网起手
+category: audio
+tags: [sfx, combat, pet_realm, capture]
+audio:
+  kind: sfx
+  duration: 0.56
+  reverb: 0.24
+  master_gain: 0.88
+  variants: 3
+  seed: 401
+  layers:
+    - type: sweep
+      start_hz: 280
+      end_hz: 1180
+      waveform: triangle
+      duration: 0.28
+      gain: 0.62
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 3
+      descending: false
+      instrument: guzheng
+      duration: 0.36
+      gain: 0.58

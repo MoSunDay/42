@@ -19,13 +19,13 @@ pub mod world_scene;
 
 pub use assets::{audio_engine, audio_runtime, catalog};
 pub use rendering::{
-    anim_additive, anim_blend, atlas, battle_camera, camera_kinematics, map_renderer,
-    paperdoll_cache, render_core, screen_fx, vfx_choreo,
+    anim_additive, anim_blend, atlas, battle_camera, camera_kinematics, lighting, map_renderer,
+    paperdoll_cache, render_core, screen_fx, spring_bone, vfx_choreo,
 };
 pub use ui::{
-    bag_panel, egui_host, growth_panel, growth_xianequip, item_icon_cache, item_workbench_host,
+    bag_panel, daily_checklist, egui_host, growth_panel, growth_xianequip, item_icon_cache, item_workbench_host,
     market_tryon, party_panel, pet_workbench, social_panel, ui_auth_creator, ui_bag, ui_battle,
-    ui_chat_links, ui_face_sculptor, ui_growth, ui_item_tooltip, ui_party_formation,
+    ui_chat_links, ui_face_sculptor, ui_growth, life_state, life_workbench, ui_item_tooltip, ui_life_hud, ui_life_profession_modal, ui_party_formation,
     ui_pet_workbench, ui_sect_hall, ui_social, ui_theme, ui_world, ui_world_chat, ui_world_hud,
 };
 
@@ -52,6 +52,10 @@ pub use battle_camera::{
 };
 pub use camera_kinematics::{
     AsymmetricZoomTrack, CameraRollSpring, CinematicCameraPreset, DirectionalRecoilSpring,
+};
+pub use lighting::{
+    collect_scene_point_lights, infer_draw_point_light, modulate_point_light,
+    GpuPointLight, PointLightKind, PointLightUniform, ScenePointLight, MAX_POINT_LIGHTS,
 };
 pub use screen_fx::{
     ImpactFrameStyle, ScreenImpactFx, ScreenPostFxFrame, ShockwaveEvent, MAX_SHOCKWAVES,

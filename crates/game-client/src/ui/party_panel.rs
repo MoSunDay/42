@@ -13,7 +13,8 @@ use game_core::{
 use game_data::{FormationPos, GameData, PartyEffectKind};
 use shared_proto::{
     ClientMsg, CombatStats, PartyCommand, PartyGoalTag, PartyInviteView, PartyMemberStatus,
-    PartyMemberView, PartySnapshot, PartySummaryView, ServerMsg,
+    PartyMemberView, PartyRecruitCard, PartySnapshot, PartySummaryView, ServerMsg,
+    WORLD_RECRUIT_COOLDOWN_MS,
 };
 
 /// Live preview of how a `PartyEffectKind` modifies a hero's combat stats (strictly hero-only).
@@ -90,6 +91,8 @@ pub fn build_formation_grid_view(party: Option<&PartySnapshot>) -> Vec<Formation
 pub struct PartyPanelState {
     pub party: Option<PartySnapshot>,
     pub nearby_parties: Vec<PartySummaryView>,
+    pub global_recruits: Vec<PartyRecruitCard>,
+    pub last_world_recruit_ms: i64,
     pub pending_invite: Option<PartyInviteView>,
     pub selected_member_id: Option<u64>,
     pub status_notice: Option<String>,
@@ -125,6 +128,9 @@ impl PartyPanelState {
             }
             ServerMsg::PartyList { parties } => {
                 self.nearby_parties = parties.clone();
+            }
+            ServerMsg::GlobalRecruitList { recruits } => {
+                self.global_recruits = recruits.clone();
             }
             ServerMsg::PartyEventNotice { message } => {
                 self.status_notice = Some(message.clone());
@@ -167,6 +173,54 @@ impl PartyPanelState {
 
     pub fn cmd_list_nearby() -> ClientMsg {
         ClientMsg::Party(PartyCommand::ListNearby)
+    }
+
+    pub fn cmd_list_global_recruits(
+        activity_id: Option<String>,
+        goal_tag: Option<PartyGoalTag>,
+    ) -> ClientMsg {
+        ClientMsg::Party(PartyCommand::ListGlobalRecruits {
+            activity_id,
+            goal_tag,
+        })
+    }
+
+    /// Map a high-level `PartyGoalTag` into authoritative `activities.toml` IDs and build
+    /// a structured `PartyCommand::PostWorldRecruit` request.
+    pub fn cmd_post_world_recruit(goal_tag: PartyGoalTag, custom_message: String) -> ClientMsg {
+        let (activity_ids, min_members) = match goal_tag {
+            PartyGoalTag::FivePeaks => (vec!["five_peaks_purge".into()], 3),
+            PartyGoalTag::StarMansion => (vec!["star_mansions".into()], 3),
+            PartyGoalTag::HexagramTrial => (vec!["hexagram_trials".into()], 3),
+            PartyGoalTag::DailyActivities => (
+                vec![
+                    "five_peaks_purge".into(),
+                    "star_mansions".into(),
+                    "dao_sparring".into(),
+                ],
+                3,
+            ),
+            _ => (vec!["dao_sparring".into(), "nine_heavens_tower".into()], 2),
+        };
+        ClientMsg::Party(PartyCommand::PostWorldRecruit {
+            activity_ids,
+            needed_classes: Vec::new(),
+            min_members,
+            message: custom_message,
+        })
+    }
+
+    /// Remaining local UI cooldown seconds before leader can shout World recruit again.
+    pub fn world_recruit_cooldown_secs(&self, now_ms: i64) -> u64 {
+        if self.last_world_recruit_ms <= 0 {
+            return 0;
+        }
+        let elapsed = now_ms.saturating_sub(self.last_world_recruit_ms);
+        if elapsed >= WORLD_RECRUIT_COOLDOWN_MS {
+            0
+        } else {
+            ((WORLD_RECRUIT_COOLDOWN_MS - elapsed + 999) / 1000) as u64
+        }
     }
 
     pub fn cmd_query() -> ClientMsg {

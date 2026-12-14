@@ -11,6 +11,7 @@ use shared_proto::ClientMsg;
 use crate::assets::catalog::AssetCatalog;
 use crate::growth_panel::GrowthPanelState;
 use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
+use crate::ui::ui_forge_sacrifice::render_forge_sacrifice_card;
 use crate::ui::ui_skin::{
     paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
 };
@@ -40,6 +41,10 @@ pub(crate) fn render_forge_tab(
         state.burn_renewal_elixir_count()
     ));
     ui.add_space(4.0);
+    if let Some(ch) = state.char_snap.as_ref() {
+        render_forge_sacrifice_card(ui, ch, &state.data, outbound);
+        ui.add_space(4.0);
+    }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
         let all_sel = state.craft_slot_filter.is_none();

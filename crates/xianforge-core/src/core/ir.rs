@@ -54,6 +54,10 @@ pub struct MaterialSpec {
     pub unlit: bool,
     pub outline: bool,
     pub double_sided: bool,
+    /// Multi-channel GPU material atlas slot (`0` = pure vertex color / untextured, `1..=65535` = atlas tile).
+    pub texture_slot: u16,
+    /// UV repeat tiling multiplier `[su, sv]` applied when `texture_slot > 0`.
+    pub uv_scale: [f32; 2],
 }
 
 impl Default for MaterialSpec {
@@ -68,6 +72,8 @@ impl Default for MaterialSpec {
             unlit: false,
             outline: true,
             double_sided: false,
+            texture_slot: 0,
+            uv_scale: [1.0, 1.0],
         }
     }
 }
@@ -112,7 +118,22 @@ impl MaterialSpec {
         m.insert("unlit", Value::Bool(self.unlit));
         m.insert("outline", Value::Bool(self.outline));
         m.insert("double_sided", Value::Bool(self.double_sided));
+        m.insert("texture_slot", Value::Int(self.texture_slot as i64));
+        m.insert(
+            "uv_scale",
+            Value::Seq(vec![
+                Value::Float(round4(self.uv_scale[0])),
+                Value::Float(round4(self.uv_scale[1])),
+            ]),
+        );
         m
+    }
+
+    /// Return a new `MaterialSpec` bound to a GPU material atlas slot and UV tiling scale.
+    pub fn with_texture_slot(mut self, slot: u16, uv_scale: [f32; 2]) -> Self {
+        self.texture_slot = slot;
+        self.uv_scale = uv_scale;
+        self
     }
 }
 
@@ -124,16 +145,76 @@ pub struct MeshPart {
     pub faces: Vec<[u32; 3]>,
     pub normals: Vec<Vec3>,
     pub colors: Vec<Vec3>,
+    /// Optional per-vertex UVs `[u, v]` (empty => auto-generated triplanar UVs on demand).
+    pub uvs: Vec<[f32; 2]>,
+    /// Optional per-vertex orthogonalized tangents `[tx, ty, tz, handedness]`.
+    pub tangents: Vec<[f32; 4]>,
+    /// Optional per-vertex 4-bone smooth skinning indices into `AssetModel::bone_order`.
+    pub skin_joints: Vec<[u8; 4]>,
+    /// Optional per-vertex 4-bone smooth skinning weights summing to `1.0`.
+    pub skin_weights: Vec<[f32; 4]>,
+    /// Optional baked per-vertex ambient occlusion in `[0.0, 1.0]`.
+    pub baked_ao: Vec<f32>,
+    /// Optional baked per-vertex calligraphic ink-outline width multiplier (`0.25..=2.0`).
+    pub ink_weights: Vec<f32>,
     pub material: MaterialSpec,
     pub visible_anims: Option<Vec<String>>,
     pub visible_phase: Option<(f32, f32)>,
 }
 
 impl MeshPart {
+    /// Returns true if this mesh part carries per-vertex 4-bone smooth skinning data.
+    pub fn has_smooth_skinning(&self) -> bool {
+        self.skin_joints.len() == self.vertices.len()
+            && self.skin_weights.len() == self.vertices.len()
+            && !self.vertices.is_empty()
+    }
+
+    /// Attach explicit per-vertex UVs and automatically compute smooth Lengyel tangents.
+    pub fn with_uvs(mut self, uvs: Vec<[f32; 2]>) -> Self {
+        self.tangents =
+            super::uv_gen::compute_vertex_tangents(&self.vertices, &self.normals, &uvs, &self.faces);
+        self.uvs = uvs;
+        self
+    }
+
+    /// Populate triplanar UVs and smooth tangents in one pure transformation step.
+    pub fn with_triplanar_uvs(self, scale: f32) -> Self {
+        let uvs = super::uv_gen::generate_triplanar_uvs(&self.vertices, &self.normals, scale);
+        self.with_uvs(uvs)
+    }
+
+    /// Attach normalized 4-bone smooth skinning attributes (`joints` clamped to `< max_bones`).
+    pub fn with_skinning(
+        mut self,
+        joints: Vec<[u8; 4]>,
+        weights: Vec<[f32; 4]>,
+        max_bones: u8,
+    ) -> Self {
+        let mut nj = Vec::with_capacity(joints.len());
+        let mut nw = Vec::with_capacity(weights.len());
+        for (j, w) in joints.into_iter().zip(weights) {
+            let (cj, cw) = super::uv_gen::normalize_skin_weights(j, w, max_bones);
+            nj.push(cj);
+            nw.push(cw);
+        }
+        self.skin_joints = nj;
+        self.skin_weights = nw;
+        self
+    }
+
     pub fn transformed(&self, mat: &Mat4) -> Self {
         let nm = mat.normal_matrix();
         let vertices = self.vertices.iter().map(|&v| mat.transform_point(v)).collect();
         let normals = self.normals.iter().map(|&n| transform_normal_mat3(n, &nm)).collect();
+        let tangents = self
+            .tangents
+            .iter()
+            .map(|&t| {
+                let tv = transform_normal_mat3(Vec3::new(t[0], t[1], t[2]), &nm);
+                [tv.x, tv.y, tv.z, t[3]]
+            })
+            .collect();
         Self {
             name: self.name.clone(),
             bone: self.bone.clone(),
@@ -141,6 +222,62 @@ impl MeshPart {
             faces: self.faces.clone(),
             normals,
             colors: self.colors.clone(),
+            uvs: self.uvs.clone(),
+            tangents,
+            skin_joints: self.skin_joints.clone(),
+            skin_weights: self.skin_weights.clone(),
+            baked_ao: self.baked_ao.clone(),
+            ink_weights: self.ink_weights.clone(),
+            material: self.material.clone(),
+            visible_anims: self.visible_anims.clone(),
+            visible_phase: self.visible_phase,
+        }
+    }
+
+    /// Evaluate per-vertex 4-bone Linear Blend Skinning on CPU when smooth weights exist,
+    /// falling back cleanly to rigid `fallback_mat` otherwise.
+    pub fn skinned(&self, bone_mats: &[Mat4], fallback_mat: &Mat4) -> Self {
+        if !self.has_smooth_skinning() || bone_mats.is_empty() {
+            return self.transformed(fallback_mat);
+        }
+        let n = self.vertices.len();
+        let mut vertices = Vec::with_capacity(n);
+        let mut normals = Vec::with_capacity(n);
+        let has_t = self.tangents.len() == n;
+        let mut tangents = Vec::with_capacity(if has_t { n } else { 0 });
+        for i in 0..n {
+            let t_in = if has_t {
+                self.tangents[i]
+            } else {
+                [1.0, 0.0, 0.0, 1.0]
+            };
+            let (sp, sn, st) = super::uv_gen::skin_vertex_4bone(
+                self.vertices[i],
+                self.normals[i],
+                t_in,
+                self.skin_joints[i],
+                self.skin_weights[i],
+                bone_mats,
+            );
+            vertices.push(sp);
+            normals.push(sn);
+            if has_t {
+                tangents.push(st);
+            }
+        }
+        Self {
+            name: self.name.clone(),
+            bone: self.bone.clone(),
+            vertices,
+            faces: self.faces.clone(),
+            normals,
+            colors: self.colors.clone(),
+            uvs: self.uvs.clone(),
+            tangents,
+            skin_joints: self.skin_joints.clone(),
+            skin_weights: self.skin_weights.clone(),
+            baked_ao: self.baked_ao.clone(),
+            ink_weights: self.ink_weights.clone(),
             material: self.material.clone(),
             visible_anims: self.visible_anims.clone(),
             visible_phase: self.visible_phase,
@@ -265,6 +402,12 @@ pub fn make_mesh_part(
         faces,
         normals,
         colors,
+        uvs: Vec::new(),
+        tangents: Vec::new(),
+        skin_joints: Vec::new(),
+        skin_weights: Vec::new(),
+        baked_ao: Vec::new(),
+        ink_weights: Vec::new(),
         material,
         visible_anims: None,
         visible_phase: None,
@@ -477,6 +620,11 @@ impl AssetModel {
             }
         }
         let mats = self.evaluate_bone_matrices(pose_ref);
+        let bone_mats_ordered: Vec<Mat4> = self
+            .bone_order
+            .iter()
+            .map(|b| mats.get(b).copied().unwrap_or_else(Mat4::identity))
+            .collect();
         let mut out = Vec::with_capacity(self.parts.len());
         for p in &self.parts {
             if let Some(anims) = &p.visible_anims {
@@ -498,7 +646,11 @@ impl AssetModel {
                 }
             }
             let mat = mats.get(&p.bone).copied().unwrap_or_else(Mat4::identity);
-            out.push(p.transformed(&mat));
+            if p.has_smooth_skinning() {
+                out.push(p.skinned(&bone_mats_ordered, &mat));
+            } else {
+                out.push(p.transformed(&mat));
+            }
         }
         out
     }

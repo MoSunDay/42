@@ -4,6 +4,7 @@
 use std::time::Instant;
 
 use crate::catalog::AssetCatalog;
+use crate::lighting::collect_scene_point_lights;
 use crate::render_core::{Camera25D, ProceduralMeshCache, SceneDrawRequest};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -29,6 +30,8 @@ impl WgpuRenderer {
         let h = height.max(16);
         self.ensure_depth_target(w, h);
         self.postprocess.ensure_targets(&self.device, w, h);
+        self.material_atlas
+            .sync_from_cpu(&self.queue, &mut self.material_atlas_cpu);
 
         // Drop stale GPU buffers for any dynamic 3D paper-doll meshes evicted by the LRU cache
         for evicted in mesh_cache.drain_evicted_gpu_keys() {
@@ -46,13 +49,60 @@ impl WgpuRenderer {
         self.queue
             .write_buffer(&self.camera_buf, 0, bytemuck::bytes_of(&cam_uni));
 
-        let scene_view = self.postprocess.scene_view();
-        let depth_view = &self.depth_target.as_ref().expect("depth target").view;
+        self.shadow_ssao.upload_uniforms(&self.queue, camera);
+        let (pt_lights_uni, pt_count) = collect_scene_point_lights(
+            draws,
+            &self.extra_point_lights,
+            camera.target,
+            time_sec,
+        );
+        self.active_point_light_count = pt_count;
+        self.shadow_ssao.upload_point_lights(&self.queue, &pt_lights_uni);
+        {
+            // Pass 0: Real-time 2.5D orthographic directional shadow depth pass (texel-snapped)
+            let mut srp = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("guofeng_ortho_shadow_depth_pass"),
+                color_attachments: &[],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: self.shadow_ssao.shadow_depth_view(),
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            if self.shadow_ssao.config.shadow_enabled {
+                srp.set_pipeline(&self.shadow_ssao.shadow_map_pipeline);
+                srp.set_bind_group(0, self.shadow_ssao.shadow_pass_bg(), &[]);
+                for entry in &batches.standard_draws {
+                    if entry.is_phantom || !entry.cast_shadow {
+                        continue;
+                    }
+                    if let Some(gm) = self.gpu_meshes.get(&entry.asset_id) {
+                        if let (Some(vb), Some(ib)) = (&gm.opaque_vb, &gm.opaque_ib) {
+                            let slot = &self.entity_slots[entry.slot_idx];
+                            let bg = if entry.is_skeletal { &slot.bind_group } else { &slot.static_bind_group };
+                            srp.set_bind_group(1, bg, &[]);
+                            srp.set_vertex_buffer(0, vb.slice(..));
+                            srp.set_index_buffer(ib.slice(..), wgpu::IndexFormat::Uint32);
+                            srp.draw_indexed(0..gm.opaque_index_count, 0, 0..1);
+                        }
+                    }
+                }
+            }
+        }
+
         let mut draw_calls = 0usize;
         let mut triangles_submitted = 0usize;
         let mut instanced_vfx_batches = 0usize;
 
         {
+            let scene_view = self.postprocess.scene_view();
+            let depth_view = &self.depth_target.as_ref().expect("depth target").view;
             let mut rp = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("guofeng_25d_hdr_scene_pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -83,6 +133,8 @@ impl WgpuRenderer {
             });
 
             rp.set_bind_group(0, &self.camera_bg, &[]);
+            rp.set_bind_group(2, self.material_atlas.bind_group(), &[]);
+            rp.set_bind_group(3, self.shadow_ssao.shadow_sample_bg(), &[]);
 
             // Pass 1: Opaque 6-material Guofeng shading pass (skip translucent stealth phantoms -> Pass 4!)
             rp.set_pipeline(&self.opaque_pipeline);
@@ -145,7 +197,53 @@ impl WgpuRenderer {
                 }
             }
 
-            // Pass 4 & Pass 5: View-Z sorted translucent + instanced zero-bone additive VFX fast path
+        }
+
+        // Pass 3.5: Lightweight orthographic contact SSAO (reads scene depth, multiplies opaque crevices only)
+        {
+            let scene_view = self.postprocess.scene_view();
+            let depth_view = &self.depth_target.as_ref().expect("depth target").view;
+            self.shadow_ssao
+                .encode_ssao_pass(&self.device, encoder, scene_view, depth_view, w, h);
+        }
+
+        // Pass 4 & Pass 5: View-Z sorted translucent + instanced zero-bone additive VFX (LoadOp::Load)
+        let has_post_ssao_draws = !batches.translucent_cmds.is_empty()
+            || !batches.instanced_additive_batches.is_empty()
+            || batches.standard_draws.iter().any(|e| {
+                self.gpu_meshes
+                    .get(&e.asset_id)
+                    .is_some_and(|gm| gm.additive_vb.is_some())
+            });
+        if has_post_ssao_draws {
+            let scene_view = self.postprocess.scene_view();
+            let depth_view = &self.depth_target.as_ref().expect("depth target").view;
+            let mut rp = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("guofeng_25d_translucent_vfx_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: scene_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            rp.set_bind_group(0, &self.camera_bg, &[]);
+            rp.set_bind_group(2, self.material_atlas.bind_group(), &[]);
+            rp.set_bind_group(3, self.shadow_ssao.shadow_sample_bg(), &[]);
             self.encode_translucent_and_additive_passes(
                 &mut rp,
                 &batches,
@@ -164,6 +262,7 @@ impl WgpuRenderer {
             h,
             camera.vignette_strength,
             time_sec,
+            clear_rgba[3] < 0.5,
         );
 
         Ok(FrameDrawStats {

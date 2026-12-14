@@ -1,23 +1,50 @@
 id: scene_market_stall
 name: 长安摆摊摊位
 category: scene
-description: 经典长安城玩家摆摊物件 — 青布顶棚、朱红桌布、金字招牌与陈列宝物
-tags:
-- scene
-- market
-- changan
+description: 经典长安城玩家摆摊物件 — 青布弧棚、朱红桌案、金字招牌与陈列宝匣
+tags: [scene, market, changan]
 palette:
-  primary: '#B8383C'
-  secondary: '#2E6A7E'
-  accent: '#F0C04E'
-  glow: '#5CE1E6'
-scene:
-  type: stall
-animations:
-- idle
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
-  outline_px: 1.15
+  primary: "#B8383C"
+  secondary: "#2E6A7E"
+  accent: "#F0C04E"
+  glow: "#5CE1E6"
+animations: [idle]
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2, outline_px: 1.15 }
+mesh_graph:
+  nodes:
+    - id: counter_table
+      op: box
+      color: primary
+      material: { shader: cloth, roughness: 0.46, texture_slot: 4 }
+      params: { size: [1.32, 0.56, 0.72], center: [0.0, 0.28, 0.0] }
+    - id: stall_posts
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.44, texture_slot: 4 }
+      params: { r_bot: 0.045, r_top: 0.040, height: 1.48, sectors: 8, center: [0.64, 0.74, 0.34] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: stall_back_posts
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.44, texture_slot: 4 }
+      params: { r_bot: 0.045, r_top: 0.040, height: 1.62, sectors: 8, center: [0.64, 0.81, -0.34] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: arched_fabric_awning
+      op: ribbon
+      color: secondary
+      material: { shader: cloth, roughness: 0.52, double_sided: true, texture_slot: 7 }
+      params:
+        path: [[0.0, 1.42, 0.54], [0.0, 1.64, 0.0], [0.0, 1.56, -0.48]]
+        widths: [1.56, 1.52, 1.48]
+        thickness: 0.05
+        subdivisions: 6
+    - id: gold_signboard
+      op: box
+      color: accent
+      material: { shader: metal, metallic: 0.82, roughness: 0.24, texture_slot: 5 }
+      params: { size: [0.84, 0.22, 0.05], center: [0.0, 1.44, 0.46] }
+    - id: glowing_jade_treasure
+      op: crystal
+      color: glow
+      material: { shader: jade, emissive: 0.76, roughness: 0.16, texture_slot: 15 }
+      params: { radius: 0.12, height: 0.28, sides: 6, center: [0.22, 0.72, 0.06] }

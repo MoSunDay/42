@@ -1,19 +1,44 @@
 id: scene_rock_mountain
 name: 青绿山水叠石
 category: scene
-description: 青绿山水假山叠石，翠松灵脉点缀
+description: 斧劈皴棱面太湖叠石与顶部青苔覆面
 palette:
-  primary: '#537A76'
-  secondary: '#2E6B6B'
-  accent: '#C9A85C'
-  stone: '#6F7D85'
-  foliage: '#3E9668'
-  glow: '#5EEAD4'
-scene:
-  type: rock_mountain
+  primary: "#537A76"
+  secondary: "#2E6B6B"
+  accent: "#C9A85C"
+  stone: "#6F7D85"
+  foliage: "#3E8B5C"
+  glow: "#5EEAD4"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: main_taihu_peak
+      op: loft
+      color: stone
+      material: { shader: cloth, roughness: 0.78, texture_slot: 10, uv_scale: [2.0, 2.0] }
+      params:
+        shape: oct
+        rings:
+          - { y: 0.0, rx: 0.78, rz: 0.62 }
+          - { y: 0.55, rx: 0.68, rz: 0.54, twist_deg: 14.0 }
+          - { y: 1.15, rx: 0.52, rz: 0.42, twist_deg: -10.0 }
+          - { y: 1.62, rx: 0.22, rz: 0.18 }
+      modifiers: [{ op: noise_displace, amplitude: 0.12, freq: 3.1, seed: 41 }]
+    - id: side_crag_spire
+      op: loft
+      color: primary
+      material: { shader: cloth, roughness: 0.80, texture_slot: 10 }
+      params:
+        shape: hex
+        rings:
+          - { y: 0.0, rx: 0.48, rz: 0.42, center: [0.62, 0.0, 0.18] }
+          - { y: 0.62, rx: 0.36, rz: 0.32, center: [0.68, 0.62, 0.16] }
+          - { y: 1.06, rx: 0.14, rz: 0.12, center: [0.72, 1.06, 0.14] }
+      modifiers: [{ op: noise_displace, amplitude: 0.09, freq: 3.8, seed: 67 }]
+    - id: moss_cap_cushion
+      op: ellipsoid
+      color: foliage
+      material: { shader: cloth, roughness: 0.74, texture_slot: 3 }
+      params: { radii: [0.46, 0.14, 0.38], center: [-0.06, 1.32, 0.04] }
+      modifiers: [{ op: noise_displace, amplitude: 0.04, freq: 4.5, seed: 83 }]

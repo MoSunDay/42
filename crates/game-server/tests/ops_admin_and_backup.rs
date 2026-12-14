@@ -90,8 +90,8 @@ fn root_server_toml_package_script_and_deployment_manual_are_complete() {
         assert!(pkg_text.contains(needle), "scripts/package.sh missing `{needle}`");
     }
 
-    let deploy_md = repo_root.join("docs/DEPLOYMENT.md");
-    assert!(deploy_md.exists(), "docs/DEPLOYMENT.md missing");
+    let deploy_md = repo_root.join("features/platform/ops-and-deployment/index.md");
+    assert!(deploy_md.exists(), "features/platform/ops-and-deployment/index.md missing");
     let doc_text = std::fs::read_to_string(&deploy_md).unwrap();
     for needle in [
         "server.toml",
@@ -102,7 +102,7 @@ fn root_server_toml_package_script_and_deployment_manual_are_complete() {
         "game-client",
         "WASM",
     ] {
-        assert!(doc_text.contains(needle), "docs/DEPLOYMENT.md missing `{needle}`");
+        assert!(doc_text.contains(needle), "features/platform/ops-and-deployment/index.md missing `{needle}`");
     }
 }
 

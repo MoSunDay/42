@@ -767,6 +767,7 @@ pub fn explain_single_command(
         ),
         TurnCommand::Defend => ("防御".into(), "自身".into(), "减伤 50% 抗点杀/保命".into()),
         TurnCommand::Retreat => ("撤退".into(), "自身".into(), "脱离战斗".into()),
+        TurnCommand::CapturePet { target, .. } => ("捕捉灵兽".into(), unit_label(*target), "尝试收服秘境野生召唤兽".into()),
         TurnCommand::Protect { ally } => (
             "贴身保护".into(),
             unit_label(*ally),

@@ -2,17 +2,60 @@ id: scene_celestial_gate
 name: 九重天光门
 category: scene
 palette:
-  primary: '#E2E8F0'
-  secondary: '#1E3A8A'
-  accent: '#F5C451'
-  stone: '#F1F5F9'
-  foliage: '#4F9A6E'
-  glow: '#FDE68A'
-scene:
-  type: celestial_gate
+  primary: "#E2E8F0"
+  secondary: "#1E3A8A"
+  accent: "#F5C451"
+  stone: "#F1F5F9"
+  foliage: "#4F9A6E"
+  glow: "#FDE68A"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: drum_stone_bases
+      op: cylinder
+      color: stone
+      material: { shader: cloth, roughness: 0.36, texture_slot: 2 }
+      params: { r_bot: 0.24, r_top: 0.19, height: 0.34, sectors: 10, center: [0.88, 0.17, 0.0] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: main_gate_pillars
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.34, texture_slot: 2 }
+      params: { r_bot: 0.13, r_top: 0.115, height: 2.18, sectors: 10, center: [0.88, 1.24, 0.0] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: side_gate_pillars
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2 }
+      params: { r_bot: 0.10, r_top: 0.09, height: 1.66, sectors: 8, center: [1.56, 0.83, 0.0] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: main_lintel_beam
+      op: box
+      color: accent
+      material: { shader: metal, metallic: 0.82, roughness: 0.24, texture_slot: 5 }
+      params: { size: [3.26, 0.24, 0.26], center: [0.0, 1.72, 0.0] }
+    - id: inscribed_plaque
+      op: box
+      color: glow
+      material: { shader: jade, emissive: 0.72, roughness: 0.20, texture_slot: 15 }
+      params: { size: [0.94, 0.34, 0.10], center: [0.0, 2.04, 0.10] }
+    - id: central_imperial_roof
+      op: loft
+      color: secondary
+      material: { shader: jade, metallic: 0.22, roughness: 0.26, texture_slot: 1, uv_scale: [3.0, 1.5] }
+      params:
+        shape: rect
+        rings:
+          - { y: 2.34, rx: 1.28, rz: 0.56 }
+          - { y: 2.64, rx: 0.94, rz: 0.28 }
+          - { y: 2.82, rx: 0.74, rz: 0.06 }
+    - id: golden_eave_wings
+      op: sweep
+      color: accent
+      material: { shader: metal, metallic: 0.88, roughness: 0.18, texture_slot: 5 }
+      params:
+        shape: diamond
+        path: [[-1.02, 2.86, 0.0], [0.0, 2.80, 0.0], [1.02, 2.86, 0.0]]
+        scales: [0.08, 0.055, 0.08]
+        subdivisions: 4

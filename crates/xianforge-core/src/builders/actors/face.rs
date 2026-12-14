@@ -15,7 +15,7 @@ use crate::core::data::Value;
 use crate::core::ir::{make_mesh_part, AssetModel, MaterialSpec};
 use crate::core::math3d::Vec3;
 use crate::core::palette::{adjust_rgb, hex_to_rgb, mix_rgb};
-use crate::core::primitives::{make_almond_patch, make_face_arc, make_human_nose, make_tube};
+use crate::core::primitives::{deform_human_head_local, make_almond_patch, make_face_arc, make_human_nose, make_tube};
 
 use super::appearance_custom::lip_color_for_index;
 
@@ -114,6 +114,24 @@ struct FaceCtx {
 }
 
 impl FaceCtx {
+    fn conform_to_head(&self, verts: &mut [Vec3], layer: f32, z_boost: f32) {
+        let clearance = ((layer - 1.0).max(0.0) * 0.36 + z_boost.max(0.0) * 0.25) + 0.0018;
+        let [cx, cy, cz] = self.head_c;
+        for v in verts.iter_mut() {
+            let local = Vec3::new(v.x - cx, v.y - cy, v.z - cz);
+            let d = deform_human_head_local(local, self.rf[1], self.rf[2]);
+            let len = (d.x * d.x + d.y * d.y + d.z * d.z).sqrt().max(1e-5);
+            let nx = d.x / len;
+            let ny = d.y / len;
+            let nz = d.z / len;
+            *v = Vec3::new(
+                cx + d.x + nx * clearance,
+                cy + d.y + ny * clearance,
+                cz + d.z + nz * clearance,
+            );
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn add_patch(
         &self,
@@ -131,10 +149,10 @@ impl FaceCtx {
         top_tint: Option<Vec3>,
         anims: Option<&[&str]>,
     ) {
-        let (v, f) = make_almond_patch(
-            self.rf[0] * layer,
-            self.rf[1] * layer,
-            self.rf[2] * layer,
+        let (mut v, f) = make_almond_patch(
+            self.rf[0],
+            self.rf[1],
+            self.rf[2],
             th,
             w,
             phi,
@@ -143,6 +161,7 @@ impl FaceCtx {
             tilt,
             self.head_c,
         );
+        self.conform_to_head(&mut v, layer, 0.0);
         let mut p = make_mesh_part(name, bone, v, f, color, self.mat_face.clone(), 0.0, top_tint, false);
         p.visible_anims = anims.map(|a| a.iter().map(|s| (*s).to_string()).collect());
         model.add_part(p);
@@ -165,10 +184,10 @@ impl FaceCtx {
         color: Vec3,
         anims: Option<&[&str]>,
     ) {
-        let (v, f) = make_face_arc(
-            self.rf[0] * layer,
-            self.rf[1] * layer,
-            self.rf[2] * (layer + z_boost),
+        let (mut v, f) = make_face_arc(
+            self.rf[0],
+            self.rf[1],
+            self.rf[2],
             th0,
             th1,
             phi,
@@ -177,6 +196,7 @@ impl FaceCtx {
             tilt,
             self.head_c,
         );
+        self.conform_to_head(&mut v, layer, z_boost);
         let mut p = make_mesh_part(name, bone, v, f, color, self.mat_face.clone(), 0.0, None, false);
         p.visible_anims = anims.map(|a| a.iter().map(|s| (*s).to_string()).collect());
         model.add_part(p);
@@ -197,8 +217,8 @@ fn build_normal_expression(model: &mut AssetModel, ctx: &FaceCtx, eye_style: &st
             ctx.add_patch(model, format!("eye_limbal_{tag}"), b, 1.011, ith, ctx.eye_w * 0.68, iphi, ctx.eye_h * 0.96, 0.06, 0.0, ctx.c_eye_dark, None, None);
             ctx.add_patch(model, format!("eye_iris_{tag}"), b, 1.015, ith, ctx.eye_w * 0.58, iphi + 0.006, ctx.eye_h * 0.84, 0.05, 0.0, ctx.c_eye_glow, Some(adjust_rgb(ctx.c_eye, 0.44)), None);
             ctx.add_patch(model, format!("eye_pupil_{tag}"), b, 1.019, ith, ctx.eye_w * 0.32, iphi - 0.002, ctx.eye_h * 0.46, 0.0, 0.0, ctx.c_lash, None, None);
-            ctx.add_patch(model, format!("eye_hi1_{tag}"), b, 1.024, ith + 0.050, ctx.eye_w * 0.22, iphi - 0.042, ctx.eye_h * 0.30, 0.0, 0.0, ctx.c_white, None, None);
-            ctx.add_patch(model, format!("eye_hi2_{tag}"), b, 1.024, ith - 0.048, ctx.eye_w * 0.11, iphi + 0.046, ctx.eye_h * 0.16, 0.0, 0.0, ctx.c_eye_hi, None, None);
+            ctx.add_patch(model, format!("eye_hi1_{tag}"), b, 1.026, ith + 0.050, ctx.eye_w * 0.22, iphi - 0.042, ctx.eye_h * 0.30, 0.0, 0.0, ctx.c_white, None, None);
+            ctx.add_patch(model, format!("eye_hi2_{tag}"), b, 1.026, ith - 0.048, ctx.eye_w * 0.11, iphi + 0.046, ctx.eye_h * 0.16, 0.0, 0.0, ctx.c_eye_hi, None, None);
             let lw = if ctx.is_cute { 0.056 } else { 0.048 };
             ctx.add_arc(model, format!("eye_lash_{tag}"), b, 1.023, 0.0, th - ctx.eye_w * 0.56, th + ctx.eye_w * 0.56, ctx.eye_phi - ctx.eye_h * 0.10, ctx.eye_h * 0.35, lw, -side * 0.024, ctx.c_lash, None);
             ctx.add_arc(model, format!("eye_crease_{tag}"), b, 1.012, 0.0, th - ctx.eye_w * 0.42, th + ctx.eye_w * 0.42, ctx.eye_phi - ctx.eye_h * 0.46, 0.032, 0.012, -side * 0.010, ctx.c_crease, None);
@@ -446,7 +466,7 @@ pub fn build_human_face(
 
     let ctx = FaceCtx {
         head_c,
-        rf: [rx * 1.006, ry * 1.006, rz * 0.968],
+        rf: [rx, ry, rz],
         eye_phi: PI * 0.528,
         eye_w: base_w * eye_scale,
         eye_h: base_h * eye_scale,

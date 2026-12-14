@@ -1,0 +1,12 @@
+id: mat_phoenix_ash_petal
+name: 赤莲灵瓣
+category: item
+item_category: material
+item_sub_category: alchemy_herb
+bound_item_def_ids: [mat_phoenix_ash_petal]
+description: 灵脉炽焰孕育的乙品赤莲花瓣，高阶炼丹药引
+tags: [item, material, alchemy_herb]
+palette: { primary: "#DC2626", secondary: "#FEE2E2", accent: "#F59E0B", ribbon: "#EF4444", weapon_glow: "#FCA5A5" }
+item: { type: lotus, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

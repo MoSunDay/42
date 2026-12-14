@@ -106,6 +106,10 @@ impl PostProcessState {
                     binding: 3,
                     resource: wgpu::BindingResource::Sampler(&self.linear_sampler),
                 },
+                wgpu::BindGroupEntry {
+                    binding: 4,
+                    resource: wgpu::BindingResource::TextureView(&self.lut_view),
+                },
             ],
         });
 

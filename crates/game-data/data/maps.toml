@@ -458,3 +458,18 @@ binding_key = "activity:hexagram_trials"
 min_width = 44
 min_height = 34
 status = "ready"
+
+# --- G. Dedicated Pet Progression Sanctuary (L01) ---
+[[expansion_maps]]
+id = "L01"
+name = "万灵栖境·百兽灵渊"
+category = "pet_realm"
+load_tier = "on_demand_stream"
+is_pvp = false
+bgm_asset_id = "bgm_taolin_yaowang"
+map_grid_id = "map_wanling_sanctuary"
+parent_hub_id = "M01"
+binding_key = "pet_realm:wanling"
+min_width = 56
+min_height = 42
+status = "ready"

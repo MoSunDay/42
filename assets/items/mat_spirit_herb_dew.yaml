@@ -1,0 +1,12 @@
+id: mat_spirit_herb_dew
+name: 百草灵露
+category: item
+item_category: material
+item_sub_category: alchemy_herb
+bound_item_def_ids: [mat_spirit_herb_dew]
+description: 百草灵谷晨曦凝成的碧玉灵露，炼丹核心药引
+tags: [item, material, alchemy_herb]
+palette: { primary: "#16A34A", secondary: "#DCFCE7", accent: "#FACC15", ribbon: "#22C55E", weapon_glow: "#86EFAC" }
+item: { type: elixir_vial, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -88,15 +88,15 @@ fn orthogonal_category_pair_matrix_accepts_only_canonical_parents() {
     }
 
     assert_eq!(total_valid, ItemSubCategory::ALL.len());
-    assert_eq!(total_valid, 43);
-    assert_eq!(total_invalid, 10 * 43 - 43);
+    assert_eq!(total_valid, 47);
+    assert_eq!(total_invalid, 10 * 47 - 47);
 }
 
 #[test]
 fn embedded_categories_toml_covers_all_10_categories_and_43_subcategories() {
     let data = GameData::load_embedded().expect("embedded GameData with categories.toml must pass");
     assert_eq!(data.items.categories.categories.len(), 10);
-    assert_eq!(data.items.categories.sub_categories.len(), 43);
+    assert_eq!(data.items.categories.sub_categories.len(), 47);
 
     for cat in ItemCategory::all() {
         let spec = data

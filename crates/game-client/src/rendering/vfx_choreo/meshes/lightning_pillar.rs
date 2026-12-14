@@ -73,7 +73,7 @@ fn append_polyline_ribbon(
                 color,
                 mat_params: [u, -1.0, emissive_mode, opacity],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
             verts.push(GpuVertex {
                 pos: [p_r.x, p_r.y, p_r.z],
@@ -81,7 +81,7 @@ fn append_polyline_ribbon(
                 color,
                 mat_params: [u, 1.0, emissive_mode, opacity],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
         for i in 0..(pts.len() - 1) as u32 {
@@ -257,7 +257,7 @@ fn append_pillar_cylinder(
                 color,
                 mat_params: [u, v, emissive_mode, opacity],
                 flags_and_bone: flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
     }

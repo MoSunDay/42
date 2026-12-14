@@ -89,7 +89,7 @@ bash "${ROOT_DIR}/web-client/build_wasm.sh"
 # [4/5] 组装独立可解压部署目录（无外部依赖，直接包含 server.toml + web-client + assets + game-data + skills）
 echo "[4/5] Staging self-contained release bundle at ${STAGE_DIR}..."
 rm -rf "${STAGE_DIR}"
-mkdir -p "${STAGE_DIR}"/{bin,web-client,assets,game-data,skills,docs,data,backups}
+mkdir -p "${STAGE_DIR}"/{bin,web-client,assets,game-data,skills,features/platform/ops-and-deployment,data,backups}
 
 for bin in game-server game-client xianmeng-cli sim-bench agent-fleet; do
   cp "${ROOT_DIR}/target/release/${bin}" "${STAGE_DIR}/bin/${bin}"
@@ -101,13 +101,9 @@ cp -R "${ROOT_DIR}/web-client/dist/." "${STAGE_DIR}/web-client/"
 cp -R "${ROOT_DIR}/assets/." "${STAGE_DIR}/assets/"
 cp -R "${ROOT_DIR}/crates/game-data/data/." "${STAGE_DIR}/game-data/"
 cp -R "${ROOT_DIR}/skills/." "${STAGE_DIR}/skills/"
-cp "${ROOT_DIR}/docs/DEPLOYMENT.md" "${STAGE_DIR}/docs/DEPLOYMENT.md"
-if [[ -f "${ROOT_DIR}/docs/sim_bench_report.md" ]]; then
-  cp "${ROOT_DIR}/docs/sim_bench_report.md" "${STAGE_DIR}/docs/"
-fi
-if [[ -f "${ROOT_DIR}/docs/agent_ecosystem_acceptance_report.md" ]]; then
-  cp "${ROOT_DIR}/docs/agent_ecosystem_acceptance_report.md" "${STAGE_DIR}/docs/"
-fi
+cp "${ROOT_DIR}/AGENTS.MD" "${STAGE_DIR}/AGENTS.MD"
+cp "${ROOT_DIR}/features/index.md" "${STAGE_DIR}/features/index.md"
+cp "${ROOT_DIR}/features/platform/ops-and-deployment/index.md" "${STAGE_DIR}/features/platform/ops-and-deployment/index.md"
 
 # 生成一键启动脚本 start-server.sh
 cat > "${STAGE_DIR}/start-server.sh" <<'EOF'

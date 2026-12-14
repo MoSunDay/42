@@ -75,6 +75,7 @@ fn sample_char() -> CharSnapshot {
             artifact_uids: Vec::new(),
         },
         daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
     }
 }
 

@@ -13,6 +13,9 @@ xianforge-core.workspace = true
 shared-proto.workspace = true
 game-data.workspace = true
 game-core.workspace = true
+xianlife.workspace = true
+xianguide.workspace = true
+xiantier.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 bytemuck = { version = "1.25", features = ["derive"] }
@@ -50,4 +53,5 @@ web-sys = { version = "0.3", features = [
     "AudioBuffer",
     "AudioBufferSourceNode",
     "Navigator",
+    "Storage",
 ] }

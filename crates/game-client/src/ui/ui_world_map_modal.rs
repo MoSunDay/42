@@ -11,6 +11,7 @@ use crate::ui::ui_skin::{
 use crate::ui::ui_theme::{
     BG_INSET, BORDER_SUBTLE, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
 };
+use crate::ui::ui_pet_realm_hud::render_pet_realm_map_card;
 use crate::ui::ui_world_hud::{WorldHudAction, WorldHudContext, WorldHudUiState};
 
 pub(crate) fn render_world_map_modal(
@@ -58,6 +59,10 @@ pub(crate) fn render_world_map_modal(
                     ui.add_space(3.0);
                     paint_skinned_divider(ui, skin, catalog, 590.0);
                     ui.add_space(5.0);
+                    if render_pet_realm_map_card(ui, &mut state.pet_realm, wctx, catalog, skin, outbound) {
+                        state.world_map_open = false;
+                    }
+                    ui.add_space(6.0);
 
                     ui.horizontal_top(|ui| {
                         ui.vertical(|ui| {

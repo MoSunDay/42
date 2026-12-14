@@ -1,0 +1,177 @@
+# XianGuide Chapters 03 & 04 (Steps 09..17): Equipment Lifecycle & Pet Realm / Pet System v2
+
+[[steps]]
+id = "ch3_01_craft_and_identify"
+chapter_id = "ch3"
+order = 1
+prereq_step_ids = ["ch2_04_commission_intro"]
+title = "打造未鉴定装备坯与精鉴"
+objective_zh = "打开养成→打造工坊，使用教学材料打造 1 件装备并在行囊中对其执行精鉴。"
+why_it_matters_zh = "全部装备无等级、按天干五品（戊<丁<丙<乙<甲）锁定同品同部位固定属性，仅外观不同；材料打造→精鉴为唯一产出通道，戊/丁绑定，丙/乙/甲可自由交易。"
+ui_anchor_id = "growth.tab_forge"
+quick_jump_target = "panel:growth:forge"
+predicates = [{ kind = "equip_crafted" }, { kind = "equip_identified" }]
+starter_kit_id = "kit_ch3_equip_forge"
+reward_silver = 6000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_equip_tiangan_trade_redline"
+domain = "equipment"
+subject = "equipment_grade"
+relation = "governs_tradability"
+object = "wu_ding_bound_and_bing_yi_jia_freely_tradable"
+numeric_bound = "tradable_min_grade == Bing"
+
+[[steps]]
+id = "ch3_02_equip_and_bag"
+chapter_id = "ch3"
+order = 2
+prereq_step_ids = ["ch3_01_craft_and_identify"]
+title = "穿戴装备素衣 3D 换装与行囊分解"
+objective_zh = "在行囊 (Alt+E) 穿戴刚鉴定的装备观察 3D 外观变化，并对冗余绑定件体验 1 次分解回收。"
+why_it_matters_zh = "角色 3D 素衣模型实时穿戴 36 款国风外观装备；多余的戊/丁绑定装可分解回收熔炼灵尘，避免行囊积压。"
+ui_anchor_id = "hud.btn_bag"
+quick_jump_target = "panel:bag:bag"
+predicates = [{ kind = "equip_equipped" }, { kind = "bound_item_salvaged" }]
+reward_silver = 5000
+
+[[steps]]
+id = "ch3_03_gem_synth_socket"
+chapter_id = "ch3"
+order = 3
+prereq_step_ids = ["ch3_02_equip_and_bag"]
+title = "六种属性宝石 2 合 1 与镶嵌"
+objective_zh = "使用教学宝石在养成→宝石页执行 1 次 2 合 1 合成，并将宝石镶嵌至对应部位装备。"
+why_it_matters_zh = "赤阳石(物攻)/玄灵珠(法攻)/玄铁晶(物防)/碧玉髓(法防)/流风石(速度)/长生琥珀(气血)严格对应不同部位，2 颗同级合成更高 1 级。"
+ui_anchor_id = "growth.tab_gems"
+quick_jump_target = "panel:growth:gems"
+predicates = [{ kind = "gem_synthed" }, { kind = "gem_socketed" }]
+starter_kit_id = "kit_ch3_gem_enlighten"
+reward_silver = 6000
+
+[[steps]]
+id = "ch3_04_potential_and_jade"
+chapter_id = "ch3"
+order = 4
+prereq_step_ids = ["ch3_03_gem_synth_socket"]
+title = "宝石潜能销毁红线与太虚定灵玉"
+objective_zh = "阅读安全线 (1~6 级) 与潜能线 (7~10 级) 规则对照卡，答对反事实理解测验。"
+why_it_matters_zh = "1~6 级宝石绝对安全；7~10 级激活潜能可获 +12%~+50% 巨额主属性，但世界帮战结算后装备销毁；唯有甲品「太虚定灵玉」可将其无限顺延至下一次帮战结束。"
+ui_anchor_id = "growth.btn_potential_info"
+quick_jump_target = "modal:guide_quiz"
+predicates = [{ kind = "quiz_passed", quiz_id = "quiz_ch3_potential_jade" }]
+reward_silver = 6000
+reward_items = [{ item_def_id = "box_gem_pouch_lv1_3", count = 1, bound = true }]
+
+[steps.quiz_card]
+quiz_id = "quiz_ch3_potential_jade"
+question_zh = "将装备宝石提升至 7 级并激活潜能后，若未做任何保护，世界帮战结算会发生什么？"
+counterfactual_prompt_zh = "若提前对该装备使用甲品「太虚定灵玉」，结果会如何改变？"
+options_zh = [
+  "永久保留，与 1~6 级完全一致",
+  "帮战结算后装备销毁；使用太虚定灵玉可顺延销毁至下次帮战结束且可无限续期",
+  "仅扣除 1 级宝石等级并退回银两",
+]
+correct_option_idx = 1
+explanation_zh = "1~6 级绝对安全；7~10 级潜能装备会在世界帮战结算后销毁，对已激活潜能的装备使用甲品太虚定灵玉可无限次顺延。"
+canonical_cli_action = "xianmeng-cli jade extend --equip-id <id>"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_gem_potential_and_taixu_jade"
+domain = "equipment"
+subject = "gem_level_7_to_10"
+relation = "triggers_on_guild_war_settlement"
+object = "equip_destroyed_unless_extended_by_taixu_spirit_anchor_jade"
+condition_expr = "gem_level >= 7"
+numeric_bound = "safe_max_level == 6, bonus_pct in [12, 50]"
+
+[[steps]]
+id = "ch3_05_enlightenment_and_burn"
+chapter_id = "ch3"
+order = 5
+prereq_step_ids = ["ch3_04_potential_and_jade"]
+title = "装备点化共鸣、燃烧续燃与交易行试穿"
+objective_zh = "完成 1 次装备点化，阅读装备燃烧 (+10%) 与九转续燃灵药规则，并打开交易行 (Alt+X) 体验 3D 试穿。"
+why_it_matters_zh = "炎阳(物攻)/疾风(速度)/青莲(气血)/幽冥(法攻)四大点化可触发 2/4/6 件共鸣；装备燃烧提供 +10% 属性且帮战后熄灭，可用九转续燃灵药续燃。"
+ui_anchor_id = "growth.tab_enlightenment"
+quick_jump_target = "panel:growth:enlightenment"
+referenced_enlightenment_schools = ["yanyang", "jifeng", "qinglian", "youming"]
+predicates = [
+  { kind = "equip_enlightened" },
+  { kind = "equip_burn_reviewed" },
+  { kind = "market_try_on_inspected" },
+]
+reward_silver = 8000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_equip_burn_renewal"
+domain = "equipment"
+subject = "equipment_burn"
+relation = "grants_and_expires"
+object = "plus_10_pct_stats_withers_after_guild_war_renewable_by_elixir_burn_renewal"
+numeric_bound = "burn_stat_bonus_pct == 10.0"
+
+[[steps]]
+id = "ch4_01_enter_pet_realm"
+chapter_id = "ch4"
+order = 1
+prereq_step_ids = ["ch3_05_enlightenment_and_burn"]
+title = "踏入万灵栖境宠物专属秘境"
+objective_zh = "打开大地图 (Tab / Alt+M) 传送至「万灵栖境 (L01)」，领取捕兽补给并查看整点明雷倒计时。"
+why_it_matters_zh = "万灵栖境 (L01) 兼具漫步暗雷抓宠与整点「丙+保底明雷首领」（必须击败全部守护阵营方可落袋，防偷宠逃跑）。"
+ui_anchor_id = "hud.btn_map"
+quick_jump_target = "map:L01"
+referenced_map_ids = ["L01"]
+predicates = [{ kind = "entered_map", map_id = "L01" }]
+starter_kit_id = "kit_ch4_pet_capture"
+reward_silver = 5000
+
+[[steps]]
+id = "ch4_02_capture_wild_pet"
+chapter_id = "ch4"
+order = 2
+prereq_step_ids = ["ch4_01_enter_pet_realm"]
+title = "暗雷遇敌：压血封印实战抓宠"
+objective_zh = "在万灵栖境捕捉区走步触发暗雷遇敌，先压低血量再投掷缚灵索成功捕获 1 只灵兽。"
+why_it_matters_zh = "目标气血 <=20% 最高提供 +56% 捕捉率，封印/混乱等控制再加 +10%，配合缚灵索 (+15%) 或玄玉捕灵网（丙+额外 +15%）事半功倍。"
+ui_anchor_id = "battle.btn_capture"
+quick_jump_target = "map:L01"
+referenced_map_ids = ["L01"]
+predicates = [{ kind = "wild_pet_captured", map_id = "L01" }]
+reward_silver = 6000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_pet_capture_formula"
+domain = "pet"
+subject = "wild_pet_capture_rate"
+relation = "scales_with"
+object = "low_hp_up_to_56pct_plus_control_10pct_plus_tool_bonus"
+numeric_bound = "min_bps=500, max_bps=9500, low_hp_floor_pct=20"
+
+[[steps]]
+id = "ch4_03_pet_wash_and_book"
+chapter_id = "ch4"
+order = 3
+prereq_step_ids = ["ch4_02_capture_wild_pet"]
+title = "灵兽图鉴、洗髓与技能克制打书"
+objective_zh = "打开灵兽工作台 (Alt+R)，完成 1 次洗髓与 1 次灵诀打书，认识 32 图鉴与 4 大克制链。"
+why_it_matters_zh = "38 对低/高一般技与 10 项特殊技构成「保命↔断生 / 幽冥魂↔镇邪 / 遁形↔洞虚 / 棘返↔潜袭」克制链；高阶打书可委造御灵大师指定护心技降低误顶风险。"
+ui_anchor_id = "hud.btn_pets"
+quick_jump_target = "panel:pets:workbench"
+predicates = [{ kind = "pet_washed" }, { kind = "pet_book_learned" }]
+starter_kit_id = "kit_ch4_pet_growth"
+reward_silver = 6000
+
+[[steps]]
+id = "ch4_04_pet_fusion_and_loadout"
+chapter_id = "ch4"
+order = 4
+prereq_step_ids = ["ch4_03_pet_wash_and_book"]
+title = "双胚宠 9 技炼妖合宠与 5 槽出战"
+objective_zh = "使用教学双胚宠体验 1 次炼妖合宠，阅读化灵丹/燃魂 (+10%) 规则，并装配灵兽至 5 槽出战序列。"
+why_it_matters_zh = "合宠可继承双亲天资区间与最多 9 项技能；每场战斗可携 5 只替补出战宠，配速喂药宠、守尸法宠与千速解封宠是 10v10 博弈关键。"
+ui_anchor_id = "pets.tab_fusion"
+quick_jump_target = "panel:pets:fusion"
+predicates = [{ kind = "pet_fused" }, { kind = "pet_loadout_set" }]
+reward_silver = 8000
+reward_items = [{ item_def_id = "box_pet_book_choice", count = 1, bound = true }]

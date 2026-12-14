@@ -1,10 +1,15 @@
 use std::path::PathBuf;
 
+use agent_fleet::daily_squad::{
+    load_policy_file, run_daily_squad_fleet, DailySquadPolicyConfig, DailySquadRunMode,
+};
 use agent_fleet::{
     format_acceptance_report_md, run_ecosystem_acceptance_audit, EcosystemAuditConfig, FleetConfig,
     HeadlessClientPool, DEFAULT_TARGET_ONLINE_AGENTS,
 };
-use clap::{Parser, ValueEnum};
+use clap::{Parser, Subcommand, ValueEnum};
+use game_data::GameData;
+use tokio::sync::watch;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum FleetMode {
@@ -20,13 +25,44 @@ enum OutputFormat {
     Json,
 }
 
+#[derive(Debug, Subcommand)]
+enum FleetSubcommand {
+    /// Run engineered event-driven Agents that shout in World chat, form 5-player squads,
+    /// configure formations, and complete daily tasks automatically.
+    DailySquad {
+        /// Target game-server address (`host:port` or `ws://host:port/ws`)
+        #[arg(long, default_value = "127.0.0.1:8080")]
+        server: String,
+        /// Number of balanced-sect headless agents to launch
+        #[arg(long, default_value_t = 20)]
+        agents: usize,
+        /// Optional declarative TOML policy file path (validated fail-fast against GameData)
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        /// Optional JSON output path for `DailySquadMetricsSnapshot`
+        #[arg(long)]
+        metrics_out: Option<PathBuf>,
+        /// Run a single daily cycle and exit (overrides TOML `run_mode`)
+        #[arg(long, conflicts_with = "daemon")]
+        once: bool,
+        /// Run continuously on `daemon_cycle_interval_secs` until Ctrl+C (overrides TOML `run_mode`)
+        #[arg(long, conflicts_with = "once")]
+        daemon: bool,
+        /// Environment variable name holding fleet account password (no plaintext credentials in CLI/TOML)
+        #[arg(long, default_value = "XIANMENG_FLEET_PASS")]
+        password_env: String,
+    },
+}
+
 #[derive(Debug, Parser)]
 #[command(
     name = "agent-fleet",
     version,
-    about = "1,000+ headless agent client pool, OpenCoder wakeup orchestrator & ecosystem acceptance runner"
+    about = "1,000+ headless agent client pool, OpenCoder wakeup orchestrator & Daily Squad runner"
 )]
 struct FleetCli {
+    #[command(subcommand)]
+    command: Option<FleetSubcommand>,
     #[arg(long, value_enum, default_value_t = FleetMode::Fleet)]
     mode: FleetMode,
     #[arg(long, default_value = "127.0.0.1:8080")]
@@ -50,6 +86,20 @@ struct FleetCli {
 #[tokio::main(flavor = "multi_thread")]
 async fn main() {
     let cli = FleetCli::parse();
+    if let Some(FleetSubcommand::DailySquad {
+        server,
+        agents,
+        policy,
+        metrics_out,
+        once,
+        daemon,
+        password_env,
+    }) = cli.command
+    {
+        run_daily_squad_cmd(server, agents, policy, metrics_out, once, daemon, password_env).await;
+        return;
+    }
+
     match cli.mode {
         FleetMode::Fleet => {
             let pool = HeadlessClientPool::new(FleetConfig {
@@ -95,6 +145,69 @@ async fn main() {
             } else {
                 println!("{rendered}");
             }
+        }
+    }
+}
+
+async fn run_daily_squad_cmd(
+    server: String,
+    agents: usize,
+    policy_path: Option<PathBuf>,
+    metrics_out: Option<PathBuf>,
+    once: bool,
+    daemon: bool,
+    password_env: String,
+) {
+    let data = GameData::load_embedded().expect("failed to load embedded GameData");
+    let mut policy = match policy_path {
+        Some(p) => match load_policy_file(&p, &data) {
+            Ok(cfg) => cfg,
+            Err(e) => {
+                eprintln!("ERROR: {e}");
+                std::process::exit(2);
+            }
+        },
+        None => DailySquadPolicyConfig::default(),
+    };
+    if once {
+        policy.run_mode = DailySquadRunMode::Once;
+    } else if daemon {
+        policy.run_mode = DailySquadRunMode::Daemon;
+    }
+
+    let password = match std::env::var(&password_env) {
+        Ok(pw) if !pw.is_empty() => pw,
+        _ => {
+            eprintln!(
+                "ERROR: missing fleet password in environment variable '{password_env}'. Export it before running."
+            );
+            std::process::exit(2);
+        }
+    };
+
+    let (shutdown_tx, shutdown_rx) = watch::channel(false);
+    tokio::spawn(async move {
+        if tokio::signal::ctrl_c().await.is_ok() {
+            let _ = shutdown_tx.send(true);
+        }
+    });
+
+    match run_daily_squad_fleet(&server, agents, &policy, &password, shutdown_rx).await {
+        Ok(report) => {
+            let rendered = serde_json::to_string_pretty(&report.metrics).unwrap();
+            if let Some(out) = metrics_out {
+                if let Some(parent) = out.parent() {
+                    if !parent.as_os_str().is_empty() {
+                        std::fs::create_dir_all(parent).unwrap();
+                    }
+                }
+                std::fs::write(&out, &rendered).unwrap();
+            }
+            println!("{rendered}");
+        }
+        Err(e) => {
+            eprintln!("ERROR: {e}");
+            std::process::exit(1);
         }
     }
 }

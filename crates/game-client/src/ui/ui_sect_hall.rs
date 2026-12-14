@@ -26,11 +26,12 @@ pub struct SectHallUiState {
     pub selected_sect: ClassId,
     pub pending_pledge: bool,
     pub status_error: Option<String>,
+    pub delegated_to_xianguide: bool,
 }
 
 impl Default for SectHallUiState {
     fn default() -> Self {
-        Self { modal_open: false, selected_sect: ClassId::Tianjian, pending_pledge: false, status_error: None }
+        Self { modal_open: false, selected_sect: ClassId::Tianjian, pending_pledge: false, status_error: None, delegated_to_xianguide: false }
     }
 }
 
@@ -168,7 +169,9 @@ pub fn show_sect_hall_ui_with_catalog(
     }
 
     if !state.modal_open {
-        render_guide_banner(ctx, state, catalog, skin);
+        if !state.delegated_to_xianguide {
+            render_guide_banner(ctx, state, catalog, skin);
+        }
         return;
     }
     render_sect_modal(ctx, state, catalog, skin, game_data, outbound);

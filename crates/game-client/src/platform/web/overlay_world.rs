@@ -2,7 +2,8 @@
 
 use js_sys::Float32Array;
 use shared_proto::{
-    BattleSide, CharSnapshot, ClientMsg, EntitySummary, EquippedAppearanceEntry, ServerMsg, UnitRef,
+    BattleSide, CharSnapshot, ClientMsg, EntitySummary, EquippedAppearanceEntry, GameErrorCode,
+    ServerMsg, UnitRef,
 };
 use wasm_bindgen::prelude::*;
 use web_sys::AudioContext;
@@ -122,6 +123,7 @@ impl WasmBrowserClient {
             let label = match &self.pending_interaction {
                 Some(PendingWorldInteraction::Npc { label, .. }) => Some(label.as_str()),
                 Some(PendingWorldInteraction::Portal { label, .. }) => Some(label.as_str()),
+                Some(PendingWorldInteraction::PetRealmSpawn { label, .. }) => Some(label.as_str()),
                 None => None,
             };
             serde_json::json!({
@@ -227,6 +229,9 @@ impl WasmBrowserClient {
     }
 
     pub fn connect_ws(&mut self, ws_url: &str) -> Result<(), JsValue> {
+        self.default_ws_url = Some(ws_url.to_string());
+        self.last_ws_url = Some(ws_url.to_string());
+        self.transport = None;
         let tr = WebSocketTransport::connect(ws_url).map_err(|e| JsValue::from_str(&e))?;
         self.transport = Some(tr);
         Ok(())
@@ -262,12 +267,23 @@ impl WasmBrowserClient {
     /// Poll incoming binary `ServerMsg`s, feeding live CharSnapshot, Map/AOI & Battle events straight
     /// into our pure-Rust state machines (zero JS DOM orchestration needed!).
     pub fn poll_server_messages_json(&mut self) -> String {
+        let msgs = self.drain_and_apply_server_messages();
+        serde_json::to_string(&msgs).unwrap_or_else(|_| "[]".to_string())
+    }
+}
+
+impl WasmBrowserClient {
+    /// Shared non-blocking ServerMsg processor used by both the active tab and background tabs.
+    pub(super) fn drain_and_apply_server_messages(&mut self) -> Vec<ServerMsg> {
         let msgs = self
             .transport
             .as_mut()
             .map(|t| t.poll_incoming())
             .unwrap_or_default();
 
+        let has_fresh_remember_token = msgs
+            .iter()
+            .any(|m| matches!(m, ServerMsg::RememberTokenIssued { .. }));
         let mut auto_outbound: Vec<ClientMsg> = Vec::new();
         for msg in &msgs {
             self.auth_creator_ui.apply_server_msg(msg);
@@ -275,6 +291,11 @@ impl WasmBrowserClient {
             self.party_panel.apply_server_msg(msg);
             self.world_chat_ui.apply_server_msg(msg, &self.game_data);
             self.social_panel.apply_server_msg(msg.clone());
+            crate::ui::life_state::apply_life_server_msg(&mut self.life_ui, msg);
+            crate::ui::guide::apply_guide_server_msg(&mut self.guide_ui, msg);
+            crate::ui::ui_challenge_dialogue::apply_challenge_tier_server_msg(&mut self.challenge_dialogue_ui, msg);
+            crate::ui::ui_pet_realm_hud::apply_pet_realm_server_msg(&mut self.world_hud_ui.pet_realm, msg);
+            crate::ui::ui_pet_capture_state::apply_pet_capture_server_msg(&mut self.world_hud_ui.capture_ui, msg);
             match msg {
                 ServerMsg::MapEntered {
                     map_id,
@@ -298,6 +319,9 @@ impl WasmBrowserClient {
                         .unwrap_or((11, 9));
                     let _ = self.teleport_player_tile(map_id, sx, sy);
                     self.sync_peers_from_summaries(entities, self_id);
+                    if *map_id == self.game_data.pet_realm.map_id {
+                        auto_outbound.push(ClientMsg::QueryPetRealmStatus { map_id: map_id.clone() });
+                    }
                 }
                 ServerMsg::AoiSync { map_id, entered, moved, left } => {
                     if *map_id == self.active_map_id {
@@ -325,15 +349,73 @@ impl WasmBrowserClient {
                 }
                 ServerMsg::LoginOk { has_char, .. } => {
                     if !has_char {
+                        self.clear_character_and_world_state();
                         self.showcase_yaw_deg = 0.0;
                         self.scene_state.mode = "create".to_string();
                         self.scene_state.login_closeup = false;
                         self.scene_state.login_appearance =
                             Some(self.auth_creator_ui.appearance.clone());
+                    } else if self.self_char_cache.is_some() {
+                        self.clear_character_and_world_state();
+                    }
+                    if self.remembered_accounts.remember_enabled && !has_fresh_remember_token {
+                        auto_outbound.push(ClientMsg::IssueRememberToken {
+                            device_label: "web-wasm".to_string(),
+                        });
                     }
                 }
+                ServerMsg::RememberTokenIssued {
+                    username,
+                    remember_token,
+                    expires_at_ms,
+                } => {
+                    let now_ms = crate::platform::account_store::current_unix_ms();
+                    self.remembered_accounts =
+                        crate::platform::account_store::upsert_remembered_account(
+                            &self.remembered_accounts,
+                            username,
+                            remember_token,
+                            *expires_at_ms,
+                            now_ms,
+                        );
+                    let _ = crate::platform::account_store::save_remembered_accounts(
+                        &self.remembered_accounts,
+                    );
+                    self.auth_creator_ui.remembered_accounts =
+                        self.remembered_accounts.accounts.clone();
+                }
                 ServerMsg::CharSnapshot(snap) => {
-                    let first_time = self.self_char_cache.is_none();
+                    let active_uname = if !self.auth_creator_ui.username.trim().is_empty() {
+                        Some(self.auth_creator_ui.username.trim().to_string())
+                    } else {
+                        self.remembered_accounts.last_username.clone()
+                    };
+                    if let Some(uname) = active_uname {
+                        let sect_zh = if snap.sect_chosen {
+                            Some(crate::ui::ui_world_hud::class_zh_name(snap.class_id))
+                        } else {
+                            Some("素衣散修")
+                        };
+                        let now_ms = crate::platform::account_store::current_unix_ms();
+                        self.remembered_accounts =
+                            crate::platform::account_store::update_char_metadata(
+                                &self.remembered_accounts,
+                                &uname,
+                                &snap.name,
+                                sect_zh,
+                                now_ms,
+                            );
+                        let _ = crate::platform::account_store::save_remembered_accounts(
+                            &self.remembered_accounts,
+                        );
+                    }
+                    let char_switched = self
+                        .self_char_cache
+                        .as_ref()
+                        .is_none_or(|prev| prev.char_id != snap.char_id);
+                    if char_switched && self.self_char_cache.is_some() {
+                        self.clear_character_and_world_state();
+                    }
                     self.battle_state.sync_char_loadout(snap);
                     self.pet_workbench.sync_snapshot((**snap).clone());
                     self.growth_panel.sync_char((**snap).clone());
@@ -346,10 +428,40 @@ impl WasmBrowserClient {
                     if !self.in_battle {
                         self.scene_state.mode = "world".to_string();
                     }
-                    if first_time {
+                    if char_switched {
                         auto_outbound.push(ClientMsg::EnterMap {
                             map_id: if snap.map_id.is_empty() { "M01".to_string() } else { snap.map_id.clone() },
                         });
+                        auto_outbound.push(ClientMsg::Guide(shared_proto::GuideClientMsg::QueryGuideState));
+                    }
+                }
+                ServerMsg::Error {
+                    code: GameErrorCode::DuplicateLogin | GameErrorCode::SessionInvalidated,
+                    message,
+                } =>
+                {
+                    let was_authed = self.self_char_cache.is_some()
+                        || self.auth_creator_ui.stage != crate::ui::ui_auth_creator::AuthStage::Login;
+                    if was_authed {
+                        auto_outbound.clear();
+                        self.perform_logout_to_login(false, Some((message.clone(), true)), true);
+                    }
+                }
+                ServerMsg::Error {
+                    code: GameErrorCode::InvalidToken,
+                    ..
+                } => {
+                    if self.self_char_cache.is_none()
+                        && !self.auth_creator_ui.username.trim().is_empty()
+                    {
+                        self.remembered_accounts =
+                            crate::platform::account_store::clear_token_keep_username(
+                                &self.remembered_accounts,
+                                &self.auth_creator_ui.username,
+                            );
+                        let _ = crate::platform::account_store::save_remembered_accounts(
+                            &self.remembered_accounts,
+                        );
                     }
                 }
                 ServerMsg::PetFusionResult { .. } | ServerMsg::PetSkillUpgraded { .. } => {
@@ -411,9 +523,12 @@ impl WasmBrowserClient {
                 }
             }
         }
-
-        serde_json::to_string(&msgs).unwrap_or_else(|_| "[]".to_string())
+        msgs
     }
+}
+
+#[wasm_bindgen]
+impl WasmBrowserClient {
 
     pub fn unlock_audio_on_gesture(&mut self) -> Result<(), JsValue> {
         let ctx = match &self.audio_ctx {

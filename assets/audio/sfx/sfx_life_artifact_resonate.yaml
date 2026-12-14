@@ -1,0 +1,30 @@
+id: sfx_life_artifact_resonate
+name: 天工铸器 · 灵韵共鸣清音
+category: audio
+tags: [sfx, life_skill, artifact_craft]
+audio:
+  kind: sfx
+  duration: 0.86
+  reverb: 0.34
+  master_gain: 0.88
+  variants: 3
+  seed: 423
+  layers:
+    - type: sweep
+      start_hz: 440
+      end_hz: 1318.5
+      waveform: sine
+      duration: 0.48
+      gain: 0.50
+    - type: bell_modal
+      base_hz: 880.0
+      delay: 0.06
+      duration: 0.64
+      brightness: 0.86
+      gain: 0.68
+    - type: pluck
+      instrument: guzheng
+      base_hz: 659.25
+      delay: 0.24
+      duration: 0.52
+      gain: 0.62

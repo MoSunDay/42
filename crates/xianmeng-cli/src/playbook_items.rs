@@ -108,7 +108,7 @@ pub(crate) async fn run_war_prep_item_hooks(
                             return None;
                         };
                         let spec = data.containers.get(container_id)?;
-                        matches!(spec.mode, ContainerMode::RandomPool { .. })
+                        matches!(spec.mode, ContainerMode::RandomPool { .. } | ContainerMode::FixedBundle { .. })
                             .then(|| (st.item_def_id.clone(), st.count.min(50)))
                     })
                     .collect()

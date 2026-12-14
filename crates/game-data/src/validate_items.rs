@@ -194,6 +194,34 @@ pub fn validate_item_catalog(
             ItemDomainRef::BurnRenewalElixir => *singletons.entry("burn_renewal_elixir").or_insert(0) += 1,
             ItemDomainRef::PetUpgradePill => *singletons.entry("pet_upgrade_pill").or_insert(0) += 1,
             ItemDomainRef::PetWashPill => *singletons.entry("pet_wash_pill").or_insert(0) += 1,
+            ItemDomainRef::PetCaptureTool { bonus_bps, bing_plus_bonus_bps } => {
+                if *bonus_bps == 0 || u32::from(*bonus_bps) + u32::from(*bing_plus_bonus_bps) > 10_000 {
+                    err(errors, TABLE, format!("PetCaptureTool item '{id}' has invalid bonus bps"));
+                }
+            }
+            ItemDomainRef::PetLureIncense { duration_secs, bonus_bps } => {
+                if *duration_secs == 0 || *bonus_bps == 0 || *bonus_bps > 10_000 {
+                    err(errors, TABLE, format!("PetLureIncense item '{id}' has invalid duration or bonus bps"));
+                }
+            }
+            ItemDomainRef::VigorTalisman { restore_vigor } => {
+                if *restore_vigor == 0 || *restore_vigor > 500 {
+                    err(errors, TABLE, format!("VigorTalisman item '{id}' has invalid restore_vigor {restore_vigor}"));
+                }
+                if item.fixed_grade.map(|g| !g.is_tradable()).unwrap_or(true) {
+                    err(errors, TABLE, format!("VigorTalisman item '{id}' must have Bing+ tradable fixed_grade"));
+                }
+            }
+            ItemDomainRef::LifeCraftMaterial { material_id } => {
+                if material_id.trim().is_empty() {
+                    err(errors, TABLE, format!("LifeCraftMaterial item '{id}' has empty material_id"));
+                }
+            }
+            ItemDomainRef::ArtifactEssence { charge_gain, .. } => {
+                if *charge_gain == 0 || *charge_gain > data.artifacts.max_charges {
+                    err(errors, TABLE, format!("ArtifactEssence item '{id}' has invalid charge_gain {charge_gain}"));
+                }
+            }
             ItemDomainRef::SalvageDust => *singletons.entry("salvage_dust").or_insert(0) += 1,
             ItemDomainRef::Container { container_id } if container_id.trim().is_empty() => {
                 err(errors, TABLE, format!("Container item '{id}' has empty container_id"));

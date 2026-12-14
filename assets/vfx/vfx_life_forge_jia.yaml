@@ -1,0 +1,7 @@
+id: vfx_life_forge_jia
+name: 神匠出甲 · 鎏金锻焰冲霄
+category: vfx
+description: 打造装备出乙/甲品触发的鎏金玄铁锻焰与升腾金印光柱
+palette: { primary: "#F59E0B", secondary: "#FDE68A", core: "#FFFBEB", accent: "#EA580C" }
+vfx: { type: life_forge_jia, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

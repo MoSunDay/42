@@ -67,6 +67,20 @@ pub struct ItemTooltipModel {
     pub owned_warehouse: u32,
     pub source_maps: Vec<(String, String)>,
     pub source_activities: Vec<(String, String)>,
+    pub crafter_inscription: Option<String>,
+}
+
+/// Pure Guofeng formatter for Yi/Jia master crafter inscription (`【金印·魁首 · 某某 亲铸】`).
+pub fn format_crafter_inscription(
+    crafter_name: Option<&str>,
+    crafter_badge: Option<&str>,
+) -> Option<String> {
+    let name = crafter_name.map(str::trim).filter(|s| !s.is_empty())?;
+    let badge = crafter_badge
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("仙工名匠");
+    Some(format!("【{badge} · {name} 亲铸】"))
 }
 
 /// Pure function: derive full [`ItemTooltipModel`] for any canonical [`ItemDef`].
@@ -108,11 +122,16 @@ pub fn build_item_tooltip_model(
         .map(|aid| (aid.clone(), data.activity(aid).map(|a| a.name.clone()).unwrap_or_else(|| aid.clone())))
         .collect();
 
+    let crafter_inscription = item_uid.and_then(|uid| {
+        snap.and_then(|s| s.equipment.iter().find(|e| e.item_id == uid))
+            .and_then(|eq| format_crafter_inscription(eq.crafter_name.as_deref(), eq.crafter_badge.as_deref()))
+    });
     ItemTooltipModel {
         item_def_id: def.id.as_str().to_string(), item_uid, name: def.name.clone(),
         category_zh: cat_zh, sub_category_zh: sub_zh, grade, bound, trade_badge,
         description: def.description.clone(), lore: def.lore.clone(), domain_lines,
         owned_bag, owned_warehouse, source_maps, source_activities,
+        crafter_inscription,
     }
 }
 
@@ -173,6 +192,9 @@ fn describe_domain_ref(domain_ref: &ItemDomainRef, data: &GameData) -> Vec<Strin
                     ContainerMode::PlayerChoice { options } => {
                         vec![format!("自选宝匣（{} 选 1）：{}", options.len(), spec.description)]
                     }
+                    ContainerMode::FixedBundle { grants } => {
+                        vec![format!("迎新固定礼包（必得全部 {} 件奖励）：{}", grants.len(), spec.description)]
+                    }
                 }
             } else {
                 vec!["可开启宝匣/礼袋".into()]
@@ -185,6 +207,11 @@ fn describe_domain_ref(domain_ref: &ItemDomainRef, data: &GameData) -> Vec<Strin
         ItemDomainRef::BurnRenewalElixir => vec!["乙品至宝：顺延燃烧+10%装备帮战后枯萎周期".into()],
         ItemDomainRef::PetUpgradePill => vec!["化灵丹：将灵兽一项低阶一般灵诀破境升阶为高阶".into()],
         ItemDomainRef::PetWashPill => vec!["洗髓丹：重塑灵兽先天资质与品阶潜力".into()],
+        ItemDomainRef::PetCaptureTool { bonus_bps, bing_plus_bonus_bps } => vec![format!("捕兽秘宝：基础捕获率 +{}%，丙品及以上额外 +{}%", bonus_bps / 100, bing_plus_bonus_bps / 100)],
+        ItemDomainRef::PetLureIncense { duration_secs, bonus_bps } => vec![format!("秘境引灵香：{} 分钟内暗雷野生可抓灵兽出现率 +{}%", duration_secs / 60, bonus_bps / 100)],
+        ItemDomainRef::VigorTalisman { restore_vigor } => vec![format!("凝精灵符（可商会流通）：使用恢复 +{restore_vigor} 点精力（每日最多使用 5 张，不加生活积分）")],
+        ItemDomainRef::LifeCraftMaterial { .. } => vec!["生活技能炼丹/炼器专属药引主材（自由流通）".into()],
+        ItemDomainRef::ArtifactEssence { charge_gain, major_only } => vec![format!("法器灵韵凝晶：为{}法器补充 +{charge_gain} 点充能（不超 30 上限）", if *major_only { "高阶逆转大" } else { "中小战术" })],
         ItemDomainRef::CraftingMaterial { .. } => vec!["装备锻造核心主材（自由流通）".into()],
         ItemDomainRef::SalvageDust => vec!["绑定戊/丁装备与灵石熔炼产出的淬炼灵尘".into()],
         ItemDomainRef::Currency { ledger_key } => vec![format!("仙盟账本货币：{ledger_key}")],
@@ -228,6 +255,10 @@ pub fn render_item_tooltip_body(
     }
     if !model.lore.is_empty() {
         ui.colored_label(TEXT_SECONDARY, egui::RichText::new(&model.lore).italics());
+    }
+    if let Some(ins) = &model.crafter_inscription {
+        ui.add_space(3.0);
+        ui.colored_label(EMBER_HI, egui::RichText::new(ins).strong().size(13.5));
     }
 
     if model.owned_bag > 0 || model.owned_warehouse > 0 {

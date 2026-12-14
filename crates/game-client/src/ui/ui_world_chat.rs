@@ -8,7 +8,7 @@
 use std::collections::VecDeque;
 
 use game_data::GameData;
-use shared_proto::{CharSnapshot, ClientMsg, GuildCommand, ServerMsg};
+use shared_proto::{CharSnapshot, ChatChannelKind, ClientMsg, PartyCommand, PartyRecruitCard, ServerMsg};
 
 use crate::assets::catalog::AssetCatalog;
 use crate::ui::ui_chat_links::{
@@ -16,7 +16,7 @@ use crate::ui::ui_chat_links::{
 };
 use crate::ui::ui_skin::{show_skinned_panel, skinned_button, skinned_text_edit, UiSkinCache};
 use crate::ui::ui_theme::{
-    BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI,
+    BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI,
     TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
@@ -25,15 +25,17 @@ const MAX_CHAT_ENTRIES: usize = 120;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatChannel {
     All = 0,
-    Team = 1,
-    Guild = 2,
-    Combat = 3,
-    System = 4,
+    World = 1,
+    Team = 2,
+    Guild = 3,
+    Combat = 4,
+    System = 5,
 }
 
 impl ChatChannel {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::All,
+        Self::World,
         Self::Team,
         Self::Guild,
         Self::Combat,
@@ -43,6 +45,7 @@ impl ChatChannel {
     pub const fn label(self) -> &'static str {
         match self {
             Self::All => "综合",
+            Self::World => "世界",
             Self::Team => "队伍",
             Self::Guild => "帮派",
             Self::Combat => "战斗",
@@ -53,9 +56,10 @@ impl ChatChannel {
     pub const fn color(self) -> egui::Color32 {
         match self {
             Self::All => TEXT_PRIMARY,
+            Self::World => GOLD_HI,
             Self::Team => JADE_HI,
             Self::Guild => SAFE_HI,
-            Self::Combat => GOLD_HI,
+            Self::Combat => EMBER_HI,
             Self::System => TEXT_SECONDARY,
         }
     }
@@ -67,13 +71,14 @@ pub struct ChatEntry {
     pub sender: Option<String>,
     pub text: String,
     pub is_error: bool,
+    pub recruit_card: Option<PartyRecruitCard>,
 }
 
 #[derive(Debug, Clone)]
 pub struct WorldChatUiState {
     pub active_channel: ChatChannel,
     pub entries: VecDeque<ChatEntry>,
-    pub unread: [u16; 5],
+    pub unread: [u16; 6],
     pub input_text: String,
     pub expanded: bool,
     pub collapsed: bool,
@@ -85,7 +90,7 @@ impl Default for WorldChatUiState {
         let mut st = Self {
             active_channel: ChatChannel::All,
             entries: VecDeque::with_capacity(MAX_CHAT_ENTRIES),
-            unread: [0; 5],
+            unread: [0; 6],
             input_text: String::new(),
             expanded: false,
             collapsed: false,
@@ -109,11 +114,23 @@ impl WorldChatUiState {
         text: impl Into<String>,
         is_error: bool,
     ) {
+        self.push_with_recruit(channel, sender, text, is_error, None);
+    }
+
+    pub fn push_with_recruit(
+        &mut self,
+        channel: ChatChannel,
+        sender: Option<String>,
+        text: impl Into<String>,
+        is_error: bool,
+        recruit_card: Option<PartyRecruitCard>,
+    ) {
         let entry = ChatEntry {
             channel,
             sender,
             text: text.into(),
             is_error,
+            recruit_card,
         };
         self.entries.push_back(entry);
         while self.entries.len() > MAX_CHAT_ENTRIES {
@@ -150,28 +167,63 @@ impl WorldChatUiState {
         self.input_text.clear();
         self.link_picker_open = false;
 
-        let sender = char_snap.map(|s| s.name.clone()).unwrap_or_else(|| "散修".into());
         let has_guild = char_snap.is_some_and(|s| s.guild_id.is_some());
-        if has_guild && matches!(self.active_channel, ChatChannel::Guild | ChatChannel::All) {
-            outbound.push(ClientMsg::Guild(GuildCommand::Chat { message: msg }));
-        } else {
-            let target_ch = match self.active_channel {
-                ChatChannel::Team => ChatChannel::Team,
-                ChatChannel::Guild => {
-                    self.push(ChatChannel::System, None, "尚未加入帮派，无法在帮派频道发言。", true);
+        let wire_channel = match self.active_channel {
+            ChatChannel::Team => ChatChannelKind::Party,
+            ChatChannel::Guild => {
+                if !has_guild {
+                    self.push(
+                        ChatChannel::System,
+                        None,
+                        "尚未加入帮派，无法在帮派频道发言。",
+                        true,
+                    );
                     return;
                 }
-                _ => ChatChannel::System,
-            };
-            self.push(target_ch, Some(sender), msg, false);
-        }
+                ChatChannelKind::Guild
+            }
+            ChatChannel::World | ChatChannel::All | ChatChannel::Combat | ChatChannel::System => {
+                ChatChannelKind::World
+            }
+        };
+        outbound.push(ClientMsg::SendChat {
+            channel: wire_channel,
+            message: msg,
+        });
     }
 
     /// Ingest live server broadcasts into the corresponding chat channel.
     pub fn apply_server_msg(&mut self, msg: &ServerMsg, game_data: &GameData) {
         match msg {
+            ServerMsg::ChatBroadcast {
+                channel,
+                sender_name,
+                message,
+                recruit_card,
+                ..
+            } => {
+                let ui_ch = match channel {
+                    ChatChannelKind::World | ChatChannelKind::Map => ChatChannel::World,
+                    ChatChannelKind::Party => ChatChannel::Team,
+                    ChatChannelKind::Guild => ChatChannel::Guild,
+                };
+                self.push_with_recruit(
+                    ui_ch,
+                    Some(sender_name.clone()),
+                    message.clone(),
+                    false,
+                    recruit_card.clone(),
+                );
+            }
             ServerMsg::GuildChatBroadcast { sender_name, message, .. } => {
-                self.push(ChatChannel::Guild, Some(sender_name.clone()), message.clone(), false);
+                let dup = self.entries.back().is_some_and(|last| {
+                    last.channel == ChatChannel::Guild
+                        && last.sender.as_deref() == Some(sender_name.as_str())
+                        && last.text == *message
+                });
+                if !dup {
+                    self.push(ChatChannel::Guild, Some(sender_name.clone()), message.clone(), false);
+                }
             }
             ServerMsg::PartyEventNotice { message } => {
                 self.push(ChatChannel::Team, None, message.clone(), false);
@@ -315,6 +367,38 @@ pub fn show_world_chat_panel_with_catalog(
                                             if let Some(lk) = render_chat_line_with_links(ui, &entry.text, game_data) {
                                                 clicked_link = Some(lk);
                                             }
+                                            if let Some(ref card) = entry.recruit_card {
+                                                let full = card.current_size >= card.max_size;
+                                                let act_name = card
+                                                    .activity_ids
+                                                    .first()
+                                                    .and_then(|id| game_data.activity(id).map(|s| s.name.as_str()))
+                                                    .unwrap_or("日常");
+                                                let btn_lbl = if full {
+                                                    format!("[招募·{act_name} 已满]")
+                                                } else {
+                                                    format!(
+                                                        "[招募·{act_name} {}/{} · 点击申请]",
+                                                        card.current_size, card.max_size
+                                                    )
+                                                };
+                                                let resp = ui.add_enabled(
+                                                    !full,
+                                                    egui::Button::new(
+                                                        egui::RichText::new(btn_lbl)
+                                                            .size(10.5)
+                                                            .strong()
+                                                            .color(if full { TEXT_SECONDARY } else { SAFE_HI }),
+                                                    )
+                                                    .fill(egui::Color32::from_rgba_unmultiplied(16, 44, 42, 200))
+                                                    .stroke(egui::Stroke::new(0.8, SAFE_HI.gamma_multiply(0.7))),
+                                                );
+                                                if resp.clicked() {
+                                                    outbound.push(ClientMsg::Party(PartyCommand::Apply {
+                                                        party_id: card.party_id,
+                                                    }));
+                                                }
+                                            }
                                         });
                                     }
                                 });
@@ -333,10 +417,10 @@ pub fn show_world_chat_panel_with_catalog(
                         {
                             state.link_picker_open = !state.link_picker_open;
                         }
-                        let hint = if char_snap.is_some_and(|s| s.guild_id.is_some()) {
-                            "帮派/综合发言（支持中文 IME）…"
-                        } else {
-                            "发言/展示珍品（支持中文 IME）…"
+                        let hint = match state.active_channel {
+                            ChatChannel::Team => "队伍频道发言（支持中文 IME）…",
+                            ChatChannel::Guild => "帮派频道发言（支持中文 IME）…",
+                            _ => "世界频道发言（5秒冷却 · 支持中文 IME）…",
                         };
                         let edit_w = (panel_w - 110.0).max(140.0);
                         let resp = skinned_text_edit(ui, skin, catalog, &mut state.input_text, edit_w, hint, false);

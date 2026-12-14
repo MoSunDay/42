@@ -4,6 +4,7 @@ use game_data::{ClassId, FormationPos, Grade, MedicineCategory, PartyEffectKind}
 use serde::{Deserialize, Serialize};
 
 use crate::appearance::HeroAppearance;
+use crate::pet_realm::WildCaptureMeta;
 use crate::types::EquippedAppearanceEntry;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -11,6 +12,11 @@ pub enum BattleContext {
     PvpWild { map_id: String },
     GuildWar { war_epoch: u32, map_id: String },
     PveActivity { activity_id: String, stage: u8 },
+    PetRealm {
+        map_id: String,
+        is_hourly_boss: bool,
+        spawn_id: Option<u64>,
+    },
 }
 
 impl BattleContext {
@@ -43,6 +49,10 @@ pub enum TurnCommand {
     Defend,
     Protect { ally: UnitRef },
     Retreat,
+    CapturePet {
+        target: UnitRef,
+        tool_item_def_id: Option<String>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -71,6 +81,8 @@ pub struct BattlePetMeta {
     pub rating_score: u16,
     #[serde(default)]
     pub burn_active: bool,
+    #[serde(default)]
+    pub wild_capture: Option<WildCaptureMeta>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -102,6 +114,13 @@ pub struct BattleUnitSnapshot {
     pub appearance: Option<HeroAppearance>,
     #[serde(default)]
     pub pet_meta: Option<BattlePetMeta>,
+}
+
+impl BattleUnitSnapshot {
+    /// Borrow optional wild-pet capture metadata if this unit is a capturable wild summon.
+    pub fn wild_capture_meta(&self) -> Option<&WildCaptureMeta> {
+        self.pet_meta.as_ref().and_then(|m| m.wild_capture.as_ref())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -241,5 +260,16 @@ pub enum BattleEvent {
         owner: UnitRef,
         pet_unit: UnitRef,
         pet_name: String,
+    },
+    /// Emitted when a hero attempts to capture a wild summon in a Pet Realm battle.
+    CaptureAttempted {
+        actor: UnitRef,
+        target: UnitRef,
+        tool_item_def_id: Option<String>,
+        rate_bps: u16,
+        success: bool,
+        escrowed_until_victory: bool,
+        pet_name: String,
+        grade: Option<Grade>,
     },
 }

@@ -1,0 +1,43 @@
+id: biome_canglan_palace
+name: 沧澜水府 · 碧波水晶龙宫
+map_id: map_canglan_palace
+time_of_day: twilight
+water_color: "#127CA4"
+lighting:
+  sun_dir: [0.32, 0.86, 0.38]
+  sun_color: "#C8F4FF"
+  shadow_tint: [0.24, 0.46, 0.72]
+  shadow_strength: 0.42
+  ssao_strength: 0.38
+  ambient_color: "#5EA6C8"
+  fog_color: "#124262"
+  fog_density: 0.28
+horizon:
+  sky_top: "#082038"
+  sky_bottom: "#155278"
+  ground_inner: "#125072"
+  ground_outer: "#0B324E"
+  ridge_near: "#1E6C8E"
+  ridge_far: "#11405E"
+  cloud_mist_color: "#7CE0F4"
+  cloud_mist_alpha: 0.36
+  terrain_pattern: 3
+  base_y: -0.44
+  is_ocean: true
+  is_lava: false
+color_grading:
+  lut_preset: canglan_aqua_palace
+  saturation: 1.12
+  contrast: 1.06
+  warmth: -0.18
+  tint_highlights: [0.92, 1.02, 1.06]
+  tint_shadows: [0.82, 0.94, 1.08]
+weather:
+  kind: bubbles
+  count: 68
+  color_a: "#7CE8FF"
+  color_b: "#E0FCFF"
+  alpha: 0.74
+scatter_rules:
+  - { kind: coral_fan, density: 0.36, scale_min: 0.75, scale_max: 1.30 }
+  - { kind: pearl_shell, density: 0.24, scale_min: 0.60, scale_max: 1.10 }

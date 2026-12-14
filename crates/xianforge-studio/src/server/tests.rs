@@ -227,11 +227,11 @@ fn test_item_workshop_catalog_preview_scaffold_and_cui_commands() {
     let cat = crate::core::data::parse_json(&String::from_utf8(body).unwrap()).unwrap();
     assert_eq!(cat.get("taxonomy").unwrap().as_seq().unwrap().len(), 10);
     assert_eq!(cat.get("grades").unwrap().as_seq().unwrap().len(), 5);
-    assert_eq!(cat.get("items").unwrap().as_seq().unwrap().len(), 210);
-    assert_eq!(cat.get("blueprints").unwrap().as_seq().unwrap().len(), 81);
+    assert_eq!(cat.get("items").unwrap().as_seq().unwrap().len(), 213);
+    assert_eq!(cat.get("blueprints").unwrap().as_seq().unwrap().len(), 84);
     let summary = cat.get("summary").unwrap();
     assert!(summary.get_bool("ok", false), "item catalog check errors: {:?}", summary.get("errors"));
-    assert_eq!(summary.get_i64("covered_items", 0), 210);
+    assert_eq!(summary.get_i64("covered_items", 0), 213);
     assert_eq!(summary.get_i64("warning_count", -1), 0);
 
     // 2. GET /api/items/manifest & POST /api/items/check
@@ -244,7 +244,7 @@ fn test_item_workshop_catalog_preview_scaffold_and_cui_commands() {
     assert_eq!(st_c, 200);
     let cval = crate::core::data::parse_json(&String::from_utf8(b_c).unwrap()).unwrap();
     assert!(cval.get_bool("ok", false));
-    assert_eq!(cval.get_i64("covered_items", 0), 210);
+    assert_eq!(cval.get_i64("covered_items", 0), 213);
 
     // 3. GET /api/assets includes item_category, item_sub_category, bound_item_count
     let (st_a, _, b_a) = route_request(&make_req("GET", "/api/assets", ""), &state);

@@ -11,6 +11,7 @@
 pub mod catalog;
 pub mod slot_armor;
 pub mod slot_armor_accents;
+mod helmet_fit;
 pub mod slot_helmet;
 pub mod slot_neck_weapon;
 pub mod slots_belt_boots;
@@ -142,7 +143,8 @@ impl HeroBodyMetrics {
         let appearance = bp.get("appearance").cloned().unwrap_or_else(Value::empty_map);
         Self {
             body_scale: props.get_f32("scale", 1.0),
-            head_scale: props.get_f32("head_scale", 1.0),
+            head_scale: props.get_f32("head_scale", 1.0)
+                * crate::builders::actors::cloth_ribbons::XIANXIA_HEAD_SCALE_RATIO,
             torso_width: props.get_f32("torso_width", 1.0).clamp(0.86, 1.08),
             hair_style: appearance.get_str("hair_style", "high_ponytail").to_lowercase(),
         }
@@ -193,7 +195,7 @@ pub fn compose_character_with_equipment(
     }
 
     // 1. Anti-clipping underlayer culling strictly scoped to equipped slots!
-    cull_underlayer_parts(&mut model, &by_slot);
+    cull_underlayer_parts(&mut model, &by_slot, &metrics);
 
     // 2. Build modular slot geometry, tune surface luster by grade, and overlay tier + burn VFX
     let mut attached: Vec<MeshPart> = Vec::new();
@@ -275,6 +277,7 @@ pub fn compose_character_with_equipment(
 fn cull_underlayer_parts(
     model: &mut AssetModel,
     by_slot: &BTreeMap<PaperDollSlot, &PaperDollPieceSpec>,
+    metrics: &HeroBodyMetrics,
 ) {
     let armor_spec = by_slot.get(&PaperDollSlot::Armor).copied();
     let has_armor = armor_spec.is_some();
@@ -287,9 +290,6 @@ fn cull_underlayer_parts(
             a.visual_preset.as_str(),
             "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial" | "armor_heavy" | "warrior_flame" | "tunic_martial"
         )
-    });
-    let helmet_encloses_crown = helmet_spec.is_some_and(|h| {
-        matches!(h.visual_preset.as_str(), "helm_warlord" | "hat_bamboo")
     });
 
     model.parts.retain(|p| {
@@ -338,14 +338,9 @@ fn cull_underlayer_parts(
         {
             return false;
         }
-        if helmet_spec.is_some()
-            && matches!(n, "plain_hair_tie" | "plain_bun_tie" | "plain_bun_tie_l" | "plain_bun_tie_r")
-        {
-            return false;
-        }
-        if helmet_encloses_crown && matches!(n, "taoist_bun" | "noble_knot_bun") {
-            return false;
-        }
         true
     });
+    if let Some(helmet) = helmet_spec {
+        helmet_fit::fit_hair_for_helmet(model, helmet, metrics);
+    }
 }

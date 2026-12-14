@@ -73,11 +73,11 @@ pub fn tx_open_container(
 
     // 1. Validate choice preconditions BEFORE touching inventory (rollback-safe either way)
     let validated_choice = match &rule.mode {
-        ContainerMode::RandomPool { .. } => {
+        ContainerMode::RandomPool { .. } | ContainerMode::FixedBundle { .. } => {
             if choice_item_def_id.is_some() {
                 return Err(DbError::rejected(
                     GameErrorCode::BadRequest,
-                    format!("「{}」为随机礼袋/宝箱，不支持指定自选物品", def.name),
+                    format!("「{}」为固定/随机礼袋宝箱，无需指定自选物品", def.name),
                 ));
             }
             None
@@ -151,6 +151,22 @@ pub fn tx_open_container(
             grant.initial_charges = opt.initial_charges;
             grant.bound_override = opt.bound_override;
             let out = tx_grant_structured_rewards(tx, data, char_id, &source_key, &[grant])?;
+            s_grade_alert = out.s_grade_alert;
+            all_rewards.extend(out.grants);
+        }
+        ContainerMode::FixedBundle { grants } => {
+            let mut bundle_grants = Vec::with_capacity(grants.len());
+            for opt in grants {
+                let total_qty = opt.qty.checked_mul(qty).ok_or_else(|| {
+                    DbError::rejected(GameErrorCode::BadRequest, "开启奖励数量溢出")
+                })?;
+                let mut grant = ItemGrant::new(&opt.item_def_id, total_qty);
+                grant.grade_override = opt.grade;
+                grant.initial_charges = opt.initial_charges;
+                grant.bound_override = opt.bound_override;
+                bundle_grants.push(grant);
+            }
+            let out = tx_grant_structured_rewards(tx, data, char_id, &source_key, &bundle_grants)?;
             s_grade_alert = out.s_grade_alert;
             all_rewards.extend(out.grants);
         }

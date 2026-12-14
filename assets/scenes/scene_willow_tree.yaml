@@ -1,19 +1,40 @@
 id: scene_willow_tree
 name: 河畔垂柳
 category: scene
-description: 水岸倾身古柳，翠丝轻拂水面
+description: 水岸倾身古柳，轻盈弧垂翠柳丝帘轻拂水面
 palette:
-  primary: '#4E945B'
-  secondary: '#5C4231'
-  accent: '#D8B356'
-  stone: '#8C97A3'
-  foliage: '#5CB874'
-  glow: '#C4FFBA'
-scene:
-  type: willow_tree
+  primary: "#4E945B"
+  secondary: "#5C4231"
+  accent: "#D8B356"
+  stone: "#8C97A3"
+  foliage: "#68BE78"
+  glow: "#C4FFBA"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: leaning_willow_trunk
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.80, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[0.0, 0.0, 0.0], [0.16, 0.64, 0.14], [0.40, 1.32, 0.28], [0.56, 1.86, 0.36]]
+        scales: [0.18, 0.14, 0.10, 0.06]
+        subdivisions: 6
+    - id: willow_crown_dome
+      op: ellipsoid
+      color: primary
+      material: { shader: cloth, roughness: 0.62, texture_slot: 14 }
+      params: { radii: [0.84, 0.42, 0.78], center: [0.54, 1.98, 0.34] }
+      modifiers: [{ op: noise_displace, amplitude: 0.07, freq: 3.6, seed: 29 }]
+    - id: draped_willow_curtain
+      op: ribbon
+      color: foliage
+      material: { shader: cloth, roughness: 0.55, double_sided: true, texture_slot: 14 }
+      params:
+        path: [[0.54, 1.94, 0.34], [1.10, 1.56, 0.46], [1.26, 0.94, 0.52], [1.22, 0.34, 0.54]]
+        widths: [0.16, 0.22, 0.16, 0.06]
+        thickness: 0.015
+        subdivisions: 6
+      modifiers: [{ op: radial_array, count: 8, radius: 0.0, angle_span_deg: 360.0 }]

@@ -1,19 +1,86 @@
 id: scene_inn_house
 name: 长安商坊客栈
 category: scene
-description: 双层国风木构商铺屋宇，暖光花窗与青瓦檐廊
+description: 双层国风木构商铺屋宇，暖光花窗、悬垂酒幌与青瓦翘檐
 palette:
-  primary: '#A13B33'
-  secondary: '#2D5068'
-  accent: '#E8B84E'
-  stone: '#C8D0DA'
-  foliage: '#529C6C'
-  glow: '#FFAF4D'
-scene:
-  type: inn_house
+  primary: "#A13B33"
+  secondary: "#2D5068"
+  accent: "#E8B84E"
+  stone: "#C8D0DA"
+  foliage: "#529C6C"
+  glow: "#FFAF4D"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: stone_foundation
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.54, texture_slot: 3, uv_scale: [2.5, 1.0] }
+      params: { size: [2.18, 0.20, 1.62], center: [0.0, 0.10, 0.0] }
+    - id: ground_timber_story
+      op: box
+      color: primary
+      material: { shader: cloth, roughness: 0.48, texture_slot: 4, uv_scale: [2.0, 1.5] }
+      params: { size: [1.88, 0.92, 1.32], center: [0.0, 0.66, 0.0] }
+    - id: warm_shop_windows
+      op: box
+      color: glow
+      material: { shader: jade, emissive: 0.82, roughness: 0.25, texture_slot: 9 }
+      params: { size: [1.38, 0.46, 1.36], center: [0.0, 0.68, 0.0] }
+    - id: mid_overhang_eave
+      op: loft
+      color: secondary
+      material: { shader: jade, metallic: 0.14, roughness: 0.34, texture_slot: 1, uv_scale: [3.0, 1.5] }
+      params:
+        shape: rect
+        rings:
+          - { y: 1.08, rx: 1.24, rz: 0.94 }
+          - { y: 1.26, rx: 0.98, rz: 0.72 }
+    - id: upper_loft_story
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.56, texture_slot: 9 }
+      params: { size: [1.62, 0.74, 1.14], center: [0.0, 1.62, 0.0] }
+    - id: upper_glow_lattice
+      op: box
+      color: glow
+      material: { shader: jade, emissive: 0.72, roughness: 0.26, texture_slot: 9 }
+      params: { size: [1.14, 0.38, 1.18], center: [0.0, 1.64, 0.0] }
+    - id: main_upturned_roof
+      op: loft
+      color: secondary
+      material: { shader: jade, metallic: 0.16, roughness: 0.30, texture_slot: 1, uv_scale: [3.5, 2.0] }
+      params:
+        shape: rect
+        rings:
+          - { y: 1.94, rx: 1.28, rz: 0.92 }
+          - { y: 2.26, rx: 0.88, rz: 0.48 }
+          - { y: 2.52, rx: 0.64, rz: 0.07 }
+    - id: golden_ridge_beam
+      op: sweep
+      color: accent
+      material: { shader: metal, metallic: 0.80, roughness: 0.24, texture_slot: 5 }
+      params:
+        shape: diamond
+        path: [[-0.80, 2.58, 0.0], [0.0, 2.52, 0.0], [0.80, 2.58, 0.0]]
+        scales: [0.065, 0.048, 0.065]
+        subdivisions: 4
+    - id: hanging_wine_pennant
+      op: ribbon
+      color: accent
+      material: { shader: cloth, roughness: 0.48, double_sided: true, texture_slot: 7 }
+      params:
+        path: [[1.14, 1.12, 0.68], [1.18, 0.88, 0.72], [1.12, 0.62, 0.76]]
+        widths: [0.22, 0.20, 0.16]
+        thickness: 0.02
+        subdivisions: 4
+    - id: doorway_lanterns
+      op: loft
+      color: glow
+      material: { shader: jade, emissive: 0.88, roughness: 0.22, texture_slot: 9 }
+      params:
+        shape: hex
+        rings: [{ y: 0.76, r: 0.03 }, { y: 0.84, r: 0.08 }, { y: 0.94, r: 0.08 }, { y: 1.00, r: 0.03 }]
+        center: [0.76, 0.0, 0.82]
+      modifiers: [{ op: mirror, axis: x }]

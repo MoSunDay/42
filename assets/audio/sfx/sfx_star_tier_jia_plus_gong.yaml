@@ -1,0 +1,37 @@
+id: sfx_star_tier_jia_plus_gong
+name: 问道选星 · 甲+燃魂金锣出征鸣
+category: audio
+tags: [sfx, ui, star_tier, jia_plus, gong]
+audio:
+  kind: sfx
+  duration: 1.15
+  reverb: 0.44
+  master_gain: 0.92
+  variants: 3
+  seed: 707
+  layers:
+    - type: sub_boom
+      start_hz: 128.0
+      end_hz: 46.0
+      duration: 0.48
+      gain: 0.70
+    - type: gong
+      base_hz: 196.0
+      delay: 0.01
+      duration: 0.98
+      gain: 0.84
+    - type: bell_modal
+      base_hz: 587.33
+      delay: 0.04
+      duration: 0.72
+      brightness: 0.88
+      gain: 0.56
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 5
+      descending: false
+      instrument: guzheng
+      delay: 0.10
+      duration: 0.76
+      gain: 0.62

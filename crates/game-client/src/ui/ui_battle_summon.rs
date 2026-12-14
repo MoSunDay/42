@@ -4,7 +4,11 @@
 use game_data::{Grade, PetSkillTier};
 use shared_proto::UnitRef;
 
+use shared_proto::CharSnapshot;
+
+use crate::assets::catalog::AssetCatalog;
 use crate::battle_scene::{BattleClientState, PetSummonButtonView};
+use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::ui_pet_subtabs::{role_cn, skill_tier_color};
 use crate::ui::ui_theme::{
     grade_color, render_stat_bar, BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
@@ -32,7 +36,7 @@ pub fn render_shenwu_battle_summon_dialog<F>(
     icon_lookup: &mut F,
 ) -> Option<u8>
 where
-    F: FnMut(&str, Grade, u32) -> Option<egui::TextureId>,
+    F: FnMut(&str, Grade, u32) -> Option<egui::TextureId> + ?Sized,
 {
     let sum_used = battle.self_unit().map(|u| u.summons_used).unwrap_or(0);
     let max_summons = battle.data.pets.max_battle_summons;
@@ -201,41 +205,78 @@ fn resolve_pet_skill_badge<'a>(battle: &'a BattleClientState, skill_id: &'a str)
     (skill_id, PetSkillTier::Low)
 }
 
+/// Backward-compatible wrapper delegating to the Top-Left Battle Hero Portrait & Vitals card.
 pub fn render_bottom_right_duo_cards(ctx: &egui::Context, battle: &BattleClientState, hint: &str) {
+    render_top_left_battle_hero_card(ctx, battle, hint, None, None, None);
+}
+
+/// Top-Left Hero Portrait + HP/MP/Rage + Active Front-Row Pet Status Card (matches World HUD top-left).
+pub fn render_top_left_battle_hero_card(
+    ctx: &egui::Context,
+    battle: &BattleClientState,
+    hint: &str,
+    catalog: Option<&AssetCatalog>,
+    icon_cache: Option<&mut ItemIconCache>,
+    char_snap: Option<&CharSnapshot>,
+) {
     let Some(self_u) = battle.self_unit() else {
         return;
     };
     let active_pet = self_pet_ref(battle)
         .and_then(|pr| battle.snapshot.as_ref()?.units.iter().find(|u| u.unit_ref == pr && u.alive));
 
-    egui::Window::new("mh_battle_duo_cards")
-        .title_bar(false)
-        .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-10.0, -10.0))
-        .collapsible(false)
-        .resizable(false)
-        .frame(egui::Frame::window(ctx.style_of(egui::Theme::Dark).as_ref()).stroke(egui::Stroke::new(1.1, BORDER_GOLD)))
+    egui::Area::new(egui::Id::new("mh_battle_duo_cards"))
+        .anchor(egui::Align2::LEFT_TOP, egui::vec2(10.0, 10.0))
+        .order(egui::Order::Foreground)
         .show(ctx, |ui| {
-            if !hint.is_empty() {
-                ui.colored_label(GOLD_HI, hint);
-            }
-            ui.horizontal(|ui| {
+            egui::Frame::new()
+                .fill(egui::Color32::from_rgba_unmultiplied(12, 18, 34, 224))
+                .stroke(egui::Stroke::new(1.2, BORDER_GOLD))
+                .corner_radius(egui::CornerRadius::same(8))
+                .inner_margin(egui::Margin::symmetric(8, 6))
+                .show(ui, |ui| {
+                    ui.vertical(|ui| {
+            ui.horizontal_top(|ui| {
+                // Hero Bust Portrait (Top-Left consistent with World HUD)
+                let av_sz = egui::vec2(50.0, 50.0);
+                let (rect, _) = ui.allocate_exact_size(av_sz, egui::Sense::hover());
+                let tid = match (icon_cache, catalog, char_snap) {
+                    (Some(c), Some(cat), Some(sn)) => c.ensure_hero_portrait(ui.ctx(), cat, sn, 100),
+                    _ => None,
+                };
+                ui.painter().rect_filled(rect, 6.0, BG_INSET);
+                if let Some(id) = tid {
+                    let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+                    ui.painter().image(id, rect.shrink(1.0), uv, egui::Color32::WHITE);
+                } else {
+                    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "主", egui::FontId::proportional(18.0), GOLD_HI);
+                }
+                ui.painter().rect_stroke(rect, 6.0, egui::Stroke::new(1.3, BORDER_GOLD), egui::StrokeKind::Inside);
+
+                ui.add_space(4.0);
                 ui.vertical(|ui| {
                     ui.colored_label(
                         GOLD_HI,
-                        format!("[主] {} · 召{}/5 药{}/10", self_u.name, self_u.summons_used, self_u.medicines_used),
+                        format!("{} · 召{}/5 药{}/10", self_u.name, self_u.summons_used, self_u.medicines_used),
                     );
-                    render_stat_bar(ui, "血", self_u.hp, self_u.max_hp, SAFE_HI, 150.0);
-                    render_stat_bar(ui, "蓝", self_u.mp, self_u.max_mp, JADE_HI, 150.0);
-                    render_stat_bar(ui, "怒", self_u.rage as u32, self_u.max_rage as u32, BORDER_GOLD, 150.0);
+                    render_stat_bar(ui, "血", self_u.hp, self_u.max_hp, egui::Color32::from_rgb(198, 52, 62), 148.0);
+                    render_stat_bar(ui, "蓝", self_u.mp, self_u.max_mp, egui::Color32::from_rgb(44, 118, 212), 148.0);
+                    render_stat_bar(ui, "怒", self_u.rage as u32, self_u.max_rage as u32, BORDER_GOLD, 148.0);
                 });
                 if let Some(pet) = active_pet {
-                    ui.separator();
+                    ui.add_space(6.0);
                     ui.vertical(|ui| {
                         ui.colored_label(JADE_HI, format!("[宠] {}", pet.name));
-                        render_stat_bar(ui, "血", pet.hp, pet.max_hp, SAFE_HI, 130.0);
-                        render_stat_bar(ui, "蓝", pet.mp, pet.max_mp, JADE_HI, 130.0);
+                        render_stat_bar(ui, "血", pet.hp, pet.max_hp, SAFE_HI, 116.0);
+                        render_stat_bar(ui, "蓝", pet.mp, pet.max_mp, JADE_HI, 116.0);
                     });
                 }
             });
+            if !hint.is_empty() {
+                ui.add_space(2.0);
+                ui.colored_label(GOLD_HI, egui::RichText::new(hint).size(10.0));
+            }
+                    });
+                });
         });
 }

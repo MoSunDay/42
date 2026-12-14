@@ -93,10 +93,14 @@ pub enum ItemSubCategory {
     RegionalForge,
     ApexEssence,
     SalvageDust,
-    // Treasure (3)
+    AlchemyHerb,
+    // Treasure (6)
     PotentialAnchor,
     BurnRenewal,
     PetElixir,
+    PetCaptureTool,
+    LifeTalisman,
+    ArtifactEssence,
     // PetBook (5)
     BookPhys,
     BookMagic,
@@ -121,8 +125,8 @@ impl ItemSubCategory {
         Self::GemPatk, Self::GemMatk, Self::GemPdef, Self::GemMdef, Self::GemSpd, Self::GemHp,
         Self::SchoolYanyang, Self::SchoolJifeng, Self::SchoolQinglian, Self::SchoolYouming,
         Self::HealHp, Self::RestoreMp, Self::CleanseSeal, Self::CleanseDebuff,
-        Self::RegionalForge, Self::ApexEssence, Self::SalvageDust,
-        Self::PotentialAnchor, Self::BurnRenewal, Self::PetElixir,
+        Self::RegionalForge, Self::ApexEssence, Self::SalvageDust, Self::AlchemyHerb,
+        Self::PotentialAnchor, Self::BurnRenewal, Self::PetElixir, Self::PetCaptureTool, Self::LifeTalisman, Self::ArtifactEssence,
         Self::BookPhys, Self::BookMagic, Self::BookDefense, Self::BookUtility, Self::BookSpecial,
         Self::LootChest, Self::ChoiceBox, Self::GemPouch, Self::PetEgg,
         Self::Silver, Self::GuildContrib, Self::HonorToken,
@@ -151,8 +155,8 @@ impl ItemSubCategory {
             Self::HealHp | Self::RestoreMp | Self::CleanseSeal | Self::CleanseDebuff => {
                 ItemCategory::Medicine
             }
-            Self::RegionalForge | Self::ApexEssence | Self::SalvageDust => ItemCategory::Material,
-            Self::PotentialAnchor | Self::BurnRenewal | Self::PetElixir => ItemCategory::Treasure,
+            Self::RegionalForge | Self::ApexEssence | Self::SalvageDust | Self::AlchemyHerb => ItemCategory::Material,
+            Self::PotentialAnchor | Self::BurnRenewal | Self::PetElixir | Self::PetCaptureTool | Self::LifeTalisman | Self::ArtifactEssence => ItemCategory::Treasure,
             Self::BookPhys
             | Self::BookMagic
             | Self::BookDefense
@@ -195,9 +199,13 @@ impl ItemSubCategory {
             Self::RegionalForge => "regional_forge",
             Self::ApexEssence => "apex_essence",
             Self::SalvageDust => "salvage_dust",
+            Self::AlchemyHerb => "alchemy_herb",
             Self::PotentialAnchor => "potential_anchor",
             Self::BurnRenewal => "burn_renewal",
             Self::PetElixir => "pet_elixir",
+            Self::PetCaptureTool => "pet_capture_tool",
+            Self::LifeTalisman => "life_talisman",
+            Self::ArtifactEssence => "artifact_essence",
             Self::BookPhys => "book_phys",
             Self::BookMagic => "book_magic",
             Self::BookDefense => "book_defense",

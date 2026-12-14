@@ -106,17 +106,27 @@ fn rejects_cyclic_sub_table_dag_and_invalid_activity_or_map_refs() {
 #[test]
 fn embedded_containers_pass_bijection_and_reject_invalid_rules() {
     let data = GameData::load_embedded().expect("embedded GameData with containers.toml");
-    assert_eq!(data.containers.containers.len(), 5);
+    assert_eq!(data.containers.containers.len(), 6);
+    assert!(data.containers.get("box_newbie_starter_gift").is_some());
     assert!(data.containers.get("box_guild_war_spoils").is_some());
     assert!(data.containers.get("box_minor_artifact_choice").is_some());
 
-    // Fault injection: batch > 50, missing loot_table_id, illegal equipment choice
+    // Fault injection: batch > 50, missing loot_table_id, illegal equipment choice, non-Wu FixedBundle
     let mut bad = GameData::parse_unchecked(TomlBundle::embedded()).unwrap();
-    bad.containers.containers[0].max_batch_open = 51;
-    bad.containers.containers[1].mode = game_data::ContainerMode::RandomPool {
+    bad.containers.containers[0].mode = game_data::ContainerMode::FixedBundle {
+        grants: vec![game_data::ContainerChoiceOption {
+            item_def_id: "eq_weapon_qingfeng_sword".into(),
+            qty: 1,
+            grade: Some(game_data::Grade::Bing),
+            initial_charges: None,
+            bound_override: Some(false),
+        }],
+    };
+    bad.containers.containers[1].max_batch_open = 51;
+    bad.containers.containers[2].mode = game_data::ContainerMode::RandomPool {
         loot_table_id: "lt_nonexistent_box".into(),
     };
-    bad.containers.containers[3].mode = game_data::ContainerMode::PlayerChoice {
+    bad.containers.containers[4].mode = game_data::ContainerMode::PlayerChoice {
         options: vec![game_data::ContainerChoiceOption {
             item_def_id: "eq_weapon_qingfeng_sword".into(),
             qty: 1,

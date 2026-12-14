@@ -54,6 +54,7 @@ fn idempotency_key_derivation_hex_and_wire_prefix_roundtrip() {
 #[test]
 fn requires_idempotency_classifies_mutations_vs_queries() {
     assert!(requires_idempotency(&ClientMsg::MarketBuy { listing_id: 1 }));
+    assert!(requires_idempotency(&ClientMsg::SacrificeEquipmentForForge { item_id: 99 }));
     assert!(requires_idempotency(&ClientMsg::CraftEquipment {
         appearance_id: "app_sword_01".into()
     }));

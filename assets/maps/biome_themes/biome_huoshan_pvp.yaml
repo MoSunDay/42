@@ -1,0 +1,42 @@
+id: biome_huoshan_pvp
+name: 赤焰火山 · 熔岩赤铜炼狱
+map_id: map_huoshan_pvp
+time_of_day: dusk
+water_color: "#C44214"
+lighting:
+  sun_dir: [0.58, 0.62, 0.52]
+  sun_color: "#FFC288"
+  shadow_tint: [0.42, 0.26, 0.34]
+  shadow_strength: 0.52
+  ssao_strength: 0.44
+  ambient_color: "#985C4C"
+  fog_color: "#3E1E1D"
+  fog_density: 0.30
+horizon:
+  sky_top: "#1E0E14"
+  sky_bottom: "#58241C"
+  ground_inner: "#2E2228"
+  ground_outer: "#1E1216"
+  ridge_near: "#4E2A26"
+  ridge_far: "#321818"
+  cloud_mist_color: "#FF8C54"
+  cloud_mist_alpha: 0.28
+  terrain_pattern: 5
+  base_y: -0.38
+  is_ocean: false
+  is_lava: true
+color_grading:
+  lut_preset: huoshan_magma_crimson
+  saturation: 1.12
+  contrast: 1.14
+  warmth: 0.24
+  tint_highlights: [1.08, 0.94, 0.84]
+  tint_shadows: [0.96, 0.84, 0.92]
+weather:
+  kind: embers
+  count: 82
+  color_a: "#FF6E1A"
+  color_b: "#FFE266"
+  alpha: 0.94
+scatter_rules:
+  - { kind: obsidian_spire, density: 0.28, scale_min: 0.75, scale_max: 1.35 }

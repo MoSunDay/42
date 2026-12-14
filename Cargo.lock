@@ -76,8 +76,11 @@ dependencies = [
  "shared-proto",
  "sim-bench",
  "tokio",
+ "toml",
  "tracing",
+ "xianguide",
  "xianmeng-cli",
+ "xiantier",
 ]
 
 [[package]]
@@ -958,6 +961,7 @@ dependencies = [
  "serde",
  "serde_json",
  "shared-proto",
+ "xiantier",
 ]
 
 [[package]]
@@ -983,6 +987,9 @@ dependencies = [
  "web-sys",
  "wgpu",
  "xianforge-core",
+ "xianguide",
+ "xianlife",
+ "xiantier",
 ]
 
 [[package]]
@@ -994,6 +1001,7 @@ dependencies = [
  "serde",
  "shared-proto",
  "thiserror",
+ "xiantier",
 ]
 
 [[package]]
@@ -1026,7 +1034,11 @@ dependencies = [
  "xian-shield-client",
  "xian-shield-server",
  "xian-shield-wire",
+ "xianarena",
  "xianforge-core",
+ "xianguide",
+ "xianlife",
+ "xiantier",
 ]
 
 [[package]]
@@ -2740,6 +2752,8 @@ dependencies = [
  "serde",
  "serde_json",
  "shared-proto",
+ "xianlife",
+ "xiantier",
 ]
 
 [[package]]
@@ -4222,6 +4236,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "xianguide"
+version = "0.1.0"
+dependencies = [
+ "game-data",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shared-proto",
+ "thiserror",
+ "toml",
+]
+
+[[package]]
+name = "xianlife"
+version = "0.1.0"
+dependencies = [
+ "game-data",
+ "serde",
+ "serde_json",
+ "shared-proto",
+ "thiserror",
+ "toml",
+]
+
+[[package]]
 name = "xianmeng-cli"
 version = "0.1.0"
 dependencies = [
@@ -4233,6 +4272,20 @@ dependencies = [
  "serde_json",
  "shared-proto",
  "tokio",
+ "xianguide",
+ "xiantier",
+]
+
+[[package]]
+name = "xiantier"
+version = "0.1.0"
+dependencies = [
+ "game-data",
+ "serde",
+ "serde_json",
+ "shared-proto",
+ "thiserror",
+ "toml",
 ]
 
 [[package]]

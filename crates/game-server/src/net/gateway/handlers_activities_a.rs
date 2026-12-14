@@ -102,10 +102,25 @@ pub(super) async fn handle(
                             )))
                             .await;
                     }
-                    // Notify participating Following teammates of team victory
-                    for &member_cid in &party_member_ids {
-                        if member_cid != cid {
-                            state.world.send_to_char(member_cid, fb.clone());
+                    // Settle daily quota + loot + fresh CharSnapshot for every Following teammate on victory;
+                    // on defeat, forward defeat feedback without deducting quota or granting victory loot.
+                    if party_member_ids.len() > 1 {
+                        if res.victory {
+                            crate::party_coop_daily::settle_and_notify_following_teammates(
+                                state,
+                                cid,
+                                &party_member_ids,
+                                &res.activity_id,
+                                &res.summary,
+                                seed,
+                            )
+                            .await;
+                        } else {
+                            for &member_cid in &party_member_ids {
+                                if member_cid != cid {
+                                    state.world.send_to_char(member_cid, fb.clone());
+                                }
+                            }
                         }
                     }
                 }
@@ -206,6 +221,7 @@ pub(super) async fn handle(
             };
             match state.taixu.step_to(&state.db, &state.data, cid, x, y) {
                 Ok(out) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::ActivityProgressed { activity_id: "taixu_labyrinth".into(), progress_steps: 25u32.saturating_sub(out.run_view.steps_remaining as u32), won: true });
                     let mut rewards = out.rewards_summary;
                     if let Ok(vjson) = serde_json::to_string(&out.run_view) {
                         rewards.push(format!("taixu_view:{vjson}"));

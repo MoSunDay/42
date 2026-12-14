@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use clap::{Parser, ValueEnum};
 use game_data::GameData;
 use sim_bench::{
-    format_markdown_report, format_party_balance_markdown, run_full_benchmark,
+    format_life_skill_bench_markdown, format_markdown_report, format_party_balance_markdown,
+    format_pet_realm_bench_markdown, run_full_benchmark, run_life_skill_full_benchmark,
+    run_pet_realm_full_benchmark,
     run_party_effect_balance_sim, EconomySimConfig,
 };
 
@@ -57,11 +59,66 @@ struct Args {
     /// Number of battles per archetype pair when `--party-balance` is enabled (15 pairs total).
     #[arg(long, default_value_t = 500)]
     party_matches_per_pair: usize,
+
+    /// Run the XianLife 10,000-trial 4-track anti-monopoly & 10-epoch economy stability suite.
+    #[arg(long, default_value_t = false)]
+    life_skill: bool,
+
+    /// Run the Pet Progression Realm (L01) 10k hidden + 2k hourly guardian + 10-epoch economy suite.
+    #[arg(long, default_value_t = false)]
+    pet_realm: bool,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     let data = GameData::load_embedded()?;
+
+    if args.pet_realm {
+        let rep = run_pet_realm_full_benchmark(
+            &data,
+            10_000,
+            2_000,
+            300,
+            1_000,
+            args.epochs,
+            args.seed,
+        );
+        let rendered = match args.format {
+            OutputFormat::Markdown => format_pet_realm_bench_markdown(&rep),
+            OutputFormat::Json => serde_json::to_string_pretty(&rep)?,
+        };
+        if let Some(path) = args.out {
+            if let Some(parent) = path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    std::fs::create_dir_all(parent)?;
+                }
+            }
+            std::fs::write(&path, rendered)?;
+        } else {
+            println!("{rendered}");
+        }
+        if !rep.all_gates_passed {
+            return Err(format!("Pet Realm calibration gates failed: {:?}", rep.gate_failures).into());
+        }
+        return Ok(());
+    }
+
+    if args.life_skill {
+        let rep = run_life_skill_full_benchmark(&data, args.battles_per_tier, 1_000, args.epochs, args.seed);
+        let rendered = match args.format {
+            OutputFormat::Markdown => format_life_skill_bench_markdown(&rep),
+            OutputFormat::Json => serde_json::to_string_pretty(&rep)?,
+        };
+        if let Some(path) = args.out {
+            std::fs::write(&path, rendered)?;
+        } else {
+            println!("{rendered}");
+        }
+        if !rep.gate_failures.is_empty() {
+            return Err(format!("XianLife anti-monopoly gates failed: {:?}", rep.gate_failures).into());
+        }
+        return Ok(());
+    }
 
     if args.party_balance {
         let rep = run_party_effect_balance_sim(&data, args.party_matches_per_pair, args.seed);

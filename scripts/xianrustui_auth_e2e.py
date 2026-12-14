@@ -30,7 +30,7 @@ for k in list(os.environ.keys()):
         del os.environ[k]
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "docs/xianrustui_e2e_shots"
+OUT_DIR = Path(os.environ.get("XM_E2E_SHOT_DIR", str(ROOT / "target/e2e_shots/xianrustui")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

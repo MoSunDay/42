@@ -1,0 +1,16 @@
+[package]
+name = "xianlife"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "XianLife: standalone, pure-functional, zero-IO life-skill domain crate (EquipForge, Alchemy, ArtifactCraft, BeastTaming, battle vigor, talisman trade & anti-monopoly rank bonuses)"
+
+[dependencies]
+game-data = { workspace = true }
+shared-proto = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

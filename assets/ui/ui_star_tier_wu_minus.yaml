@@ -1,0 +1,27 @@
+id: ui_star_tier_wu_minus
+category: ui
+name: "1★ 戊- · 素灰星印"
+ui:
+  screen: shared
+  kind: emblem_icon
+  width: 32
+  height: 32
+  slice_9: [0, 0, 0, 0]
+  radius: 8.0
+  alpha: 0
+  palette:
+    bg_top: "#343330"
+    bg_bot: "#1A1918"
+    border: "#7E7A72"
+    highlight: "#A5A29A"
+    accent: "#78746B"
+    inner_rim: "#4C4A45"
+  ornaments:
+    double_gilt_rim: false
+    corner_cloud_scroll: false
+    jade_studs: false
+    top_specular_sheen: false
+    inner_scroll_glow: false
+    inset_shadow: false
+    side_rivets: false
+    glyph: spark

@@ -1,0 +1,152 @@
+# XianGuide Chapters 01 & 02 (Steps 01..08): Sects, Talents, First Spar & XianLife
+
+[[steps]]
+id = "ch1_01_world_hud"
+chapter_id = "ch1"
+order = 1
+prereq_step_ids = []
+title = "初临天京仙城与八维属性"
+objective_zh = "在天京仙城 (M01) 点击小地图移动，并打开人物属性面板 (Alt+W) 查看八维核心属性。"
+why_it_matters_zh = "《仙盟斩道》为无等级回合制策略游戏，战斗强弱取决于物攻、法攻、双防、气血、速度、封命中与封抗性八维搭配，而非挂机刷经验升级。"
+ui_anchor_id = "hud.btn_stats"
+quick_jump_target = "modal:char_stats"
+referenced_map_ids = ["M01"]
+predicates = [{ kind = "world_hud_explored" }]
+reward_silver = 3000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_no_level_eight_stats"
+domain = "core"
+subject = "character_power"
+relation = "determined_by"
+object = "eight_combat_stats_without_character_level"
+numeric_bound = "character_level == none"
+
+[[steps]]
+id = "ch1_02_select_sect"
+chapter_id = "ch1"
+order = 2
+prereq_step_ids = ["ch1_01_world_hud"]
+title = "四宗大殿择宗拜师"
+objective_zh = "打开四宗择宗大殿，对比灵虚宫/天剑阁/玄雷殿/济世谷定位与被动，选择心仪门派完成拜师。"
+why_it_matters_zh = "创角落地默认为素衣散修；拜入四大门派之一立即解锁门派被动、6 个核心技能与 6 点天赋，并保留自定义性别与捏脸外观。"
+ui_anchor_id = "hud.sect_hall"
+quick_jump_target = "modal:sect_hall"
+referenced_class_ids = ["lingxu", "tianjian", "xuanlei", "jishi"]
+referenced_map_ids = ["S01", "S02", "S03", "S04"]
+predicates = [{ kind = "sect_selected" }]
+reward_silver = 5000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_four_sects_unlock"
+domain = "sect"
+subject = "select_sect"
+relation = "unlocks"
+object = "passive_and_6_skills_and_6_talent_points"
+condition_expr = "sect_chosen == false"
+numeric_bound = "talent_points == 6"
+
+[[steps]]
+id = "ch1_03_allocate_talents"
+chapter_id = "ch1"
+order = 3
+prereq_step_ids = ["ch1_02_select_sect"]
+title = "分配门派天赋流派"
+objective_zh = "打开养成→天赋页 (Alt+G)，理解互斥分支与流派加成，分配至少 1 点门派天赋。"
+why_it_matters_zh = "同门派通过 6 点天赋可分化出截然不同的战术定位（如济世谷在「磐岳御兵诀」物理免疫与「青莲焚世诀」法术面伤间二选一）。"
+ui_anchor_id = "growth.tab_talents"
+quick_jump_target = "panel:growth:talents"
+predicates = [{ kind = "talents_allocated", min_points = 1 }]
+reward_silver = 5000
+
+[[steps]]
+id = "ch1_04_first_spar"
+chapter_id = "ch1"
+order = 4
+prereq_step_ids = ["ch1_03_allocate_talents"]
+title = "论道演武初试锋芒"
+objective_zh = "点击底栏「切磋」(Alt+A) 进入论道演武教学首战，熟悉速度序与战意并赢得胜利。"
+why_it_matters_zh = "论道演武在天京仙城免扣法器充能，最适合练习技能连招、验证配装并赢取首批实战精力。"
+ui_anchor_id = "hud.btn_spar"
+quick_jump_target = "drill:drill_first_spar"
+referenced_activity_ids = ["dao_sparring"]
+referenced_map_ids = ["M01"]
+predicates = [{ kind = "battle_won", drill_id = "drill_first_spar" }]
+reward_silver = 6000
+
+[[steps]]
+id = "ch2_01_vigor_loop"
+chapter_id = "ch2"
+order = 1
+prereq_step_ids = ["ch1_04_first_spar"]
+title = "理解对战精力「胜加败降」闭环"
+objective_zh = "查看 HUD 精力条的战后增量并确认核心精力法则。"
+why_it_matters_zh = "角色初始 120 精力、上限 1000，零离线自然恢复；只要打赢任意 PVP/PVE 对战必加精力，战败或逃跑则扣减精力（最低至 0）。"
+ui_anchor_id = "hud.vigor_bar"
+quick_jump_target = "panel:life:overview"
+predicates = [{ kind = "vigor_earned", min_delta = 1 }, { kind = "tip_acknowledged", step_id = "ch2_01_vigor_loop" }]
+reward_silver = 4000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_vigor_win_gain_loss_drain"
+domain = "life_skill"
+subject = "battle_settlement"
+relation = "mutates_vigor"
+object = "win_always_gains_and_loss_drains_with_zero_offline_regen"
+numeric_bound = "starter=120, max=1000, offline_regen=0"
+
+[[steps]]
+id = "ch2_02_learn_life_skill"
+chapter_id = "ch2"
+order = 2
+prereq_step_ids = ["ch2_01_vigor_loop"]
+title = "择定四系唯一生活专精"
+objective_zh = "打开「仙工百艺」择业界面，从神匠/丹师/天工/御灵中选定并学习 1 门生活技能。"
+why_it_matters_zh = "每人仅可专精 1 种生活技能（神匠打装备、丹师炼丹药、天工铸法器、御灵护心打书与炼妖），转修需 7 日冷静期且清零当季榜分。"
+ui_anchor_id = "life.btn_learn"
+quick_jump_target = "panel:life:choose"
+predicates = [{ kind = "life_skill_learned" }]
+starter_kit_id = "kit_ch2_life_intro"
+reward_silver = 6000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_life_single_profession_lock"
+domain = "life_skill"
+subject = "character_life_profile"
+relation = "enforces"
+object = "exactly_one_active_profession_and_7d_respec_reset"
+numeric_bound = "max_professions == 1, respec_cooldown_days == 7"
+
+[[steps]]
+id = "ch2_03_first_craft"
+chapter_id = "ch2"
+order = 3
+prereq_step_ids = ["ch2_02_learn_life_skill"]
+title = "首件工坊作业与榜单反垄断加成"
+objective_zh = "消耗教学练习材与精力完成 1 次本专精生产作业，查看积分入账与四系排行榜加成预览。"
+why_it_matters_zh = "作业产出对应赛道积分并参与四系独立榜（7 日 60% 滚存防躺平），榜位提供 +4%~+15% 适度品质加成（硬封顶 15% 杜绝垄断）。"
+ui_anchor_id = "life.btn_craft"
+quick_jump_target = "panel:life:workshop"
+predicates = [{ kind = "life_craft_completed" }]
+reward_silver = 6000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_life_rank_bonus_anti_monopoly"
+domain = "life_skill"
+subject = "life_leaderboard_rank"
+relation = "grants_quality_bonus_bps"
+object = "bounded_curve_400_to_1500_bps_with_60pct_weekly_rollover"
+numeric_bound = "bonus_bps in [400, 1500]"
+
+[[steps]]
+id = "ch2_04_commission_intro"
+chapter_id = "ch2"
+order = 4
+prereq_step_ids = ["ch2_03_first_craft"]
+title = "体验仙坊双锁代工委造"
+objective_zh = "打开仙坊代工委造页签浏览榜单大师或体验委托单，并通过分工理解小测。"
+why_it_matters_zh = "一人只能学一系，但通过仙坊双锁代工可安全委托其他专精大师耗其精力代打装备/炼法器/护心打书炼妖，宠物不转移所有权零盗宠风险。"
+ui_anchor_id = "life.tab_commission"
+quick_jump_target = "panel:life:commission"
+predicates = [{ kind = "commission_interacted" }]
+reward_silver = 6000

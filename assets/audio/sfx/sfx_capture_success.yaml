@@ -1,0 +1,26 @@
+id: sfx_capture_success
+name: 灵珠锁契 · 收服清磬
+category: audio
+tags: [sfx, combat, pet_realm, capture]
+audio:
+  kind: sfx
+  duration: 0.92
+  reverb: 0.38
+  master_gain: 0.92
+  variants: 3
+  seed: 402
+  layers:
+    - type: chime_arp
+      root_midi: 72
+      scale: pentatonic_gong
+      notes: 6
+      descending: false
+      instrument: guzheng
+      duration: 0.62
+      gain: 0.78
+    - type: bell_modal
+      base_hz: 1046.50
+      delay: 0.22
+      duration: 0.66
+      brightness: 0.92
+      gain: 0.72

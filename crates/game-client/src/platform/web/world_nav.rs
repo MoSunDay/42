@@ -91,6 +91,12 @@ impl WasmBrowserClient {
             self.walk_path.clear();
             self.walk_dest_marker = None;
             self.pending_interaction = None;
+            self.arrived_interaction = Some(PendingWorldInteraction::Npc {
+                label: label.to_string(),
+                asset_id: asset_id.to_string(),
+                wx,
+                wz,
+            });
             return serde_json::json!({
                 "kind": "npc_ready",
                 "label": label,
@@ -174,6 +180,10 @@ impl WasmBrowserClient {
         let h = self.surface_config.height;
 
         if !is_drag_hold {
+            // 0. Pick hourly guaranteed Bing+ visible spawn on L01
+            if let Some(hit_json) = super::pet_realm_bridge::try_pick_pet_realm_spawn_click(self, norm_x, norm_y) {
+                return hit_json;
+            }
             // 1. Pick other AOI player
             let mut best_peer: Option<(f32, u64, String)> = None;
             for peer in self.peers.values() {
@@ -201,7 +211,7 @@ impl WasmBrowserClient {
             if let Some(ref map) = self.active_map {
                 let mut best_npc: Option<(f32, String, String, f32, f32)> = None;
                 for prop in &map.props {
-                    if !prop.asset_id.starts_with("npc_") {
+                    if !prop.asset_id.starts_with("npc_") && !prop.label.contains("炼灵古炉") {
                         continue;
                     }
                     let (wx, wz) = tile_to_world(prop.x as f32, prop.y as f32);
@@ -223,6 +233,12 @@ impl WasmBrowserClient {
                         self.walk_path.clear();
                         self.walk_dest_marker = None;
                         self.pending_interaction = None;
+                        self.arrived_interaction = Some(PendingWorldInteraction::Npc {
+                            label: label.clone(),
+                            asset_id: asset_id.clone(),
+                            wx,
+                            wz,
+                        });
                         return serde_json::json!({
                             "kind": "npc_ready",
                             "label": label,

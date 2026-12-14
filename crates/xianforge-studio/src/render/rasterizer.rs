@@ -296,14 +296,34 @@ pub fn render_parts(parts: &[MeshPart], framing: CameraFraming, opts: RenderOpti
                     alb * lit + peach_sss + Vec3::ONE * spec + rim_c
                 }
                 2 => {
-                    // Hair: Silky anisotropic "angel-ring" specular band + soft indigo-ink ambient
-                    let band = 0.44 + 0.56 * smoothstep(-0.18, 0.62, ndotl);
-                    let shadow_tint = Vec3::new(0.76, 0.78, 0.92).lerp(Vec3::new(1.04, 1.01, 0.97), band);
-                    let ny_shift = (n.y - 0.34).abs();
-                    let angel_ring = (-((ny_shift) / 0.17).powi(2)).exp() * (0.38 + 0.62 * ndotl.max(0.0)) * ndotv.powf(0.4);
-                    let ring_col = alb.lerp(Vec3::new(0.92, 0.95, 1.0), 0.65) * (angel_ring * 0.38);
-                    let rim_c = Vec3::new(0.76, 0.88, 1.0) * (rim * 0.24);
-                    alb.mul_elem(shadow_tint) + ring_col + rim_c
+                    // Hair: Anisotropic dual-lobe Guofeng silk shader with strand-broken angel ring & luminance-adaptive depth
+                    let luma = alb.x * 0.299 + alb.y * 0.587 + alb.z * 0.114;
+                    let bright_hair = smoothstep(0.42, 0.86, luma);
+                    let hl_damp = 1.0 + (0.36 - 1.0) * bright_hair;
+
+                    let band = 0.38 + 0.62 * smoothstep(-0.22, 0.60, ndotl);
+                    let cool_sh = Vec3::new(0.68, 0.71, 0.88).lerp(Vec3::new(0.64, 0.68, 0.84), bright_hair);
+                    let warm_lit = Vec3::new(1.06, 1.02, 0.98).lerp(Vec3::new(1.01, 1.00, 1.02), bright_hair);
+                    let shadow_tint = cool_sh.lerp(warm_lit, band);
+
+                    let az_z = if n.x.abs() < 1e-4 && n.z.abs() < 1e-4 { 1e-4 } else { n.z };
+                    let az = n.x.atan2(az_z);
+                    let strand_shift = (az * 10.0).sin() * 0.036
+                        + (az * 21.0 + 1.2).sin() * 0.018
+                        + (az * 37.0 - 0.6).cos() * 0.008;
+                    let micro_grain = 0.968 + 0.032 * (az * 28.0 + n.y * 7.5).sin();
+
+                    let ny_p = (n.y - (0.36 + strand_shift)) / 0.135;
+                    let ring_p = (-(ny_p * ny_p)).exp() * (0.34 + 0.66 * ndotl.max(0.0)) * ndotv.powf(0.35);
+                    let ring_p_col = (alb * 1.15 + Vec3::ONE * 0.10).lerp(Vec3::new(0.95, 0.97, 1.0), 0.62) * (ring_p * 0.40 * hl_damp);
+
+                    let ny_s = (n.y - (0.14 + strand_shift * 0.65)) / 0.21;
+                    let ring_s = (-(ny_s * ny_s)).exp() * (0.28 + 0.72 * (ndotl + 0.15).max(0.0)) * ndotv.powf(0.45);
+                    let ring_s_col = (alb * 1.38 + Vec3::new(0.06, 0.05, 0.08)).clamp01() * (ring_s * 0.22 * hl_damp);
+
+                    let rim_tint = (alb * 1.15 + Vec3::ONE * 0.10).lerp(Vec3::new(0.80, 0.90, 1.0), 0.56);
+                    let rim_c = rim_tint * (rim * 0.24 * (1.0 + (0.45 - 1.0) * bright_hair));
+                    alb.mul_elem(shadow_tint) * micro_grain + ring_p_col + ring_s_col + rim_c
                 }
                 3 => {
                     // Metal / Gold: Sky-to-horizon environment reflection + crisp specular
@@ -665,3 +685,7 @@ pub fn render_ansi_preview(img: &RgbaImage, cols: u32) -> String {
     }
     out
 }
+
+#[cfg(test)]
+#[path = "hair_visual_tests.rs"]
+mod hair_visual_tests;

@@ -408,6 +408,27 @@ impl BattleClientState {
             } => {
                 self.play_pet_recalled_fx(*owner, *pet_unit, pet_name);
             }
+            BattleEvent::CaptureAttempted {
+                actor,
+                target,
+                tool_item_def_id,
+                rate_bps,
+                success,
+                escrowed_until_victory,
+                pet_name,
+                grade,
+            } => {
+                self.handle_capture_attempted(
+                    *actor,
+                    *target,
+                    tool_item_def_id.as_deref(),
+                    *rate_bps,
+                    *success,
+                    *escrowed_until_victory,
+                    pet_name,
+                    *grade,
+                );
+            }
             BattleEvent::TurnEnded { .. } => {
                 self.defending_units.clear();
             }

@@ -1,0 +1,42 @@
+id: biome_kunlun_pvp
+name: 昆仑冰原 · 晴雪玉峰仙境
+map_id: map_kunlun_pvp
+time_of_day: day
+water_color: "#2B88BA"
+lighting:
+  sun_dir: [0.48, 0.76, 0.44]
+  sun_color: "#F4FAFF"
+  shadow_tint: [0.42, 0.58, 0.82]
+  shadow_strength: 0.44
+  ssao_strength: 0.34
+  ambient_color: "#A6C8E8"
+  fog_color: "#4B76A4"
+  fog_density: 0.24
+horizon:
+  sky_top: "#1A3D6A"
+  sky_bottom: "#6294C2"
+  ground_inner: "#7BAAD4"
+  ground_outer: "#5684B0"
+  ridge_near: "#9EC8EA"
+  ridge_far: "#6996C0"
+  cloud_mist_color: "#E8F6FF"
+  cloud_mist_alpha: 0.42
+  terrain_pattern: 4
+  base_y: -0.22
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: kunlun_glacial_jade
+  saturation: 1.02
+  contrast: 1.06
+  warmth: -0.16
+  tint_highlights: [0.98, 1.02, 1.06]
+  tint_shadows: [0.84, 0.94, 1.10]
+weather:
+  kind: snow
+  count: 88
+  color_a: "#E8F6FF"
+  color_b: "#FFFFFF"
+  alpha: 0.88
+scatter_rules:
+  - { kind: frost_crystal, density: 0.30, scale_min: 0.70, scale_max: 1.30 }

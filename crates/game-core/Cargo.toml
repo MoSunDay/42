@@ -8,6 +8,7 @@ description = "Deterministic, zero-IO core domain engine (10v10 turn combat, equ
 [dependencies]
 game-data.workspace = true
 shared-proto.workspace = true
+xiantier.workspace = true
 serde.workspace = true
 bincode.workspace = true
 thiserror.workspace = true

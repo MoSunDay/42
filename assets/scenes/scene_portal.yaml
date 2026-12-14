@@ -1,22 +1,41 @@
 id: scene_portal
 name: 八卦传送阵
 category: scene
-description: 场景切换传送点 — 旋转流光八卦法阵、四方灵石柱与悬浮传送灵晶
-tags:
-- scene
-- portal
-- interactive
+description: 场景切换传送点 — 八角白玉铭文法阵、四方浮空灵石柱与悬浮棱晶核心
+tags: [scene, portal, interactive]
 palette:
-  stone: '#B8C4D4'
-  accent: '#F0C14B'
-  glow: '#38BDF8'
-scene:
-  type: portal
-animations:
-- idle
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
-  outline_px: 1.15
+  stone: "#B8C4D4"
+  accent: "#F0C14B"
+  glow: "#38BDF8"
+animations: [idle]
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2, outline_px: 1.15 }
+mesh_graph:
+  nodes:
+    - id: bagua_jade_platform
+      op: loft
+      color: stone
+      material: { shader: cloth, roughness: 0.34, texture_slot: 2, uv_scale: [2.0, 2.0] }
+      params:
+        shape: oct
+        rings: [{ y: 0.0, r: 1.16 }, { y: 0.14, r: 1.06 }, { y: 0.22, r: 0.94 }]
+    - id: inner_rune_ring
+      op: torus
+      color: accent
+      material: { shader: metal, metallic: 0.86, roughness: 0.20, texture_slot: 5 }
+      params: { major_r: 0.78, minor_r: 0.045, xy_plane: false, center: [0.0, 0.24, 0.0] }
+    - id: spirit_rune_pillars
+      op: crystal
+      color: stone
+      material: { shader: jade, roughness: 0.26, texture_slot: 15 }
+      params: { radius: 0.14, height: 1.24, sides: 6, center: [0.0, 0.82, 0.0] }
+      modifiers: [{ op: radial_array, count: 4, radius: 0.86, angle_span_deg: 360.0 }]
+    - id: levitating_portal_core
+      op: crystal
+      color: glow
+      material: { shader: jade, emissive: 1.25, roughness: 0.14, texture_slot: 15 }
+      params: { radius: 0.24, height: 0.72, sides: 6, center: [0.0, 1.38, 0.0] }
+    - id: floating_halo_ring
+      op: torus
+      color: glow
+      material: { shader: jade, emissive: 1.05, roughness: 0.16, texture_slot: 15 }
+      params: { major_r: 0.52, minor_r: 0.028, xy_plane: true, center: [0.0, 1.38, 0.0] }

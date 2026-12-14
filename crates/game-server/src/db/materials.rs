@@ -7,13 +7,14 @@ use crate::db::{
     now_unix_ms, params, Database, DbError, EquipmentRow, TursoRow as Row, TursoTx as Transaction,
 };
 
-/// Authoritative 24-column projection matching [`equipment_row_from_sql`].
+/// Authoritative 27-column projection matching [`equipment_row_from_sql`].
 pub const EQUIPMENT_SELECT_COLS: &str = "\
     item_id, owner_char_id, slot, name, grade, appearance_id, identified, \
     primary_value, secondary_value, affixes_json, gem_kind, gem_level, \
     potential_active, activated_war_epoch, extension_charges, \
     burn_active, burn_war_epoch, burn_renewal_charges, burn_withered_epoch, \
-    enlightenment_json, tradable, location, destroyed_epoch, version";
+    enlightenment_json, tradable, location, destroyed_epoch, version, crafter_name, crafter_badge, \
+    guaranteed_min_grade";
 
 /// Pure lookup for the canonical default Guofeng 3D appearance ID of a slot.
 pub fn default_appearance_id_for_slot(slot: &str) -> &'static str {
@@ -62,6 +63,9 @@ pub fn equipment_row_from_sql(r: &Row) -> Result<EquipmentRow, turso::Error> {
         location: r.get(21)?,
         destroyed_epoch: r.get(22)?,
         version: r.get(23)?,
+        crafter_name: r.get(24)?,
+        crafter_badge: r.get(25)?,
+        guaranteed_min_grade: r.get(26)?,
     })
 }
 

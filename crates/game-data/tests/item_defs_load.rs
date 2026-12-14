@@ -14,7 +14,7 @@ fn modular_item_defs_load_all_209_canonical_items_across_10_categories() {
         "expected >= 208 canonical items, got {}",
         data.items.len()
     );
-    assert_eq!(data.items.len(), 210);
+    assert_eq!(data.items.len(), 223);
 
     let mut seen = HashSet::new();
     for item in &data.items.items {
@@ -48,11 +48,11 @@ fn modular_item_defs_load_all_209_canonical_items_across_10_categories() {
     assert_eq!(count_cat(ItemCategory::Artifact), 24);
     assert_eq!(count_cat(ItemCategory::Gem), 60);
     assert_eq!(count_cat(ItemCategory::Enlightenment), 20);
-    assert_eq!(count_cat(ItemCategory::Medicine), 9);
-    assert_eq!(count_cat(ItemCategory::Material), 11);
-    assert_eq!(count_cat(ItemCategory::Treasure), 4);
+    assert_eq!(count_cat(ItemCategory::Medicine), 13);
+    assert_eq!(count_cat(ItemCategory::Material), 13);
+    assert_eq!(count_cat(ItemCategory::Treasure), 10);
     assert_eq!(count_cat(ItemCategory::PetBook), 38);
-    assert_eq!(count_cat(ItemCategory::Container), 5);
+    assert_eq!(count_cat(ItemCategory::Container), 6);
     assert_eq!(count_cat(ItemCategory::Currency), 3);
 }
 
@@ -157,5 +157,5 @@ fn all_modular_item_toml_files_stay_under_400_lines_and_tiangan_clean() {
             );
         }
     }
-    assert_eq!(file_count, 10, "expected categories + 8 item modules + legacy_aliases = 10 files");
+    assert_eq!(file_count, 11, "expected categories + 9 item modules + legacy_aliases = 11 files");
 }

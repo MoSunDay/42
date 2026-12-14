@@ -2,11 +2,13 @@
 
 pub mod egui_overlay;
 pub mod instanced_vfx;
+pub mod material_atlas;
 mod pass_batch;
 mod pipelines;
 pub mod postprocess;
 mod render_pass;
 mod resources;
+pub mod shadow_pass;
 
 use std::collections::HashMap;
 
@@ -20,7 +22,17 @@ use instanced_vfx::InstancedVfxState;
 pub use postprocess::{
     detect_hdr_scene_format, PostProcessConfig, PostProcessUniform, BLOOM_MIP_COUNT,
 };
+pub use material_atlas::{
+    GpuMaterialAtlas, MaterialAtlasCpu, MaterialAtlasUniform,
+    MaterialTilePixels,
+};
 use postprocess::PostProcessState;
+pub use shadow_pass::{
+    compute_snapped_ortho_shadow_matrix, ShadowLightConfig, ShadowLightUniform,
+    DEFAULT_SHADOW_MAP_SIZE,
+};
+use shadow_pass::ShadowAndSsaoState;
+use crate::lighting::ScenePointLight;
 
 struct GpuMesh {
     opaque_vb: Option<wgpu::Buffer>,
@@ -116,8 +128,13 @@ pub struct WgpuRenderer {
     entity_slots: Vec<EntityUniformSlot>,
     gpu_meshes: HashMap<String, GpuMesh>,
     atlas_gpu: Option<GpuAtlasTexture>,
+    material_atlas_cpu: MaterialAtlasCpu,
+    material_atlas: GpuMaterialAtlas,
     depth_target: Option<CachedDepthTarget>,
     postprocess: PostProcessState,
+    shadow_ssao: ShadowAndSsaoState,
+    extra_point_lights: Vec<ScenePointLight>,
+    active_point_light_count: usize,
     pub atlas_upload_count: u64,
 }
 
@@ -267,6 +284,54 @@ impl WgpuRenderer {
 
     pub fn set_screen_post_fx(&mut self, fx: crate::screen_fx::ScreenPostFxFrame) {
         self.postprocess.set_screen_fx(fx);
+    }
+
+    pub fn shadow_light_config(&self) -> ShadowLightConfig {
+        self.shadow_ssao.config
+    }
+
+    pub fn set_shadow_light_config(&mut self, config: ShadowLightConfig) {
+        self.shadow_ssao.config = config;
+    }
+
+    /// Declaratively synchronize directional shadows, SSAO, and 16x16x16 3D LUT color grading
+    /// directly from a parsed `BiomeTheme` (`assets/maps/biome_themes/*.yaml`).
+    pub fn apply_biome_theme(&mut self, theme: &xianforge_core::BiomeTheme) {
+        self.shadow_ssao.config.light_dir = theme.lighting.sun_dir;
+        self.shadow_ssao.config.shadow_tint = theme.lighting.shadow_tint;
+        self.shadow_ssao.config.shadow_strength = theme.lighting.shadow_strength;
+        self.shadow_ssao.config.ssao_strength = theme.lighting.ssao_strength;
+        self.postprocess
+            .apply_biome_grading(&self.queue, &theme.color_grading, 0.78, 0.035);
+    }
+
+    /// Supply explicit scene local point lights (merged & distance-culled with auto-harvested draw lights).
+    pub fn set_extra_point_lights(&mut self, lights: Vec<ScenePointLight>) {
+        self.extra_point_lights = lights;
+    }
+
+    pub fn clear_extra_point_lights(&mut self) {
+        self.extra_point_lights.clear();
+    }
+
+    pub fn active_point_light_count(&self) -> usize {
+        self.active_point_light_count
+    }
+
+    /// Upload a 4-channel procedural material tile (`Albedo`/`Normal`/`ORM`/`Emissive`) into slot `1..=N`.
+    pub fn upload_material_tile(
+        &mut self,
+        slot_id: u16,
+        tile: &MaterialTilePixels,
+    ) -> Result<(), String> {
+        self.material_atlas_cpu.upsert_slot(slot_id, tile)?;
+        self.material_atlas
+            .sync_from_cpu(&self.queue, &mut self.material_atlas_cpu);
+        Ok(())
+    }
+
+    pub fn material_atlas_active_slots(&self) -> u32 {
+        self.material_atlas_cpu.active_slots
     }
 
 }

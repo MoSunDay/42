@@ -1,0 +1,63 @@
+id: demo_qingfeng_sword
+name: 青锋古剑法宝（纯声明式 mesh_graph 示范）
+category: item
+description: 零 Rust 硬编码，用 loft+taper 菱形剑身、bevel 鎏金剑格与 ribbon 飘带纯 YAML 构建
+palette:
+  blade: "#D6E8F5"
+  gold: "#E2B653"
+  grip: "#2C4C68"
+  tassel: "#52C7BE"
+mesh_graph:
+  params:
+    blade_len: 1.05
+  nodes:
+    - id: sword_grip
+      op: cylinder
+      color: grip
+      material: { shader: cloth, roughness: 0.56, texture_slot: 8 }
+      params: { r_bot: 0.032, r_top: 0.028, height: 0.28, sectors: 10 }
+      sockets:
+        guard_mount: { pos: [0.0, 0.28, 0.0] }
+        pommel_tip: { pos: [0.0, 0.0, 0.0] }
+
+    - id: sword_guard
+      attach_to: guard_mount
+      op: box
+      color: gold
+      material: { shader: metal, metallic: 0.88, roughness: 0.20, texture_slot: 5 }
+      params: { size: [0.34, 0.065, 0.09] }
+      modifiers:
+        - { op: bevel, amount: 0.22 }
+        - { op: ffd, scale_bot: 0.85, scale_mid: 1.12, scale_top: 0.90 }
+      sockets:
+        blade_root: { pos: [0.0, 0.03, 0.0] }
+
+    - id: sword_blade
+      attach_to: blade_root
+      op: loft
+      color: blade
+      material: { shader: metal, metallic: 0.84, roughness: 0.16, texture_slot: 16, uv_scale: [1.0, 3.0] }
+      params:
+        shape: diamond
+        rings:
+          - { y: 0.0, rx: 0.068, rz: 0.045 }
+          - { y: 0.48, rx: 0.058, rz: 0.038 }
+          - { y: 0.88, rx: 0.042, rz: 0.026 }
+          - { y: "$blade_len", rx: 0.004, rz: 0.004 }
+      modifiers:
+        - { op: taper, axis: y, bottom: 1.0, top: 0.82 }
+
+    - id: sword_tassel_ribbon
+      attach_to: pommel_tip
+      op: ribbon
+      color: tassel
+      material: { shader: cloth, roughness: 0.40, double_sided: true, texture_slot: 8 }
+      params:
+        path:
+          - [0.0, 0.0, 0.0]
+          - [0.08, -0.14, 0.04]
+          - [-0.04, -0.30, 0.06]
+          - [0.06, -0.44, 0.02]
+        widths: [0.018, 0.042, 0.052, 0.024]
+        thickness: 0.015
+        subdivisions: 4

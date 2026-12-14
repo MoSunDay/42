@@ -91,6 +91,7 @@ fn cmd_key(cmd: &TurnCommand) -> String {
             target,
         } => format!("med:{medicine_id}:{}", target.slot),
         TurnCommand::Retreat => "retreat".into(),
+        TurnCommand::CapturePet { .. } => "capture_pet".into(),
     }
 }
 

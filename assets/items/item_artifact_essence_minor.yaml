@@ -1,0 +1,12 @@
+id: item_artifact_essence_minor
+name: 小灵韵凝晶
+category: item
+item_category: treasure
+item_sub_category: artifact_essence
+bound_item_def_ids: [item_artifact_essence_minor]
+description: 天工凝炼的丙品海蓝法器灵韵结晶，补充法器充能
+tags: [item, treasure, artifact_essence]
+palette: { primary: "#0284C7", secondary: "#E0F2FE", accent: "#F0C14B", ribbon: "#38BDF8", weapon_glow: "#7DD3FC" }
+item: { type: crystal, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

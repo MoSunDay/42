@@ -2,10 +2,11 @@
 //! and regional/challenge material + renewal-elixir reward dispatcher.
 
 mod burn;
+mod sacrifice;
 
 use game_core::{
-    craft_unidentified_equipment, identify_equipment as core_identify_equipment, DeterministicRng,
-    GradeWeights, MaterialInventory,
+    compute_sacrifice_value, craft_unidentified_equipment_with_floor,
+    identify_equipment as core_identify_equipment, DeterministicRng, GradeWeights, MaterialInventory,
 };
 use game_data::{EquipSlot, GameData};
 use crate::db::{params, OptionalExtension, TursoTx as Transaction};
@@ -21,6 +22,10 @@ use crate::db::{
 pub use burn::{
     burn_equipment_and_sync, renew_equipment_burn_and_sync,
     settle_war_epoch_burned_equipment_in_tx,
+};
+pub use sacrifice::{
+    consume_forge_sacrifice_pool_in_tx, load_forge_sacrifice_pool_conn,
+    load_forge_sacrifice_pool_in_tx, sacrifice_equipment_for_forge_and_sync, ForgeSacrificeOutcome,
 };
 
 /// Starter regional material bundle granted on `CreateChar` so every newly created hero
@@ -96,26 +101,35 @@ pub fn craft_equipment_and_sync(
     let silver_cost = data.equipment.craft_rules.craft_cost_silver;
     let item_id = db.next_item_uid(EntityDomainTag::Equipment)?.raw();
 
-    let mut preview_inv = MaterialInventory::new();
-    for (mid, cnt) in &required {
-        preview_inv.add(mid.clone(), *cnt);
-    }
-    let blank = craft_unidentified_equipment(data, item_id, appearance_id, &mut preview_inv)
-        .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-    let snap_eq = blank.to_snapshot();
-
-    db.with_immediate_tx(|tx| {
+    let snap_eq = db.with_immediate_tx(|tx| {
         tx_consume_crafting_materials_in_tx(tx, char_id as i64, &required)?;
         debit_silver_in_tx(tx, char_id, silver_cost)?;
+        let (consumed_pool, min_grade) = consume_forge_sacrifice_pool_in_tx(tx, char_id)?;
+
+        let mut preview_inv = MaterialInventory::new();
+        for (mid, cnt) in &required {
+            preview_inv.add(mid.clone(), *cnt);
+        }
+        let blank = craft_unidentified_equipment_with_floor(
+            data,
+            item_id,
+            appearance_id,
+            &mut preview_inv,
+            min_grade,
+        )
+        .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+
         let now = now_unix_ms();
+        let min_grade_col = min_grade.map(|g| grade_str(g).to_string());
         tx.execute(
             "INSERT INTO items_equipment (
                 item_id, owner_char_id, slot, name, grade, appearance_id, identified,
                 primary_value, secondary_value, affixes_json, gem_kind, gem_level,
                 potential_active, activated_war_epoch, extension_charges,
                 burn_active, burn_war_epoch, burn_renewal_charges, burn_withered_epoch,
-                enlightenment_json, tradable, location, destroyed_epoch, version, updated_at
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, 0, '[]', NULL, 0, 0, NULL, 0, 0, NULL, 0, NULL, NULL, 0, 'bag', NULL, 1, ?7)",
+                enlightenment_json, tradable, location, destroyed_epoch, version, updated_at,
+                guaranteed_min_grade
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, 0, '[]', NULL, 0, 0, NULL, 0, 0, NULL, 0, NULL, NULL, 0, 'bag', NULL, 1, ?7, ?8)",
             params![
                 item_id as i64,
                 char_id as i64,
@@ -123,9 +137,13 @@ pub fn craft_equipment_and_sync(
                 blank.name,
                 grade_str(blank.grade),
                 blank.appearance_id,
-                now
+                now,
+                min_grade_col
             ],
         )?;
+        let floor_json = min_grade
+            .map(|g| format!(r#""{}""#, grade_str(g)))
+            .unwrap_or_else(|| "null".to_string());
         tx.execute(
             "INSERT INTO audit_logs (action_type, actor_char_id, entity_id, detail_json, created_at)
              VALUES ('craft_unidentified_equipment', ?1, ?2, ?3, ?4)",
@@ -133,14 +151,19 @@ pub fn craft_equipment_and_sync(
                 char_id as i64,
                 item_id as i64,
                 format!(
-                    r#"{{"appearance_id":"{}","slot":"{}"}}"#,
+                    r#"{{"appearance_id":"{}","slot":"{}","guaranteed_min_grade":{},"sacrifice_value":{},"bing_count":{},"yi_count":{},"jia_count":{}}}"#,
                     blank.appearance_id,
-                    equip_slot_to_str(blank.slot)
+                    equip_slot_to_str(blank.slot),
+                    floor_json,
+                    compute_sacrifice_value(consumed_pool),
+                    consumed_pool.bing_count,
+                    consumed_pool.yi_count,
+                    consumed_pool.jia_count
                 ),
                 now
             ],
         )?;
-        Ok(())
+        Ok(blank.to_snapshot())
     })?;
 
     let char_snap = AuthCharService::build_char_snapshot(db, data, char_id)?;
@@ -175,6 +198,7 @@ pub fn identify_equipment_and_sync(
             ));
         }
         let mut inst = row_to_equip_instance(&row)?;
+        let applied_floor = inst.guaranteed_min_grade;
         let mut rng = DeterministicRng::new(seed ^ item_id.wrapping_mul(0x9E37_79B9) ^ char_id);
         core_identify_equipment(data, &mut inst, weights, &mut rng)
             .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
@@ -184,7 +208,8 @@ pub fn identify_equipment_and_sync(
         let updated = tx.execute(
             "UPDATE items_equipment
              SET name = ?1, grade = ?2, identified = 1, primary_value = ?3, secondary_value = ?4,
-                 affixes_json = '[]', tradable = ?5, version = version + 1, updated_at = ?6
+                 affixes_json = '[]', tradable = ?5, guaranteed_min_grade = NULL,
+                 version = version + 1, updated_at = ?6
              WHERE item_id = ?7 AND version = ?8",
             params![
                 inst.name,
@@ -210,10 +235,13 @@ pub fn identify_equipment_and_sync(
                 char_id as i64,
                 item_id as i64,
                 format!(
-                    r#"{{"grade":"{}","appearance_id":"{}","tradable":{}}}"#,
+                    r#"{{"grade":"{}","appearance_id":"{}","tradable":{},"guaranteed_min_grade":{}}}"#,
                     grade_str(inst.grade),
                     inst.appearance_id,
-                    inst.tradable
+                    inst.tradable,
+                    applied_floor
+                        .map(|g| format!(r#""{}""#, grade_str(g)))
+                        .unwrap_or_else(|| "null".to_string())
                 ),
                 now
             ],

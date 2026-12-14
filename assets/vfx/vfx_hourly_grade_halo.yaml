@@ -1,0 +1,7 @@
+id: vfx_hourly_grade_halo
+name: 整点明雷 · 天干瑞兽光环
+category: vfx
+description: 万灵栖境每小时整点丙/乙/甲级明雷脚下的旋转天干阵纹与六柱流光底座
+palette: { primary: "#60A5FA", secondary: "#C084FC", core: "#FFFBEB", accent: "#FBBF24" }
+vfx: { type: hourly_grade_halo, frames: 18, fps: 14 }
+render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -490,6 +490,11 @@ impl<'a> PartialBattleView<'a> {
                         .iter()
                         .any(|e| e.loadout_slot == *loadout_slot && !e.defeated)
             }
+            TurnCommand::CapturePet { target, .. } => {
+                !u.is_pet
+                    && target.side != actor.side
+                    && self.engine.unit(*target).is_some_and(|tu| tu.alive && tu.is_pet)
+            }
         }
     }
 

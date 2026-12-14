@@ -235,6 +235,12 @@ impl BattleEngine {
             TurnCommand::SummonPet { loadout_slot } => {
                 self.resolve_summon_pet(data, actor, loadout_slot, events);
             }
+            TurnCommand::CapturePet {
+                target,
+                tool_item_def_id,
+            } => {
+                self.resolve_capture_pet(data, actor, target, tool_item_def_id.as_deref(), events);
+            }
         }
     }
 

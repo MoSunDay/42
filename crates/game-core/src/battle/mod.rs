@@ -1,6 +1,7 @@
 //! Deterministic zero-IO turn-based battle core (`5v5` / `10v10`).
 
 pub mod artifacts;
+pub mod capture;
 pub mod engine;
 pub mod pet_skills;
 pub mod replay;
@@ -10,6 +11,10 @@ pub mod summons;
 pub mod talents;
 pub mod unit;
 
+pub use capture::{
+    build_wild_pet_unit_init, compute_capture_rate_bps, resolve_effective_captures,
+    CaptureToolConsumption, CapturedBattlePet,
+};
 pub use engine::{
     opposite_side, unit_key, BattleEngine, BattleInitState, BattlePhase, FastTurnResult,
     FastTurnSummary, OrderedAction, TurnResolutionResult, DEFAULT_MAX_TURNS,

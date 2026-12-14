@@ -24,12 +24,14 @@ use crate::core::primitives::{
 use crate::builders::animations::build_humanoid_animations;
 use crate::builders::append_extra_parts;
 use super::appearance_custom::compute_sculpted_head_radii;
+use super::cloth_ribbons::{
+    assign_humanoid_smooth_skin_weights, build_guofeng_cloth_ribbons, make_sculpted_hand,
+    XIANXIA_HEAD_SCALE_RATIO, XIANXIA_LEG_LIFT,
+};
 use super::face::build_human_face;
 use super::plain_body::{build_plain_natural_hair, build_plain_underrobe_body_for_gender};
 use crate::builders::poses::humanoid_stance_for_weapon;
 use crate::builders::weapons::{build_combat_vfx_parts, build_weapon_parts};
-
-type HairSweep = ([f32; 3], [f32; 3], [f32; 3], [f32; 3]);
 
 fn build_hair_and_headgear(
     model: &mut AssetModel,
@@ -40,148 +42,28 @@ fn build_hair_and_headgear(
 ) {
     let [rx, ry, rz] = head_r;
     let [cx, cy, cz] = head_c;
-    let c_hair = hex_to_rgb(palette.get("hair").map(|s| s.as_str()).unwrap_or("#262130"));
-    let c_hair_hi = mix_rgb(c_hair, Vec3::ONE, 0.15);
     let c_accent = hex_to_rgb(palette.get("accent").map(|s| s.as_str()).unwrap_or("#D8A954"));
     let c_ribbon = hex_to_rgb(palette.get("ribbon").map(|s| s.as_str()).unwrap_or("#69BFC4"));
     let c_primary = hex_to_rgb(palette.get("primary").map(|s| s.as_str()).unwrap_or("#2D5D7B"));
 
-    let mat_hair = MaterialSpec::hair("hair");
     let mat_gold = MaterialSpec::gold("head_gold");
     let mat_jade = MaterialSpec::jade("head_jade", 0.12);
     let mat_cloth = MaterialSpec::silk("head_cloth");
 
     let hair_style = appearance.get_str("hair_style", "high_ponytail").to_lowercase();
+    let hair_ctx = super::hair::make_hair_ctx(head_c, head_r, palette, appearance);
+    super::hair::build_styled_hair_core(model, &hair_ctx, &hair_style, palette, false);
 
-    // 1. Natural Cranium Hair Shell (sits cleanly over top & back of skull, never bulging over eyes!)
-    let (v, f) = make_sphere(rx * 1.07, ry * 1.04, rz * 1.11, 14, 22, [cx, cy + 0.022, cz - 0.032]);
-    model.add_part(make_mesh_part("hair_cap", "head", v, f, c_hair, mat_hair.clone(), 0.18, Some(c_hair_hi), false));
-
-    // 2. Natural Parted Forehead Sweeps (parted from crown -> sweeping smoothly to temples ABOVE brows!)
-    if hair_style != "merchant_cap" {
-        if hair_style == "taoist_bun" {
-            // Sleek swept-back silver hairline + graceful temple strands (clean forehead above wise brows!)
-            let (v, f) = make_sphere(rx * 0.96, ry * 0.38, rz * 0.98, 10, 18, [cx, cy + ry * 0.72, cz - 0.018]);
-            model.add_part(make_mesh_part("elder_hairline", "head", v, f, c_hair, mat_hair.clone(), 0.0, Some(c_hair_hi), false));
-            for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-                let (v, f) = make_tube(
-                    &[
-                        Vec3::new(cx + side * rx * 0.80, cy + 0.11, cz + 0.035),
-                        Vec3::new(cx + side * rx * 0.90, cy - 0.05, cz + 0.042),
-                        Vec3::new(cx + side * rx * 0.80, cy - 0.19, cz + 0.018),
-                    ],
-                    &[0.028, 0.022, 0.008],
-                    8,
-                    3,
-                    0.55,
-                    true,
-                );
-                model.add_part(make_mesh_part(format!("elder_temple_{tag}"), "head", v, f, c_hair, mat_hair.clone(), 0.0, None, false));
-            }
-        } else if hair_style == "twin_buns" {
-            // Soft Center-Parted Fairy Hair Sweeps (温柔中分八字刘海 — frames forehead & temples cleanly!)
-            for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-                // Main sweeping front curtain lock from crown parting to temple
-                let (v, f) = make_tube(
-                    &[
-                        Vec3::new(cx + side * 0.015, cy + ry * 0.92, cz + rz * 0.42),
-                        Vec3::new(cx + side * rx * 0.56, cy + ry * 0.64, cz + rz * 0.86),
-                        Vec3::new(cx + side * rx * 0.96, cy + ry * 0.18, cz + rz * 0.52),
-                    ],
-                    &[0.044, 0.052, 0.022],
-                    8,
-                    4,
-                    0.42,
-                    true,
-                );
-                model.add_part(make_mesh_part(format!("fairy_sweep_{tag}"), "head", v, f, c_hair, mat_hair.clone(), 0.0, Some(c_hair_hi), false));
-                // Delicate wispy inner bang strand stopping cleanly ABOVE eyebrows!
-                let (v, f) = make_tube(
-                    &[
-                        Vec3::new(cx + side * 0.012, cy + ry * 0.88, cz + rz * 0.55),
-                        Vec3::new(cx + side * 0.048, cy + ry * 0.64, cz + rz * 0.96),
-                        Vec3::new(cx + side * 0.068, cy + ry * 0.42, cz + rz * 0.96),
-                    ],
-                    &[0.028, 0.024, 0.006],
-                    7,
-                    3,
-                    0.35,
-                    true,
-                );
-                model.add_part(make_mesh_part(format!("fairy_wisp_{tag}"), "head", v, f, c_hair, mat_hair.clone(), 0.0, Some(c_hair_hi), false));
-            }
-        } else {
-            // Handsome Side-Parted Guofeng Hero Sweeps (俊逸偏分额发 — natural diagonal parting, zero visor!)
-            let sweeps: &[HairSweep] = &[
-                // Wide right-to-left diagonal sweep across upper forehead
-                ([0.045, ry * 0.92, rz * 0.40], [-0.025, ry * 0.72, rz * 0.90], [-rx * 0.82, ry * 0.30, rz * 0.68], [0.046, 0.052, 0.020]),
-                // Secondary diagonal sweep framing right temple
-                ([0.045, ry * 0.90, rz * 0.42], [rx * 0.56, ry * 0.66, rz * 0.84], [rx * 0.95, ry * 0.22, rz * 0.52], [0.042, 0.048, 0.020]),
-                // Subtle tapered center-left wisp just above left brow
-                ([0.020, ry * 0.86, rz * 0.56], [-0.045, ry * 0.62, rz * 0.96], [-0.085, ry * 0.40, rz * 0.94], [0.030, 0.024, 0.006]),
-                // Subtle tapered right wisp above right brow
-                ([0.055, ry * 0.84, rz * 0.56], [0.088, ry * 0.60, rz * 0.93], [0.115, ry * 0.38, rz * 0.86], [0.026, 0.022, 0.006]),
-            ];
-            for (idx, (p0, p1, p2, rad)) in sweeps.iter().enumerate() {
-                let (v, f) = make_tube(
-                    &[
-                        Vec3::new(cx + p0[0], cy + p0[1], cz + p0[2]),
-                        Vec3::new(cx + p1[0], cy + p1[1], cz + p1[2]),
-                        Vec3::new(cx + p2[0], cy + p2[1], cz + p2[2]),
-                    ],
-                    rad,
-                    8,
-                    4,
-                    0.40,
-                    true,
-                );
-                model.add_part(make_mesh_part(format!("hero_sweep_{idx}"), "head", v, f, c_hair, mat_hair.clone(), 0.0, Some(c_hair_hi), false));
-            }
-        }
-    }
-
-    // 3. Natural Cheek-Hugging Side Locks (柔顺贴脸鬓发)
-    if matches!(hair_style.as_str(), "high_ponytail" | "twin_buns" | "dragon_crown") {
-        let lock_len = if hair_style == "twin_buns" { 0.26 } else { 0.19 };
-        for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-            let (v, f) = make_tube(
-                &[
-                    Vec3::new(cx + side * rx * 0.90, cy + 0.06, cz + 0.052),
-                    Vec3::new(cx + side * rx * 0.92, cy - lock_len * 0.46, cz + 0.068),
-                    Vec3::new(cx + side * rx * 0.72, cy - lock_len, cz + 0.056),
-                ],
-                &[0.032, 0.025, 0.006],
-                8,
-                4,
-                0.50,
-                true,
-            );
-            model.add_part(make_mesh_part(format!("hair_sidelock_{tag}"), "head", v, f, c_hair, mat_hair.clone(), 0.0, Some(c_hair_hi), false));
-        }
-    }
-
-    // 4. Style-specific Crowns, Buns, Hats & Dynamic Back Hair
+    // Sect-costumed crowns, hairpins, ribbons & NPC headgear layered cleanly over sculpted hair
     match hair_style.as_str() {
         "high_ponytail" => {
-            // Snug silk forehead headband sitting cleanly along the upper hairline!
-            let (v, f) = make_torus(rx * 0.96, 0.013, 24, 8, [cx, cy + 0.122, cz - 0.020], false);
-            let v = xform_verts(v, [0.0; 3], [0.0; 3], [1.0, 1.0, (rz / rx) * 0.98]);
+            let (v, f) = make_torus(rx * 0.99, 0.013, 24, 8, [cx, cy + 0.124, cz - 0.018], false);
+            let v = xform_verts(v, [0.0; 3], [0.0; 3], [1.0, 1.0, (rz / rx) * 0.99]);
             model.add_part(make_mesh_part("headband", "head", v, f, c_ribbon, mat_cloth.clone(), 0.0, None, false));
-            let (v, f) = make_sphere(0.018, 0.022, 0.014, 8, 10, [cx, cy + 0.122, cz + rz * 0.92]);
+            let (v, f) = make_sphere(0.018, 0.022, 0.014, 8, 10, [cx, cy + 0.124, cz + rz * 0.96]);
             model.add_part(make_mesh_part("headband_gem", "head", v, f, c_accent, mat_gold.clone(), 0.0, None, false));
-            // Gold topknot crown (束发金冠)
-            let (v, f) = make_lathe(&[(0.044, 0.0), (0.054, 0.042), (0.046, 0.068)], 14, 1.0, true, true, [cx, cy + ry * 0.94, cz - 0.062], (0.0, TAU));
+            let (v, f) = make_lathe(&[(0.044, 0.0), (0.054, 0.042), (0.046, 0.068)], 14, 1.0, true, true, [cx, cy + ry * 0.94, cz - rz * 0.56], (0.0, TAU));
             model.add_part(make_mesh_part("hair_crown", "head", v, f, c_accent, mat_gold.clone(), 0.0, None, false));
-            // Sweeping dynamic ponytail
-            let (v, f) = make_tube(
-                &[Vec3::ZERO, Vec3::new(0.0, 0.09, -0.08), Vec3::new(0.0, -0.08, -0.20), Vec3::new(0.0, -0.34, -0.24)],
-                &[0.052, 0.072, 0.054, 0.010],
-                10,
-                5,
-                0.75,
-                true,
-            );
-            model.add_part(make_mesh_part("ponytail_main", "hair_tail", v, f, c_hair, mat_hair.clone(), 0.22, Some(c_hair_hi), false));
             for side in [-1.0f32, 1.0] {
                 let (v, f) = make_ribbon(
                     &[Vec3::new(side * 0.02, -0.01, -0.02), Vec3::new(side * 0.08, -0.10, -0.14), Vec3::new(side * 0.13, -0.26, -0.20)],
@@ -194,10 +76,8 @@ fn build_hair_and_headgear(
         }
         "twin_buns" => {
             for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-                let (bx, by, bz) = (cx + side * rx * 0.84, cy + ry * 0.85, cz - 0.015);
-                let (v, f) = make_sphere(0.068, 0.068, 0.064, 10, 14, [bx, by, bz]);
-                model.add_part(make_mesh_part(format!("hair_bun_{tag}"), "head", v, f, c_hair, mat_hair.clone(), 0.0, Some(c_hair_hi), false));
-                let (v, f) = make_torus(0.052, 0.011, 14, 6, [bx - side * 0.015, by - 0.022, bz], false);
+                let (bx, by, bz) = (cx + side * rx * 0.84, cy + ry * 0.86, cz - 0.020);
+                let (v, f) = make_torus(0.052, 0.011, 14, 6, [bx - side * 0.018, by - 0.028, bz], false);
                 model.add_part(make_mesh_part(format!("bun_ring_{tag}"), "head", v, f, c_accent, mat_gold.clone(), 0.0, None, false));
                 let (v, f) = make_cylinder(0.006, 0.006, 0.13, 8, 1.0, 0.0, true, true);
                 let v = xform_verts(v, [bx, by + 0.01, bz], [0.0, 0.0, side * -48.0], [1.0; 3]);
@@ -212,41 +92,17 @@ fn build_hair_and_headgear(
                 );
                 model.add_part(make_mesh_part(format!("bun_ribbon_{tag}"), "hair_tail", v, f, c_ribbon, mat_cloth.clone(), 0.0, None, false));
             }
-            let (v, f) = make_tube(&[Vec3::new(0.0, -0.04, -0.02), Vec3::new(0.0, -0.22, -0.10), Vec3::new(0.0, -0.46, -0.14)], &[0.115, 0.135, 0.075], 12, 4, 0.30, true);
-            model.add_part(make_mesh_part("hair_back_long", "hair_tail", v, f, c_hair, mat_hair.clone(), 0.22, Some(c_hair_hi), false));
         }
         "dragon_crown" => {
-            let (v, f) = make_lathe(&[(0.048, 0.0), (0.060, 0.045), (0.072, 0.092), (0.052, 0.108)], 12, 1.0, true, true, [cx, cy + ry * 0.94, cz - 0.03], (0.0, TAU));
+            let (v, f) = make_lathe(&[(0.048, 0.0), (0.060, 0.045), (0.072, 0.092), (0.052, 0.108)], 12, 1.0, true, true, [cx, cy + ry * 0.96, cz - 0.03], (0.0, TAU));
             model.add_part(make_mesh_part("dragon_crown", "head", v, f, c_accent, mat_gold.clone(), 0.0, None, false));
-            let horn_col = hex_to_rgb(palette.get("weapon_glow").map(|s| s.as_str()).unwrap_or("#79C5EC"));
-            for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-                let (v, f) = make_tube(
-                    &[
-                        Vec3::new(cx + side * 0.082, cy + ry * 0.76, cz + 0.03),
-                        Vec3::new(cx + side * 0.145, cy + ry * 1.08, cz - 0.02),
-                        Vec3::new(cx + side * 0.195, cy + ry * 1.30, cz - 0.09),
-                    ],
-                    &[0.022, 0.015, 0.005],
-                    8,
-                    4,
-                    1.0,
-                    true,
-                );
-                model.add_part(make_mesh_part(format!("dragon_horn_{tag}"), "head", v, f, horn_col, MaterialSpec::jade("dragon_horn", 0.22), 0.0, None, false));
-            }
-            let (v, f) = make_tube(&[Vec3::new(0.0, -0.03, -0.02), Vec3::new(0.0, -0.22, -0.12), Vec3::new(0.0, -0.44, -0.17)], &[0.105, 0.122, 0.052], 10, 4, 0.36, true);
-            model.add_part(make_mesh_part("hair_back_dragon", "hair_tail", v, f, c_hair, mat_hair.clone(), 0.22, Some(c_hair_hi), false));
         }
         "taoist_bun" => {
-            let (v, f) = make_sphere(0.056, 0.056, 0.056, 8, 12, [cx, cy + ry * 0.98, cz - 0.02]);
-            model.add_part(make_mesh_part("taoist_bun", "head", v, f, c_hair, mat_hair.clone(), 0.0, None, false));
-            let (v, f) = make_lathe(&[(0.050, 0.0), (0.064, 0.055), (0.054, 0.105), (0.040, 0.12)], 12, 1.0, true, true, [cx, cy + ry * 0.94, cz - 0.02], (0.0, TAU));
+            let (v, f) = make_lathe(&[(0.052, 0.0), (0.066, 0.055), (0.056, 0.105), (0.042, 0.12)], 12, 1.0, true, true, [cx, cy + ry * 1.01, cz - rz * 0.14], (0.0, TAU));
             model.add_part(make_mesh_part("taoist_crown", "head", v, f, c_accent, mat_gold.clone(), 0.0, None, false));
             let (v, f) = make_cylinder(0.008, 0.008, 0.20, 8, 1.0, 0.0, true, true);
-            let v = xform_verts(v, [cx, cy + ry * 1.07, cz - 0.02], [0.0, 0.0, 90.0], [1.0; 3]);
+            let v = xform_verts(v, [cx, cy + ry * 1.14, cz - rz * 0.14], [0.0, 0.0, 90.0], [1.0; 3]);
             model.add_part(make_mesh_part("taoist_pin", "head", v, f, hex_to_rgb("#6EE7B7"), mat_jade.clone(), 0.0, None, false));
-            let (v, f) = make_tube(&[Vec3::new(0.0, -0.04, -0.02), Vec3::new(0.0, -0.20, -0.09), Vec3::new(0.0, -0.38, -0.12)], &[0.10, 0.11, 0.05], 10, 4, 0.34, true);
-            model.add_part(make_mesh_part("taoist_back_hair", "hair_tail", v, f, c_hair, mat_hair.clone(), 0.16, None, false));
         }
         "merchant_cap" => {
             let prof = [(rx * 1.06, 0.0), (rx * 1.08, 0.032), (rx * 0.98, 0.102), (rx * 0.68, 0.152), (0.015, 0.180)];
@@ -259,12 +115,11 @@ fn build_hair_and_headgear(
             let (v, f) = make_sphere(0.022, 0.022, 0.022, 8, 10, [cx, cy + 0.252, cz - 0.01]);
             model.add_part(make_mesh_part("cap_button", "head", v, f, c_accent, mat_gold.clone(), 0.0, None, false));
         }
+        "flowing_long" | "side_braid" | "noble_knot" => {}
         _ => {
-            let (v, f) = make_torus(rx * 0.97, 0.016, 22, 8, [cx, cy + 0.118, cz - 0.018], false);
-            let v = xform_verts(v, [0.0; 3], [0.0; 3], [1.0, 1.0, (rz / rx) * 0.98]);
+            let (v, f) = make_torus(rx * 1.00, 0.016, 22, 8, [cx, cy + 0.120, cz - 0.018], false);
+            let v = xform_verts(v, [0.0; 3], [0.0; 3], [1.0, 1.0, (rz / rx) * 0.99]);
             model.add_part(make_mesh_part("bandana", "head", v, f, c_ribbon, mat_cloth.clone(), 0.0, None, false));
-            let (v, f) = make_sphere(0.056, 0.052, 0.056, 8, 12, [cx, cy + ry * 1.00, cz - 0.04]);
-            model.add_part(make_mesh_part("warrior_knot", "head", v, f, c_hair, mat_hair.clone(), 0.0, None, false));
         }
     }
 }
@@ -284,7 +139,8 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
     let weapon_cfg = bp.get("weapon").cloned().unwrap_or_else(Value::empty_map);
 
     let body_scale = props.get_f32("scale", 1.0);
-    let head_scale = props.get_f32("head_scale", 1.0);
+    // Golden 4.2~4.5 Xianxia head-to-body ratio scaling (synced with HeroBodyMetrics!)
+    let head_scale = props.get_f32("head_scale", 1.0) * XIANXIA_HEAD_SCALE_RATIO;
     let torso_width = props.get_f32("torso_width", 1.0).clamp(0.86, 1.08);
 
     let g = |k: &str| hex_to_rgb(palette.get(k).map(|s| s.as_str()).unwrap_or("#CCCCCC"));
@@ -318,24 +174,24 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
     model.add_bone("root", None, [0.0, 0.0, 0.0], [0.0; 3]);
     model.add_bone("vfx_root", Some("root"), [0.0, 0.14, 0.0], [0.0; 3]);
     model.add_bone("vfx_cast", Some("root"), [0.0, 0.0, 0.0], [0.0; 3]);
-    model.add_bone("pelvis", Some("root"), [0.0, stance.pelvis_y, 0.0], stance.pelvis_rot);
+    model.add_bone("pelvis", Some("root"), [0.0, stance.pelvis_y + XIANXIA_LEG_LIFT, 0.0], stance.pelvis_rot);
     model.add_bone("leg_l", Some("pelvis"), [0.068 * torso_width, -0.02, 0.0], stance.leg_l_rot);
-    model.add_bone("shin_l", Some("leg_l"), [0.0, -0.25, 0.0], stance.shin_l_rot);
+    model.add_bone("shin_l", Some("leg_l"), [0.0, -0.270, 0.0], stance.shin_l_rot);
     model.add_bone("leg_r", Some("pelvis"), [-0.068 * torso_width, -0.02, 0.0], stance.leg_r_rot);
-    model.add_bone("shin_r", Some("leg_r"), [0.0, -0.25, 0.0], stance.shin_r_rot);
+    model.add_bone("shin_r", Some("leg_r"), [0.0, -0.270, 0.0], stance.shin_r_rot);
     model.add_bone("skirt_front", Some("pelvis"), [0.0, 0.0, 0.08], [0.0; 3]);
     model.add_bone("skirt_back", Some("pelvis"), [0.0, 0.0, -0.08], [0.0; 3]);
-    // Stratified 3-tier spine (`pelvis -> spine -> torso -> chest`) preserving exact paperdoll coordinates!
+    // Stratified 3-tier spine (`pelvis -> spine -> torso -> chest`) with slender 4.35-head Xianxia proportions
     model.add_bone("spine", Some("pelvis"), [0.0, 0.04, 0.0], [0.0; 3]);
     model.add_bone("torso", Some("spine"), [0.0, 0.04, 0.0], stance.torso_rot);
-    model.add_bone("chest", Some("torso"), [0.0, 0.24, 0.0], [0.0; 3]);
+    model.add_bone("chest", Some("torso"), [0.0, 0.265, 0.0], [0.0; 3]);
     model.add_bone("arm_l", Some("chest"), [0.146 * torso_width, 0.06, 0.0], stance.arm_l_rot);
     model.add_bone("forearm_l", Some("arm_l"), [0.0, -0.17, 0.0], stance.forearm_l_rot);
     model.add_bone("weapon_l", Some("forearm_l"), [0.008, -0.172, 0.016], [0.0; 3]);
     model.add_bone("arm_r", Some("chest"), [-0.146 * torso_width, 0.06, 0.0], stance.arm_r_rot);
     model.add_bone("forearm_r", Some("arm_r"), [0.0, -0.17, 0.0], stance.forearm_r_rot);
     model.add_bone("weapon_r", Some("forearm_r"), stance.weapon_pivot, stance.weapon_rot);
-    model.add_bone("head", Some("chest"), [0.0, 0.16, 0.0], [0.0; 3]);
+    model.add_bone("head", Some("chest"), [0.0, 0.172, 0.0], [0.0; 3]);
     let enable_expressions = category == "character";
     model.add_bone("face_normal", Some("head"), [0.0; 3], [0.0; 3]);
     if enable_expressions {
@@ -459,7 +315,8 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
             let (v, f) = make_torus(0.044, 0.008, 14, 6, [0.0, -0.006, 0.0], false);
             model.add_part(make_mesh_part(format!("{arm_b}_bracer_trim"), fore_b, v, f, c_accent, mat_gold.clone(), 0.0, None, false));
         }
-        let (v, f) = make_sphere(0.036, 0.040, 0.034, 8, 10, [0.0, -0.165, 0.010]);
+        let hand_side = if arm_b == "arm_l" { 1.0 } else { -1.0 };
+        let (v, f) = make_sculpted_hand(hand_side, [0.0, -0.162, 0.010]);
         model.add_part(make_mesh_part(format!("{arm_b}_hand"), fore_b, v, f, c_skin, mat_skin.clone(), 0.0, None, false));
     }
     }
@@ -487,22 +344,8 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
     let back_style = outfit.get_str("back_accessory", default_back).to_lowercase();
     match back_style.as_str() {
         "ribbons" | "xian_ribbons" => {
-            for &(side, bname, b2name) in &[(1.0f32, "ribbon_l", "ribbon_l_2"), (-1.0f32, "ribbon_r", "ribbon_r_2")] {
-                let (v, f) = make_ribbon(
-                    &[Vec3::ZERO, Vec3::new(side * 0.12, 0.14, -0.09), Vec3::new(side * 0.20, -0.06, -0.14), Vec3::new(side * 0.16, -0.20, -0.10)],
-                    &[0.018, 0.028, 0.030, 0.026],
-                    0.006,
-                    5,
-                );
-                model.add_part(make_mesh_part(format!("{bname}_silk"), bname, v, f, c_ribbon, mat_silk.clone(), 0.0, Some(mix_rgb(c_ribbon, Vec3::ONE, 0.40)), false));
-                let (v2, f2) = make_ribbon(
-                    &[Vec3::ZERO, Vec3::new(side * 0.04, -0.16, -0.06), Vec3::new(side * 0.07, -0.38, 0.04)],
-                    &[0.026, 0.020, 0.008],
-                    0.006,
-                    4,
-                );
-                model.add_part(make_mesh_part(format!("{b2name}_silk"), b2name, v2, f2, c_ribbon, mat_silk.clone(), 0.0, Some(mix_rgb(c_ribbon, Vec3::ONE, 0.48)), false));
-            }
+            let wide_slv = !is_plain_body && outfit.get_bool("wide_sleeves", matches!(robe_style.as_str(), "robe" | "fairy" | "elder" | "merchant"));
+            build_guofeng_cloth_ribbons(&mut model, is_female, torso_width, c_primary, c_ribbon, c_accent, wide_slv, true);
         }
         "cape" => {
             let (v, f) = make_ribbon(&[Vec3::new(0.0, 0.30, -0.095), Vec3::new(0.0, 0.0, -0.165), Vec3::new(0.0, -0.38, -0.225)], &[0.135 * torso_width, 0.185 * torso_width, 0.225 * torso_width], 0.014, 5);
@@ -571,6 +414,7 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
     }
     let has_long_skirt = matches!(robe_style.as_str(), "robe" | "fairy" | "elder" | "merchant");
     model.animations = build_humanoid_animations(&req, &stance_key, has_long_skirt, enable_expressions);
+    assign_humanoid_smooth_skin_weights(&mut model);
 
     model
 }

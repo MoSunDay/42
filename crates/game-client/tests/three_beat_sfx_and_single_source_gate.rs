@@ -79,7 +79,7 @@ fn setup_battle() -> (BattleClientState, BattleSnapshot) {
 #[test]
 fn all_62_sfx_blueprints_pass_loudness_peak_zero_clipping_and_bundle_budget() {
     let catalog = AssetCatalog::load_embedded().expect("catalog");
-    assert_eq!(ALL_CANONICAL_SFX_IDS.len(), 62);
+    assert_eq!(ALL_CANONICAL_SFX_IDS.len(), 68);
 
     for &sfx_id in ALL_CANONICAL_SFX_IDS {
         assert!(catalog.has_audio(sfx_id), "Embedded catalog missing canonical SFX '{sfx_id}'");
@@ -118,8 +118,8 @@ fn all_62_sfx_blueprints_pass_loudness_peak_zero_clipping_and_bundle_budget() {
     let bundle = BlueprintBundle::build_from_embedded();
     let compact = bundle.to_compact_json().expect("compact json");
     assert!(
-        compact.len() < 350 * 1024,
-        "Blueprint bundle exceeded 350 KiB raw budget after P4 SFX expansion: {} bytes",
+        compact.len() < 420 * 1024,
+        "Blueprint bundle exceeded 420 KiB raw budget after P4 SFX expansion: {} bytes",
         compact.len()
     );
 }

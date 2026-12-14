@@ -554,6 +554,7 @@ impl DatasetAuditAccumulator {
                     TurnCommand::Defend => "defend",
                     TurnCommand::Protect { .. } => "protect",
                     TurnCommand::Retreat => "retreat",
+                    TurnCommand::CapturePet { .. } => "capture_pet",
                 };
                 *self
                     .report

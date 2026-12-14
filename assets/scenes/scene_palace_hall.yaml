@@ -3,17 +3,68 @@ name: 重檐歇山仙殿
 category: scene
 description: 双层汉白玉台基重檐歇山主殿，朱柱金门与暖光窗棂
 palette:
-  primary: '#B83535'
-  secondary: '#1F5973'
-  accent: '#F0C14B'
-  stone: '#E2E6EC'
-  foliage: '#529E71'
-  glow: '#FFB35C'
-scene:
-  type: palace_hall
+  primary: "#B83535"
+  secondary: "#1F5973"
+  accent: "#F0C14B"
+  stone: "#E2E6EC"
+  foliage: "#529E71"
+  glow: "#FFB35C"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: sumeru_base_lower
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.36, texture_slot: 2, uv_scale: [3.0, 1.0] }
+      params: { size: [2.80, 0.24, 2.00], center: [0.0, 0.12, 0.0] }
+    - id: sumeru_base_upper
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.34, texture_slot: 2, uv_scale: [3.0, 1.0] }
+      params: { size: [2.46, 0.22, 1.72], center: [0.0, 0.35, 0.0] }
+    - id: hall_body
+      op: box
+      color: primary
+      material: { shader: cloth, roughness: 0.45, texture_slot: 4, uv_scale: [2.5, 1.5] }
+      params: { size: [2.12, 1.16, 1.40], center: [0.0, 1.04, 0.0] }
+    - id: glowing_lattice_windows
+      op: box
+      color: glow
+      material: { shader: jade, emissive: 0.85, roughness: 0.22, texture_slot: 9 }
+      params: { size: [1.56, 0.62, 1.44], center: [0.0, 1.02, 0.0] }
+    - id: gilded_front_pillars
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.40, texture_slot: 4 }
+      params: { r_bot: 0.075, r_top: 0.068, height: 1.24, sectors: 10, center: [0.96, 1.06, 0.76] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: lower_hip_roof
+      op: loft
+      color: secondary
+      material: { shader: jade, metallic: 0.18, roughness: 0.28, texture_slot: 1, uv_scale: [4.0, 2.0] }
+      params:
+        shape: rect
+        rings:
+          - { y: 1.58, rx: 1.58, rz: 1.16 }
+          - { y: 1.84, rx: 1.26, rz: 0.88 }
+          - { y: 2.06, rx: 1.00, rz: 0.64 }
+    - id: upper_gable_roof
+      op: loft
+      color: secondary
+      material: { shader: jade, metallic: 0.20, roughness: 0.26, texture_slot: 1, uv_scale: [3.5, 2.0] }
+      params:
+        shape: rect
+        rings:
+          - { y: 2.04, rx: 1.32, rz: 0.90 }
+          - { y: 2.38, rx: 0.96, rz: 0.52 }
+          - { y: 2.66, rx: 0.68, rz: 0.08 }
+    - id: imperial_golden_ridge
+      op: sweep
+      color: accent
+      material: { shader: metal, metallic: 0.88, roughness: 0.18, texture_slot: 5 }
+      params:
+        shape: diamond
+        path: [[-0.86, 2.74, 0.0], [-0.40, 2.68, 0.0], [0.40, 2.68, 0.0], [0.86, 2.74, 0.0]]
+        scales: [0.09, 0.06, 0.06, 0.09]
+        subdivisions: 4

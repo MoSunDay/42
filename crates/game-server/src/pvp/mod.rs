@@ -3,7 +3,8 @@
 
 mod command_marks;
 mod interactive_pve;
-mod rewards;
+mod pet_realm_battle;
+pub(crate) mod rewards;
 mod turn_submit;
 
 use std::collections::{HashMap, HashSet};
@@ -11,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use game_core::{BattleEngine, BattleInitState};
-use game_data::{FormationPos, GameData, PartyEffectKind};
+use game_data::{ChallengeStar, DialogueChallengeKind, FormationPos, GameData, PartyEffectKind};
 use crate::db::params;
 use shared_proto::{
     AgentEventKind, BattleCommandMarkEntry, BattleContext, BattleSide, BattleSnapshot,
@@ -103,10 +104,17 @@ struct ActiveBattle {
     artifact_db_ids: HashMap<(UnitRef, u8), u64>,
     /// Optional interactive PVE encounter tag (`dao_sparring` | `star_mansion` | `tower_trial` | `hexagram_boss`).
     pve_encounter: Option<String>,
+    /// Optional XianTier dialogue challenge kind & selected star for tiered settlement.
+    challenge_kind: Option<DialogueChallengeKind>,
+    challenge_star: Option<ChallengeStar>,
+    /// Logical server reset day locked when an interactive PVE battle begins (for daily quota ledger).
+    quota_day: Option<i64>,
     /// Team-private tactical command marks isolated strictly by `BattleSide`.
     side_marks: HashMap<BattleSide, HashMap<UnitRef, BattleCommandMarkEntry>>,
     /// Side-authorized deputy commanders granted by the side leader.
     side_deputies: HashMap<BattleSide, HashSet<u64>>,
+    /// Public-event-only capture telemetry for fair L01 hourly guardian AI.
+    pet_realm_telemetry: game_ai::PetRealmCaptureTelemetry,
 }
 
 /// Thread-safe live battle coordinator handling wild PVP launches & turn resolution.
@@ -281,8 +289,12 @@ impl PvpBattleManager {
                 submitted_this_turn: HashSet::new(),
                 artifact_db_ids,
                 pve_encounter: None,
+                challenge_kind: None,
+                challenge_star: None,
+                quota_day: None,
                 side_marks: HashMap::new(),
                 side_deputies: HashMap::new(),
+                pet_realm_telemetry: game_ai::PetRealmCaptureTelemetry::new(),
             },
         );
 

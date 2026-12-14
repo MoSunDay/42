@@ -357,6 +357,16 @@ impl AuthCharService {
                 )?;
             }
 
+            // 5. Grant 1× bound newbie registration starter gift box (`初入仙途迎新礼包`):
+            //    opening grants a full 6-slot bound Wu outfit + 2 full-charge (30/30) tactical artifacts.
+            crate::inventory::tx_grant_items(
+                tx,
+                data,
+                cid as u64,
+                &[crate::inventory::ItemGrant::bound("box_newbie_starter_gift", 1)],
+                "newbie_starter_gift",
+            )?;
+
             tx.execute(
                 "INSERT INTO audit_logs (action_type, actor_char_id, entity_id, detail_json, created_at)
                  VALUES ('char_created_with_starter', ?1, ?1, ?2, ?3)",
@@ -1116,6 +1126,8 @@ impl AuthCharService {
                     let container = shared_proto::ItemContainer::from_location_str(&r.location);
                     let mut snap = row_to_equip_instance(&r)?.to_snapshot();
                     snap.container = container;
+                    snap.crafter_name = r.crafter_name.clone();
+                    snap.crafter_badge = r.crafter_badge.clone();
                     if snap.item_def_id.is_empty() {
                         if let Some(def) = data.items.for_equipment_appearance(&snap.appearance_id) {
                             snap.item_def_id = def.id.as_str().to_string();
@@ -1409,6 +1421,10 @@ impl AuthCharService {
             &equipment,
             &artifacts,
         )?;
+        let forge_sacrifice_pool = db.with_conn(|conn| {
+            crate::equip_forge::load_forge_sacrifice_pool_conn(conn, char_id)
+        })?;
+        let forge_sacrifice = game_core::forge_sacrifice_to_snapshot(forge_sacrifice_pool);
         let _ = grade_str(Grade::Yi);
         Ok(CharSnapshot {
             char_id,
@@ -1438,6 +1454,7 @@ impl AuthCharService {
             pet_upgrade_pills,
             pet_skill_books,
             inventory,
+            forge_sacrifice,
             daily_quotas,
         })
     }
@@ -1467,6 +1484,10 @@ pub(crate) fn row_to_equip_instance(row: &crate::db::EquipmentRow) -> Result<Equ
     let enlightenment = match &row.enlightenment_json {
         Some(j) => Some(serde_json::from_str(j)?),
         None => None,
+    };
+    let guaranteed_min_grade = match &row.guaranteed_min_grade {
+        Some(g) if !g.trim().is_empty() => Some(parse_grade(g)?),
+        _ => None,
     };
     let potential = if row.potential_active {
         game_core::PotentialState::Active {
@@ -1501,5 +1522,6 @@ pub(crate) fn row_to_equip_instance(row: &crate::db::EquipmentRow) -> Result<Equ
         enlightenment,
         tradable: row.tradable,
         equipped: row.location == "equipped",
+        guaranteed_min_grade,
     })
 }

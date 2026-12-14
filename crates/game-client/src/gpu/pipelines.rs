@@ -5,7 +5,9 @@ use std::collections::HashMap;
 use crate::render_core::{BonePaletteUniform, CameraUniform, GpuVertex, GUOFENG_25D_WGSL};
 
 use super::instanced_vfx::InstancedVfxState;
+use super::material_atlas::{GpuMaterialAtlas, MaterialAtlasCpu};
 use super::postprocess::PostProcessState;
+use super::shadow_pass::ShadowAndSsaoState;
 use super::WgpuRenderer;
 
 impl WgpuRenderer {
@@ -79,9 +81,25 @@ impl WgpuRenderer {
             ],
         });
 
+        let mut material_atlas_cpu = MaterialAtlasCpu::default_guofeng();
+        let material_atlas = GpuMaterialAtlas::new(&device, &queue, &mut material_atlas_cpu);
+        let is_webgl_fallback = scene_format == wgpu::TextureFormat::Rgba8Unorm;
+        let shadow_ssao = ShadowAndSsaoState::new(
+            &device,
+            &queue,
+            &entity_bgl,
+            scene_format,
+            is_webgl_fallback,
+        );
+
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("guofeng_25d_layout"),
-            bind_group_layouts: &[Some(&camera_bgl), Some(&entity_bgl)],
+            bind_group_layouts: &[
+                Some(&camera_bgl),
+                Some(&entity_bgl),
+                Some(&material_atlas.bind_group_layout),
+                Some(&shadow_ssao.shadow_sample_bgl),
+            ],
             immediate_size: 0,
         });
 
@@ -110,6 +128,26 @@ impl WgpuRenderer {
                 format: wgpu::VertexFormat::Uint32,
                 offset: 52,
                 shader_location: 4,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x2,
+                offset: 56,
+                shader_location: 12,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Float32x4,
+                offset: 64,
+                shader_location: 13,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Uint32,
+                offset: 80,
+                shader_location: 14,
+            },
+            wgpu::VertexAttribute {
+                format: wgpu::VertexFormat::Uint32,
+                offset: 84,
+                shader_location: 15,
             },
         ];
         let vbuf_layout = wgpu::VertexBufferLayout {
@@ -347,7 +385,7 @@ impl WgpuRenderer {
         });
         queue.write_buffer(&identity_palette_buf, 0, bytemuck::bytes_of(&identity_palette));
 
-        let postprocess = PostProcessState::new(&device, scene_format, target_format);
+        let postprocess = PostProcessState::new(&device, &queue, scene_format, target_format);
 
         Ok(Self {
             device,
@@ -366,8 +404,13 @@ impl WgpuRenderer {
             entity_slots: Vec::new(),
             gpu_meshes: HashMap::new(),
             atlas_gpu: None,
+            material_atlas_cpu,
+            material_atlas,
             depth_target: None,
             postprocess,
+            shadow_ssao,
+            extra_point_lights: Vec::new(),
+            active_point_light_count: 0,
             atlas_upload_count: 0,
         })
     }

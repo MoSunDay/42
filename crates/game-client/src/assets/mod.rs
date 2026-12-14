@@ -5,5 +5,6 @@ pub mod audio_engine;
 pub mod audio_runtime;
 pub mod catalog;
 pub mod item_blueprints;
+pub mod life_vfx_blueprints;
 pub mod pet_blueprints;
 pub mod ui_blueprints;

@@ -2,8 +2,14 @@
 
 mod map_draws;
 mod pathfinding;
+pub mod pet_realm_spawns;
 
 pub use map_draws::{append_battle_arena_draws, append_real_map_draws};
+pub use pet_realm_spawns::{
+    append_pet_realm_hourly_spawn_draws, hourly_grade_halo_tint, hourly_spawn_world_pos,
+    is_spawn_visible_in_scene, pick_pet_realm_spawn_screen, PickedPetRealmSpawn,
+    HOURLY_SPAWN_ENGAGE_RADIUS_WORLD, HOURLY_SPAWN_MODEL_SCALE, HOURLY_SPAWN_PICK_RADIUS_NORM,
+};
 pub use pathfinding::{
     can_step_world_point, find_smooth_world_path, is_world_point_clear, is_world_point_walkable,
     map_spawn_tile, nearest_walkable_tile,
@@ -41,17 +47,18 @@ pub fn world_to_tile_f32(wx: f32, wz: f32) -> (f32, f32) {
 /// Per-map background sky/horizon clear color & primary arena landmark/tile theme.
 pub fn map_theme(map_id: &str) -> (&'static str, &'static str, [f64; 4]) {
     match map_id {
-        "M01" => ("scene_changan_pavilion", "scene_tile_flagstone", [0.09, 0.13, 0.20, 1.0]),
-        "M02" => ("scene_peach_tree", "scene_tile_grass_jade", [0.08, 0.15, 0.14, 1.0]),
-        "M03" => ("scene_yaowang_furnace", "scene_tile_grass_jade", [0.07, 0.15, 0.12, 1.0]),
-        "M04" => ("scene_mozhu_bamboo", "scene_tile_grass_jade", [0.06, 0.13, 0.12, 1.0]),
-        "M05" => ("scene_longgong_coral", "scene_tile_longgong_sea", [0.05, 0.12, 0.21, 1.0]),
-        "M06" => ("scene_jianzhong_stele", "scene_tile_volcanic_obsidian", [0.13, 0.09, 0.12, 1.0]),
-        "M07" => ("scene_leize_thunder_pillar", "scene_tile_flagstone", [0.08, 0.08, 0.18, 1.0]),
-        "M08" => ("scene_kunlun_ice_altar", "scene_tile_kunlun_frost", [0.09, 0.15, 0.24, 1.0]),
-        "M09" => ("scene_huoshan_lava_altar", "scene_tile_volcanic_obsidian", [0.18, 0.07, 0.06, 1.0]),
-        "M10" => ("scene_youming_rift_altar", "scene_tile_volcanic_obsidian", [0.10, 0.06, 0.16, 1.0]),
-        _ => ("scene_changan_pavilion", "scene_tile_flagstone", [0.09, 0.13, 0.20, 1.0]),
+        "M01" => ("scene_changan_pavilion", "scene_tile_flagstone", [0.18, 0.27, 0.36, 1.0]),
+        "M02" => ("scene_peach_tree", "scene_tile_grass_jade", [0.16, 0.29, 0.27, 1.0]),
+        "M03" => ("scene_yaowang_furnace", "scene_tile_grass_jade", [0.15, 0.28, 0.24, 1.0]),
+        "M04" => ("scene_mozhu_bamboo", "scene_tile_grass_jade", [0.13, 0.25, 0.24, 1.0]),
+        "M05" => ("scene_longgong_coral", "scene_tile_longgong_sea", [0.10, 0.24, 0.36, 1.0]),
+        "M06" => ("scene_jianzhong_stele", "scene_tile_volcanic_obsidian", [0.22, 0.18, 0.22, 1.0]),
+        "M07" => ("scene_leize_thunder_pillar", "scene_tile_flagstone", [0.15, 0.16, 0.30, 1.0]),
+        "M08" => ("scene_kunlun_ice_altar", "scene_tile_kunlun_frost", [0.24, 0.34, 0.45, 1.0]),
+        "M09" => ("scene_huoshan_lava_altar", "scene_tile_volcanic_obsidian", [0.28, 0.13, 0.11, 1.0]),
+        "M10" => ("scene_youming_rift_altar", "scene_tile_volcanic_obsidian", [0.17, 0.12, 0.26, 1.0]),
+        "L01" => ("scene_guild_beast_altar", "scene_tile_grass_jade", [0.14, 0.27, 0.30, 1.0]),
+        _ => ("scene_changan_pavilion", "scene_tile_flagstone", [0.18, 0.27, 0.36, 1.0]),
     }
 }
 

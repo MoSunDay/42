@@ -1,0 +1,125 @@
+# XianGuide Chapters 07 & 08 (Steps 23..28): All 7 Dailies, 50% PVP Maps, Guild & Graduation
+
+[[steps]]
+id = "ch7_01_nine_heavens_tower"
+chapter_id = "ch7"
+order = 1
+prereq_step_ids = ["ch6_02_battle_marks"]
+title = "日常一：九重问道塔试炼"
+objective_zh = "打开仙盟/日常面板 (Alt+Q)，挑战并通关「九重问道塔」至少 1 层。"
+why_it_matters_zh = "九重问道塔位于天京仙城 (M01)，1~50 层每日 10 层收益上限且失败不扣次，是新手最稳定的基础宝石、墨竹玄玉与小法器来源。"
+ui_anchor_id = "hud.btn_social"
+quick_jump_target = "activity:nine_heavens_tower"
+referenced_activity_ids = ["nine_heavens_tower"]
+referenced_map_ids = ["M01", "W01"]
+predicates = [{ kind = "activity_progressed", activity_id = "nine_heavens_tower", min_steps = 1, require_win = true }]
+reward_silver = 6000
+
+[[steps]]
+id = "ch7_02_taixu_labyrinth"
+chapter_id = "ch7"
+order = 2
+prereq_step_ids = ["ch7_01_nine_heavens_tower"]
+title = "日常二：太虚秘境迷雾探索"
+objective_zh = "进入「太虚秘境」探索至少 3 步，体验祝福、宝箱与守卫抉择。"
+why_it_matters_zh = "太虚秘境为 25 步 Roguelike 迷雾探索，每日 1 次（最多存 2 次）主产中小法器充能本体与青丘灵木；切记该玩法「失败扣次」，战前需备好补给。"
+ui_anchor_id = "social.activity_taixu"
+quick_jump_target = "activity:taixu_labyrinth"
+referenced_activity_ids = ["taixu_labyrinth"]
+referenced_map_ids = ["M01", "M02", "T01"]
+predicates = [{ kind = "activity_progressed", activity_id = "taixu_labyrinth", min_steps = 3, require_win = false }]
+reward_silver = 6000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_taixu_and_convoy_failure_consumes_quota"
+domain = "activity"
+subject = "taixu_labyrinth_and_spirit_convoy"
+relation = "quota_policy"
+object = "failure_consumes_daily_quota_unlike_other_5_activities"
+numeric_bound = "taixu_daily=1(bank=2), convoy_daily=3"
+
+[[steps]]
+id = "ch7_03_star_mansions_and_five_peaks"
+chapter_id = "ch7"
+order = 3
+prereq_step_ids = ["ch7_02_taixu_labyrinth"]
+title = "日常三：二十八宿与五岳诛邪导览"
+objective_zh = "查阅 10 图掉落图鉴定位二十八宿与五岳诛邪，并完成 1 次挑战或确认机制导览。"
+why_it_matters_zh = "二十八宿整点/半点降临多图（日 3 次，产高阶锻材与法器）；五岳诛邪为 3~5 人 5 关机制解谜团本（日 1 次，产 4 流派点化灵石与九转续燃灵药）。"
+ui_anchor_id = "social.tab_codex"
+quick_jump_target = "panel:social:codex"
+referenced_activity_ids = ["star_mansions", "five_peaks_purge"]
+referenced_map_ids = ["M01", "M02", "M05", "D01", "B01"]
+predicates = [{ kind = "tip_acknowledged", step_id = "ch7_03_star_mansions_and_five_peaks" }]
+reward_silver = 6000
+
+[[steps]]
+id = "ch7_04_pvp_territory_convoy_hexagram"
+chapter_id = "ch7"
+order = 4
+prereq_step_ids = ["ch7_03_star_mansions_and_five_peaks"]
+title = "日常四：50% 安全/PVP 领地、灵舟护航与六十四卦"
+objective_zh = "在大地图辨识安全图 (M01~M05) 与 PVP 领地图 (M06~M10)，答对灵舟护航与六十四卦风险收益测验。"
+why_it_matters_zh = "10 张主地图严格 50% 安全 + 50% PVP 领地；占领帮派成员在自家领地图享「单向宣战清场权」与「灵舟护航免疫劫舟」，六十四卦则产出顶级甲品太虚定灵玉。"
+ui_anchor_id = "hud.btn_map"
+quick_jump_target = "modal:guide_quiz"
+referenced_activity_ids = ["spirit_convoy", "hexagram_trials"]
+referenced_map_ids = ["M01", "M05", "M06", "M07", "M08", "M09", "M10", "B02"]
+predicates = [{ kind = "quiz_passed", quiz_id = "quiz_ch7_pvp_territory" }]
+reward_silver = 8000
+reward_items = [{ item_def_id = "box_forge_material_satchel", count = 1, bound = true }]
+
+[steps.quiz_card]
+quiz_id = "quiz_ch7_pvp_territory"
+question_zh = "当本帮派占领了苍莽剑冢 (M06) 时，本帮成员在该图执行「灵舟护航」或「六十四卦」享有哪些核心优势？"
+counterfactual_prompt_zh = "若前往敌对帮派占领的 PVP 领地图做灵舟护航，会面临什么风险？"
+options_zh = [
+  "无任何差别，所有 PVP 地图均为绝对安全区",
+  "享有单向宣战清场优势且灵舟护航免疫劫舟；而在敌帮领地则可能被占领方单向宣战与劫舟（失败扣次）",
+  "占领帮成员无法在自家地图打六十四卦",
+]
+correct_option_idx = 1
+explanation_zh = "M06~M10 为 5 张可占领 PVP 领地图：本帮占领图享单向宣战与灵舟免劫红利，日常优先选择本帮领地收益最稳。"
+canonical_cli_action = "xianmeng-cli map status --pvp-only"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_pvp_territory_owner_privilege"
+domain = "territory"
+subject = "conquered_pvp_map_owner_guild"
+relation = "grants_privileges"
+object = "one_way_pvp_declaration_and_convoy_immunity"
+numeric_bound = "safe_maps == 5, pvp_maps == 5"
+
+[[steps]]
+id = "ch8_01_guild_and_war_cycle"
+chapter_id = "ch8"
+order = 1
+prereq_step_ids = ["ch7_04_pvp_territory_convoy_hexagram"]
+title = "加入仙盟帮派与 7 日帮战统一周期"
+objective_zh = "打开帮派面板 (Alt+B) 申请加入或创建帮派，了解 7 日世界帮战结算对全生态的同步影响。"
+why_it_matters_zh = "每 7 日一次的世界帮战是全服核心脉搏：决定 M06~M10 领地归属，同时触发未续期潜能装销毁、燃魂熄灭与生活技能榜 60% 滚存。"
+ui_anchor_id = "hud.btn_social"
+quick_jump_target = "panel:social:guild"
+referenced_map_ids = ["G01"]
+predicates = [{ kind = "guild_joined_or_created" }]
+reward_silver = 8000
+
+[[steps]]
+id = "ch8_02_graduation_trial"
+chapter_id = "ch8"
+order = 2
+prereq_step_ids = ["ch8_01_guild_and_war_cycle"]
+title = "5v5 毕业演武试炼与 AI 教练复盘"
+objective_zh = "携本门派、装备、灵兽、法器与阵法通关 5v5 毕业演武，查收 AI 教练胜率曲线与失误复盘，正式出师！"
+why_it_matters_zh = "毕业战综合检验 10v10 回合博弈理解，战后由 XianArena Coach 自动输出每回合胜率变化与失误归因，助你平滑迈入仙盟高阶对决。"
+ui_anchor_id = "guide.btn_graduation"
+quick_jump_target = "drill:drill_graduation_5v5"
+referenced_activity_ids = ["dao_sparring"]
+referenced_map_ids = ["M01", "P01"]
+predicates = [{ kind = "graduation_battle_won" }]
+reward_silver = 20000
+reward_items = [
+  { item_def_id = "box_gem_pouch_lv1_3", count = 1, bound = true },
+  { item_def_id = "box_forge_material_satchel", count = 1, bound = true },
+  { item_def_id = "box_pet_book_choice", count = 1, bound = true },
+]

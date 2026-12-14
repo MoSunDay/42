@@ -10,7 +10,24 @@
   "height": 36,
   "tile_w": 64,
   "tile_h": 32,
-  "atmosphere": {"sky_top":"#101B33","sky_bottom":"#253C63","fog_color":"#233859","fog_density":0.24,"sun_dir":[0.42,0.78,0.46],"sun_color":"#FFF2D6","ambient_color":"#7E94B8","water_color":"#1B8CA6","water_foam":"#B8F2FF","water_speed":1.0,"weather":"petals","particle_density":0.4},
+  "atmosphere": {
+    "sky_top": "#101B33",
+    "sky_bottom": "#253C63",
+    "fog_color": "#233859",
+    "fog_density": 0.24,
+    "sun_dir": [
+      0.42,
+      0.78,
+      0.46
+    ],
+    "sun_color": "#FFF2D6",
+    "ambient_color": "#7E94B8",
+    "water_color": "#1B8CA6",
+    "water_foam": "#B8F2FF",
+    "water_speed": 1.0,
+    "weather": "petals",
+    "particle_density": 0.4
+  },
   "tiles": [
     "777777777777777777777777777777777777777777777777",
     "722222222222222222222222222222222222222222222227",
@@ -126,133 +143,1093 @@
     "000000000000000000000000000000000000000000000000"
   ],
   "decals": [
-    {"x":23.50,"y":14.50,"kind":"bagua_plaza","radius":3.80,"yaw_deg":0.0,"color":"#E8BC58","alpha":0.86},
-    {"x":23.50,"y":5.50,"kind":"guild_crest","radius":2.60,"yaw_deg":0.0,"color":"#FACC15","alpha":0.72},
-    {"x":9.00,"y":29.00,"kind":"petal_carpet","radius":3.00,"yaw_deg":0.0,"color":"#F7A1C4","alpha":0.65},
-    {"x":38.00,"y":29.00,"kind":"petal_carpet","radius":2.80,"yaw_deg":0.0,"color":"#F7A1C4","alpha":0.58},
-    {"x":12.00,"y":31.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#F472B6","alpha":0.82},
-    {"x":35.00,"y":31.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#34D399","alpha":0.82},
-    {"x":12.00,"y":6.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#2DD4BF","alpha":0.82},
-    {"x":4.00,"y":19.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.82},
-    {"x":43.00,"y":15.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#F87171","alpha":0.82}
+    {
+      "x": 23.5,
+      "y": 14.5,
+      "kind": "bagua_plaza",
+      "radius": 3.8,
+      "yaw_deg": 0.0,
+      "color": "#E8BC58",
+      "alpha": 0.86
+    },
+    {
+      "x": 23.5,
+      "y": 5.5,
+      "kind": "guild_crest",
+      "radius": 2.6,
+      "yaw_deg": 0.0,
+      "color": "#FACC15",
+      "alpha": 0.72
+    },
+    {
+      "x": 9.0,
+      "y": 29.0,
+      "kind": "petal_carpet",
+      "radius": 3.0,
+      "yaw_deg": 0.0,
+      "color": "#F7A1C4",
+      "alpha": 0.65
+    },
+    {
+      "x": 38.0,
+      "y": 29.0,
+      "kind": "petal_carpet",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#F7A1C4",
+      "alpha": 0.58
+    },
+    {
+      "x": 12.0,
+      "y": 31.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#F472B6",
+      "alpha": 0.82
+    },
+    {
+      "x": 35.0,
+      "y": 31.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#34D399",
+      "alpha": 0.82
+    },
+    {
+      "x": 12.0,
+      "y": 6.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#2DD4BF",
+      "alpha": 0.82
+    },
+    {
+      "x": 4.0,
+      "y": 19.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.82
+    },
+    {
+      "x": 43.0,
+      "y": 15.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#F87171",
+      "alpha": 0.82
+    }
   ],
   "regions": [
-    {"name":"天京仙殿·北宸御台","x":16,"y":2,"w":16,"h":8,"kind":"shrine"},
-    {"name":"中央金身八卦广场","x":17,"y":10,"w":14,"h":10,"kind":"plaza"},
-    {"name":"西街神兵锻造院","x":3,"y":10,"w":13,"h":10,"kind":"forge"},
-    {"name":"东市珍宝交易坊","x":32,"y":10,"w":13,"h":10,"kind":"market"},
-    {"name":"城南桃林仙津","x":2,"y":24,"w":16,"h":10,"kind":"scenic"},
-    {"name":"城东墨竹游园","x":30,"y":24,"w":16,"h":10,"kind":"scenic"},
-    {"name":"天京南门·仙域传送阵","x":18,"y":24,"w":12,"h":11,"kind":"gate"}
+    {
+      "name": "天京仙殿·北宸御台",
+      "x": 16,
+      "y": 2,
+      "w": 16,
+      "h": 8,
+      "kind": "shrine"
+    },
+    {
+      "name": "中央金身八卦广场",
+      "x": 17,
+      "y": 10,
+      "w": 14,
+      "h": 10,
+      "kind": "plaza"
+    },
+    {
+      "name": "西街神兵锻造院",
+      "x": 3,
+      "y": 10,
+      "w": 13,
+      "h": 10,
+      "kind": "forge"
+    },
+    {
+      "name": "东市珍宝交易坊",
+      "x": 32,
+      "y": 10,
+      "w": 13,
+      "h": 10,
+      "kind": "market"
+    },
+    {
+      "name": "城南桃林仙津",
+      "x": 2,
+      "y": 24,
+      "w": 16,
+      "h": 10,
+      "kind": "scenic"
+    },
+    {
+      "name": "城东墨竹游园",
+      "x": 30,
+      "y": 24,
+      "w": 16,
+      "h": 10,
+      "kind": "scenic"
+    },
+    {
+      "name": "天京南门·仙域传送阵",
+      "x": 18,
+      "y": 24,
+      "w": 12,
+      "h": 11,
+      "kind": "gate"
+    }
   ],
   "props": [
-    {"x":23,"y":22,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.35,"label":"天京御道白玉拱桥","yaw_deg":90.0,"offset_x":0.50,"offset_y":0.50,"layer":"ground"},
-    {"x":10,"y":22,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"西市白玉桥","yaw_deg":90.0,"offset_y":0.50,"layer":"ground"},
-    {"x":37,"y":22,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"东市白玉桥","yaw_deg":90.0,"offset_y":0.50,"layer":"ground"},
-    {"x":12,"y":31,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往青丘灵林","layer":"fx"},
-    {"x":14,"y":31,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":35,"y":31,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往百草灵谷","layer":"fx"},
-    {"x":37,"y":31,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":12,"y":6,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往墨竹山庄","layer":"fx"},
-    {"x":14,"y":6,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":4,"y":19,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往沧澜水府","layer":"fx"},
-    {"x":6,"y":19,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":43,"y":15,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往苍莽剑冢(PVP)","layer":"fx"},
-    {"x":23,"y":4,"asset_id":"scene_palace_hall","blocks":true,"scale":1.55,"label":"天京太和仙殿","footprint":[3,2]},
-    {"x":18,"y":5,"asset_id":"scene_bell_tower","blocks":true,"scale":1.28,"label":"西观星钟楼","footprint":[2,2]},
-    {"x":29,"y":5,"asset_id":"scene_changan_pavilion","blocks":true,"scale":1.32,"label":"东飞檐御亭","footprint":[2,2]},
-    {"x":23,"y":15,"asset_id":"scene_guild_statue","blocks":true,"scale":1.50,"label":"帮主占领金身雕像","footprint":[2,2]},
-    {"x":20,"y":14,"asset_id":"scene_incense_burner","blocks":true,"scale":0.92,"label":"镇城鎏金宝鼎"},
-    {"x":27,"y":14,"asset_id":"scene_incense_burner","blocks":true,"scale":0.92,"label":"镇城鎏金宝鼎"},
-    {"x":20,"y":17,"asset_id":"scene_incense_burner","blocks":true,"scale":0.92,"label":"镇城鎏金宝鼎"},
-    {"x":27,"y":17,"asset_id":"scene_incense_burner","blocks":true,"scale":0.92,"label":"镇城鎏金宝鼎"},
-    {"x":26,"y":21,"asset_id":"scene_lantern_post","blocks":true,"scale":0.96,"label":"朱红宫灯"},
-    {"x":26,"y":25,"asset_id":"scene_lantern_post","blocks":true,"scale":0.96,"label":"朱红宫灯"},
-    {"x":21,"y":9,"asset_id":"scene_lantern_post","blocks":true,"scale":0.96,"label":"朱红宫灯"},
-    {"x":26,"y":9,"asset_id":"scene_lantern_post","blocks":true,"scale":0.96,"label":"朱红宫灯"},
-    {"x":23,"y":33,"asset_id":"scene_city_gate","blocks":false,"scale":1.45,"label":"天京南仙门牌坊"},
-    {"x":41,"y":15,"asset_id":"scene_city_gate","blocks":false,"scale":1.30,"label":"东征战域牌坊","yaw_deg":90.0},
-    {"x":4,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":7,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":10,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":14,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":33,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":36,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":39,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":43,"y":2,"asset_id":"scene_city_wall","blocks":true,"scale":1.12,"label":"北城琉璃墙"},
-    {"x":4,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":7,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":15,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":18,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":29,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":32,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":40,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":43,"y":34,"asset_id":"scene_city_wall","blocks":true,"scale":1.10,"label":"南城琉璃墙"},
-    {"x":6,"y":11,"asset_id":"scene_inn_house","blocks":true,"scale":1.22,"label":"天工神兵坊","footprint":[2,2]},
-    {"x":12,"y":11,"asset_id":"scene_inn_house","blocks":true,"scale":1.12,"label":"灵玉鉴宝阁","footprint":[2,2]},
-    {"x":8,"y":17,"asset_id":"scene_yaowang_furnace","blocks":true,"scale":1.15,"label":"淬火铸剑炉"},
-    {"x":13,"y":18,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"宝石镶嵌摊"},
-    {"x":9,"y":13,"asset_id":"npc_blacksmith","blocks":false,"scale":1.02,"label":"锻造铁匠","yaw_deg":20.0},
-    {"x":35,"y":11,"asset_id":"scene_inn_house","blocks":true,"scale":1.22,"label":"仙盟商会总号","footprint":[2,2]},
-    {"x":41,"y":11,"asset_id":"scene_inn_house","blocks":true,"scale":1.15,"label":"醉仙茶楼客栈","footprint":[2,2]},
-    {"x":34,"y":18,"asset_id":"scene_market_stall","blocks":true,"scale":1.10,"label":"A+神装交易摊"},
-    {"x":39,"y":18,"asset_id":"scene_market_stall","blocks":true,"scale":1.10,"label":"奇珍丹药摊"},
-    {"x":43,"y":19,"asset_id":"scene_market_stall","blocks":true,"scale":1.06,"label":"灵兽秘籍摊"},
-    {"x":38,"y":13,"asset_id":"npc_merchant","blocks":false,"scale":1.02,"label":"钱庄掌柜","yaw_deg":-20.0},
-    {"x":20,"y":12,"asset_id":"npc_elder_taishang","blocks":false,"scale":1.04,"label":"太上师尊","yaw_deg":15.0},
-    {"x":27,"y":12,"asset_id":"npc_elder_taishang","blocks":false,"scale":1.00,"label":"帮战接引使","yaw_deg":-15.0},
-    {"x":6,"y":22,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"碧叶红莲","layer":"ground"},
-    {"x":15,"y":22,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"碧叶红莲","layer":"ground"},
-    {"x":31,"y":22,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"碧叶红莲","layer":"ground"},
-    {"x":42,"y":22,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"碧叶红莲","layer":"ground"},
-    {"x":6,"y":6,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"碧叶红莲","layer":"ground"},
-    {"x":41,"y":6,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"碧叶红莲","layer":"ground"},
-    {"x":4,"y":24,"asset_id":"scene_willow_tree","blocks":true,"scale":1.16,"label":"河畔垂柳"},
-    {"x":16,"y":24,"asset_id":"scene_willow_tree","blocks":true,"scale":1.16,"label":"河畔垂柳"},
-    {"x":30,"y":24,"asset_id":"scene_willow_tree","blocks":true,"scale":1.16,"label":"河畔垂柳"},
-    {"x":43,"y":24,"asset_id":"scene_willow_tree","blocks":true,"scale":1.16,"label":"河畔垂柳"},
-    {"x":9,"y":5,"asset_id":"scene_willow_tree","blocks":true,"scale":1.16,"label":"河畔垂柳"},
-    {"x":37,"y":5,"asset_id":"scene_willow_tree","blocks":true,"scale":1.16,"label":"河畔垂柳"},
-    {"x":4,"y":27,"asset_id":"scene_peach_tree","blocks":true,"scale":1.22,"label":"城南古桃树"},
-    {"x":7,"y":30,"asset_id":"scene_peach_tree","blocks":true,"scale":1.22,"label":"城南古桃树"},
-    {"x":4,"y":32,"asset_id":"scene_peach_tree","blocks":true,"scale":1.22,"label":"城南古桃树"},
-    {"x":15,"y":29,"asset_id":"scene_peach_tree","blocks":true,"scale":1.22,"label":"城南古桃树"},
-    {"x":16,"y":32,"asset_id":"scene_peach_tree","blocks":true,"scale":1.22,"label":"城南古桃树"},
-    {"x":10,"y":32,"asset_id":"scene_peach_tree","blocks":true,"scale":1.22,"label":"城南古桃树"},
-    {"x":32,"y":26,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.24,"label":"城东翠竹"},
-    {"x":40,"y":26,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.24,"label":"城东翠竹"},
-    {"x":43,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.24,"label":"城东翠竹"},
-    {"x":41,"y":32,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.24,"label":"城东翠竹"},
-    {"x":32,"y":32,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.24,"label":"城东翠竹"},
-    {"x":3,"y":9,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.25,"label":"青绿山水叠石"},
-    {"x":44,"y":9,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.25,"label":"青绿山水叠石"},
-    {"x":3,"y":29,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.25,"label":"青绿山水叠石"},
-    {"x":44,"y":31,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.25,"label":"青绿山水叠石"},
-    {"x":19,"y":27,"asset_id":"scene_flower_bush","blocks":false,"scale":0.90,"label":"灵花灌木","layer":"ground"},
-    {"x":28,"y":27,"asset_id":"scene_flower_bush","blocks":false,"scale":0.90,"label":"灵花灌木","layer":"ground"},
-    {"x":8,"y":26,"asset_id":"scene_flower_bush","blocks":false,"scale":0.90,"label":"灵花灌木","layer":"ground"},
-    {"x":13,"y":27,"asset_id":"scene_flower_bush","blocks":false,"scale":0.90,"label":"灵花灌木","layer":"ground"},
-    {"x":34,"y":29,"asset_id":"scene_flower_bush","blocks":false,"scale":0.90,"label":"灵花灌木","layer":"ground"},
-    {"x":39,"y":30,"asset_id":"scene_flower_bush","blocks":false,"scale":0.90,"label":"灵花灌木","layer":"ground"},
-    {"x":15,"y":4,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.24,"label":"御台迎客松"},
-    {"x":32,"y":4,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.24,"label":"御台迎客松"},
-    {"x":23,"y":20,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"南御道玉阶","layer":"ground"},
-    {"x":24,"y":20,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"南御道玉阶","layer":"ground"},
-    {"x":17,"y":15,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"西玉阶","yaw_deg":-90.0,"layer":"ground"},
-    {"x":30,"y":15,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"东玉阶","yaw_deg":90.0,"layer":"ground"},
-    {"x":23,"y":8,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"太极殿玉阶","layer":"ground"},
-    {"x":24,"y":8,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"太极殿玉阶","layer":"ground"}
+    {
+      "x": 23,
+      "y": 22,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.35,
+      "label": "天京御道白玉拱桥",
+      "yaw_deg": 90.0,
+      "offset_x": 0.5,
+      "offset_y": 0.5,
+      "layer": "ground"
+    },
+    {
+      "x": 10,
+      "y": 22,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "西市白玉桥",
+      "yaw_deg": 90.0,
+      "offset_y": 0.5,
+      "layer": "ground"
+    },
+    {
+      "x": 37,
+      "y": 22,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "东市白玉桥",
+      "yaw_deg": 90.0,
+      "offset_y": 0.5,
+      "layer": "ground"
+    },
+    {
+      "x": 12,
+      "y": 31,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往青丘灵林",
+      "layer": "fx"
+    },
+    {
+      "x": 14,
+      "y": 31,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 35,
+      "y": 31,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往百草灵谷",
+      "layer": "fx"
+    },
+    {
+      "x": 37,
+      "y": 31,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往墨竹山庄",
+      "layer": "fx"
+    },
+    {
+      "x": 14,
+      "y": 6,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 4,
+      "y": 19,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往沧澜水府",
+      "layer": "fx"
+    },
+    {
+      "x": 6,
+      "y": 19,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 43,
+      "y": 15,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往苍莽剑冢(PVP)",
+      "layer": "fx"
+    },
+    {
+      "x": 23,
+      "y": 4,
+      "asset_id": "scene_palace_hall",
+      "blocks": true,
+      "scale": 1.55,
+      "label": "天京太和仙殿",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "asset_id": "scene_bell_tower",
+      "blocks": true,
+      "scale": 1.28,
+      "label": "西观星钟楼",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 29,
+      "y": 5,
+      "asset_id": "scene_changan_pavilion",
+      "blocks": true,
+      "scale": 1.32,
+      "label": "东飞檐御亭",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 23,
+      "y": 15,
+      "asset_id": "scene_guild_statue",
+      "blocks": true,
+      "scale": 1.5,
+      "label": "帮主占领金身雕像",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 20,
+      "y": 14,
+      "asset_id": "scene_incense_burner",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "镇城鎏金宝鼎"
+    },
+    {
+      "x": 27,
+      "y": 14,
+      "asset_id": "scene_incense_burner",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "镇城鎏金宝鼎"
+    },
+    {
+      "x": 20,
+      "y": 17,
+      "asset_id": "scene_incense_burner",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "镇城鎏金宝鼎"
+    },
+    {
+      "x": 27,
+      "y": 17,
+      "asset_id": "scene_incense_burner",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "镇城鎏金宝鼎"
+    },
+    {
+      "x": 26,
+      "y": 21,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.96,
+      "label": "朱红宫灯"
+    },
+    {
+      "x": 26,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.96,
+      "label": "朱红宫灯"
+    },
+    {
+      "x": 21,
+      "y": 9,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.96,
+      "label": "朱红宫灯"
+    },
+    {
+      "x": 26,
+      "y": 9,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.96,
+      "label": "朱红宫灯"
+    },
+    {
+      "x": 23,
+      "y": 33,
+      "asset_id": "scene_city_gate",
+      "blocks": false,
+      "scale": 1.45,
+      "label": "天京南仙门牌坊"
+    },
+    {
+      "x": 41,
+      "y": 15,
+      "asset_id": "scene_city_gate",
+      "blocks": false,
+      "scale": 1.3,
+      "label": "东征战域牌坊",
+      "yaw_deg": 90.0
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 14,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 33,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 36,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 39,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 43,
+      "y": 2,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "北城琉璃墙"
+    },
+    {
+      "x": 4,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 7,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 15,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 18,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 29,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 32,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 40,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 43,
+      "y": 34,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "南城琉璃墙"
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "天工神兵坊",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "灵玉鉴宝阁",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 8,
+      "y": 17,
+      "asset_id": "scene_yaowang_furnace",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "淬火铸剑炉"
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "宝石镶嵌摊"
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "asset_id": "npc_blacksmith",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "锻造铁匠",
+      "yaw_deg": 20.0
+    },
+    {
+      "x": 35,
+      "y": 11,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "仙盟商会总号",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 41,
+      "y": 11,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "醉仙茶楼客栈",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 34,
+      "y": 18,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "A+神装交易摊"
+    },
+    {
+      "x": 39,
+      "y": 18,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "奇珍丹药摊"
+    },
+    {
+      "x": 43,
+      "y": 19,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.06,
+      "label": "灵兽秘籍摊"
+    },
+    {
+      "x": 38,
+      "y": 13,
+      "asset_id": "npc_merchant",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "钱庄掌柜",
+      "yaw_deg": -20.0
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.04,
+      "label": "太上师尊",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 27,
+      "y": 12,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "帮战接引使",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 6,
+      "y": 22,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "碧叶红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 15,
+      "y": 22,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "碧叶红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 31,
+      "y": 22,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "碧叶红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 42,
+      "y": 22,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "碧叶红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "碧叶红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 41,
+      "y": 6,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "碧叶红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 4,
+      "y": 24,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "河畔垂柳"
+    },
+    {
+      "x": 16,
+      "y": 24,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "河畔垂柳"
+    },
+    {
+      "x": 30,
+      "y": 24,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "河畔垂柳"
+    },
+    {
+      "x": 43,
+      "y": 24,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "河畔垂柳"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "河畔垂柳"
+    },
+    {
+      "x": 37,
+      "y": 5,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "河畔垂柳"
+    },
+    {
+      "x": 4,
+      "y": 27,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "城南古桃树"
+    },
+    {
+      "x": 7,
+      "y": 30,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "城南古桃树"
+    },
+    {
+      "x": 4,
+      "y": 32,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "城南古桃树"
+    },
+    {
+      "x": 15,
+      "y": 29,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "城南古桃树"
+    },
+    {
+      "x": 16,
+      "y": 32,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "城南古桃树"
+    },
+    {
+      "x": 10,
+      "y": 32,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "城南古桃树"
+    },
+    {
+      "x": 32,
+      "y": 26,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "城东翠竹"
+    },
+    {
+      "x": 40,
+      "y": 26,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "城东翠竹"
+    },
+    {
+      "x": 43,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "城东翠竹"
+    },
+    {
+      "x": 41,
+      "y": 32,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "城东翠竹"
+    },
+    {
+      "x": 32,
+      "y": 32,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "城东翠竹"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.25,
+      "label": "青绿山水叠石"
+    },
+    {
+      "x": 44,
+      "y": 9,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.25,
+      "label": "青绿山水叠石"
+    },
+    {
+      "x": 3,
+      "y": 29,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.25,
+      "label": "青绿山水叠石"
+    },
+    {
+      "x": 44,
+      "y": 31,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.25,
+      "label": "青绿山水叠石"
+    },
+    {
+      "x": 19,
+      "y": 27,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.9,
+      "label": "灵花灌木",
+      "layer": "ground"
+    },
+    {
+      "x": 28,
+      "y": 27,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.9,
+      "label": "灵花灌木",
+      "layer": "ground"
+    },
+    {
+      "x": 8,
+      "y": 26,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.9,
+      "label": "灵花灌木",
+      "layer": "ground"
+    },
+    {
+      "x": 13,
+      "y": 27,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.9,
+      "label": "灵花灌木",
+      "layer": "ground"
+    },
+    {
+      "x": 34,
+      "y": 29,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.9,
+      "label": "灵花灌木",
+      "layer": "ground"
+    },
+    {
+      "x": 39,
+      "y": 30,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.9,
+      "label": "灵花灌木",
+      "layer": "ground"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "御台迎客松"
+    },
+    {
+      "x": 32,
+      "y": 4,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "御台迎客松"
+    },
+    {
+      "x": 23,
+      "y": 20,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "南御道玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 24,
+      "y": 20,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "南御道玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 17,
+      "y": 15,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "西玉阶",
+      "yaw_deg": -90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 30,
+      "y": 15,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "东玉阶",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 23,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "太极殿玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 24,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "太极殿玉阶",
+      "layer": "ground"
+    }
   ],
   "markers": [
-    {"x":23,"y":18,"kind":"spawn","label":"天京仙城御道出生点","target_map":""},
-    {"x":20,"y":12,"kind":"npc","label":"太上师尊（道途指点）","target_map":"","npc_role":"quest"},
-    {"x":9,"y":13,"kind":"npc","label":"长安锻造铁匠（强化/潜能）","target_map":"","npc_role":"forge"},
-    {"x":38,"y":13,"kind":"npc","label":"天京钱庄掌柜（A+交易行）","target_map":"","npc_role":"merchant"},
-    {"x":27,"y":12,"kind":"npc","label":"仙盟帮战接引使","target_map":"","npc_role":"guild"},
-    {"x":12,"y":31,"kind":"portal","label":"前往青丘灵林","target_map":"map_qingqiu_taolin","target_x":5,"target_y":27,"radius":2},
-    {"x":35,"y":31,"kind":"portal","label":"前往百草灵谷","target_map":"map_baicao_valley","target_x":22,"target_y":29,"radius":2},
-    {"x":12,"y":6,"kind":"portal","label":"前往墨竹山庄","target_map":"map_mozhu_manor","target_x":22,"target_y":29,"radius":2},
-    {"x":4,"y":19,"kind":"portal","label":"前往沧澜水府","target_map":"map_canglan_palace","target_x":22,"target_y":28,"radius":2},
-    {"x":43,"y":15,"kind":"portal","label":"前往苍莽剑冢(PVP)","target_map":"map_jianzhong_pvp","target_x":4,"target_y":17,"radius":2}
+    {
+      "x": 23,
+      "y": 18,
+      "kind": "spawn",
+      "label": "天京仙城御道出生点",
+      "target_map": ""
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "kind": "npc",
+      "label": "太上师尊（道途指点）",
+      "target_map": "",
+      "npc_role": "quest"
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "kind": "npc",
+      "label": "长安锻造铁匠（强化/潜能）",
+      "target_map": "",
+      "npc_role": "forge"
+    },
+    {
+      "x": 38,
+      "y": 13,
+      "kind": "npc",
+      "label": "天京钱庄掌柜（A+交易行）",
+      "target_map": "",
+      "npc_role": "merchant"
+    },
+    {
+      "x": 27,
+      "y": 12,
+      "kind": "npc",
+      "label": "仙盟帮战接引使",
+      "target_map": "",
+      "npc_role": "guild"
+    },
+    {
+      "x": 12,
+      "y": 31,
+      "kind": "portal",
+      "label": "前往青丘灵林",
+      "target_map": "map_qingqiu_taolin",
+      "target_x": 5,
+      "target_y": 27,
+      "radius": 2
+    },
+    {
+      "x": 35,
+      "y": 31,
+      "kind": "portal",
+      "label": "前往百草灵谷",
+      "target_map": "map_baicao_valley",
+      "target_x": 22,
+      "target_y": 29,
+      "radius": 2
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "kind": "portal",
+      "label": "前往墨竹山庄",
+      "target_map": "map_mozhu_manor",
+      "target_x": 22,
+      "target_y": 29,
+      "radius": 2
+    },
+    {
+      "x": 4,
+      "y": 19,
+      "kind": "portal",
+      "label": "前往沧澜水府",
+      "target_map": "map_canglan_palace",
+      "target_x": 22,
+      "target_y": 28,
+      "radius": 2
+    },
+    {
+      "x": 43,
+      "y": 15,
+      "kind": "portal",
+      "label": "前往苍莽剑冢(PVP)",
+      "target_map": "map_jianzhong_pvp",
+      "target_x": 4,
+      "target_y": 17,
+      "radius": 2
+    },
+    {
+      "x": 23,
+      "y": 14,
+      "kind": "npc",
+      "label": "问道演武·论道执事",
+      "target_map": "",
+      "npc_role": "sparring_referee"
+    },
+    {
+      "x": 31,
+      "y": 14,
+      "kind": "npc",
+      "label": "五岳问道·接引真君",
+      "target_map": "",
+      "npc_role": "five_peaks_guide"
+    }
   ]
 }

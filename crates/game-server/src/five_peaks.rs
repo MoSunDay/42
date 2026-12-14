@@ -12,14 +12,15 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use game_ai::{
-    build_five_peaks_encounter, BossScriptRuntime, CombatProfile, StrategyConfig,
+    build_five_peaks_encounter_with_star, BossScriptRuntime, CombatProfile, StrategyConfig,
     TeamDecisionPlanner,
 };
 use game_core::{
     compute_character_base_stats, generate_pet, ArtifactInstance, ArtifactLoadout, BattleEngine,
     BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
 };
-use game_data::{ClassId, FormationPos, GameData, Grade, PartyEffectKind};
+use game_data::{ChallengeStar, ClassId, DialogueChallengeKind, FormationPos, GameData, Grade, PartyEffectKind};
+use xiantier::{assert_locked_instance_star, error_code as tier_error_code, resolve_and_validate_star};
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleContext, BattleSide, DailyQuotaEntry, GameErrorCode, UnitRef};
 
@@ -42,6 +43,8 @@ pub struct FivePeaksInstance {
     pub current_stage: u8,
     pub cleared_stages: Vec<u8>,
     pub completed: bool,
+    pub challenge_star: ChallengeStar,
+    pub star_scaling_active: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,22 +121,41 @@ impl FivePeaksManager {
         current_map_id: &str,
         party_members: Vec<u64>,
     ) -> Result<FivePeaksInstance, DbError> {
-        let today = daily.current_day();
+        self.enter_or_resume_with_star(db, data, daily, leader_char_id, current_map_id, party_members, None)
+    }
 
-        // Check if leader already has an active unfinished instance from today -> resume cleanly!
+    /// Enter or resume a Five Peaks instance with an explicit locked `ChallengeStar` (anti-tamper across stages 1..5).
+    #[allow(clippy::too_many_arguments)]
+    pub fn enter_or_resume_with_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        leader_char_id: u64,
+        current_map_id: &str,
+        party_members: Vec<u64>,
+        requested_star: Option<ChallengeStar>,
+    ) -> Result<FivePeaksInstance, DbError> {
+        let today = daily.current_day();
+        let kind = DialogueChallengeKind::FivePeaksPurge;
+
+        // Check if leader already has an active unfinished instance from today -> enforce locked star & resume!
         {
             let mut st = self.inner.lock().unwrap();
             if let Some(&iid) = st.active_by_leader.get(&leader_char_id) {
                 if let Some(inst) = st.instances.get(&iid) {
                     if !inst.completed && inst.reset_day == today {
+                        assert_locked_instance_star(data, kind, inst.challenge_star, requested_star)
+                            .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?;
                         return Ok(inst.clone());
                     }
                 }
-                // Stale instance from a previous day -> purge cleanly
                 st.active_by_leader.remove(&leader_char_id);
                 st.instances.remove(&iid);
             }
         }
+        let resolved_star = resolve_and_validate_star(data, kind, requested_star)
+            .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?;
 
         // Validate map (M01), party size (3..=5), and daily cap (1/day)
         let party_size = party_members.len().min(u8::MAX as usize) as u8;
@@ -168,6 +190,8 @@ impl FivePeaksManager {
             current_stage: next_stage,
             cleared_stages: already_paid.into_iter().collect(),
             completed: false,
+            challenge_star: resolved_star,
+            star_scaling_active: requested_star.is_some(),
         };
 
         let mut st = self.inner.lock().unwrap();
@@ -202,6 +226,21 @@ impl FivePeaksManager {
         forced_outcome: Option<bool>,
         seed: u64,
     ) -> Result<FivePeaksStageOutcome, DbError> {
+        self.challenge_current_stage_with_star(db, data, daily, instance_id, None, forced_outcome, seed)
+    }
+
+    /// Challenge the current stage enforcing the instance's entry-locked `ChallengeStar`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn challenge_current_stage_with_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        instance_id: u64,
+        attempted_star: Option<ChallengeStar>,
+        forced_outcome: Option<bool>,
+        seed: u64,
+    ) -> Result<FivePeaksStageOutcome, DbError> {
         let inst = {
             let st = self.inner.lock().unwrap();
             st.instances
@@ -218,9 +257,16 @@ impl FivePeaksManager {
             ));
         }
 
+        let locked_star = assert_locked_instance_star(
+            data,
+            DialogueChallengeKind::FivePeaksPurge,
+            inst.challenge_star,
+            attempted_star,
+        )
+        .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?;
         let stage = inst.current_stage;
         let (boss_units, boss_script) =
-            build_five_peaks_encounter(data, stage, BattleSide::TeamB, seed);
+            build_five_peaks_encounter_with_star(data, stage, locked_star, BattleSide::TeamB, seed);
         let boss_title = boss_script.title.clone();
 
         let (victory, turns_played, triggered_mechanics) = match forced_outcome {
@@ -240,6 +286,14 @@ impl FivePeaksManager {
         };
 
         if !victory {
+            let mut loss_summary = Vec::new();
+            if let Ok(settled) = crate::life_adapter::battle_vigor::settle_pve_vigor(
+                db, data, 33, xianlife::ports::BattleKind::FivePeaksPurge, &inst.party_members, false, turns_played,
+            ) {
+                if let Some(lead) = settled.into_iter().find(|s| s.char_id == inst.leader_char_id) {
+                    loss_summary.push(lead.summary_line);
+                }
+            }
             return Ok(FivePeaksStageOutcome {
                 instance_id,
                 stage,
@@ -247,7 +301,7 @@ impl FivePeaksManager {
                 victory: false,
                 turns_played,
                 triggered_mechanics,
-                rewards_summary: vec![],
+                rewards_summary: loss_summary,
                 s_grade_alert: None,
                 dungeon_completed: false,
                 updated_quota: None,
@@ -287,7 +341,7 @@ impl FivePeaksManager {
         let is_final_stage = stage == FIVE_PEAKS_TOTAL_STAGES;
         let today = daily.current_day();
 
-        let (rewards_summary, s_grade_alert, updated_quota) = db.with_immediate_tx(|tx| {
+        let (mut rewards_summary, s_grade_alert, updated_quota) = db.with_immediate_tx(|tx| {
             let mut rewards = Vec::new();
             let mut s_alert: Option<String> = None;
 
@@ -300,13 +354,11 @@ impl FivePeaksManager {
             for &member_cid in &eligible_pay_members {
                 let is_leader = member_cid == inst.leader_char_id;
                 let member_seed = seed ^ member_cid.wrapping_mul(0x55AA_1234) ^ (stage as u64 * 997);
-                let out = tx_dispatch_loot_table(
-                    tx,
-                    data,
-                    member_cid,
-                    table_id,
-                    LootContext::new("five_peaks_purge", member_seed).with_map(map_ctx, false),
-                )?;
+                let mut lctx = LootContext::new("five_peaks_purge", member_seed).with_map(map_ctx, false);
+                if inst.star_scaling_active {
+                    lctx = lctx.with_challenge_star(data, DialogueChallengeKind::FivePeaksPurge, locked_star);
+                }
+                let out = tx_dispatch_loot_table(tx, data, member_cid, table_id, lctx)?;
                 if is_leader {
                     rewards.extend(out.summary_lines);
                 }
@@ -319,6 +371,15 @@ impl FivePeaksManager {
             let mut leader_quota = None;
             if is_final_stage {
                 for &member_cid in &real_members {
+                    if inst.star_scaling_active {
+                        if let Ok(rec) = crate::challenge_dialogue::record_challenge_star_clear_in_tx(
+                            tx, data, member_cid, DialogueChallengeKind::FivePeaksPurge, locked_star, turns_played,
+                        ) {
+                            if member_cid == inst.leader_char_id {
+                                rewards.extend(rec.milestone_summary_lines);
+                            }
+                        }
+                    }
                     if let Ok(q) = DailyQuotaService::consume_quota_in_tx(
                         tx,
                         data,
@@ -352,6 +413,15 @@ impl FivePeaksManager {
             }
         }
 
+        let vig_star = inst.star_scaling_active.then_some((DialogueChallengeKind::FivePeaksPurge, locked_star));
+        if let Ok(settled) = crate::life_adapter::battle_vigor::settle_pve_vigor_with_star(
+            db, data, 33, xianlife::ports::BattleKind::FivePeaksPurge, &real_members, true, turns_played, vig_star,
+        ) {
+            if let Some(lead) = settled.into_iter().find(|s| s.char_id == inst.leader_char_id) {
+                rewards_summary.push(lead.summary_line);
+            }
+        }
+
         Ok(FivePeaksStageOutcome {
             instance_id,
             stage,
@@ -379,17 +449,29 @@ impl FivePeaksManager {
         party_specs: Vec<PartyCombatantSpec>,
         seed: u64,
     ) -> Result<FivePeaksRunOutcome, DbError> {
+        self.run_full_dungeon_with_party_and_star(
+            db, data, daily, leader_char_id, current_map_id, party_specs, None, seed,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_full_dungeon_with_party_and_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        leader_char_id: u64,
+        current_map_id: &str,
+        party_specs: Vec<PartyCombatantSpec>,
+        star: Option<ChallengeStar>,
+        seed: u64,
+    ) -> Result<FivePeaksRunOutcome, DbError> {
         let mut party_members: Vec<u64> = party_specs.iter().map(|s| s.char_id).collect();
         while party_members.len() < 3 {
             party_members.push(0);
         }
-        let inst = self.enter_or_resume(
-            db,
-            data,
-            daily,
-            leader_char_id,
-            current_map_id,
-            party_members,
+        let inst = self.enter_or_resume_with_star(
+            db, data, daily, leader_char_id, current_map_id, party_members, star,
         )?;
         {
             let mut st = self.inner.lock().unwrap();
@@ -574,6 +656,8 @@ fn build_five_peaks_party_squad(
         real_ids.truncate(5);
     }
 
+    let mut lead_snap_opt = None;
+    let mut lead_stats_opt = None;
     for (slot, cid) in real_ids.iter().copied().enumerate() {
         let snap = AuthCharService::build_char_snapshot(db, data, cid)?;
         let (fpos, peff) = inst
@@ -609,6 +693,10 @@ fn build_five_peaks_party_squad(
         stats.mdef = stats.mdef.max(850);
         stats.spd = stats.spd.max(620);
 
+        if slot == 0 {
+            lead_snap_opt = Some(snap.clone());
+            lead_stats_opt = Some(stats);
+        }
         let hero_apps = shared_proto::extract_equipped_appearances(&snap.equipment);
         let mut hero = BattleUnitInit::hero(
             UnitRef {
@@ -627,6 +715,19 @@ fn build_five_peaks_party_squad(
         .with_equipped_appearances(hero_apps);
         hero.initial_rage = 90;
         out.push(hero);
+    }
+
+    if real_ids.len() == 1 {
+        if let (Some(lead_snap), Some(lead_stats)) = (lead_snap_opt.as_ref(), lead_stats_opt) {
+            let mut helpers =
+                game_core::build_solo_matched_helpers(data, lead_snap, lead_stats, seed)
+                    .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
+            for h in &mut helpers {
+                h.initial_rage = 90;
+            }
+            out.extend(helpers);
+            return Ok(out);
+        }
     }
 
     let teammates = [
@@ -672,7 +773,10 @@ fn build_five_peaks_party_squad(
             st,
         )
         .with_artifacts(lo)
-        .with_pet_roster(vec![pet]);
+        .with_pet_roster(vec![pet])
+        .with_equipped_appearances(
+            game_core::generate_npc_random_equipment(data, seed ^ ((idx as u64 + 1) * 0x94D0_49BB), &[Grade::Yi, Grade::Jia], 25, 0.0).appearances,
+        );
         u.initial_rage = 90;
         out.push(u);
     }

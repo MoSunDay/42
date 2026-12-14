@@ -384,3 +384,80 @@ guaranteed = [
   { item_def_id = "stone_enlighten_qinglian_ding", min_qty = 1, max_qty = 1 },
   { item_def_id = "mat_canglan_coral_iron", min_qty = 2, max_qty = 3 },
 ]
+
+# ============================================================================
+# 四、宠物专属秘境「万灵栖境 (L01)」专属养成掉落表
+# ============================================================================
+
+[[tables]]
+id = "lt_sub_pet_books_all_38"
+description = "全 38 本低级一般灵兽灵诀典籍等权随机子表（支撑万灵栖境打书与垫书生态）"
+rolls = 1
+weighted = [
+  { item_def_id = "book_pet_p_phys_crit_low", weight = 10 },
+  { item_def_id = "book_pet_p_phys_combo_low", weight = 10 },
+  { item_def_id = "book_pet_p_ambush_low", weight = 10 },
+  { item_def_id = "book_pet_p_lifesteal_low", weight = 10 },
+  { item_def_id = "book_pet_p_might_low", weight = 10 },
+  { item_def_id = "book_pet_p_pursuit_low", weight = 10 },
+  { item_def_id = "book_pet_p_momentum_low", weight = 10 },
+  { item_def_id = "book_pet_p_vengeance_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_amp_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_combo_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_crit_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_flux_low", weight = 10 },
+  { item_def_id = "book_pet_p_aoe_thunder_low", weight = 10 },
+  { item_def_id = "book_pet_p_aoe_flame_low", weight = 10 },
+  { item_def_id = "book_pet_p_single_frost_low", weight = 10 },
+  { item_def_id = "book_pet_p_single_rock_low", weight = 10 },
+  { item_def_id = "book_pet_p_revive_lotus_low", weight = 10 },
+  { item_def_id = "book_pet_p_last_stand_low", weight = 10 },
+  { item_def_id = "book_pet_p_undying_wraith_low", weight = 10 },
+  { item_def_id = "book_pet_p_vitality_low", weight = 10 },
+  { item_def_id = "book_pet_p_regen_low", weight = 10 },
+  { item_def_id = "book_pet_p_iron_guard_low", weight = 10 },
+  { item_def_id = "book_pet_p_fortitude_low", weight = 10 },
+  { item_def_id = "book_pet_p_magic_ward_low", weight = 10 },
+  { item_def_id = "book_pet_p_opening_barrier_low", weight = 10 },
+  { item_def_id = "book_pet_p_thorns_low", weight = 10 },
+  { item_def_id = "book_pet_p_riposte_low", weight = 10 },
+  { item_def_id = "book_pet_p_swift_low", weight = 10 },
+  { item_def_id = "book_pet_p_agile_evade_low", weight = 10 },
+  { item_def_id = "book_pet_p_stealth_low", weight = 10 },
+  { item_def_id = "book_pet_p_perception_low", weight = 10 },
+  { item_def_id = "book_pet_p_swift_feed_low", weight = 10 },
+  { item_def_id = "book_pet_p_clear_mind_low", weight = 10 },
+  { item_def_id = "book_pet_p_judgment_low", weight = 10 },
+  { item_def_id = "book_pet_p_exorcism_low", weight = 10 },
+  { item_def_id = "book_pet_p_mana_drain_low", weight = 10 },
+  { item_def_id = "book_pet_p_venom_low", weight = 10 },
+  { item_def_id = "book_pet_p_daze_low", weight = 10 },
+]
+
+[[tables]]
+id = "lt_pet_realm_hidden"
+description = "万灵栖境 (L01) 暗雷胜利宠物专属养成掉落（洗髓丹/缚灵索/全38灵诀/概率化灵丹与自选秘卷）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 3600, max_qty = 3600 },
+  { item_def_id = "elixir_pet_wash", min_qty = 1, max_qty = 1 },
+  { item_def_id = "item_pet_capture_rope", min_qty = 1, max_qty = 1 },
+  { sub_table_id = "lt_sub_pet_books_all_38", chance_bps = 3500 },
+  { item_def_id = "elixir_pet_upgrade", chance_bps = 650 },
+  { item_def_id = "item_pet_lure_incense", chance_bps = 1500 },
+  { item_def_id = "box_pet_book_choice", chance_bps = 800 },
+]
+
+[[tables]]
+id = "lt_pet_realm_hourly_boss"
+description = "万灵栖境 (L01) 整点明雷护灵使团胜利掉落（必得化灵丹/洗髓丹/灵诀自选秘卷/玄玉捕灵网）"
+rolls = 0
+guaranteed = [
+  { item_def_id = "cur_silver", min_qty = 28000, max_qty = 28000 },
+  { item_def_id = "elixir_pet_upgrade", min_qty = 1, max_qty = 2 },
+  { item_def_id = "elixir_pet_wash", min_qty = 3, max_qty = 5 },
+  { item_def_id = "box_pet_book_choice", min_qty = 1, max_qty = 1 },
+  { item_def_id = "item_pet_capture_jade_net", min_qty = 1, max_qty = 1 },
+  { sub_table_id = "lt_sub_pet_books_all_38", chance_bps = 6000 },
+  { item_def_id = "item_pet_lure_incense", chance_bps = 3500 },
+]

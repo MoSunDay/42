@@ -51,6 +51,31 @@ fn format_party_snapshot(opt: Option<PartySnapshot>) -> Value {
 }
 
 pub(super) async fn handle_party(args: &CliArgs, action: &PartyAction) -> CliOutput {
+    if let PartyAction::Recruit {
+        activities,
+        need_classes,
+        min_members,
+        message,
+    } = action
+    {
+        return super::daily_squad::handle_party_recruit(
+            args,
+            activities,
+            need_classes,
+            *min_members,
+            message,
+        )
+        .await;
+    }
+    if let PartyAction::Search { activity, goal } = action {
+        return super::daily_squad::handle_party_search(
+            args,
+            activity.as_deref(),
+            goal.as_deref(),
+        )
+        .await;
+    }
+
     let (cmd_name, wire_cmd, expect_list, expect_notice_only) = match action {
         PartyAction::Status => ("party.status", PartyCommand::Query, false, false),
         PartyAction::List => ("party.list", PartyCommand::ListNearby, true, false),
@@ -180,6 +205,7 @@ pub(super) async fn handle_party(args: &CliArgs, action: &PartyAction) -> CliOut
             false,
             false,
         ),
+        PartyAction::Recruit { .. } | PartyAction::Search { .. } => unreachable!(),
     };
 
     let mut conn = match connect_and_authenticate(args, cmd_name).await {

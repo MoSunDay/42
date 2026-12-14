@@ -112,6 +112,16 @@ pub(super) async fn handle_growth(args: &CliArgs, data: &GameData) -> CliOutput 
             .await
         }
 
+        CliCommand::ForgeSacrifice { item_id } => {
+            run_char_mutation(
+                args,
+                data,
+                "forge-sacrifice",
+                ClientMsg::SacrificeEquipmentForForge { item_id: *item_id },
+            )
+            .await
+        }
+
         CliCommand::Salvage { item_id } => {
             let cmd = "salvage";
             let mut conn = match connect_and_authenticate(args, cmd).await {

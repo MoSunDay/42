@@ -1,0 +1,43 @@
+id: biome_mozhu_manor
+name: 墨竹山庄 · 宋画烟雨幽篁
+map_id: map_mozhu_manor
+time_of_day: twilight
+water_color: "#1B6B68"
+lighting:
+  sun_dir: [0.34, 0.80, 0.48]
+  sun_color: "#E4F2EC"
+  shadow_tint: [0.34, 0.48, 0.56]
+  shadow_strength: 0.46
+  ssao_strength: 0.40
+  ambient_color: "#729490"
+  fog_color: "#254044"
+  fog_density: 0.30
+horizon:
+  sky_top: "#12242B"
+  sky_bottom: "#2C4E52"
+  ground_inner: "#265E4A"
+  ground_outer: "#193D38"
+  ridge_near: "#2F6556"
+  ridge_far: "#1C3B42"
+  cloud_mist_color: "#B4D4CE"
+  cloud_mist_alpha: 0.44
+  terrain_pattern: 11
+  base_y: -0.26
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: mozhu_song_ink
+  saturation: 0.94
+  contrast: 1.08
+  warmth: -0.06
+  tint_highlights: [0.96, 1.02, 0.98]
+  tint_shadows: [0.84, 0.94, 0.98]
+weather:
+  kind: mist
+  count: 52
+  color_a: "#B8DDD4"
+  color_b: "#E2F2EE"
+  alpha: 0.30
+scatter_rules:
+  - { kind: bamboo_leaf, density: 0.46, scale_min: 0.75, scale_max: 1.25 }
+  - { kind: wet_slate, density: 0.34, scale_min: 0.70, scale_max: 1.20 }

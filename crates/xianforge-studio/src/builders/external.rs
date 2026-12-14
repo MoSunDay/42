@@ -355,6 +355,7 @@ pub fn build_external_asset(bp: &Value) -> Result<AssetModel, String> {
         unlit: false,
         outline: ext.get_bool("outline", true),
         double_sided: ext.get_bool("double_sided", false),
+        ..Default::default()
     };
 
     let mut model = AssetModel::new(aid, name, "external");

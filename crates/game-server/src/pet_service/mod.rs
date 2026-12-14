@@ -18,6 +18,7 @@ pub struct LoadedPetRow {
     pub pet: PetInstance,
     pub loadout_slot: Option<u8>,
     pub locked_for_listing: bool,
+    pub locked_for_commission: bool,
     pub version: i64,
 }
 
@@ -66,7 +67,7 @@ pub fn load_live_pet_in_tx(
         .query_row(
             "SELECT owner_char_id, archetype_id, name, grade, aptitude, traits_json,
                     skills_json, rating_score, generation, burn_active, burn_war_epoch,
-                    loadout_slot, locked_for_listing, tradable, version, destroyed_epoch
+                    loadout_slot, locked_for_listing, locked_for_commission, tradable, version, destroyed_epoch
              FROM character_pets WHERE pet_id = ?1",
             [pet_id as i64],
             |r| {
@@ -85,8 +86,9 @@ pub fn load_live_pet_in_tx(
                     r.get::<_, Option<i64>>(11)?.map(|v| v as u8),
                     r.get::<_, i64>(12)? != 0,
                     r.get::<_, i64>(13)? != 0,
-                    r.get::<_, i64>(14)?,
-                    r.get::<_, Option<i64>>(15)?,
+                    r.get::<_, i64>(14)? != 0,
+                    r.get::<_, i64>(15)?,
+                    r.get::<_, Option<i64>>(16)?,
                 ))
             },
         )
@@ -107,6 +109,7 @@ pub fn load_live_pet_in_tx(
         burn_war_epoch,
         loadout_slot,
         locked_for_listing,
+        locked_for_commission,
         tradable,
         version,
         destroyed_epoch,
@@ -146,6 +149,7 @@ pub fn load_live_pet_in_tx(
         },
         loadout_slot,
         locked_for_listing,
+        locked_for_commission,
         version,
     })
 }

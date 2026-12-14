@@ -1,6 +1,6 @@
 //! TODO 6.4 Final Production Gate:
 //! 1. 10v10 Full-VFX 60fps Stress & Zero-Leak Benchmark (3 back-to-back 10v10 turns, HDR Bloom + particles + 20 auras)
-//! 2. 11 Production Combat Keyframe Impact Captures at 1280x720 & 1920x1080 (`docs/xianmotion_e2e_shots/`)
+//! 2. 11 Production Combat Keyframe Impact Captures at 1280x720 & 1920x1080 (`target/e2e_shots/xianmotion/`)
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -21,13 +21,17 @@ fn u(side: BattleSide, slot: u8) -> UnitRef {
 }
 
 fn shots_dir() -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("docs/xianmotion_e2e_shots");
-    fs::create_dir_all(&dir).expect("create docs/xianmotion_e2e_shots");
+    let dir = std::env::var("XM_MOTION_SHOT_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .parent()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .join("target/e2e_shots/xianmotion")
+        });
+    fs::create_dir_all(&dir).expect("create target/e2e_shots/xianmotion");
     dir
 }
 

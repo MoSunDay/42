@@ -34,6 +34,7 @@ fi
 
 cp "${ROOT_DIR}/web-client/index.html" "${OUT_DIR}/index.html"
 cp "${ROOT_DIR}/web-client/boot_shell.js" "${OUT_DIR}/boot_shell.js"
+cp "${ROOT_DIR}/web-client/battle_cursors.js" "${OUT_DIR}/battle_cursors.js"
 cp "${ROOT_DIR}/web-client/audio_engine.js" "${OUT_DIR}/audio_engine.js"
 cp "${ROOT_DIR}/web-client/audio_worker.js" "${OUT_DIR}/audio_worker.js"
 rm -rf "${OUT_DIR}/styles" "${OUT_DIR}/ui"

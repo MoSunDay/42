@@ -20,9 +20,30 @@ pub(super) async fn handle_admin_anticheat_get(
             for rec in &buffered {
                 *rule_hits.entry(format!("{:?}", rec.rule)).or_insert(0) += 1;
             }
+            let st_db = Arc::clone(state);
+            let since_24h = super::shield::now_unix_ms().saturating_sub(86_400_000) as i64;
+            let bing_plus_captures_24h: i64 = tokio::task::spawn_blocking(move || {
+                st_db
+                    .db
+                    .with_conn(|c| {
+                        let cnt: i64 = c
+                            .query_row(
+                                "SELECT COUNT(*) FROM pet_realm_capture_logs
+                                 WHERE grade IN ('bing', 'yi', 'jia') AND created_at >= ?1",
+                                crate::db::params![since_24h],
+                                |row| row.get(0),
+                            )
+                            .unwrap_or(0);
+                        Ok(cnt)
+                    })
+                    .unwrap_or(0)
+            })
+            .await
+            .unwrap_or(0);
             let body = serde_json::json!({
                 "ok": true,
                 "mode": format!("{:?}", state.shield.current_mode()),
+                "pet_realm_bing_plus_captures_24h": bing_plus_captures_24h,
                 "protocol_schema": shared_proto::PROTOCOL_SCHEMA_SHORT_ID,
                 "online_sessions": state.sessions.online_count(),
                 "v1_connections": state.shield.v1_connections.load(Ordering::Relaxed),

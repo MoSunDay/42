@@ -3,7 +3,8 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use game_data::{ActivitySpec, EnlightenmentSchool, GameData, GemKind, Grade};
+use game_data::{ActivitySpec, ChallengeStar, DialogueChallengeKind, EnlightenmentSchool, GameData, GemKind, Grade};
+use xiantier::{compute_reward_scale, error_code as tier_error_code, resolve_and_validate_star};
 use crate::db::{params, OptionalExtension, TursoTx as Transaction};
 use shared_proto::{DailyQuotaEntry, GameErrorCode};
 
@@ -286,7 +287,29 @@ impl DailyQuotaService {
         current_map_id: &str,
         is_victory: bool,
     ) -> Result<ActivityClearOutcome, DbError> {
+        self.execute_dao_sparring_with_star(db, data, char_id, current_map_id, None, is_victory)
+    }
+
+    /// Star-parameterized 论道演武 (`star = None` preserves legacy unscaled rewards; `Some(star)` scales via `xiantier`).
+    pub fn execute_dao_sparring_with_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        char_id: u64,
+        current_map_id: &str,
+        requested_star: Option<ChallengeStar>,
+        is_victory: bool,
+    ) -> Result<ActivityClearOutcome, DbError> {
         self.validate_entry(db, data, char_id, "dao_sparring", current_map_id, 1, 1)?;
+        let explicit_star = match requested_star {
+            Some(s) => Some(
+                resolve_and_validate_star(data, DialogueChallengeKind::DaoSparring, Some(s))
+                    .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?,
+            ),
+            None => None,
+        };
+        let vigor_scale = explicit_star
+            .and_then(|s| compute_reward_scale(data, DialogueChallengeKind::DaoSparring, s).ok());
         let today = self.current_day();
 
         db.with_immediate_tx(|tx| {
@@ -300,11 +323,25 @@ impl DailyQuotaService {
                 today,
             )?;
 
+            let spar_bid = crate::life_adapter::battle_vigor::allocate_activity_battle_id(37, char_id);
+            let vigor_settled = crate::life_adapter::battle_vigor::apply_battle_vigor_settlement_in_tx_scaled(
+                tx,
+                data,
+                &crate::life_adapter::battle_vigor::BattleVigorBatch {
+                    battle_id: spar_bid,
+                    battle_kind: xianlife::ports::BattleKind::DaoSparring,
+                    total_turns: 4,
+                    loser_retreated: false,
+                    winners: if is_victory { vec![char_id] } else { vec![] },
+                    losers: if is_victory { vec![] } else { vec![char_id] },
+                },
+                vigor_scale.as_ref(),
+            )?;
             if !is_victory {
                 return Ok(ActivityClearOutcome {
                     activity_id: "dao_sparring".into(),
                     summary: "论道演武惜败，未扣除今日演武次数且未消耗法器充能".into(),
-                    rewards_summary: vec![],
+                    rewards_summary: vigor_settled.into_iter().map(|s| s.summary_line).collect(),
                     updated_quota,
                 });
             }
@@ -312,20 +349,29 @@ impl DailyQuotaService {
             let seed = (today as u64)
                 ^ char_id.wrapping_mul(0x517C_C1B7)
                 ^ u64::from(updated_quota.used_today);
-            let out = tx_dispatch_loot_table(
-                tx,
-                data,
-                char_id,
-                "lt_dao_sparring",
-                LootContext::new("dao_sparring", seed).with_map("M01", false),
-            )?;
+            let mut lctx = LootContext::new("dao_sparring", seed).with_map("M01", false);
+            if let Some(s) = explicit_star {
+                lctx = lctx.with_challenge_star(data, DialogueChallengeKind::DaoSparring, s);
+            }
+            let mut out = tx_dispatch_loot_table(tx, data, char_id, "lt_dao_sparring", lctx)?;
+            if let Some(s) = explicit_star {
+                if let Ok(rec) = crate::challenge_dialogue::record_challenge_star_clear_in_tx(
+                    tx, data, char_id, DialogueChallengeKind::DaoSparring, s, 4,
+                ) {
+                    out.summary_lines.extend(rec.milestone_summary_lines);
+                }
+            }
             Ok(ActivityClearOutcome {
                 activity_id: "dao_sparring".into(),
                 summary: format!(
                     "论道演武获胜！（今日已领 {}/{} 次，未扣法器充能）",
                     updated_quota.used_today, updated_quota.daily_limit
                 ),
-                rewards_summary: out.summary_lines,
+                rewards_summary: out
+                    .summary_lines
+                    .into_iter()
+                    .chain(vigor_settled.into_iter().map(|s| s.summary_line))
+                    .collect(),
                 updated_quota,
             })
         })

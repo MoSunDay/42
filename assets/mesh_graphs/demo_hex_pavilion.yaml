@@ -1,0 +1,102 @@
+id: demo_hex_pavilion
+name: 飞檐六角仙亭（纯声明式 mesh_graph 示范）
+category: scene
+description: 零 Rust 硬编码逻辑，以 loft/sweep/radial_array/socket 与 material_graph 槽位纯 YAML 构建的六角飞檐亭
+palette:
+  stone: "#E8ECEB"
+  lacquer: "#922B24"
+  roof: "#2C5B6E"
+  gold: "#E4B858"
+  lantern: "#FF9F45"
+mesh_graph:
+  params:
+    pillar_radius: 0.72
+    eave_height: 1.48
+  variants:
+    crimson_dawn:
+      palette: { roof: "#7C2D36", gold: "#F5D076" }
+  mixins:
+    hanging_tassel:
+      id: eave_lantern_drop
+      op: loft
+      color: lantern
+      material: { shader: jade, emissive: 0.65, roughness: 0.25 }
+      params:
+        shape: hex
+        rings:
+          - { y: -0.26, r: 0.04 }
+          - { y: -0.16, r: 0.11 }
+          - { y: -0.05, r: 0.10 }
+          - { y: 0.0, r: 0.04 }
+  nodes:
+    - id: jade_plinth
+      op: loft
+      color: stone
+      material: { shader: cloth, roughness: 0.38, texture_slot: 2, uv_scale: [2.0, 2.0] }
+      params:
+        shape: hex
+        rings:
+          - { y: 0.0, r: 1.08 }
+          - { y: 0.18, r: 1.04 }
+          - { y: 0.22, r: 0.94 }
+          - { y: 0.34, r: 0.90 }
+      sockets:
+        deck_center: { pos: [0.0, 0.34, 0.0] }
+
+    - id: lacquer_pillars
+      attach_to: deck_center
+      op: cylinder
+      color: lacquer
+      material: { shader: cloth, roughness: 0.44, texture_slot: 4, uv_scale: [1.0, 2.0] }
+      params: { r_bot: 0.072, r_top: 0.064, height: 1.14, sectors: 10 }
+      modifiers:
+        - { op: radial_array, count: 6, radius: "$pillar_radius", angle_span_deg: 360.0 }
+
+    - id: roof_canopy
+      op: loft
+      color: roof
+      material: { shader: jade, metallic: 0.18, roughness: 0.30, texture_slot: 1, uv_scale: [3.0, 2.0] }
+      params:
+        shape: hex
+        rings:
+          - { y: 1.44, r: 1.24 }
+          - { y: 1.66, r: 0.88 }
+          - { y: 1.98, r: 0.44 }
+          - { y: 2.24, r: 0.08 }
+      sockets:
+        roof_apex: { pos: [0.0, 2.24, 0.0] }
+        eave_front: { pos: [0.0, 1.44, 1.10] }
+
+    - id: upturned_eave_ridges
+      op: sweep
+      color: gold
+      material: { shader: metal, metallic: 0.82, roughness: 0.22, texture_slot: 5 }
+      params:
+        shape: diamond
+        path:
+          - [0.10, 2.20, 0.0]
+          - [0.58, 1.78, 0.0]
+          - [1.06, 1.50, 0.0]
+          - [1.34, 1.62, 0.0]
+        scales: [0.045, 0.042, 0.038, 0.022]
+        subdivisions: 4
+      modifiers:
+        - { op: radial_array, count: 6, radius: 0.0, angle_span_deg: 360.0 }
+
+    - id: roof_finial
+      attach_to: roof_apex
+      op: loft
+      color: gold
+      material: { shader: metal, metallic: 0.88, roughness: 0.18, texture_slot: 5 }
+      params:
+        shape: circle
+        sides: 10
+        rings:
+          - { y: 0.0, r: 0.12 }
+          - { y: 0.12, r: 0.06 }
+          - { y: 0.22, r: 0.09 }
+          - { y: 0.36, r: 0.015 }
+
+    - id: front_eave_lantern
+      attach_to: eave_front
+      use_mixin: hanging_tassel

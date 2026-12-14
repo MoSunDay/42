@@ -1,0 +1,7 @@
+id: vfx_life_artifact_cast
+name: 天工铸器 · 星斗灵韵成阵
+category: vfx
+description: 法器铸炼与灵韵凝晶成器的湛蓝星轨环与汇聚灵柱
+palette: { primary: "#3B82F6", secondary: "#BFDBFE", core: "#EFF6FF", accent: "#F59E0B" }
+vfx: { type: life_artifact_cast, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

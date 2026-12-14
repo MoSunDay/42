@@ -6,7 +6,9 @@
 
 mod auras;
 mod jishi;
+mod life_craft_vfx;
 mod lingxu;
+mod pet_capture_vfx;
 mod pet_vfx;
 mod tianjian;
 mod xuanlei;
@@ -267,7 +269,9 @@ pub fn build_vfx(bp: &Value) -> Result<AssetModel, String> {
         || xuanlei::build_xuanlei_vfx(&vtype, &mut model, &ctx, &mut poses)
         || jishi::build_jishi_vfx(&vtype, &mut model, &ctx, &mut poses)
         || auras::build_aura_vfx(&vtype, &mut model, &ctx, &mut poses)
-        || pet_vfx::build_pet_vfx(&vtype, &mut model, &ctx, &mut poses);
+        || pet_vfx::build_pet_vfx(&vtype, &mut model, &ctx, &mut poses)
+        || pet_capture_vfx::build_pet_capture_vfx(&vtype, &mut model, &ctx, &mut poses)
+        || life_craft_vfx::build_life_craft_vfx(&vtype, &mut model, &ctx, &mut poses);
     if !handled {
         return Err(format!("Unsupported VFX type: '{vtype}'"));
     }

@@ -1,0 +1,43 @@
+id: biome_jianzhong_pvp
+name: 苍莽剑冢 · 残阳古剑荒原
+map_id: map_jianzhong_pvp
+time_of_day: dusk
+water_color: "#2C566A"
+lighting:
+  sun_dir: [0.68, 0.52, 0.50]
+  sun_color: "#FFD29E"
+  shadow_tint: [0.40, 0.42, 0.58]
+  shadow_strength: 0.50
+  ssao_strength: 0.42
+  ambient_color: "#8A8C9C"
+  fog_color: "#3A3A4A"
+  fog_density: 0.28
+horizon:
+  sky_top: "#1D1D2B"
+  sky_bottom: "#544552"
+  ground_inner: "#4C4E5A"
+  ground_outer: "#333440"
+  ridge_near: "#645D6C"
+  ridge_far: "#423D4E"
+  cloud_mist_color: "#D8C2B8"
+  cloud_mist_alpha: 0.34
+  terrain_pattern: 5
+  base_y: -0.30
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: jianzhong_iron_dusk
+  saturation: 0.92
+  contrast: 1.12
+  warmth: 0.10
+  tint_highlights: [1.05, 0.96, 0.88]
+  tint_shadows: [0.88, 0.90, 1.02]
+weather:
+  kind: mist
+  count: 56
+  color_a: "#D0C8D4"
+  color_b: "#FFE0BC"
+  alpha: 0.28
+scatter_rules:
+  - { kind: broken_blade, density: 0.30, scale_min: 0.80, scale_max: 1.25 }
+  - { kind: dry_grass, density: 0.34, scale_min: 0.75, scale_max: 1.15 }

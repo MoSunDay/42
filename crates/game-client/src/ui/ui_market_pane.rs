@@ -8,7 +8,7 @@ use crate::catalog::AssetCatalog;
 use crate::ui::bag_panel::{build_market_filter_query, BagPanelState};
 use crate::ui::item_icon_cache::{paint_item_icon, ItemIconCache};
 use crate::ui::ui_bag::BagInteractionEvent;
-use crate::ui::ui_item_tooltip::{build_item_tooltip_model, render_item_tooltip_body};
+use crate::ui::ui_item_tooltip::{build_item_tooltip_model, format_crafter_inscription, render_item_tooltip_body};
 use crate::ui_theme::{guofeng_card_frame, render_tiangan_seal, BORDER_GOLD, JADE_HI, SAFE_HI};
 
 /// Render the dynamic 2-level category filter bar and listing cards for all tradable item categories.
@@ -78,7 +78,10 @@ pub(crate) fn render_market_pane(
                     32.0,
                 );
                 if let Some(def) = item_def {
-                    let model = build_item_tooltip_model(def, Some(snap), data, Some(l.grade), Some(false), None);
+                    let mut model = build_item_tooltip_model(def, Some(snap), data, Some(l.grade), Some(false), None);
+            if let shared_proto::MarketItemPayload::Equipment(eq) = &l.item {
+                model.crafter_inscription = format_crafter_inscription(eq.crafter_name.as_deref(), eq.crafter_badge.as_deref());
+            }
                     let mut dummy_id = false;
                     let mut dummy_intents = Vec::new();
                     icon_resp.clone().on_hover_ui(|tip_ui| {

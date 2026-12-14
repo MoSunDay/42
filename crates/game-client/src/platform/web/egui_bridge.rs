@@ -17,7 +17,7 @@ use crate::ui::growth_panel::GrowthTab;
 use crate::ui::party_panel::PartyPanelState;
 use crate::ui::social_panel::SocialTab;
 use crate::ui::ui_auth_creator::{show_auth_creator_overlay_with_catalog, AuthStage};
-use crate::ui::ui_battle_rail::show_battle_rust_hud;
+use crate::ui::ui_battle_rail::show_battle_rust_hud_with_assets;
 use crate::ui::ui_chat_links::{resolve_link_to_inspect, ParsedChatItemLink};
 use crate::ui::ui_growth::show_growth_window_with_catalog;
 use crate::ui::ui_item_tooltip::ItemTooltipIntent;
@@ -26,7 +26,7 @@ use crate::ui::ui_pet_workbench::show_pet_workbench_window;
 use crate::ui::ui_sect_hall::show_sect_hall_ui_with_catalog;
 use crate::ui::ui_social::show_social_window_with_catalog;
 use crate::ui::ui_world_chat::show_world_chat_panel_with_catalog;
-use crate::ui::ui_world_hud::{show_world_rust_hud_with_catalog, WorldHudAction, WorldHudContext};
+use crate::ui::ui_world_hud::{show_world_rust_hud_full, WorldHudAction, WorldHudContext};
 
 use super::WasmBrowserClient;
 
@@ -116,6 +116,8 @@ impl WasmBrowserClient {
             .collect();
         let active_map_id = self.active_map_id.as_str();
         let active_map = self.active_map.as_ref();
+        let guide_beacon_ctx = crate::ui::guide::GuideWorldBeaconCtx { active_map_id, active_map, player_world: (self.player_wx, self.player_wz), camera: &self.camera, viewport_w: phys_w, viewport_h: phys_h };
+        let tab_summaries = self.collect_tab_summaries();
         let pet_wb = &mut self.pet_workbench;
         let growth_st = &mut self.growth_panel;
         let social_st = &mut self.social_panel;
@@ -125,6 +127,12 @@ impl WasmBrowserClient {
         let auth_ui = &mut self.auth_creator_ui;
         let sect_ui = &mut self.sect_hall_ui;
         let world_hud_ui = &mut self.world_hud_ui;
+        let life_ui = &mut self.life_ui;
+        let life_wb_sel = &mut self.life_wb_sel;
+        let guide_ui = &mut self.guide_ui;
+        let challenge_dialogue_ui = &mut self.challenge_dialogue_ui;
+        let mut guide_actions = Vec::new();
+        let (camera, ppp, mut pet_actions) = (self.camera, self.egui_host.pixels_per_point().max(0.5), super::pet_realm_bridge::PetRealmBridgeActions::default());
         let world_chat_ui = &mut self.world_chat_ui;
         let party_panel = &mut self.party_panel;
         let party_ui_state = &mut self.party_ui_state;
@@ -132,10 +140,13 @@ impl WasmBrowserClient {
         let char_snap = self.self_char_cache.as_ref();
         let game_data = &self.game_data;
         let catalog = &self.catalog;
+        let multi_tab_bar_ui = &mut self.multi_tab_bar_ui;
+        let mut tab_bar_action = None;
 
         let mut full_output = self
             .egui_host
             .run_frame(phys_w, phys_h, time_sec as f64, |ui, diag_open, ime_text| {
+                tab_bar_action = crate::ui::ui_multi_tab_bar::show_multi_tab_bar(ui.ctx(), &tab_summaries, multi_tab_bar_ui);
                 EguiHostState::render_probe_window(
                     ui,
                     diag_open,
@@ -169,12 +180,14 @@ impl WasmBrowserClient {
                             party_member_count: party_panel.party.as_ref().map_or(0, |p| p.members.len()),
                             has_party_invite: party_panel.pending_invite.is_some(),
                         };
-                        show_world_rust_hud_with_catalog(
+                        world_hud_ui.pet_realm.now_ms = js_sys::Date::now() as u64;
+                        show_world_rust_hud_full(
                             ui.ctx(),
                             world_hud_ui,
                             &wctx,
                             Some(catalog),
                             &mut auth_ui.skin,
+                            Some(&mut item_ui.icon_cache),
                             &mut outbound,
                             &mut hud_actions,
                         );
@@ -201,6 +214,18 @@ impl WasmBrowserClient {
                         );
                     }
                 }
+                super::life_bridge::render_wasm_life_overlays(
+                    ui.ctx(), life_ui, life_wb_sel, char_snap, game_data, show_world_hud, show_battle_hud,
+                    0.016, (js_sys::Date::now()) as i64, &mut outbound,
+                );
+                super::guide_bridge::render_wasm_guide_overlays(
+                    ui.ctx(), guide_ui, char_snap, game_data, Some(catalog), &mut auth_ui.skin,
+                    show_world_hud, show_battle_hud, Some(&guide_beacon_ctx), 0.016, time_sec, &mut outbound, &mut guide_actions,
+                );
+                super::challenge_bridge::render_wasm_challenge_overlays(
+                    ui.ctx(), challenge_dialogue_ui, char_snap, game_data, catalog, &mut auth_ui.skin, battle_st, show_battle_hud, 0.016, &mut outbound,
+                );
+                super::pet_realm_bridge::render_wasm_pet_realm_overlays(ui.ctx(), world_hud_ui, char_snap, active_map_id, active_map, game_data, &camera, phys_w, phys_h, ppp, time_sec, show_world_hud, Some(catalog), &mut auth_ui.skin, Some(&mut item_ui.icon_cache), &mut outbound, &mut pet_actions);
                 if show_sect_ui {
                     show_sect_hall_ui_with_catalog(
                         ui.ctx(),
@@ -250,18 +275,28 @@ impl WasmBrowserClient {
                     );
                 }
                 if show_battle_hud {
-                    show_battle_rust_hud(
-                        ui.ctx(),
-                        battle_st,
-                        battle_rail,
+                    show_battle_rust_hud_with_assets(
+                        ui.ctx(), battle_st, battle_rail,
                         |aid, grade, sz| icon_map.get(&(aid.to_string(), grade, sz)).copied(),
-                        &mut outbound,
+                        Some(catalog), Some(&mut item_ui.icon_cache), char_snap, &mut outbound,
                     );
+                    if world_hud_ui.settings.open {
+                        crate::ui::ui_settings::show_system_settings_window(
+                            ui.ctx(), &mut world_hud_ui.settings, &mut world_hud_ui.hotkey_help_open,
+                            Some(catalog), &mut auth_ui.skin, true, &mut hud_actions,
+                        );
+                    }
+                    if world_hud_ui.hotkey_help_open {
+                        crate::ui::ui_char_stats::show_hotkey_help_window(ui.ctx(), &mut world_hud_ui.hotkey_help_open, Some(catalog), &mut auth_ui.skin);
+                    }
                 }
             });
         self.rust_pet_panel_open = pet_open;
         self.rust_growth_panel_open = growth_open;
         self.rust_social_panel_open = social_open;
+        self.sync_system_settings_to_battle();
+        super::guide_bridge::apply_guide_ui_actions(self, guide_actions, &mut outbound);
+        super::pet_realm_bridge::apply_pet_realm_actions(self, pet_actions);
         if self.battle_rail_ui.exit_battle_requested {
             self.battle_rail_ui.exit_battle_requested = false;
             self.exit_battle_scene();
@@ -275,8 +310,13 @@ impl WasmBrowserClient {
                 super::transport::PendingWorldInteraction::Npc { label, .. } => {
                     if self.self_char_cache.as_ref().is_some_and(|c| !c.sect_chosen)
                         && (label.contains("仙师") || label.contains("掌门") || label.contains("接引"))
+                        && !label.contains("五岳")
+                        && !label.contains("演武")
                     {
                         self.open_rust_sect_hall(true);
+                    } else if super::pet_realm_bridge::try_route_pet_realm_npc_arrival(self, &label)
+                        || super::challenge_bridge::try_route_challenge_npc_arrival(&label, &self.active_map_id, &mut outbound)
+                    {
                     } else if label.contains("铁匠") || label.contains("打造") || label.contains("工坊") {
                         self.open_rust_growth_panel("forge");
                     } else if label.contains("灵兽") || label.contains("宠物") {
@@ -288,9 +328,16 @@ impl WasmBrowserClient {
                         self.open_rust_social_panel("codex");
                     }
                 }
+                super::transport::PendingWorldInteraction::PetRealmSpawn { spawn_id, .. } => self.world_hud_ui.pet_realm.pending_engage_spawn_id = Some(spawn_id),
             }
         }
-        if show_auth_ui {
+        self.sync_auth_store_actions();
+        self.apply_multi_tab_ui_action(tab_bar_action);
+        let mut logout_triggered = false;
+        if self.auth_creator_ui.logout_requested {
+            logout_triggered = true;
+            self.perform_logout_to_login(false, None, true);
+        } else if show_auth_ui {
             self.scene_state.mode = self.auth_creator_ui.stage_str().to_string();
             self.scene_state.login_appearance = Some(self.auth_creator_ui.appearance.clone());
             self.scene_state.login_closeup = self.auth_creator_ui.closeup;
@@ -357,12 +404,33 @@ impl WasmBrowserClient {
                         }
                     }
                 }
+                WorldHudAction::ToggleLife => {
+                    if self.life_ui.profile.profession.is_some() {
+                        self.life_ui.workbench_open = !self.life_ui.workbench_open;
+                    } else {
+                        self.life_ui.profession_modal_open = !self.life_ui.profession_modal_open;
+                    }
+                    outbound.push(ClientMsg::Life(shared_proto::LifeCommand::QueryProfile));
+                }
                 WorldHudAction::OpenSectHall => {
                     self.open_rust_sect_hall(true);
                 }
+                WorldHudAction::LogoutToLogin => {
+                    logout_triggered = true;
+                    self.perform_logout_to_login(
+                        true,
+                        Some(("已退出当前账号，请输入账号重新登录".into(), false)),
+                        true,
+                    );
+                }
             }
         }
-        outbound.extend(self.item_ui.drain_outbound());
+        if logout_triggered {
+            outbound.clear();
+            let _ = self.item_ui.drain_outbound();
+        } else {
+            outbound.extend(self.item_ui.drain_outbound());
+        }
 
         // Dispatch any ClientMsg emitted by pure-Rust egui widgets directly over binary `/ws`!
         if !outbound.is_empty() {
@@ -438,14 +506,12 @@ impl WasmBrowserClient {
 impl WasmBrowserClient {
     /// Load Noto Sans CJK SC font subset bytes fetched asynchronously by the browser shell.
     pub fn load_egui_cjk_font(&mut self, bytes: &[u8]) -> Result<u32, JsValue> {
-        self.egui_host
-            .install_cjk_font(bytes.to_vec())
-            .map(|n| n as u32)
+        self.install_shared_cjk_font_all_tabs(bytes)
             .map_err(|e| JsValue::from_str(&e))
     }
 
     pub fn set_egui_pixels_per_point(&mut self, ppp: f32) {
-        self.egui_host.set_pixels_per_point(ppp);
+        self.set_shared_egui_ppp_all_tabs(ppp);
     }
 
     pub fn egui_cjk_font_loaded(&self) -> bool {
@@ -520,11 +586,11 @@ impl WasmBrowserClient {
 
     /// Force stage switch for verification / logout workflows (`"login"` | `"create"`).
     pub fn set_rust_auth_stage(&mut self, stage: &str) {
-        self.auth_creator_ui.stage = match stage {
-            "create" => AuthStage::CreateWanderer,
-            "world" => AuthStage::InGame,
-            _ => AuthStage::Login,
-        };
+        match stage {
+            "create" => self.auth_creator_ui.stage = AuthStage::CreateWanderer,
+            "world" => self.auth_creator_ui.stage = AuthStage::InGame,
+            _ => self.perform_logout_to_login(false, None, true),
+        }
     }
 
     pub fn rust_world_ui_active(&self) -> bool {
@@ -625,38 +691,18 @@ impl WasmBrowserClient {
 
     /// Close the top-most pure-Rust `egui` modal/window on Escape; returns true if anything closed.
     pub fn close_top_rust_window(&mut self) -> bool {
-        if self.item_ui.pinned_item.is_some() {
-            self.item_ui.pinned_item = None;
-            return true;
-        }
-        if self.sect_hall_ui.modal_open {
-            self.sect_hall_ui.modal_open = false;
-            return true;
-        }
-        if self.world_hud_ui.world_map_open {
-            self.world_hud_ui.world_map_open = false;
-            return true;
-        }
-        if self.party_ui_state.open {
-            self.party_ui_state.open = false;
-            return true;
-        }
-        if self.rust_growth_panel_open {
-            self.rust_growth_panel_open = false;
-            return true;
-        }
-        if self.rust_social_panel_open {
-            self.rust_social_panel_open = false;
-            return true;
-        }
-        if self.item_ui.bag_open {
-            self.item_ui.bag_open = false;
-            return true;
-        }
-        if self.rust_pet_panel_open {
-            self.rust_pet_panel_open = false;
-            return true;
-        }
+        if self.item_ui.pinned_item.is_some() { self.item_ui.pinned_item = None; return true; }
+        if self.world_hud_ui.hotkey_help_open { self.world_hud_ui.hotkey_help_open = false; return true; }
+        if self.world_hud_ui.settings.open { self.world_hud_ui.settings.open = false; return true; }
+        if self.sect_hall_ui.modal_open { self.sect_hall_ui.modal_open = false; return true; }
+        if self.world_hud_ui.daily_checklist_open { self.world_hud_ui.daily_checklist_open = false; return true; }
+        if self.world_hud_ui.stats_open { self.world_hud_ui.stats_open = false; return true; }
+        if self.world_hud_ui.world_map_open { self.world_hud_ui.world_map_open = false; return true; }
+        if self.party_ui_state.open { self.party_ui_state.open = false; return true; }
+        if self.rust_growth_panel_open { self.rust_growth_panel_open = false; return true; }
+        if self.rust_social_panel_open { self.rust_social_panel_open = false; return true; }
+        if self.item_ui.bag_open { self.item_ui.bag_open = false; return true; }
+        if self.rust_pet_panel_open { self.rust_pet_panel_open = false; return true; }
         false
     }
 
@@ -734,6 +780,9 @@ impl WasmBrowserClient {
             "party_member_count": self.party_panel.party.as_ref().map_or(0, |p| p.members.len()),
             "chat_entry_count": self.world_chat_ui.entries.len(),
             "rust_world_map_open": self.world_hud_ui.world_map_open,
+            "rust_char_stats_open": self.world_hud_ui.stats_open,
+            "rust_settings_open": self.world_hud_ui.settings.open,
+            "battle_pending_target": self.battle_rail_ui.pending_action.is_some(),
             "rust_growth_panel_open": self.rust_growth_panel_open,
             "rust_social_panel_open": self.rust_social_panel_open,
             "tryon_active": self.social_panel.tryon_preview.is_some(),

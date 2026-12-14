@@ -239,6 +239,13 @@ impl StrategicDecisionBackend for PersonaStrategicReasoner {
             .and_then(|w| w["stage"].as_str())
             .unwrap_or("Idle");
 
+        // Hourly guaranteed Bing+ spawn wakeup: pet traders & war commanders rush L01 autonomously!
+        if (trigger.eq_ignore_ascii_case("PetRealmHourlySpawn")
+            || trigger.eq_ignore_ascii_case("pet_realm_hourly_spawn"))
+            && matches!(persona.id.as_str(), "market_tycoon" | "guild_commander" | "pvp_berserker" | "daily_grinder")
+        {
+            actions.push(vec!["auto".into(), "pet_realm_hunt".into(), "--engage-hourly".into()]);
+        }
         let rationale = match turn_index {
             // Wakeup 1: Daily Planning -> dispatch persona-prioritized high-level macros + guild rally!
             0 => {
@@ -517,7 +524,7 @@ impl StrategicDecisionBackend for PersonaStrategicReasoner {
             rationale,
             cli_actions: actions,
             war_plan_json,
-            sleep_on: "s_grade_drop,ambush,war_countdown,charge_low,guild_ping".into(),
+            sleep_on: "s_grade_drop,ambush,war_countdown,charge_low,guild_ping,pet_realm_hourly_spawn".into(),
             sleep_secs: self.wait_timeout_secs,
         })
     }

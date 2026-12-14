@@ -117,7 +117,7 @@ pub fn plan_pre_war_item_prep(
         }
         let Some(def) = data.items.resolve(&st.item_def_id) else { continue };
         if let ItemDomainRef::Container { container_id } = &def.domain_ref {
-            if data.containers.get(container_id).is_some_and(|c| matches!(c.mode, ContainerMode::RandomPool { .. })) {
+            if data.containers.get(container_id).is_some_and(|c| matches!(c.mode, ContainerMode::RandomPool { .. } | ContainerMode::FixedBundle { .. })) {
                 commands.push(ClientMsg::Inventory(InventoryAction::OpenContainerItem {
                     item_def_id: def.id.as_str().to_string(),
                     qty: st.count,

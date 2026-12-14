@@ -35,6 +35,7 @@ pub struct EquipCardView {
     pub appearance_name: String,
     pub style_tag: String,
     pub identified: bool,
+    pub guaranteed_min_grade: Option<Grade>,
     pub grade: Grade,
     pub equipped: bool,
     pub tradable: bool,
@@ -260,7 +261,13 @@ impl GrowthPanelState {
             format!("{sname}[{}] +{}", enl.grade.zh_title(), enl.value)
         });
         let lifecycle_badge = if !eq.identified {
-            "[未鉴定] 打造胚子 · 点击鉴定揭示天干品阶".to_string()
+            match eq.guaranteed_min_grade {
+                Some(floor) => format!(
+                    "[未鉴定｜祭炼保底≥{}] 打造胚子 · 点击鉴定揭示天干品阶",
+                    floor.zh_title()
+                ),
+                None => "[未鉴定] 打造胚子 · 点击鉴定揭示天干品阶".to_string(),
+            }
         } else if eq.burn_active {
             if eq.burn_renewal_charges > 0 {
                 format!(
@@ -295,6 +302,7 @@ impl GrowthPanelState {
             appearance_name,
             style_tag,
             identified: eq.identified,
+            guaranteed_min_grade: eq.guaranteed_min_grade,
             grade: eq.grade,
             equipped: eq.equipped,
             tradable: eq.tradable,

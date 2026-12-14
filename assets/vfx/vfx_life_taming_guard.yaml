@@ -1,0 +1,7 @@
+id: vfx_life_taming_guard
+name: 御灵护心 · 开格金纹阵
+category: vfx
+description: 宠物打书护心保技开格与百兽炼妖成灵的紫金灵阵光环
+palette: { primary: "#A855F7", secondary: "#E9D5FF", core: "#FAF5FF", accent: "#34D399" }
+vfx: { type: life_taming_guard, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

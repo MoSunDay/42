@@ -11,6 +11,7 @@
  */
 
 import { createWebAudioEngine } from "./audio_engine.js";
+import { createBattleCursorSync } from "./battle_cursors.js";
 
 const createImeSink = () => {
   let el = document.getElementById("xm-egui-ime-sink");
@@ -33,6 +34,7 @@ const createImeSink = () => {
 const createAudioBridge = (workerUrl) => {
   const engine = createWebAudioEngine({ workerUrl });
   let prewarmedBattle = false;
+  let lastVolJson = "";
 
   const hydrateFromClient = (client) => {
     try {
@@ -51,6 +53,16 @@ const createAudioBridge = (workerUrl) => {
   };
 
   const syncFrame = (client) => {
+    try {
+      if (typeof client.audio_settings_json === "function") {
+        const vj = client.audio_settings_json();
+        if (vj && vj !== lastVolJson) {
+          lastVolJson = vj;
+          const v = JSON.parse(vj);
+          engine.setVolumes?.(v.bgm, v.sfx);
+        }
+      }
+    } catch (_) {}
     const inBattle = Boolean(client.rust_battle_ui_active?.());
     if (inBattle && !prewarmedBattle) {
       prewarmedBattle = true;
@@ -63,6 +75,11 @@ const createAudioBridge = (workerUrl) => {
       if (typeof client.desired_bgm_id === "function") {
         const bgmId = client.desired_bgm_id();
         if (bgmId) engine.setBgm(bgmId);
+      }
+    } catch (_) {}
+    try {
+      if (client.take_background_alert_chime?.()) {
+        engine.playSfx?.("sfx_ui_click");
       }
     } catch (_) {}
     if (!inBattle) return;
@@ -104,16 +121,28 @@ const createAudioBridge = (workerUrl) => {
 const createMapStreamer = () => {
   const inflight = new Set();
   return (client) => {
-    const mapId = client.current_map_id?.();
-    if (!mapId) return;
-    const gridId = client.map_grid_id_for_map?.(mapId);
-    if (!gridId || client.has_map_loaded(gridId) || inflight.has(gridId)) return;
-    inflight.add(gridId);
-    fetch(`./maps/${gridId}.json`)
-      .then((res) => (res.ok ? res.text() : null))
-      .then((txt) => { if (txt) client.register_map_json(gridId, txt); })
-      .catch(() => {})
-      .finally(() => inflight.delete(gridId));
+    let mapIds = [];
+    try {
+      const raw = client.all_required_map_ids_json?.();
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) mapIds = parsed;
+      }
+    } catch (_) {}
+    if (mapIds.length === 0) {
+      const cur = client.current_map_id?.();
+      if (cur) mapIds = [cur];
+    }
+    for (const mapId of mapIds) {
+      const gridId = client.map_grid_id_for_map?.(mapId);
+      if (!gridId || client.has_map_loaded(gridId) || inflight.has(gridId)) continue;
+      inflight.add(gridId);
+      fetch(`./maps/${gridId}.json`)
+        .then((res) => (res.ok ? res.text() : null))
+        .then((txt) => { if (txt) client.register_map_json(gridId, txt); })
+        .catch(() => {})
+        .finally(() => inflight.delete(gridId));
+    }
   };
 };
 
@@ -182,39 +211,62 @@ const bindInputAndIme = (canvas, client) => {
     if (client.egui_wants_pointer()) {
       client.egui_scroll(ev.deltaX, ev.deltaY);
       ev.preventDefault();
+    } else if (client.rust_auth_stage() === "create") {
+      client.zoom_login_showcase(ev.deltaY < 0 ? 0.25 : -0.25);
+      ev.preventDefault();
     } else if (client.rust_world_ui_active()) {
       client.zoom_camera(ev.deltaY > 0 ? 0.9 : -0.9);
       ev.preventDefault();
     }
   }, { passive: false });
 
+  canvas.addEventListener("dblclick", () => {
+    if (!client.egui_wants_pointer() && client.rust_auth_stage() === "create") {
+      client.toggle_login_closeup();
+    }
+  });
+
+  canvas.addEventListener("contextmenu", (ev) => {
+    if (client.rust_battle_ui_active?.()) {
+      client.cancel_battle_pending_target?.();
+      ev.preventDefault();
+    }
+  });
+
   window.addEventListener("keydown", (ev) => {
-    if (ev.altKey && (ev.key === "r" || ev.key === "R")) {
-      client.set_rust_ui_diag_visible(!client.rust_ui_diag_visible());
+    if (composing || ev.isComposing) return;
+    const code = ev.code || "";
+    const key = ev.key || "";
+    const isAltChord = ev.altKey && !ev.ctrlKey && !ev.metaKey;
+    const isTabChord = (!ev.altKey && !ev.ctrlKey && !ev.shiftKey && !ev.metaKey && /^F[1-5]$/.test(code || key))
+      || (ev.ctrlKey && !ev.altKey && !ev.metaKey && !ev.shiftKey && /^Digit[1-5]$/.test(code))
+      || (ev.ctrlKey && ev.shiftKey && !ev.altKey && !ev.metaKey && code === "KeyT");
+    const isDiagChord = code === "F10" || key === "F10" || (ev.ctrlKey && ev.altKey && code === "KeyD");
+    if ((isAltChord || isTabChord || isDiagChord)
+        && client.handle_shenwu_shortcut?.(code, key, ev.altKey, ev.ctrlKey, ev.shiftKey, ev.metaKey)) {
       ev.preventDefault();
       return;
     }
     if (client.egui_wants_keyboard()) {
-      if (composing || ev.isComposing) return;
-      client.egui_key(ev.key, true, ev.ctrlKey, ev.shiftKey, ev.altKey, ev.metaKey);
-      if (ev.key.length === 1 && !ev.ctrlKey && !ev.altKey && !ev.metaKey && document.activeElement !== imeInput) {
-        client.egui_text(ev.key);
+      client.egui_key(key, true, ev.ctrlKey, ev.shiftKey, ev.altKey, ev.metaKey);
+      if (key.length === 1 && !ev.ctrlKey && !ev.altKey && !ev.metaKey && document.activeElement !== imeInput) {
+        client.egui_text(key);
       }
-      if (ev.key === "Backspace" || ev.key === "Tab" || ev.key === "Enter" || ev.key.startsWith("Arrow")) {
+      if (key === "Backspace" || key === "Tab" || key === "Enter" || key.startsWith("Arrow")) {
         ev.preventDefault();
       }
       return;
     }
-    if (ev.key === "Escape") { client.close_top_rust_window(); return; }
-    if (!client.rust_world_ui_active() || ev.ctrlKey || ev.altKey || ev.metaKey) return;
-    const k = ev.key.toLowerCase();
-    if (k === "b") client.set_rust_bag_open(!client.rust_bag_open());
-    else if (k === "p") client.toggle_rust_pet_panel();
-    else if (k === "u") client.toggle_rust_party_panel();
-    else if (k === "m") client.toggle_rust_world_map();
-    else if (k === "g") client.rust_growth_panel_open() ? client.close_rust_growth_panel() : client.open_rust_growth_panel("equip");
-    else if (k === "k") client.rust_growth_panel_open() ? client.close_rust_growth_panel() : client.open_rust_growth_panel("talents");
-    else if (k === "l") client.rust_social_panel_open() ? client.close_rust_social_panel() : client.open_rust_social_panel("guild");
+    if (key === "Escape" && !client.rust_battle_ui_active?.()) {
+      client.close_top_rust_window();
+      return;
+    }
+    if (client.rust_auth_stage() === "create" && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
+      if (key.toLowerCase() === "z") { client.toggle_login_closeup(); return; }
+    }
+    if (client.handle_shenwu_shortcut?.(code, key, ev.altKey, ev.ctrlKey, ev.shiftKey, ev.metaKey)) {
+      ev.preventDefault();
+    }
   });
 
   window.addEventListener("keyup", (ev) => {
@@ -260,6 +312,7 @@ const bindInputAndIme = (canvas, client) => {
   };
 };
 
+
 /** Boot the 100% Pure-Rust WASM `wgpu + egui-wgpu` client on `#xianmeng-canvas`. */
 export async function bootPureRustWasmClient({ audioWorkerUrl = "./audio_worker.js" } = {}) {
   const canvas = document.getElementById("xianmeng-canvas");
@@ -292,6 +345,7 @@ export async function bootPureRustWasmClient({ audioWorkerUrl = "./audio_worker.
     const audio = createAudioBridge(audioWorkerUrl);
     audio.bindUnlock(client);
     const syncIme = bindInputAndIme(canvas, client);
+    const syncCursor = createBattleCursorSync(canvas);
     const checkMapStream = createMapStreamer();
     window.__xianmengClient = client;
     window.__xianmengAudio = audio.engine;
@@ -307,7 +361,7 @@ export async function bootPureRustWasmClient({ audioWorkerUrl = "./audio_worker.
       if (st === "Connected" && prevWsState !== "Connected") {
         lastPing = now;
         try { client.send_client_msg_json(JSON.stringify({ Ping: { client_time_ms: Math.floor(Date.now()) } })); } catch (_) {}
-      } else if ((st === "Disconnected" || st.startsWith("Error")) && now - lastReconnect > 2500) {
+      } else if ((st === "None" || st === "Disconnected" || st.startsWith("Error")) && now - lastReconnect > 1200) {
         lastReconnect = now;
         connectWs();
       } else if (st === "Connected" && now - lastPing > 8000) {
@@ -318,7 +372,7 @@ export async function bootPureRustWasmClient({ audioWorkerUrl = "./audio_worker.
 
       try { client.poll_server_messages_json(); } catch (_) {}
       checkMapStream(client);
-      try { client.render_frame((now - t0) * 0.001); syncIme(); } catch (_) {}
+      try { client.render_frame((now - t0) * 0.001); syncIme(); syncCursor(client); } catch (_) {}
 
       audio.syncFrame(client);
       requestAnimationFrame(tick);

@@ -10,6 +10,7 @@ use crate::ui::bag_panel::{
     NativeBagTab,
 };
 use crate::ui::item_icon_cache::{paint_item_icon, ItemIconCache};
+use crate::ui::ui_bag_equipped::render_bag_equipped_sidebar;
 use crate::ui::ui_item_tooltip::{build_item_tooltip_model, render_item_tooltip_body};
 use crate::ui::ui_market_pane::render_market_pane;
 use crate::ui::ui_skin::{
@@ -80,10 +81,10 @@ pub fn show_bag_window_with_events_and_skin(
             show_skinned_panel(
                 ui, skin, catalog, "ui_login_card_frame", egui::Margin::symmetric(18, 14),
                 |ui, skin| {
-                    ui.set_width(868.0);
+                    ui.set_width(936.0);
                     ui.horizontal(|ui| {
                         paint_inline_emblem(ui, skin, catalog, "ui_emblem_lotus", 17.0);
-                        ui.label(egui::RichText::new("仙盟斩道 · 乾坤百宝袋 / 仙府仓库 / 全品类交易行").size(15.0).strong().color(GOLD_HI));
+                        ui.label(egui::RichText::new("仙盟斩道 · 乾坤百宝袋(Alt+E) / 仙府仓库(Alt+P) / 交易行(Alt+X)").size(14.5).strong().color(GOLD_HI));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "关闭", egui::vec2(64.0, 26.0), TEXT_PRIMARY, 11.5, true).clicked() {
                                 close_clicked = true;
@@ -119,12 +120,19 @@ pub fn show_bag_window_with_events_and_skin(
                         ui.colored_label(SAFE_HI, format!("[提示] {msg}"));
                     }
                     ui.add_space(3.0);
-                    paint_skinned_divider(ui, skin, catalog, 868.0);
+                    paint_skinned_divider(ui, skin, catalog, 936.0);
                     ui.add_space(4.0);
 
                     match state.active_tab {
                         NativeBagTab::Bag | NativeBagTab::Warehouse => {
-                            render_container_pane(ui, state, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
+                            ui.horizontal_top(|ui| {
+                                render_bag_equipped_sidebar(ui, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
+                                ui.add_space(8.0);
+                                ui.vertical(|ui| {
+                                    ui.set_width(664.0);
+                                    render_container_pane(ui, state, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
+                                });
+                            });
                         }
                         NativeBagTab::MarketAllCategories => {
                             render_market_pane(ui, state, snap, data, catalog, icon_cache, listings, outbound, events);
@@ -191,16 +199,8 @@ fn render_container_pane(
     outbound: &mut Vec<ClientMsg>,
     events: &mut Vec<BagInteractionEvent>,
 ) {
-    let container = if state.active_tab == NativeBagTab::Bag {
-        ItemContainer::Bag
-    } else {
-        ItemContainer::Warehouse
-    };
-    let opposite = if container == ItemContainer::Bag {
-        ItemContainer::Warehouse
-    } else {
-        ItemContainer::Bag
-    };
+    let container = if state.active_tab == NativeBagTab::Bag { ItemContainer::Bag } else { ItemContainer::Warehouse };
+    let opposite = if container == ItemContainer::Bag { ItemContainer::Warehouse } else { ItemContainer::Bag };
 
     ui.horizontal_wrapped(|ui| {
         if ui.selectable_label(state.category.is_none(), "全部").clicked() {
@@ -352,6 +352,7 @@ mod tests {
             artifacts: Vec::new(), pets: Vec::new(), gems: Vec::new(), medicines: Vec::new(),
             spirit_anchor_jades: 2, burn_renewal_elixirs: 1, crafting_materials: Vec::new(),
             pet_upgrade_pills: 0, pet_skill_books: Vec::new(), daily_quotas: Vec::new(),
+            forge_sacrifice: Default::default(),
             inventory: InventoryView {
                 bag_capacity: 120, warehouse_capacity: 200, equip_uids: Vec::new(), artifact_uids: Vec::new(),
                 stacks: vec![

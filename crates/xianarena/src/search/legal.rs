@@ -1531,7 +1531,7 @@ fn infer_intent_for_command(
                 _ => ActionIntent::Support,
             }
         }
-        TurnCommand::Retreat => ActionIntent::Defend,
+        TurnCommand::Retreat | TurnCommand::CapturePet { .. } => ActionIntent::Defend,
     }
 }
 
@@ -1726,7 +1726,7 @@ fn classify_command(
     cmd: &TurnCommand,
 ) -> ActionCategory {
     match cmd {
-        TurnCommand::Defend | TurnCommand::Retreat => ActionCategory::Defend,
+        TurnCommand::Defend | TurnCommand::Retreat | TurnCommand::CapturePet { .. } => ActionCategory::Defend,
         TurnCommand::Protect { .. } => ActionCategory::Protect,
         TurnCommand::SummonPet { .. } => ActionCategory::SummonPet,
         TurnCommand::BasicAttack { .. } => ActionCategory::BasicAttack,

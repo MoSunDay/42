@@ -197,13 +197,44 @@ fn render_solo_party_view(
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new("附近公开队伍列表").size(12.0).strong().color(GOLD_HI));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_rotate"), "刷新列表", egui::vec2(88.0, 24.0), JADE_HI, 11.0, true).clicked() {
+                if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_rotate"), "刷新全服", egui::vec2(88.0, 24.0), JADE_HI, 11.0, true).clicked() {
                     outbound.push(PartyPanelState::cmd_list_nearby());
+                    outbound.push(PartyPanelState::cmd_list_global_recruits(None, None));
                 }
             });
         });
         ui.separator();
-        if party_state.nearby_parties.is_empty() {
+        if !party_state.global_recruits.is_empty() {
+            ui.label(egui::RichText::new("全服日常招募队").size(11.0).strong().color(JADE_HI));
+            for rec in &party_state.global_recruits {
+                let full = rec.current_size >= rec.max_size;
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(&rec.leader_name).strong().color(GOLD_HI));
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "[{}] {} · {}/{}",
+                            goal_label(rec.goal_tag),
+                            rec.map_id,
+                            rec.current_size,
+                            rec.max_size
+                        ))
+                        .size(11.0)
+                        .color(TEXT_PRIMARY),
+                    );
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if skinned_button(
+                            ui, skin, catalog, "ui_btn_cta_gold_9slice", None, None,
+                            if full { "已满" } else { "申请入队" },
+                            egui::vec2(76.0, 22.0), GOLD_HI, 10.5, !full,
+                        ).clicked() {
+                            outbound.push(PartyPanelState::cmd_apply(rec.party_id));
+                        }
+                    });
+                });
+            }
+            ui.separator();
+        }
+        if party_state.nearby_parties.is_empty() && party_state.global_recruits.is_empty() {
             ui.label(egui::RichText::new("当前暂无公开队伍，点击上方立即建队招募同道。").size(11.0).color(TEXT_SECONDARY));
         } else {
             for p in &party_state.nearby_parties {
@@ -244,6 +275,25 @@ fn render_active_party_view(
             if is_leader {
                 if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "解散队伍", egui::vec2(76.0, 24.0), PVP_HI, 11.0, true).clicked() {
                     outbound.push(PartyPanelState::cmd_disband());
+                }
+                if !party.in_battle && party.members.len() < 5 {
+                    let now_ms = crate::platform::account_store::current_unix_ms();
+                    let cd_s = party_state.world_recruit_cooldown_secs(now_ms);
+                    let lbl = if cd_s > 0 {
+                        format!("喊世界({cd_s}s)")
+                    } else {
+                        "喊世界招募".to_string()
+                    };
+                    if skinned_button(
+                        ui, skin, catalog, "ui_btn_cta_gold_9slice", None, None, &lbl,
+                        egui::vec2(92.0, 24.0), GOLD_HI, 11.0, cd_s == 0,
+                    ).clicked() {
+                        party_state.last_world_recruit_ms = now_ms;
+                        outbound.push(PartyPanelState::cmd_post_world_recruit(
+                            party.goal_tag,
+                            String::new(),
+                        ));
+                    }
                 }
             } else {
                 if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "离开队伍", egui::vec2(76.0, 24.0), PVP_HI, 11.0, true).clicked() {

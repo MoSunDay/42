@@ -10,6 +10,8 @@ shared-proto.workspace = true
 game-data.workspace = true
 game-core.workspace = true
 game-ai.workspace = true
+xiantier.workspace = true
+xianlife = { path = "../xianlife" }
 rand.workspace = true
 rand_chacha.workspace = true
 rayon.workspace = true

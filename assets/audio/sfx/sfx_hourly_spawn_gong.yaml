@@ -1,0 +1,26 @@
+id: sfx_hourly_spawn_gong
+name: 万灵栖境 · 整点瑞兽降临钟鸣
+category: audio
+tags: [sfx, world, pet_realm, hourly_spawn]
+audio:
+  kind: sfx
+  duration: 1.20
+  reverb: 0.46
+  master_gain: 0.94
+  variants: 3
+  seed: 404
+  layers:
+    - type: bell_modal
+      base_hz: 261.63
+      delay: 0.0
+      duration: 1.05
+      brightness: 0.78
+      gain: 0.82
+    - type: chime_arp
+      root_midi: 67
+      scale: pentatonic_gong
+      notes: 5
+      descending: false
+      instrument: guzheng
+      duration: 0.72
+      gain: 0.65

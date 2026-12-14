@@ -1,0 +1,12 @@
+id: med_mp_qingquan_bing
+name: 清泉聚灵露
+category: item
+item_category: medicine
+item_sub_category: restore_mp
+bound_item_def_ids: [med_mp_qingquan_bing]
+description: 丙品可交易回蓝精丹净瓶（碧泉清蓝鎏银）
+tags: [item, medicine, restore_mp]
+palette: { primary: "#0EA5E9", secondary: "#E0F2FE", accent: "#E2E8F0", ribbon: "#38BDF8", weapon_glow: "#7DD3FC" }
+item: { type: pill_bottle, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

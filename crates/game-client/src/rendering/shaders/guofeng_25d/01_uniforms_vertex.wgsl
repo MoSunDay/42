@@ -44,9 +44,45 @@ struct BonePalette {
     bones: array<mat4x4<f32>, 32>,
 };
 
+struct MaterialAtlasUniform {
+    // x = grid_cols, y = grid_rows, z = tile_px, w = pad_px
+    grid_params: vec4<f32>,
+    // x = enabled (1.0/0.0), y = normal_strength, z = ao_strength, w = max_slot
+    flags: vec4<f32>,
+};
+
+struct ShadowLightUniform {
+    light_view_proj: mat4x4<f32>,
+    light_dir_bias: vec4<f32>,
+    shadow_tint_strength: vec4<f32>,
+    texel_and_ssao: vec4<f32>,
+    ssao_tint_bias: vec4<f32>,
+};
+
+struct GpuPointLight {
+    pos_radius: vec4<f32>,
+    color_intensity: vec4<f32>,
+};
+
+struct PointLightUniform {
+    // x = active_count (0..=24), y = diffuse_gain, z = specular_gain, w = time_sec
+    params: vec4<f32>,
+    lights: array<GpuPointLight, 24>,
+};
+
 @group(0) @binding(0) var<uniform> cam: CameraUniform;
 @group(1) @binding(0) var<uniform> entity: EntityUniform;
 @group(1) @binding(1) var<uniform> palette: BonePalette;
+@group(2) @binding(0) var<uniform> mat_atlas: MaterialAtlasUniform;
+@group(2) @binding(1) var mat_albedo_tex: texture_2d<f32>;
+@group(2) @binding(2) var mat_normal_tex: texture_2d<f32>;
+@group(2) @binding(3) var mat_orm_tex: texture_2d<f32>;
+@group(2) @binding(4) var mat_emissive_tex: texture_2d<f32>;
+@group(2) @binding(5) var mat_sampler: sampler;
+@group(3) @binding(0) var<uniform> shadow_uni: ShadowLightUniform;
+@group(3) @binding(1) var shadow_depth_tex: texture_depth_2d;
+@group(3) @binding(2) var shadow_cmp_sampler: sampler_comparison;
+@group(3) @binding(3) var<uniform> point_lights: PointLightUniform;
 
 struct VertexIn {
     @location(0) pos: vec3<f32>,
@@ -54,8 +90,12 @@ struct VertexIn {
     @location(2) color: vec3<f32>,
     // x = metallic / pattern_id / shore_factor, y = roughness / local_u, z = emissive / weather_mode, w = opacity
     @location(3) mat_params: vec4<f32>,
-    // bits 0..3: shader_id (0..15), bit 4: unlit, bit 5: outline, bits 8..15: bone_index (0..31)
+    // bits 0..3: shader_id, bit 4: unlit, bit 5: outline, bit 6: occluder, bits 8..15: bone, bits 16..31: mat_slot
     @location(4) flags_and_bone: u32,
+    @location(12) uv: vec2<f32>,
+    @location(13) tangent: vec4<f32>,
+    @location(14) skin_joints: u32,
+    @location(15) skin_weights: u32,
 };
 
 struct VertexOut {
@@ -68,7 +108,48 @@ struct VertexOut {
     @location(5) inst_dye_tint: vec4<f32>,
     @location(6) inst_grade_rim: vec4<f32>,
     @location(7) inst_shadow_phase: vec4<f32>,
+    @location(8) uv: vec2<f32>,
+    @location(9) view_tangent: vec4<f32>,
 };
+
+struct SkinnedVertex {
+    pos: vec4<f32>,
+    normal: vec3<f32>,
+    tangent: vec3<f32>,
+};
+
+fn compute_skinned_vertex(in: VertexIn) -> SkinnedVertex {
+    var sv: SkinnedVertex;
+    if in.skin_weights == 0u {
+        let bidx = min((in.flags_and_bone >> 8u) & 0xFFu, 31u);
+        let bm = palette.bones[bidx];
+        sv.pos = bm * vec4<f32>(in.pos, 1.0);
+        sv.normal = (bm * vec4<f32>(in.normal, 0.0)).xyz;
+        sv.tangent = (bm * vec4<f32>(in.tangent.xyz, 0.0)).xyz;
+        return sv;
+    }
+    let j0 = min(in.skin_joints & 0xFFu, 31u);
+    let j1 = min((in.skin_joints >> 8u) & 0xFFu, 31u);
+    let j2 = min((in.skin_joints >> 16u) & 0xFFu, 31u);
+    let j3 = min((in.skin_joints >> 24u) & 0xFFu, 31u);
+    let w0 = f32(in.skin_weights & 0xFFu) / 255.0;
+    let w1 = f32((in.skin_weights >> 8u) & 0xFFu) / 255.0;
+    let w2 = f32((in.skin_weights >> 16u) & 0xFFu) / 255.0;
+    let w3 = f32((in.skin_weights >> 24u) & 0xFFu) / 255.0;
+
+    let m0 = palette.bones[j0];
+    let m1 = palette.bones[j1];
+    let m2 = palette.bones[j2];
+    let m3 = palette.bones[j3];
+    let p4 = vec4<f32>(in.pos, 1.0);
+    let n4 = vec4<f32>(in.normal, 0.0);
+    let t4 = vec4<f32>(in.tangent.xyz, 0.0);
+
+    sv.pos = (m0 * p4) * w0 + (m1 * p4) * w1 + (m2 * p4) * w2 + (m3 * p4) * w3;
+    sv.normal = ((m0 * n4) * w0 + (m1 * n4) * w1 + (m2 * n4) * w2 + (m3 * n4) * w3).xyz;
+    sv.tangent = ((m0 * t4) * w0 + (m1 * t4) * w1 + (m2 * t4) * w2 + (m3 * t4) * w3).xyz;
+    return sv;
+}
 
 fn smoothstep_f(edge0: f32, edge1: f32, x: f32) -> f32 {
     let t = clamp((x - edge0) / max(edge1 - edge0, 1e-5), 0.0, 1.0);
@@ -191,6 +272,8 @@ fn vs_main(in: VertexIn) -> VertexOut {
         out.inst_dye_tint = entity.dye_tint;
         out.inst_grade_rim = entity.grade_rim;
         out.inst_shadow_phase = entity.shadow_and_phase;
+        out.uv = in.uv;
+        out.view_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
         return out;
     }
 
@@ -279,13 +362,13 @@ fn vs_main(in: VertexIn) -> VertexOut {
         out.inst_dye_tint = entity.dye_tint;
         out.inst_grade_rim = entity.grade_rim;
         out.inst_shadow_phase = entity.shadow_and_phase;
+        out.uv = in.uv;
+        out.view_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
         return out;
     }
 
-    let bone_idx = min((in.flags_and_bone >> 8u) & 0xFFu, 31u);
-    let bone_mat = palette.bones[bone_idx];
-    let skinned_pos = bone_mat * vec4<f32>(in.pos, 1.0);
-    var world_pos4 = entity.model * skinned_pos;
+    let sv = compute_skinned_vertex(in);
+    var world_pos4 = entity.model * sv.pos;
 
     // Gentle vertical wave motion on animated water vertices
     if shader_id == 10u {
@@ -294,21 +377,128 @@ fn vs_main(in: VertexIn) -> VertexOut {
         world_pos4.y = world_pos4.y + wave * (1.0 - in.mat_params.x * 0.65);
     }
 
-    let skinned_nrm = (bone_mat * vec4<f32>(in.normal, 0.0)).xyz;
-    let world_nrm = (entity.model * vec4<f32>(skinned_nrm, 0.0)).xyz;
+    let world_nrm = (entity.model * vec4<f32>(sv.normal, 0.0)).xyz;
     let view_nrm = normalize((cam.view_rot * vec4<f32>(world_nrm, 0.0)).xyz + vec3<f32>(0.0, 0.0, 1e-6));
+    let world_tan = (entity.model * vec4<f32>(sv.tangent, 0.0)).xyz;
+    let view_tan = normalize((cam.view_rot * vec4<f32>(world_tan, 0.0)).xyz + vec3<f32>(1e-6, 0.0, 0.0));
 
     var out: VertexOut;
     out.clip_pos = cam.view_proj * world_pos4;
     out.view_normal = view_nrm;
     out.albedo = in.color;
     out.mat_params = in.mat_params;
-    out.flags = in.flags_and_bone & 0xFFu;
+    // Keep low 8 flag bits + high 16 material_slot bits in flat vertex output
+    out.flags = in.flags_and_bone & 0xFFFF00FFu;
     out.world_pos = world_pos4.xyz;
     out.inst_dye_tint = entity.dye_tint;
     out.inst_grade_rim = entity.grade_rim;
     out.inst_shadow_phase = entity.shadow_and_phase;
+    out.uv = in.uv;
+    let is_env_splat = shader_id == 6u || shader_id == 10u;
+    out.view_tangent = select(
+        vec4<f32>(view_tan, select(1.0, in.tangent.w, abs(in.tangent.w) > 0.1)),
+        in.tangent,
+        is_env_splat,
+    );
     return out;
+}
+
+fn sample_pcf_shadow(world_pos: vec3<f32>) -> f32 {
+    if shadow_uni.shadow_tint_strength.w <= 0.001 {
+        return 1.0;
+    }
+    let lclip = shadow_uni.light_view_proj * vec4<f32>(world_pos, 1.0);
+    let lndc = lclip.xyz / max(lclip.w, 1e-5);
+    let uv = vec2<f32>(lndc.x * 0.5 + 0.5, 0.5 - lndc.y * 0.5);
+    let z_ref = lndc.z - shadow_uni.light_dir_bias.w;
+    if uv.x <= 0.005 || uv.x >= 0.995 || uv.y <= 0.005 || uv.y >= 0.995 || z_ref <= 0.0 || z_ref >= 0.999 {
+        return 1.0;
+    }
+    let texel = shadow_uni.texel_and_ssao.x * 1.35;
+    var offsets = array<vec2<f32>, 9>(
+        vec2<f32>( 0.0,   0.0),
+        vec2<f32>(-0.92, -0.38),
+        vec2<f32>( 0.38, -0.92),
+        vec2<f32>( 0.92,  0.38),
+        vec2<f32>(-0.38,  0.92),
+        vec2<f32>(-0.68,  0.68),
+        vec2<f32>( 0.68, -0.68),
+        vec2<f32>(-1.32,  0.22),
+        vec2<f32>( 1.32, -0.22),
+    );
+    var vis = 0.0;
+    for (var i = 0; i < 9; i = i + 1) {
+        vis = vis + textureSampleCompareLevel(
+            shadow_depth_tex,
+            shadow_cmp_sampler,
+            uv + offsets[i] * texel,
+            z_ref,
+        );
+    }
+    let pcf = vis / 9.0;
+    let edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+    let fade = smoothstep_f(0.005, 0.075, edge);
+    return mix(1.0, pcf, fade);
+}
+
+fn apply_guofeng_shadow(col: vec3<f32>, world_pos: vec3<f32>) -> vec3<f32> {
+    let strength = shadow_uni.shadow_tint_strength.w;
+    if strength <= 0.001 {
+        return col;
+    }
+    let vis = sample_pcf_shadow(world_pos);
+    let shadow_amt = (1.0 - vis) * strength;
+    let shaded = col * shadow_uni.shadow_tint_strength.rgb;
+    return mix(col, shaded, clamp(shadow_amt, 0.0, 0.72));
+}
+
+fn evaluate_point_lights(
+    world_pos: vec3<f32>,
+    view_n: vec3<f32>,
+    alb: vec3<f32>,
+    roughness: f32,
+) -> vec3<f32> {
+    let count = min(u32(max(point_lights.params.x + 0.5, 0.0)), 24u);
+    if count == 0u {
+        return vec3<f32>(0.0);
+    }
+    let world_n = normalize(vec3<f32>(
+        dot(cam.view_rot[0].xyz, view_n),
+        dot(cam.view_rot[1].xyz, view_n),
+        dot(cam.view_rot[2].xyz, view_n),
+    ) + vec3<f32>(0.0, 1e-5, 0.0));
+    let world_v = normalize(vec3<f32>(
+        cam.view_rot[0].z,
+        cam.view_rot[1].z,
+        cam.view_rot[2].z,
+    ) + vec3<f32>(0.0, 0.0, 1e-5));
+    let diff_gain = point_lights.params.y;
+    let spec_gain = point_lights.params.z * clamp(1.05 - roughness, 0.08, 1.0);
+    let shininess = mix(10.0, 36.0, clamp(1.0 - roughness, 0.0, 1.0));
+
+    var accum = vec3<f32>(0.0);
+    for (var i = 0u; i < count; i = i + 1u) {
+        let lp = point_lights.lights[i];
+        let radius = max(lp.pos_radius.w, 0.1);
+        let to_l = lp.pos_radius.xyz - world_pos;
+        let dist2 = dot(to_l, to_l);
+        if dist2 < radius * radius {
+            let dist = sqrt(max(dist2, 1e-6));
+            let ldir = to_l / dist;
+            // Smooth C1 physically-windowed falloff (exact zero at radius)
+            let ratio = dist / radius;
+            let r2 = ratio * ratio;
+            let win = clamp(1.0 - r2 * r2, 0.0, 1.0);
+            let atten = (win * win) / (dist2 * 0.45 + 0.42);
+            // Soft Guofeng wrap diffuse + gentle glossy rim highlight
+            let wrap = clamp((dot(world_n, ldir) + 0.42) / 1.42, 0.0, 1.0);
+            let hvec = normalize(ldir + world_v);
+            let spec = pow(max(dot(world_n, hvec), 0.0), shininess) * spec_gain;
+            let rad = lp.color_intensity.rgb * (lp.color_intensity.w * atten);
+            accum = accum + (alb * (wrap * diff_gain) + vec3<f32>(spec)) * rad;
+        }
+    }
+    return min(accum, vec3<f32>(1.15));
 }
 
 fn apply_distance_fog(col: vec3<f32>, world_pos: vec3<f32>) -> vec3<f32> {

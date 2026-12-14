@@ -5,8 +5,11 @@
 
 use std::collections::BTreeMap;
 
+use game_core::{
+    is_equipment_snapshot_sacrifice_eligible, sacrifice_value_for_grade,
+};
 use game_data::{EquipSlot, Grade};
-use shared_proto::ClientMsg;
+use shared_proto::{ClientMsg, EquipSnapshot, ForgeSacrificeSnapshot};
 
 use super::growth_panel::GrowthPanelState;
 
@@ -176,6 +179,51 @@ impl GrowthPanelState {
             .collect()
     }
 
+    /// Current character's persistent equipment forge sacrifice furnace pool (`打造祭炼池`).
+    pub fn forge_sacrifice_snapshot(&self) -> ForgeSacrificeSnapshot {
+        self.char_snap
+            .as_ref()
+            .map(|c| c.forge_sacrifice)
+            .unwrap_or_default()
+    }
+
+    /// Collect bag equipment eligible for forge sacrifice (`丙 / 乙 / 甲`, identified, unequipped, non-burning).
+    pub fn sacrifice_eligible_bag_equips(&self) -> Vec<EquipSnapshot> {
+        let Some(ch) = &self.char_snap else {
+            return Vec::new();
+        };
+        let mut out: Vec<EquipSnapshot> = ch
+            .equipment
+            .iter()
+            .filter(|e| is_equipment_snapshot_sacrifice_eligible(e))
+            .cloned()
+            .collect();
+        out.sort_by_key(|e| (e.grade.rank_index(), e.item_id));
+        out
+    }
+
+    /// Sacrifice an identified `丙 / 乙 / 甲` bag equipment into the persistent forge sacrifice furnace.
+    pub fn request_sacrifice_equipment_for_forge(
+        &mut self,
+        item_id: u64,
+    ) -> Result<ClientMsg, String> {
+        let Some(ch) = &self.char_snap else {
+            return Err("角色数据尚未同步".into());
+        };
+        if ch.forge_sacrifice.sacrifice_value >= ch.forge_sacrifice.max_value.max(1) {
+            return Err("祭炼炉已达满值（4甲 / 100），请先打造装备消耗本次祭炼".into());
+        }
+        let Some(eq) = ch.equipment.iter().find(|e| e.item_id == item_id) else {
+            return Err("装备不存在".into());
+        };
+        if !is_equipment_snapshot_sacrifice_eligible(eq) {
+            return Err("仅背包中未穿戴、未燃烧、未激活潜能的已鉴定丙/乙/甲品装备可投入祭炼".into());
+        }
+        let add_val = sacrifice_value_for_grade(eq.grade).unwrap_or(0);
+        self.feedback_banner = format!("正在祭炼「{}」（+{} 祭炼值）…", eq.name, add_val);
+        Ok(ClientMsg::SacrificeEquipmentForForge { item_id })
+    }
+
     /// Craft an unidentified equipment blank of the chosen 3D appearance using regional materials.
     pub fn request_craft_equipment(&mut self, appearance_id: &str) -> Result<ClientMsg, String> {
         let Some(recipe) = self
@@ -188,7 +236,12 @@ impl GrowthPanelState {
         if !recipe.can_craft {
             return Err("锻造材料或银两不足，请前往对应地图或挑战玩法收集材料".into());
         }
-        self.feedback_banner = format!("正在打造「{}」未鉴定胚子…", recipe.name);
+        let floor_tag = self
+            .forge_sacrifice_snapshot()
+            .guaranteed_min_grade
+            .map(|g| format!("（祭炼保底≥{}）", g.zh_title()))
+            .unwrap_or_default();
+        self.feedback_banner = format!("正在打造「{}」未鉴定胚子{}…", recipe.name, floor_tag);
         Ok(ClientMsg::CraftEquipment {
             appearance_id: appearance_id.to_string(),
         })

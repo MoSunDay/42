@@ -128,6 +128,7 @@ fn sample_char(data: &GameData) -> CharSnapshot {
         }],
         inventory: Default::default(),
         daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
     }
 }
 

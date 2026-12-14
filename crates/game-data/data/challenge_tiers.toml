@@ -1,0 +1,325 @@
+# XianTier Unified Dialogue-Challenge Star Difficulty & Reward Scaling Rulebook
+# Maps 1★ (戊-) .. 7★ (甲+) onto canonical 6-slot equipment, gem, potential, burn,
+# enlightenment, and 3-factor summon pet benchmarks.
+# Economic redline: zero direct equipment drops; ultra-rare treasure multiplier hard-capped <= 2.20x.
+
+schema_version = 1
+rare_treasure_mult_cap_bps = 22000
+allow_direct_equip_drop = false
+
+# ============================================================================
+# 1. Seven-Step Star Difficulty & Reward Matrix (1★ 戊- .. 7★ 甲+)
+# ============================================================================
+
+[[tiers]]
+star = "Star1WuMinus"
+label = "1★ 戊- · 初窥门径"
+subtitle = "戊品稍弱 · 0 宝石 · 戊弱灵兽"
+equip_grade = "Wu"
+equip_scale_bps = 8600
+base_stat_scale_bps = 6500
+gem_level = 0
+potential_active = false
+equip_burn_active = false
+enlightenment_pieces = 0
+enlightenment_max_roll = false
+pet_grade = "Wu"
+pet_aptitude_scale_bps = 8800
+pet_min_skills = 1
+pet_max_skills = 2
+pet_high_skills = 0
+pet_special_skills = 0
+pet_burn_active = false
+artifact_slots = 0
+artifact_grade_cap = "Wu"
+initial_rage = 20
+ai_aggressiveness_bps = 7200
+enable_counter_telemetry = false
+silver_mult_bps = 6000
+material_qty_mult_bps = 6500
+extra_roll_guaranteed = 0
+extra_roll_chance_bps = 0
+high_grade_weight_shift_bps = 0
+rare_treasure_mult_bps = 5000
+vigor_mult_bps = 8000
+
+[[tiers]]
+star = "Star2Wu"
+label = "2★ 戊 · 凡尘问道"
+subtitle = "全套戊品装备 · 2 级宝石 · 戊品灵兽"
+equip_grade = "Wu"
+equip_scale_bps = 9000
+base_stat_scale_bps = 8400
+gem_level = 2
+potential_active = false
+equip_burn_active = false
+enlightenment_pieces = 0
+enlightenment_max_roll = false
+pet_grade = "Wu"
+pet_aptitude_scale_bps = 10000
+pet_min_skills = 2
+pet_max_skills = 3
+pet_high_skills = 0
+pet_special_skills = 0
+pet_burn_active = false
+artifact_slots = 1
+artifact_grade_cap = "Ding"
+initial_rage = 25
+ai_aggressiveness_bps = 8200
+enable_counter_telemetry = false
+silver_mult_bps = 8000
+material_qty_mult_bps = 8500
+extra_roll_guaranteed = 0
+extra_roll_chance_bps = 0
+high_grade_weight_shift_bps = 0
+rare_treasure_mult_bps = 7500
+vigor_mult_bps = 9000
+
+[[tiers]]
+star = "Star3Ding"
+label = "3★ 丁 · 凝气化锋"
+subtitle = "全套丁品装备 · 3 级宝石 · 2件点化 · 丁品灵兽"
+equip_grade = "Ding"
+equip_scale_bps = 9600
+base_stat_scale_bps = 9500
+gem_level = 3
+potential_active = false
+equip_burn_active = false
+enlightenment_pieces = 2
+enlightenment_max_roll = false
+pet_grade = "Ding"
+pet_aptitude_scale_bps = 10000
+pet_min_skills = 3
+pet_max_skills = 4
+pet_high_skills = 1
+pet_special_skills = 0
+pet_burn_active = false
+artifact_slots = 2
+artifact_grade_cap = "Ding"
+initial_rage = 30
+ai_aggressiveness_bps = 9000
+enable_counter_telemetry = false
+silver_mult_bps = 10000
+material_qty_mult_bps = 10000
+extra_roll_guaranteed = 0
+extra_roll_chance_bps = 0
+high_grade_weight_shift_bps = 0
+rare_treasure_mult_bps = 10000
+vigor_mult_bps = 10000
+
+[[tiers]]
+star = "Star4Bing"
+label = "4★ 丙 · 仙途砥柱"
+subtitle = "全套丙品装备 · 4 级宝石 · 4件点化 · 丙品灵兽"
+equip_grade = "Bing"
+equip_scale_bps = 10000
+base_stat_scale_bps = 10000
+gem_level = 4
+potential_active = false
+equip_burn_active = false
+enlightenment_pieces = 4
+enlightenment_max_roll = false
+pet_grade = "Bing"
+pet_aptitude_scale_bps = 10000
+pet_min_skills = 4
+pet_max_skills = 5
+pet_high_skills = 2
+pet_special_skills = 0
+pet_burn_active = false
+artifact_slots = 3
+artifact_grade_cap = "Bing"
+initial_rage = 42
+ai_aggressiveness_bps = 10200
+enable_counter_telemetry = false
+silver_mult_bps = 12500
+material_qty_mult_bps = 12500
+extra_roll_guaranteed = 0
+extra_roll_chance_bps = 0
+high_grade_weight_shift_bps = 1000
+rare_treasure_mult_bps = 12000
+vigor_mult_bps = 10800
+
+[[tiers]]
+star = "Star5Yi"
+label = "5★ 乙 · 宗师论剑"
+subtitle = "全套乙品装备 · 5 级宝石 · 6件点化 · 乙品灵兽"
+equip_grade = "Yi"
+equip_scale_bps = 10000
+base_stat_scale_bps = 10000
+gem_level = 5
+potential_active = false
+equip_burn_active = false
+enlightenment_pieces = 6
+enlightenment_max_roll = false
+pet_grade = "Yi"
+pet_aptitude_scale_bps = 10000
+pet_min_skills = 6
+pet_max_skills = 7
+pet_high_skills = 4
+pet_special_skills = 1
+pet_burn_active = false
+artifact_slots = 5
+artifact_grade_cap = "Yi"
+initial_rage = 58
+ai_aggressiveness_bps = 11400
+enable_counter_telemetry = true
+silver_mult_bps = 16000
+material_qty_mult_bps = 15500
+extra_roll_guaranteed = 0
+extra_roll_chance_bps = 3000
+high_grade_weight_shift_bps = 2000
+rare_treasure_mult_bps = 14500
+vigor_mult_bps = 11600
+
+[[tiers]]
+star = "Star6Jia"
+label = "6★ 甲 · 绝巅问鼎"
+subtitle = "全套甲品装备 · 6 级满安全宝石 · 6件甲点化 · 甲品灵兽"
+equip_grade = "Jia"
+equip_scale_bps = 10000
+base_stat_scale_bps = 10000
+gem_level = 6
+potential_active = false
+equip_burn_active = false
+enlightenment_pieces = 6
+enlightenment_max_roll = false
+pet_grade = "Jia"
+pet_aptitude_scale_bps = 10000
+pet_min_skills = 8
+pet_max_skills = 9
+pet_high_skills = 6
+pet_special_skills = 2
+pet_burn_active = false
+artifact_slots = 7
+artifact_grade_cap = "Jia"
+initial_rage = 68
+ai_aggressiveness_bps = 12200
+enable_counter_telemetry = true
+silver_mult_bps = 21000
+material_qty_mult_bps = 20000
+extra_roll_guaranteed = 0
+extra_roll_chance_bps = 7000
+high_grade_weight_shift_bps = 3500
+rare_treasure_mult_bps = 18000
+vigor_mult_bps = 12500
+
+[[tiers]]
+star = "Star7JiaPlus"
+label = "7★ 甲+ · 燃魂破劫"
+subtitle = "全套甲品燃烧(+10%) · 10 级满宝石潜能(+50%) · 甲品燃魂灵兽"
+equip_grade = "Jia"
+equip_scale_bps = 10000
+base_stat_scale_bps = 10000
+gem_level = 10
+potential_active = true
+equip_burn_active = true
+enlightenment_pieces = 6
+enlightenment_max_roll = true
+pet_grade = "Jia"
+pet_aptitude_scale_bps = 10000
+pet_min_skills = 9
+pet_max_skills = 9
+pet_high_skills = 7
+pet_special_skills = 2
+pet_burn_active = true
+artifact_slots = 10
+artifact_grade_cap = "Jia"
+initial_rage = 70
+ai_aggressiveness_bps = 12500
+enable_counter_telemetry = true
+silver_mult_bps = 28000
+material_qty_mult_bps = 26000
+extra_roll_guaranteed = 1
+extra_roll_chance_bps = 4000
+high_grade_weight_shift_bps = 5000
+rare_treasure_mult_bps = 22000
+vigor_mult_bps = 13500
+
+# ============================================================================
+# 2. All Seven Canonical NPC Dialogue Challenges (Unified 1★..=7★ Registry)
+# ============================================================================
+
+[[bindings]]
+kind = "star_mansion"
+activity_id = "star_mansions"
+display_name = "二十八宿降临"
+npc_greeting = "星象垂天，四象布阵！道友欲择何等星级试炼吾等星宿真身？"
+npc_roles = ["star_mansion", "quest"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star4Bing"
+multi_stage_lock = false
+stage_scale_step_bps = 0
+
+[[bindings]]
+kind = "hexagram_trial"
+activity_id = "hexagram_trials"
+display_name = "易经六十四卦阵"
+npc_greeting = "乾坤定象，八卦衍变！请择定星级入阵，高星卦主将以全燃满宝迎战！"
+npc_roles = ["hexagram_sovereign", "quest"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star5Yi"
+multi_stage_lock = false
+stage_scale_step_bps = 0
+
+[[bindings]]
+kind = "five_peaks_purge"
+activity_id = "five_peaks_purge"
+display_name = "五岳诛邪团队副本"
+npc_greeting = "五岳魔障重重，择星入关后全程锁定星级，五关破尽按星级倍率重赏！"
+npc_roles = ["five_peaks_guide", "quest"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star4Bing"
+multi_stage_lock = true
+stage_scale_step_bps = 350
+
+[[bindings]]
+kind = "taixu_labyrinth"
+activity_id = "taixu_labyrinth"
+display_name = "太虚秘境探索"
+npc_greeting = "太虚迷雾莫测，入镜前请先定星级——伏兵、首领与秘宝倍率皆随星而升！"
+npc_roles = ["taixu_guide", "quest"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star3Ding"
+multi_stage_lock = true
+stage_scale_step_bps = 0
+
+[[bindings]]
+kind = "nine_heavens_tower"
+activity_id = "nine_heavens_tower"
+display_name = "九重问道塔试炼"
+npc_greeting = "问道九重，步步登峰。道友可自选星级磨砺剑锋，星级愈高，试炼馈赠愈厚！"
+npc_roles = ["sect_quest", "tower_keeper", "quest"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star3Ding"
+multi_stage_lock = false
+stage_scale_step_bps = 100
+
+[[bindings]]
+kind = "dao_sparring"
+activity_id = "dao_sparring"
+display_name = "论道演武切磋"
+npc_greeting = "演武台免损法器灵韵！可任选戊-至甲+镜像宗师，尽情试炼阵法与燃魂配装！"
+npc_roles = ["sparring_referee", "artifact_trainer"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star3Ding"
+multi_stage_lock = false
+stage_scale_step_bps = 0
+
+[[bindings]]
+kind = "pet_realm_hourly_boss"
+activity_id = "pet_realm_hourly_boss"
+display_name = "万灵栖境·整点明雷护灵"
+npc_greeting = "整点丙+灵兽已现世！择定护灵星级破阵夺宝，星级愈高养成灵材愈丰！"
+npc_roles = ["pet_realm_boss", "pet_guide"]
+min_star = "Star1WuMinus"
+max_star = "Star7JiaPlus"
+default_star = "Star4Bing"
+multi_stage_lock = false
+stage_scale_step_bps = 0
+preserve_pet_min_grade = "Bing"

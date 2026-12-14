@@ -197,6 +197,7 @@ fn pure_rust_egui_shenwu_pet_window_renders_with_cjk_font_and_procedural_icons()
         pet_skill_books: vec![],
         inventory: Default::default(),
         daily_quotas: vec![],
+        forge_sacrifice: Default::default(),
     });
     assert_eq!(wb.carried_count(), 20);
 
@@ -442,6 +443,7 @@ fn pure_rust_egui_login_wanderer_creator_and_sect_hall_full_flow() {
         pet_skill_books: vec![],
         inventory: Default::default(),
         daily_quotas: vec![],
+        forge_sacrifice: Default::default(),
     };
     auth.apply_server_msg(&ServerMsg::CharSnapshot(Box::new(snap.clone())));
     assert_eq!(auth.stage, AuthStage::InGame);
@@ -561,6 +563,7 @@ fn pure_rust_egui_world_hud_minimap_chat_and_party_5x3_formation() {
         pet_skill_books: vec![],
         inventory: Default::default(),
         daily_quotas: vec![],
+        forge_sacrifice: Default::default(),
     };
 
     // 1. World HUD + Minimap + World Teleport Modal
@@ -720,6 +723,7 @@ fn pure_rust_egui_growth_workbench_social_market_and_bag_render_cleanly() {
         pet_skill_books: vec![],
         inventory: Default::default(),
         daily_quotas: vec![],
+        forge_sacrifice: Default::default(),
     };
 
     let mut growth = GrowthPanelState::new(data.clone());
@@ -760,6 +764,9 @@ fn pure_rust_egui_growth_workbench_social_market_and_bag_render_cleanly() {
                 tradable: true,
                 equipped: false,
                 container: ItemContainer::Bag,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             }),
         }],
     });

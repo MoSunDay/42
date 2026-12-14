@@ -1,0 +1,24 @@
+id: sfx_capture_fail
+name: 灵兽挣脱 · 破结低鸣
+category: audio
+tags: [sfx, combat, pet_realm, capture]
+audio:
+  kind: sfx
+  duration: 0.58
+  reverb: 0.22
+  master_gain: 0.88
+  variants: 3
+  seed: 403
+  layers:
+    - type: sweep
+      start_hz: 640
+      end_hz: 145
+      waveform: sawtooth
+      duration: 0.34
+      gain: 0.64
+    - type: bell_modal
+      base_hz: 220.0
+      delay: 0.10
+      duration: 0.42
+      brightness: 0.40
+      gain: 0.56

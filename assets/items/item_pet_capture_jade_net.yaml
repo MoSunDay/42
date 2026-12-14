@@ -1,0 +1,12 @@
+id: item_pet_capture_jade_net
+name: 玄玉捕灵网
+category: item
+item_category: treasure
+item_sub_category: pet_capture_tool
+bound_item_def_ids: [item_pet_capture_jade_net]
+description: 青玉灵丝织就的稀世捕灵阵网，专精收服丙品及以上高阶野生召唤兽
+tags: [item, treasure, pet_capture_tool]
+palette: { primary: "#0369A1", secondary: "#BAE6FD", accent: "#38BDF8", ribbon: "#60A5FA", weapon_glow: "#7DD3FC" }
+item: { type: capture_jade_net, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

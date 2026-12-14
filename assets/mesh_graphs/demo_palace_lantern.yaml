@@ -1,0 +1,71 @@
+id: demo_palace_lantern
+name: 琉璃宫灯挂架（纯声明式 mesh_graph 示范）
+category: scene
+description: 零 Rust 硬编码，用 sweep 曲颈朱木柱、sdf_blend 青铜挂钩与 loft 六角琉璃灯罩纯 YAML 构建
+palette:
+  stone: "#CBD4DC"
+  wood: "#8A2822"
+  bronze: "#5E6E5D"
+  lantern: "#FF9F42"
+  gold: "#E4B856"
+mesh_graph:
+  nodes:
+    - id: stone_pedestal
+      op: loft
+      color: stone
+      material: { shader: cloth, roughness: 0.64, texture_slot: 3 }
+      params:
+        shape: hex
+        rings:
+          - { y: 0.0, r: 0.28 }
+          - { y: 0.14, r: 0.24 }
+          - { y: 0.22, r: 0.16 }
+      sockets:
+        post_base: { pos: [0.0, 0.22, 0.0] }
+
+    - id: curved_post
+      attach_to: post_base
+      op: sweep
+      color: wood
+      material: { shader: cloth, roughness: 0.45, texture_slot: 4 }
+      params:
+        shape: circle
+        sides: 8
+        path:
+          - [0.0, 0.0, 0.0]
+          - [0.0, 0.65, 0.0]
+          - [0.06, 1.18, 0.0]
+          - [0.34, 1.24, 0.0]
+          - [0.46, 1.10, 0.0]
+        scales: [0.052, 0.046, 0.040, 0.034, 0.026]
+        subdivisions: 4
+      sockets:
+        hook_tip: { pos: [0.46, 1.06, 0.0] }
+
+    - id: bronze_clasp_sdf
+      attach_to: hook_tip
+      op: sdf_blend
+      color: bronze
+      material: { shader: metal, metallic: 0.72, roughness: 0.34, texture_slot: 6 }
+      params:
+        grid_res: 12
+        smooth_k: 0.04
+        prims:
+          - { shape: sphere, center: [0.0, 0.04, 0.0], radius: 0.055, op: union }
+          - { shape: capsule, a: [0.0, 0.02, 0.0], b: [0.0, -0.09, 0.0], radius: 0.024, op: union }
+
+    - id: palace_lantern_body
+      attach_to: hook_tip
+      pos: [0.0, -0.36, 0.0]
+      op: loft
+      color: lantern
+      material: { shader: jade, emissive: 0.85, roughness: 0.22, texture_slot: 15 }
+      params:
+        shape: hex
+        rings:
+          - { y: 0.0, r: 0.07 }
+          - { y: 0.08, r: 0.16 }
+          - { y: 0.20, r: 0.17 }
+          - { y: 0.28, r: 0.08 }
+      modifiers:
+        - { op: ffd, scale_bot: 0.92, scale_mid: 1.12, scale_top: 0.94 }

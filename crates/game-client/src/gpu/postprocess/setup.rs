@@ -1,16 +1,20 @@
 //! GPU pipeline, sampler, uniform buffer and bind group layout setup for `PostProcessState`.
 
+use super::color_grading::{create_lut_texture, generate_identity_lut_strip};
 use super::shaders::{POSTPROCESS_BLOOM_WGSL, POSTPROCESS_COMPOSITE_WGSL};
 use super::{PostProcessConfig, PostProcessState, PostProcessUniform};
 
 impl PostProcessState {
     pub(crate) fn new(
         device: &wgpu::Device,
+        queue: &wgpu::Queue,
         scene_format: wgpu::TextureFormat,
         target_format: wgpu::TextureFormat,
     ) -> Self {
         let hdr_enabled = scene_format == wgpu::TextureFormat::Rgba16Float;
         let config = PostProcessConfig::for_hdr(hdr_enabled);
+        let identity_lut = generate_identity_lut_strip();
+        let (lut_texture, lut_view) = create_lut_texture(device, queue, &identity_lut);
 
         let bloom_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("xianmotion_kawase_bloom_wgsl"),
@@ -55,6 +59,7 @@ impl PostProcessState {
                 texture_entry(1),
                 texture_entry(2),
                 sampler_entry(3),
+                texture_entry(4),
             ],
         });
 
@@ -118,6 +123,15 @@ impl PostProcessState {
             target_format,
             wgpu::BlendState::REPLACE,
         );
+        let composite_over_pipeline = make_fs_pipeline(
+            device,
+            "hdr_composite_over_pipeline",
+            &composite_layout,
+            &composite_shader,
+            "fs_composite_over",
+            target_format,
+            wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING,
+        );
 
         Self {
             scene_format,
@@ -131,6 +145,9 @@ impl PostProcessState {
             downsample_pipeline,
             upsample_pipeline,
             composite_pipeline,
+            composite_over_pipeline,
+            lut_texture,
+            lut_view,
             targets: None,
         }
     }

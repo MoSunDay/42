@@ -282,6 +282,7 @@ impl NeuralSemanticCatalog {
                 self.index_of(&format!("medicine:{medicine_id}"))?,
                 unit_ref_to_entity_idx(observer_side, *target),
             )),
+            TurnCommand::CapturePet { .. } => None,
         }
     }
 }
@@ -450,7 +451,7 @@ pub fn extract_live_partial_tensors(
     match engine.context() {
         BattleContext::GuildWar { .. } => global[2] = 1.0,
         BattleContext::PvpWild { .. } => global[3] = 1.0,
-        BattleContext::PveActivity { .. } => global[4] = 1.0,
+        BattleContext::PveActivity { .. } | BattleContext::PetRealm { .. } => global[4] = 1.0,
     }
     global[5] = ally_alive_h as f32 / 5.0;
     global[6] = ally_alive_p as f32 / 5.0;

@@ -5,9 +5,9 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
     let shader_id = in.flags & 0x0Fu;
     let unlit = ((in.flags >> 4u) & 1u) != 0u;
 
-    let metallic = in.mat_params.x;
-    let roughness = in.mat_params.y;
-    let emissive = in.mat_params.z;
+    var metallic = in.mat_params.x;
+    var roughness = in.mat_params.y;
+    var emissive = in.mat_params.z;
     let opacity = in.mat_params.w;
 
     if shader_id == 14u {
@@ -29,6 +29,11 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
         return out;
     }
     if shader_id == 5u {
+        // Opaque unlit facial features (MaterialSpec::face_unlit: emissive == 0, opacity == 1)
+        // render exact steady albedo without animated VFX pulse or Fresnel HDR color shift.
+        if unlit && emissive < 0.01 && opacity > 0.99 {
+            return vec4<f32>(in.albedo, opacity);
+        }
         return fs_shader_5_vfx_core(in, emissive, opacity);
     }
     if shader_id == 11u {
@@ -66,7 +71,46 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
         alb = mix(alb, tinted, entity.dye_tint.w);
     }
 
-    let n = normalize(in.view_normal);
+    var n = normalize(in.view_normal);
+    var atlas_emissive = vec3<f32>(0.0);
+    let mat_slot = (in.flags >> 16u) & 0xFFFFu;
+    if mat_slot > 0u && mat_atlas.flags.x > 0.5 && f32(mat_slot) <= mat_atlas.flags.w {
+        let cols = max(u32(mat_atlas.grid_params.x), 1u);
+        let rows = max(mat_atlas.grid_params.y, 1.0);
+        let tile_px = max(mat_atlas.grid_params.z, 4.0);
+        let pad_px = mat_atlas.grid_params.w;
+        let slot_idx = mat_slot - 1u;
+        let col_f = f32(slot_idx % cols);
+        let row_f = f32(slot_idx / cols);
+        let pad_frac = pad_px / tile_px;
+        let inner_frac = max((tile_px - 2.0 * pad_px) / tile_px, 0.1);
+        let wrapped = fract(in.uv);
+        let tile_uv = vec2<f32>(
+            (col_f + pad_frac + wrapped.x * inner_frac) / f32(cols),
+            (row_f + pad_frac + wrapped.y * inner_frac) / rows,
+        );
+        let alb_s = textureSampleLevel(mat_albedo_tex, mat_sampler, tile_uv, 0.0);
+        let nrm_s = textureSampleLevel(mat_normal_tex, mat_sampler, tile_uv, 0.0);
+        let orm_s = textureSampleLevel(mat_orm_tex, mat_sampler, tile_uv, 0.0);
+        let emi_s = textureSampleLevel(mat_emissive_tex, mat_sampler, tile_uv, 0.0);
+
+        alb = alb * mix(vec3<f32>(1.0), alb_s.rgb, alb_s.a);
+        let ao_mul = mix(1.0, orm_s.r, mat_atlas.flags.z);
+        alb = alb * ao_mul;
+        roughness = clamp(roughness * orm_s.g, 0.06, 1.0);
+        metallic = clamp(max(metallic, orm_s.b), 0.0, 1.0);
+        atlas_emissive = emi_s.rgb * emi_s.a;
+
+        let t_raw = in.view_tangent.xyz - n * dot(n, in.view_tangent.xyz);
+        if dot(t_raw, t_raw) > 1e-5 {
+            let t_dir = normalize(t_raw);
+            let bitangent_sign = select(-1.0, 1.0, in.view_tangent.w >= 0.0);
+            let b_dir = cross(n, t_dir) * bitangent_sign;
+            var tn = nrm_s.xyz * 2.0 - vec3<f32>(1.0);
+            tn = normalize(vec3<f32>(tn.xy * mat_atlas.flags.y, max(tn.z, 0.05)));
+            n = normalize(t_dir * tn.x + b_dir * tn.y + n * tn.z);
+        }
+    }
     let key_l = normalize(vec3<f32>(0.42, 0.72, 0.56));
     let rim_l = normalize(vec3<f32>(-0.55, 0.34, -0.76));
     let view_v = vec3<f32>(0.0, 0.0, 1.0);
@@ -92,13 +136,34 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
             let rim_c = vec3<f32>(1.0, 0.94, 0.86) * (rim * 0.14);
             col = alb * lit + peach_sss + vec3<f32>(spec) + rim_c;
         } else if shader_id == 2u {
-            let band = 0.44 + 0.56 * smoothstep_f(-0.18, 0.62, ndotl);
-            let shadow_tint = mix(vec3<f32>(0.76, 0.78, 0.92), vec3<f32>(1.04, 1.01, 0.97), band);
-            let ny_shift = abs(n.y - 0.34) / 0.17;
-            let angel_ring = exp(-(ny_shift * ny_shift)) * (0.38 + 0.62 * max(ndotl, 0.0)) * pow(ndotv, 0.4);
-            let ring_col = mix(alb, vec3<f32>(0.92, 0.95, 1.0), 0.65) * (angel_ring * 0.38);
-            let rim_c = vec3<f32>(0.76, 0.88, 1.0) * (rim * 0.24);
-            col = alb * shadow_tint + ring_col + rim_c;
+            // Anisotropic dual-lobe Guofeng silk hair with strand-broken angel ring & luminance-adaptive depth
+            let luma = dot(alb, vec3<f32>(0.299, 0.587, 0.114));
+            let bright_hair = smoothstep_f(0.42, 0.86, luma);
+            let hl_damp = mix(1.0, 0.36, bright_hair);
+
+            let band = 0.38 + 0.62 * smoothstep_f(-0.22, 0.60, ndotl);
+            let cool_sh = mix(vec3<f32>(0.68, 0.71, 0.88), vec3<f32>(0.64, 0.68, 0.84), bright_hair);
+            let warm_lit = mix(vec3<f32>(1.06, 1.02, 0.98), vec3<f32>(1.01, 1.00, 1.02), bright_hair);
+            let shadow_tint = mix(cool_sh, warm_lit, band);
+
+            let az_z = select(n.z, 1e-4, abs(n.x) < 1e-4 && abs(n.z) < 1e-4);
+            let az = atan2(n.x, az_z);
+            let strand_shift = sin(az * 10.0) * 0.036
+                             + sin(az * 21.0 + 1.2) * 0.018
+                             + cos(az * 37.0 - 0.6) * 0.008;
+            let micro_grain = 0.968 + 0.032 * sin(az * 28.0 + n.y * 7.5);
+
+            let ny_p = (n.y - (0.36 + strand_shift)) / 0.135;
+            let ring_p = exp(-(ny_p * ny_p)) * (0.34 + 0.66 * max(ndotl, 0.0)) * pow(ndotv, 0.35);
+            let ring_p_col = mix(alb * 1.15 + vec3<f32>(0.10), vec3<f32>(0.95, 0.97, 1.0), 0.62) * (ring_p * 0.40 * hl_damp);
+
+            let ny_s = (n.y - (0.14 + strand_shift * 0.65)) / 0.21;
+            let ring_s = exp(-(ny_s * ny_s)) * (0.28 + 0.72 * max(ndotl + 0.15, 0.0)) * pow(ndotv, 0.45);
+            let ring_s_col = clamp(alb * 1.38 + vec3<f32>(0.06, 0.05, 0.08), vec3<f32>(0.0), vec3<f32>(1.0)) * (ring_s * 0.22 * hl_damp);
+
+            let rim_tint = mix(alb * 1.15 + vec3<f32>(0.10), vec3<f32>(0.80, 0.90, 1.0), 0.56);
+            let rim_c = rim_tint * (rim * 0.24 * mix(1.0, 0.45, bright_hair));
+            col = alb * shadow_tint * micro_grain + ring_p_col + ring_s_col + rim_c;
         } else if shader_id == 3u {
             let refl_y = clamp(2.0 * ndotv * n.y, -1.0, 1.0);
             var env: vec3<f32>;
@@ -135,9 +200,12 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
             col = alb * shade + bounce + mix(alb, vec3<f32>(1.0), 0.5) * silk_sheen + rim_c;
         }
 
+        col = apply_guofeng_shadow(col, in.world_pos);
+        col = col + evaluate_point_lights(in.world_pos, n, alb, roughness);
         if emissive > 0.0 {
-            col = col + alb * (emissive * 0.65);
+            col = col + alb * (emissive * 0.72);
         }
+        col = col + atlas_emissive * 1.35;
     }
 
     let ndotv_all = clamp(dot(n, view_v), 0.0, 1.0);
@@ -174,10 +242,16 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
         out_alpha = clamp(phantom_alpha + ghost_rim * 0.34, 0.26, 0.84);
     }
 
-    let has_hdr_overdrive = emissive > 0.35 || entity.potential_glow.w > 0.001 || entity.dye_tint.w > 1.001 || is_phantom;
+    let atlas_emi_peak = max(max(atlas_emissive.r, atlas_emissive.g), atlas_emissive.b);
+    let has_hdr_overdrive = emissive > 0.35
+        || atlas_emi_peak > 0.25
+        || entity.potential_glow.w > 0.001
+        || entity.dye_tint.w > 1.001
+        || is_phantom;
     let base_tone = select(col / (vec3<f32>(1.0) + col * 0.16), col, has_hdr_overdrive);
     let mapped = apply_distance_fog(base_tone, in.world_pos);
-    let max_rad = select(1.0, 2.8, has_hdr_overdrive);
+    // Strict Selective Bloom separation: non-emissive robes/stone stay <= 0.90 (zero bloom bleed!)
+    let max_rad = select(0.90, 2.6, has_hdr_overdrive);
     return vec4<f32>(clamp(mapped, vec3<f32>(0.0), vec3<f32>(max_rad)), out_alpha);
 }
 
@@ -202,20 +276,27 @@ fn vs_outline(in: VertexIn) -> OutlineOut {
         return out;
     }
 
-    let bone_idx = min((in.flags_and_bone >> 8u) & 0xFFu, 31u);
-    let bone_mat = palette.bones[bone_idx];
-    let world_pos4 = entity.model * (bone_mat * vec4<f32>(in.pos, 1.0));
-    let world_nrm = normalize((entity.model * (bone_mat * vec4<f32>(in.normal, 0.0))).xyz + vec3<f32>(0.0, 0.0, 1e-6));
+    let sv = compute_skinned_vertex(in);
+    let world_pos4 = entity.model * sv.pos;
+    let world_nrm = normalize((entity.model * vec4<f32>(sv.normal, 0.0)).xyz + vec3<f32>(0.0, 0.0, 1e-6));
     let view_nrm = normalize((cam.view_rot * vec4<f32>(world_nrm, 0.0)).xyz + vec3<f32>(0.0, 0.0, 1e-6));
 
     var clip = cam.view_proj * world_pos4;
-    let px_x = (cam.params.w * 2.0) / max(cam.params.y, 1.0);
-    let px_y = (cam.params.w * 2.0) / max(cam.params.z, 1.0);
+    // Camera-zoom adaptive width: delicate at portrait zoom, crisp & non-clumping at wide world zoom
+    let zoom_scale = clamp(3.15 / max(cam.cam_target.w, 1.8), 0.62, 1.08);
+    let brush_press = 0.92 + 0.12 * sin(world_pos4.x * 7.2 + world_pos4.y * 10.6 + world_pos4.z * 5.4);
+    let ink_w = clamp(select(1.0, abs(in.tangent.w), abs(in.tangent.w) > 0.1), 0.25, 1.85)
+        * zoom_scale * brush_press;
+    let px_x = (cam.params.w * ink_w * 2.0) / max(cam.params.y, 1.0);
+    let px_y = (cam.params.w * ink_w * 2.0) / max(cam.params.z, 1.0);
     clip.x = clip.x + view_nrm.x * px_x * clip.w;
     clip.y = clip.y + view_nrm.y * px_y * clip.w;
     clip.z = min(clip.z + 0.0015, 0.9999);
 
-    let tinted_ink = clamp(in.color * 0.24 + vec3<f32>(0.06, 0.05, 0.11), vec3<f32>(0.04), vec3<f32>(0.32));
+    // Hue-shifted Guofeng ink pigment: warm surfaces lean burnt ochre, cool surfaces lean Song deep indigo
+    let warm_bias = clamp((in.color.r - in.color.b) * 1.45, 0.0, 1.0);
+    let pigment_anchor = mix(vec3<f32>(0.07, 0.09, 0.17), vec3<f32>(0.19, 0.09, 0.07), warm_bias);
+    let tinted_ink = clamp(mix(in.color * 0.34, pigment_anchor, 0.44), vec3<f32>(0.05), vec3<f32>(0.36));
     var final_ink = tinted_ink;
     if entity.dye_tint.w > 2.001 {
         // Stage 1 hit flash: outline flashes blazing pure white / molten gold alongside silhouette!
@@ -238,7 +319,8 @@ fn fs_outline(in: OutlineOut) -> @location(0) vec4<f32> {
     if in.is_occluder != 0u && should_dither_occluder(in.world_pos, in.clip_pos.xy) {
         discard;
     }
-    return vec4<f32>(in.ink_color, 1.0);
+    let fogged_ink = apply_distance_fog(in.ink_color, in.world_pos);
+    return vec4<f32>(clamp(fogged_ink, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
 }
 
 // ==================== Soft Elliptical Ground Contact Shadow Pass ====================

@@ -29,7 +29,7 @@ pub fn fuse_pets_tx(
         if main_row.owner_char_id != char_id || sub_row.owner_char_id != char_id {
             return Err(DbError::rejected(GameErrorCode::PetNotFound, "主副灵兽必须均归属当前角色"));
         }
-        if main_row.locked_for_listing || sub_row.locked_for_listing {
+        if main_row.locked_for_listing || sub_row.locked_for_listing || main_row.locked_for_commission || sub_row.locked_for_commission {
             return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "交易挂单锁定中的灵兽不可合宠"));
         }
         let silver_i64: i64 = tx.query_row(
@@ -94,7 +94,7 @@ pub fn use_upgrade_pill_tx(
         if loaded.owner_char_id != char_id {
             return Err(DbError::rejected(GameErrorCode::PetNotFound, "未拥有该灵兽"));
         }
-        if loaded.locked_for_listing {
+        if loaded.locked_for_listing || loaded.locked_for_commission {
             return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "交易锁定中的灵兽不可服用化灵丹"));
         }
         let mut pills: u32 = tx.query_row(
@@ -169,7 +169,7 @@ pub fn learn_pet_book_tx(
         if loaded.owner_char_id != char_id {
             return Err(DbError::rejected(GameErrorCode::PetNotFound, "未拥有该灵兽"));
         }
-        if loaded.locked_for_listing || loaded.pet.burn_active {
+        if loaded.locked_for_listing || loaded.locked_for_commission || loaded.pet.burn_active {
             return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "锁定或燃魂状态灵兽不可打书"));
         }
         let mut count: u32 = tx
@@ -230,7 +230,7 @@ pub fn ignite_pet_burn_tx(
         if loaded.owner_char_id != char_id {
             return Err(DbError::rejected(GameErrorCode::PetNotFound, "未拥有该灵兽"));
         }
-        if loaded.locked_for_listing {
+        if loaded.locked_for_listing || loaded.locked_for_commission {
             return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "挂单中的灵兽不可开启燃魂"));
         }
         ignite_pet_burn(data, &mut loaded.pet, current_war_epoch, confirmed)
@@ -262,7 +262,7 @@ pub fn release_pet_tx(db: &Database, data: &GameData, char_id: u64, pet_id: u64)
         if loaded.owner_char_id != char_id {
             return Err(DbError::rejected(GameErrorCode::PetNotFound, "未拥有该灵兽"));
         }
-        if loaded.locked_for_listing {
+        if loaded.locked_for_listing || loaded.locked_for_commission {
             return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "交易挂单中的灵兽不可放生"));
         }
         if loaded.pet.burn_active {

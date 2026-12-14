@@ -1,0 +1,47 @@
+id: biome_wanling_sanctuary
+name: 万灵栖境 · 碧水仙屿灵兽秘境
+map_id: map_wanling_sanctuary
+time_of_day: day
+water_color: "#1FA6A2"
+lighting:
+  sun_dir: [0.44, 0.80, 0.40]
+  sun_color: "#FFF6DC"
+  shadow_tint: [0.38, 0.54, 0.70]
+  shadow_strength: 0.42
+  ssao_strength: 0.36
+  ambient_color: "#8EC2C4"
+  fog_color: "#225264"
+  fog_density: 0.24
+horizon:
+  sky_top: "#102E46"
+  sky_bottom: "#327688"
+  ground_inner: "#2C8266"
+  ground_outer: "#1B5654"
+  ridge_near: "#42907A"
+  ridge_far: "#265E6C"
+  cloud_mist_color: "#D8F4F2"
+  cloud_mist_alpha: 0.42
+  terrain_pattern: 2
+  base_y: -0.28
+  is_ocean: true
+  is_lava: false
+color_grading:
+  lut_preset: wanling_celestial_island
+  saturation: 1.10
+  contrast: 1.04
+  warmth: 0.05
+  tint_highlights: [1.02, 1.03, 0.96]
+  tint_shadows: [0.86, 0.96, 1.05]
+weather:
+  kind: fireflies
+  count: 72
+  color_a: "#8CFFCE"
+  color_b: "#FFF29E"
+  alpha: 0.90
+scatter_rules:
+  - { kind: lotus_blossom, density: 0.44, scale_min: 0.75, scale_max: 1.25 }
+  - { kind: spirit_crystal, density: 0.28, scale_min: 0.70, scale_max: 1.20 }
+variants:
+  dusk:
+    time_of_day: dusk
+    lighting: { sun_dir: [0.70, 0.44, 0.54], sun_color: "#FFC27C", fog_color: "#3A3656" }

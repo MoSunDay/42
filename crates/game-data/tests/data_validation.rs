@@ -128,7 +128,8 @@ fn no_third_party_ip_names_in_game_data_tables() {
         ("medicines.toml", b.medicines),
         ("economy_model.toml", b.economy),
         ("party_formation.toml", b.party_formation),
-        ("docs/economy_design.md", include_str!("../../../docs/economy_design.md")),
+        ("AGENTS.MD", include_str!("../../../AGENTS.MD")),
+        ("features/gameplay/equipment-and-economy/index.md", include_str!("../../../features/gameplay/equipment-and-economy/index.md")),
     ];
     fn fnv1a64(bytes: &[u8]) -> u64 {
         let mut h: u64 = 0xcbf29ce484222325;

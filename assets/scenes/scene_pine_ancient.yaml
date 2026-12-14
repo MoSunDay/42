@@ -1,19 +1,72 @@
 id: scene_pine_ancient
 name: 迎客古松
 category: scene
-description: 盘虬苍劲仙山迎客松，层叠青翠针叶
+description: 盘虬苍劲仙山迎客松，曲折古干与层叠青翠云片针叶
 palette:
-  primary: '#3E6B48'
-  secondary: '#5A3D2C'
-  accent: '#D4A647'
-  stone: '#8F9AA6'
-  foliage: '#2E7D54'
-  glow: '#A6FFCB'
-scene:
-  type: pine_tree
+  primary: "#346A46"
+  secondary: "#5A3D2C"
+  accent: "#D4A647"
+  stone: "#7E8B96"
+  foliage: "#2B744E"
+  glow: "#A6FFCB"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: root_boulder
+      op: sphere
+      color: stone
+      material: { shader: cloth, roughness: 0.78, texture_slot: 10 }
+      params: { radius: 0.42, center: [0.0, 0.16, 0.0] }
+      modifiers: [{ op: noise_displace, amplitude: 0.08, freq: 3.6, seed: 19 }]
+    - id: gnarled_trunk
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.82, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[0.0, 0.0, 0.0], [0.18, 0.62, 0.08], [-0.14, 1.28, -0.06], [0.16, 1.88, 0.05]]
+        scales: [0.19, 0.14, 0.11, 0.07]
+        subdivisions: 6
+    - id: sweeping_limb_right
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.82, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[0.08, 1.10, 0.02], [0.56, 1.24, 0.16], [1.02, 1.30, 0.22]]
+        scales: [0.09, 0.065, 0.035]
+        subdivisions: 4
+    - id: sweeping_limb_left
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.82, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[-0.08, 1.46, -0.04], [-0.54, 1.60, -0.14], [-0.88, 1.66, -0.18]]
+        scales: [0.08, 0.055, 0.03]
+        subdivisions: 4
+    - id: needle_pad_crown
+      op: ellipsoid
+      color: foliage
+      material: { shader: cloth, roughness: 0.68, texture_slot: 14 }
+      params: { radii: [0.76, 0.24, 0.64], center: [0.14, 2.04, 0.04] }
+      modifiers: [{ op: noise_displace, amplitude: 0.07, freq: 4.2, seed: 31 }]
+    - id: needle_pad_right
+      op: ellipsoid
+      color: primary
+      material: { shader: cloth, roughness: 0.68, texture_slot: 14 }
+      params: { radii: [0.68, 0.21, 0.54], center: [0.96, 1.42, 0.20] }
+      modifiers: [{ op: noise_displace, amplitude: 0.06, freq: 4.6, seed: 47 }]
+    - id: needle_pad_left
+      op: ellipsoid
+      color: foliage
+      material: { shader: cloth, roughness: 0.68, texture_slot: 14 }
+      params: { radii: [0.60, 0.20, 0.50], center: [-0.84, 1.76, -0.16] }
+      modifiers: [{ op: noise_displace, amplitude: 0.06, freq: 4.4, seed: 53 }]
+    - id: needle_pad_mid
+      op: ellipsoid
+      color: primary
+      material: { shader: cloth, roughness: 0.68, texture_slot: 14 }
+      params: { radii: [0.54, 0.19, 0.48], center: [-0.26, 1.34, 0.34] }
+      modifiers: [{ op: noise_displace, amplitude: 0.05, freq: 4.8, seed: 71 }]

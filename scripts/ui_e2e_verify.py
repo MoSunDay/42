@@ -16,6 +16,7 @@ Asserts: 0 JS Errors, 0 Unhandled Rejections, 0 Key Region Overlaps, 0 Plate Ove
 import base64
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -27,7 +28,7 @@ for k in list(os.environ.keys()):
         del os.environ[k]
 
 SERVER_URL = os.environ.get("XM_SERVER_URL", "http://127.0.0.1:18080/")
-OUT_DIR = os.environ.get("XM_E2E_SHOT_DIR", "/home/m/42/docs/xianui_e2e_shots")
+OUT_DIR = os.environ.get("XM_E2E_SHOT_DIR", str(Path(__file__).resolve().parent.parent / "target/e2e_shots/xianui"))
 os.makedirs(OUT_DIR, exist_ok=True)
 GECKO_PORT = int(os.environ.get("XM_GECKO_PORT", "4468"))
 GECKO_URL = f"http://127.0.0.1:{GECKO_PORT}"

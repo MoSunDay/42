@@ -271,6 +271,23 @@ impl GuildWarManager {
                     now
                 ],
             )?;
+            let (gw_winners, gw_losers) = match winner_side {
+                Some(BattleSide::TeamA) => (sq_a.member_char_ids.clone(), sq_b.member_char_ids.clone()),
+                Some(BattleSide::TeamB) => (sq_b.member_char_ids.clone(), sq_a.member_char_ids.clone()),
+                None => (Vec::new(), [sq_a.member_char_ids.as_slice(), sq_b.member_char_ids.as_slice()].concat()),
+            };
+            let _ = crate::life_adapter::battle_vigor::apply_battle_vigor_settlement_in_tx(
+                tx,
+                data,
+                &crate::life_adapter::battle_vigor::BattleVigorBatch {
+                    battle_id,
+                    battle_kind: xianlife::ports::BattleKind::GuildWar,
+                    total_turns: turns,
+                    loser_retreated: false,
+                    winners: gw_winners,
+                    losers: gw_losers,
+                },
+            )?;
             Ok(())
         })?;
 

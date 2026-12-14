@@ -185,7 +185,7 @@ fn hydrate_market_payload(
             } else {
                 data.items.for_equipment_appearance(&appearance_id).map(|d| d.id.as_str().to_string()).unwrap_or_default()
             };
-            let hay = format!("{} {} {} {:?}", eq.name, def_id, appearance_id, slot);
+            let hay = format!("{} {} {} {:?} {}", eq.name, def_id, appearance_id, slot, eq.crafter_name.as_deref().unwrap_or(""));
             Ok((
                 def_id.clone(),
                 MarketItemPayload::Equipment(EquipSnapshot {
@@ -212,6 +212,9 @@ fn hydrate_market_payload(
                     tradable: eq.tradable,
                     equipped: false,
                     container: ItemContainer::MarketListing,
+                    crafter_name: eq.crafter_name,
+                    crafter_badge: eq.crafter_badge,
+                    guaranteed_min_grade: None,
                 }),
                 hay,
             ))

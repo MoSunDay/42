@@ -121,6 +121,11 @@ impl ItemCatalog {
                 | ItemDomainRef::BurnRenewalElixir
                 | ItemDomainRef::PetUpgradePill
                 | ItemDomainRef::PetWashPill
+                | ItemDomainRef::PetCaptureTool { .. }
+                | ItemDomainRef::PetLureIncense { .. }
+                | ItemDomainRef::VigorTalisman { .. }
+                | ItemDomainRef::LifeCraftMaterial { .. }
+                | ItemDomainRef::ArtifactEssence { .. }
                 | ItemDomainRef::Container { .. }
                 | ItemDomainRef::Currency { .. } => {}
             }

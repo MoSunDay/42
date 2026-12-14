@@ -23,8 +23,9 @@ use crate::net::session::{OutboundCommand, TokenBucket};
 use super::anticheat_hooks::PreDispatchVerdict;
 use super::shield::{now_unix_ms, run_server_v2_handshake, ShieldV2State};
 use super::{
-    handlers_activities_a, handlers_activities_b, handlers_artifacts_pets, handlers_auth,
-    handlers_equipment, handlers_guild, handlers_inventory, handlers_market, handlers_party,
+    handlers_activities_a, handlers_activities_b, handlers_artifacts_pets, handlers_auth, handlers_challenge_tier, handlers_chat,
+    handlers_pet_realm,
+    handlers_equipment, handlers_guide, handlers_guild, handlers_inventory, handlers_life, handlers_market, handlers_party,
     handlers_world_battle, GatewayState,
 };
 
@@ -323,7 +324,14 @@ pub(super) async fn run_ws_session(
                     .unwrap_or(xian_shield_wire::ShieldClientKind::WebWasm);
                 let mut acquired_idem: Option<(u64, shared_proto::IdempotencyKey)> = None;
 
-                if let Some(sid) = active_session_id {
+                let is_reauth_msg = matches!(
+                    msg,
+                    ClientMsg::Register { .. }
+                        | ClientMsg::Login { .. }
+                        | ClientMsg::ResumeSession { .. }
+                        | ClientMsg::LoginWithRememberToken { .. }
+                );
+                if let Some(sid) = active_session_id.filter(|_| !is_reauth_msg) {
                     state.sessions.touch_heartbeat(sid);
                     if let Some((acc_id, cid_opt)) = state.sessions.get_session_identity(sid) {
                         let now = now_unix_ms();
@@ -359,6 +367,11 @@ pub(super) async fn run_ws_session(
                         ) {
                             PreDispatchVerdict::Allow => {}
                             PreDispatchVerdict::Reject(code) => {
+                                if let (Some(cid), Some(super::anticheat_classify::ChallengeTierAnticheatTag::StartChallenge { kind, star, .. })) =
+                                    (cid_opt, super::anticheat_classify::classify_challenge_tier_action(&msg))
+                                {
+                                    state.anticheat.record_blind_launch_anomaly_audit(&state.db, acc_id, cid, kind, star, now);
+                                }
                                 let _ = out_tx
                                     .send(OutboundCommand::Send(ServerMsg::Error {
                                         code,
@@ -397,13 +410,14 @@ pub(super) async fn run_ws_session(
     }
 
     if let Some(sid) = active_session_id {
-        if let Some((_, Some(cid))) = state.sessions.get_session_identity(sid) {
-            state.world.leave_world(cid);
-            if let Some(mut_res) = state.parties.on_player_disconnect(&state.world, cid) {
-                handlers_party::broadcast_mutation(&state, mut_res, None).await;
+        if state.sessions.detach_session_if_current(sid, &out_tx) {
+            if let Some((_, Some(cid))) = state.sessions.get_session_identity(sid) {
+                state.world.leave_world(cid);
+                if let Some(mut_res) = state.parties.on_player_disconnect(&state.world, cid) {
+                    handlers_party::broadcast_mutation(&state, mut_res, None).await;
+                }
             }
         }
-        state.sessions.detach_session(sid);
     }
     drop(ctrl_tx);
     drop(out_tx);
@@ -444,6 +458,9 @@ async fn dispatch_business_msg(
         | ClientMsg::Register { .. }
         | ClientMsg::Login { .. }
         | ClientMsg::ResumeSession { .. }
+        | ClientMsg::IssueRememberToken { .. }
+        | ClientMsg::LoginWithRememberToken { .. }
+        | ClientMsg::RevokeRememberToken { .. }
         | ClientMsg::CreateChar { .. }
         | ClientMsg::CreateWanderer { .. }
         | ClientMsg::SelectSect { .. }
@@ -463,11 +480,23 @@ async fn dispatch_business_msg(
         ClientMsg::Guild(_) | ClientMsg::QueryGuildWar => {
             handlers_guild::handle(msg, state, *active_session_id, out_tx).await;
         }
+        ClientMsg::SendChat { .. } => {
+            handlers_chat::handle_send_chat(msg, state, *active_session_id, out_tx).await;
+        }
         ClientMsg::Party(_) => {
             handlers_party::handle(msg, state, *active_session_id, out_tx).await;
         }
         ClientMsg::Inventory(_) => {
             handlers_inventory::handle(msg, state, *active_session_id, out_tx).await;
+        }
+        ClientMsg::ChallengeTier(_) => {
+            handlers_challenge_tier::handle(msg, state, *active_session_id, out_tx).await;
+        }
+        ClientMsg::Life(_) => {
+            handlers_life::handle(msg, state, *active_session_id, out_tx).await;
+        }
+        ClientMsg::Guide(_) => {
+            handlers_guide::handle(msg, state, *active_session_id, out_tx).await;
         }
         ClientMsg::MarketQuery { .. }
         | ClientMsg::MarketQueryFiltered { .. }
@@ -495,6 +524,7 @@ async fn dispatch_business_msg(
         | ClientMsg::UnequipItem { .. }
         | ClientMsg::CraftEquipment { .. }
         | ClientMsg::IdentifyEquipment { .. }
+        | ClientMsg::SacrificeEquipmentForForge { .. }
         | ClientMsg::BurnEquipment { .. }
         | ClientMsg::RenewEquipmentBurn { .. }
         | ClientMsg::SocketGem { .. }
@@ -517,6 +547,11 @@ async fn dispatch_business_msg(
         | ClientMsg::SetAutoCombat { .. }
         | ClientMsg::SubscribeAgentEvents { .. } => {
             handlers_artifacts_pets::handle(msg, state, *active_session_id, out_tx).await;
+        }
+        ClientMsg::QueryPetRealmStatus { .. }
+        | ClientMsg::EngagePetRealmSpawn { .. }
+        | ClientMsg::UsePetLureIncense => {
+            handlers_pet_realm::handle(msg, state, *active_session_id, client_kind, out_tx).await;
         }
     }
 }

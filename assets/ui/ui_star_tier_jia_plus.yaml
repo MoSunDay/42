@@ -1,0 +1,27 @@
+id: ui_star_tier_jia_plus
+category: ui
+name: "7★ 甲+ · 炽焰燃魂星徽"
+ui:
+  screen: shared
+  kind: emblem_icon
+  width: 32
+  height: 32
+  slice_9: [0, 0, 0, 0]
+  radius: 8.0
+  alpha: 0
+  palette:
+    bg_top: "#8A2408"
+    bg_bot: "#3B0D03"
+    border: "#FF7B1A"
+    highlight: "#FFF8D6"
+    accent: "#FF3D00"
+    inner_rim: "#D94E0F"
+  ornaments:
+    double_gilt_rim: true
+    corner_cloud_scroll: true
+    jade_studs: false
+    top_specular_sheen: true
+    inner_scroll_glow: true
+    inset_shadow: false
+    side_rivets: false
+    glyph: sword_crest

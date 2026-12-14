@@ -3,17 +3,37 @@ name: 玄铁战火盆
 category: scene
 description: 帮派争夺战玄铁三足火盆与烈焰
 palette:
-  primary: '#DC2626'
-  secondary: '#3B404F'
-  accent: '#EAB308'
-  stone: '#525B6B'
-  foliage: '#9A3412'
-  glow: '#FF8524'
-scene:
-  type: brazier_fire
+  primary: "#DC2626"
+  secondary: "#3B404F"
+  accent: "#EAB308"
+  stone: "#525B6B"
+  foliage: "#9A3412"
+  glow: "#FF8524"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: iron_tripod_legs
+      op: cylinder
+      color: secondary
+      material: { shader: metal, metallic: 0.78, roughness: 0.38, texture_slot: 16 }
+      params: { r_bot: 0.045, r_top: 0.06, height: 0.54, sectors: 6, center: [0.0, 0.27, 0.0] }
+      modifiers: [{ op: radial_array, count: 3, radius: 0.28, angle_span_deg: 360.0 }]
+    - id: iron_fire_bowl
+      op: loft
+      color: secondary
+      material: { shader: metal, metallic: 0.80, roughness: 0.34, texture_slot: 16 }
+      params:
+        shape: oct
+        rings: [{ y: 0.42, r: 0.22 }, { y: 0.62, r: 0.46 }, { y: 0.74, r: 0.50 }]
+    - id: glowing_ember_bed
+      op: ellipsoid
+      color: primary
+      material: { shader: jade, emissive: 0.90, roughness: 0.30, texture_slot: 11 }
+      params: { radii: [0.38, 0.10, 0.38], center: [0.0, 0.72, 0.0] }
+    - id: twisted_flame_core
+      op: cone
+      color: glow
+      material: { shader: jade, emissive: 1.35, unlit: true, roughness: 0.15 }
+      params: { radius: 0.26, height: 0.68, sectors: 8, center: [0.0, 1.04, 0.0] }
+      modifiers: [{ op: twist, angle_deg: 65.0 }]

@@ -653,6 +653,7 @@ impl UnitLegalActionMask {
             TurnCommand::Defend => self.can_defend,
             TurnCommand::Protect { ally } => self.legal_protect_allies.contains(ally),
             TurnCommand::Retreat => self.can_retreat,
+            TurnCommand::CapturePet { .. } => false,
         }
     }
 }

@@ -3,17 +3,49 @@ name: 古道青石牌坊
 category: scene
 description: 仙山古道苔石牌坊与双悬灵灯
 palette:
-  primary: '#A83838'
-  secondary: '#38666B'
-  accent: '#DFB24E'
-  stone: '#A6B1BC'
-  foliage: '#4F916A'
-  glow: '#FFA852'
-scene:
-  type: stone_torii
+  primary: "#A83838"
+  secondary: "#38666B"
+  accent: "#DFB24E"
+  stone: "#A6B1BC"
+  foliage: "#4F916A"
+  glow: "#FFA852"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: mossy_stone_plinths
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.64, texture_slot: 3 }
+      params: { size: [0.42, 0.32, 0.42], center: [0.84, 0.16, 0.0] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: stone_columns
+      op: cylinder
+      color: stone
+      material: { shader: cloth, roughness: 0.62, texture_slot: 3 }
+      params: { r_bot: 0.125, r_top: 0.11, height: 1.98, sectors: 8, center: [0.84, 1.15, 0.0] }
+      modifiers: [{ op: mirror, axis: x }]
+    - id: stone_crossbeam
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.58, texture_slot: 3 }
+      params: { size: [2.24, 0.22, 0.26], center: [0.0, 1.72, 0.0] }
+    - id: curved_tile_cap
+      op: loft
+      color: secondary
+      material: { shader: jade, roughness: 0.34, texture_slot: 1, uv_scale: [3.0, 1.0] }
+      params:
+        shape: rect
+        rings:
+          - { y: 2.02, rx: 1.38, rz: 0.44 }
+          - { y: 2.28, rx: 1.04, rz: 0.20 }
+          - { y: 2.42, rx: 0.86, rz: 0.05 }
+    - id: dual_lanterns
+      op: loft
+      color: glow
+      material: { shader: jade, emissive: 0.86, roughness: 0.22, texture_slot: 9 }
+      params:
+        shape: hex
+        rings: [{ y: 1.34, r: 0.03 }, { y: 1.42, r: 0.09 }, { y: 1.54, r: 0.09 }, { y: 1.60, r: 0.03 }]
+        center: [0.52, 0.0, 0.0]
+      modifiers: [{ op: mirror, axis: x }]

@@ -1,0 +1,12 @@
+id: item_pet_lure_incense
+name: 引灵香
+category: item
+item_category: treasure
+item_sub_category: pet_capture_tool
+bound_item_def_ids: [item_pet_lure_incense]
+description: 秘境百兽奇香，点燃后 30 分钟内显著吸引暗雷可抓野生召唤兽现身
+tags: [item, treasure, pet_capture_tool]
+palette: { primary: "#15803D", secondary: "#BBF7D0", accent: "#34D399", ribbon: "#10B981", weapon_glow: "#6EE7B7" }
+item: { type: lure_incense, rarity: grade_c }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

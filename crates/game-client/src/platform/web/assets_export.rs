@@ -251,6 +251,22 @@ impl WasmBrowserClient {
         self.showcase_yaw_deg = 0.0;
     }
 
+    /// Smoothly zoom creator camera between full-body far view (0.0) and face close-up (1.0).
+    pub fn zoom_login_showcase(&mut self, delta: f32) {
+        if self.scene_state.mode == "create" {
+            self.auth_creator_ui.adjust_creator_zoom(delta);
+            self.scene_state.login_closeup = self.auth_creator_ui.closeup;
+        }
+    }
+
+    /// Toggle creator camera between close-up face view and full-body far view.
+    pub fn toggle_login_closeup(&mut self) {
+        if self.scene_state.mode == "create" {
+            self.auth_creator_ui.toggle_closeup();
+            self.scene_state.login_closeup = self.auth_creator_ui.closeup;
+        }
+    }
+
     /// Hit-test a normalized canvas click `(norm_x, norm_y)` against the 4 heroes in the 3D login showcase.
     pub fn pick_login_class(&self, norm_x: f32, norm_y: f32) -> String {
         if self.scene_state.mode != "login" {

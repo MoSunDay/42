@@ -235,8 +235,8 @@ pub fn build_tier_aura_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> 
                     }
                 }
                 PaperDollSlot::Helmet => {
-                    let (v, f) = make_torus(0.16 * m.head_scale, 0.008, 24, 6, [0.0; 3], false);
-                    let v = xform_verts(v, [0.0, 0.34 * m.head_scale, -0.02], [12.0, 0.0, 0.0], [1.0; 3]);
+                    let (v, f) = make_torus(0.18 * m.head_scale, 0.008 * m.head_scale, 24, 6, [0.0; 3], false);
+                    let v = xform_verts(v, [0.0, 0.54 * m.head_scale, -0.02 * m.head_scale], [12.0, 0.0, 0.0], [1.0; 3]);
                     parts.push(make_mesh_part("eq_tier_jia_crown_halo", "head", v, f, c_pri, mat_gold, 0.0, None, false));
                 }
                 PaperDollSlot::Weapon => {
@@ -332,8 +332,8 @@ pub fn build_burn_vfx_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> V
         }
         PaperDollSlot::Helmet => {
             for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-                let (v, f) = make_crystal(0.020, 0.088, 6, [0.0; 3]);
-                let v = xform_verts(v, [side * 0.14 * m.head_scale, 0.30 * m.head_scale, 0.02], [0.0, 0.0, side * -28.0], [1.0; 3]);
+                let (v, f) = make_crystal(0.020 * m.head_scale, 0.088 * m.head_scale, 6, [0.0; 3]);
+                let v = xform_verts(v, [side * 0.23 * m.head_scale, 0.42 * m.head_scale, 0.02 * m.head_scale], [0.0, 0.0, side * -28.0], [1.0; 3]);
                 parts.push(make_mesh_part(format!("eq_burn_helm_flame_{tag}"), "head", v, f, c_fire, mat_fire.clone(), 0.0, Some(c_gold), false));
             }
         }

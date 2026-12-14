@@ -9,6 +9,9 @@ use crate::errors::GameErrorCode;
 use crate::framing::{ProtoError, MAX_FRAME_PAYLOAD_BYTES};
 use crate::handshake::compute_sha256;
 use crate::inventory::InventoryAction;
+use crate::challenge_tier::ChallengeTierCommand;
+use crate::life_skill::LifeCommand;
+use crate::guide::GuideClientMsg;
 use crate::messages::ClientMsg;
 
 /// Byte length of an action idempotency key prefix on the wire.
@@ -146,6 +149,7 @@ pub fn requires_idempotency(msg: &ClientMsg) -> bool {
     match msg {
         ClientMsg::CraftEquipment { .. }
         | ClientMsg::IdentifyEquipment { .. }
+        | ClientMsg::SacrificeEquipmentForForge { .. }
         | ClientMsg::BurnEquipment { .. }
         | ClientMsg::RenewEquipmentBurn { .. }
         | ClientMsg::SynthGem { .. }
@@ -172,6 +176,14 @@ pub fn requires_idempotency(msg: &ClientMsg) -> bool {
                 | InventoryAction::OpenContainerItem { .. }
                 | InventoryAction::MoveContainer { .. }
         ),
+        ClientMsg::Life(cmd) => !matches!(
+            cmd,
+            LifeCommand::QueryProfile
+                | LifeCommand::QueryLeaderboard { .. }
+                | LifeCommand::QueryCommissions { .. }
+        ),
+        ClientMsg::ChallengeTier(ChallengeTierCommand::StartChallenge { .. }) => true,
+        ClientMsg::Guide(cmd) => !matches!(cmd, GuideClientMsg::QueryGuideState),
         _ => false,
     }
 }

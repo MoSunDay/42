@@ -1,0 +1,24 @@
+id: sfx_star_tier_select
+name: 问道选星 · 玉石落盘清音
+category: audio
+tags: [sfx, ui, star_tier, select]
+audio:
+  kind: sfx
+  duration: 0.18
+  reverb: 0.12
+  master_gain: 0.62
+  variants: 3
+  seed: 701
+  layers:
+    - type: sweep
+      waveform: sine
+      start_hz: 660.0
+      end_hz: 528.0
+      duration: 0.08
+      gain: 0.72
+    - type: bell_modal
+      base_hz: 1056.0
+      delay: 0.01
+      duration: 0.14
+      brightness: 0.74
+      gain: 0.48

@@ -2,6 +2,7 @@
 //! Multi-Cell Prop Footprint, Biome Decal & 8-Directional Weighted A* Core (WASM-compatible, zero IO).
 
 mod atmosphere;
+mod biome_theme;
 mod connectivity;
 mod decode;
 mod encode;
@@ -11,6 +12,11 @@ mod stairs;
 mod terrain;
 
 pub use atmosphere::MapAtmosphere;
+pub use biome_theme::{
+    biome_theme_for_map, load_all_biome_themes, parse_biome_theme_yaml, resolve_biome_theme,
+    BiomeColorGrading, BiomeHorizon, BiomeLighting, BiomeScatterRule, BiomeTheme, BiomeWeather,
+    BIOME_THEME_YAMLS,
+};
 pub use connectivity::{analyze_map_connectivity, validate_world_portal_graph};
 pub use model::{
     elevation_level_to_world_y, MapConnectivity, MapData, MapDecal, MapMarker, MapProp, MapRegion,

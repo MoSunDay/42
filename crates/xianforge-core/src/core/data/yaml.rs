@@ -65,6 +65,8 @@ fn parse_yaml_block(lines: &[(usize, String)], idx: &mut usize, min_indent: usiz
                 } else {
                     items.push(Value::Null);
                 }
+            } else if rest.starts_with('{') || rest.starts_with('[') {
+                items.push(parse_yaml_scalar(rest));
             } else if let Some((k, v_str)) = split_yaml_kv(rest) {
                 let mut map = Value::empty_map();
                 if v_str.is_empty() {

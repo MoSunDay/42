@@ -1,14 +1,14 @@
 //! Authoritative `SessionManager`: duplicate-login kick, session-token reconnect with
 //! full active battle snapshot replay, heartbeat tracking, and token-bucket rate limiting.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use rand::rngs::OsRng;
 use rand::TryRngCore;
-use shared_proto::{BattleSnapshot, GameErrorCode, ServerMsg};
+use shared_proto::{AgentEventKind, BattleSnapshot, GameErrorCode, ServerMsg};
 use tokio::sync::mpsc;
 
 /// Generate a cryptographically unpredictable 256-bit session token (`tok_<64 hex chars>`).
@@ -94,6 +94,9 @@ struct SessionState {
     by_session: HashMap<u64, SessionRecord>,
     by_token: HashMap<String, u64>,
     by_account: HashMap<u64, u64>,
+    life_event_subscribers: HashSet<u64>,
+    guide_event_subscribers: HashSet<u64>,
+    agent_event_subscribers: HashMap<u64, Vec<AgentEventKind>>,
 }
 
 impl SessionManager {
@@ -134,7 +137,8 @@ impl SessionManager {
                 if let Some(prev) = st.by_session.remove(&prev_sid) {
                     st.by_token.remove(&prev.token);
                     preserved_battle = prev.active_battle;
-                    old_sender_to_kick = prev.outbound;
+                    // Never kick the same WebSocket connection when it re-authenticates cleanly.
+                    old_sender_to_kick = prev.outbound.filter(|tx| !tx.same_channel(&outbound));
                 }
             }
 
@@ -193,7 +197,10 @@ impl SessionManager {
                     return Err(GameErrorCode::InvalidToken);
                 }
             }
-            old_sender_to_kick = rec.outbound.replace(new_outbound);
+            old_sender_to_kick = rec
+                .outbound
+                .replace(new_outbound.clone())
+                .filter(|tx| !tx.same_channel(&new_outbound));
             rec.detached_at = None;
             rec.last_seen = Instant::now();
 
@@ -228,6 +235,52 @@ impl SessionManager {
             rec.outbound = None;
             rec.detached_at = Some(Instant::now());
         }
+    }
+
+    /// Detach ONLY if `current_tx` is still the active outbound channel for `session_id`
+    /// (prevents a closing connection from clobbering a freshly resumed session's outbound channel).
+    pub fn detach_session_if_current(
+        &self,
+        session_id: u64,
+        current_tx: &mpsc::Sender<OutboundCommand>,
+    ) -> bool {
+        let mut st = self.inner.lock().unwrap();
+        if let Some(rec) = st.by_session.get_mut(&session_id) {
+            if rec
+                .outbound
+                .as_ref()
+                .is_some_and(|tx| tx.same_channel(current_tx))
+            {
+                rec.outbound = None;
+                rec.detached_at = Some(Instant::now());
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Explicitly sign out and remove `session_id` ONLY if `current_tx` still owns its active
+    /// outbound channel (used when a connection switches accounts cleanly on the same WebSocket).
+    pub fn sign_out_session_if_current(
+        &self,
+        session_id: u64,
+        current_tx: &mpsc::Sender<OutboundCommand>,
+    ) -> Option<(u64, Option<u64>)> {
+        let mut st = self.inner.lock().unwrap();
+        let owns_channel = st
+            .by_session
+            .get(&session_id)
+            .and_then(|rec| rec.outbound.as_ref())
+            .is_some_and(|tx| tx.same_channel(current_tx));
+        if !owns_channel {
+            return None;
+        }
+        let rec = st.by_session.remove(&session_id)?;
+        st.by_token.remove(&rec.token);
+        if st.by_account.get(&rec.account_id) == Some(&session_id) {
+            st.by_account.remove(&rec.account_id);
+        }
+        Some((rec.account_id, rec.char_id))
     }
 
     /// Attach or update a player's active battle snapshot so disconnect-reconnect replays it immediately.
@@ -286,6 +339,77 @@ impl SessionManager {
         st.by_session
             .get(&session_id)
             .map(|rec| (rec.account_id, rec.char_id))
+    }
+
+    /// Mark `char_id` as aware of XianLife real-time events (`VigorChanged` / `ProfileSnapshot`).
+    pub fn enable_life_events_for_char(&self, char_id: u64) {
+        self.inner.lock().unwrap().life_event_subscribers.insert(char_id);
+    }
+
+    /// Returns `true` when `char_id`'s client has opted into XianLife real-time event frames.
+    pub fn is_life_events_enabled(&self, char_id: u64) -> bool {
+        self.inner.lock().unwrap().life_event_subscribers.contains(&char_id)
+    }
+
+    /// Mark `char_id` as aware of XianGuide real-time progression frames.
+    pub fn enable_guide_events_for_char(&self, char_id: u64) {
+        self.inner.lock().unwrap().guide_event_subscribers.insert(char_id);
+    }
+
+    /// Returns `true` when `char_id` opted into XianGuide real-time frames.
+    pub fn is_guide_events_enabled(&self, char_id: u64) -> bool {
+        self.inner.lock().unwrap().guide_event_subscribers.contains(&char_id)
+    }
+
+    /// Register `AgentEventKind` wakeup subscriptions for `char_id`.
+    pub fn subscribe_agent_events(&self, char_id: u64, kinds: &[AgentEventKind]) {
+        let mut st = self.inner.lock().unwrap();
+        let entry = st.agent_event_subscribers.entry(char_id).or_default();
+        for k in kinds {
+            if !entry.contains(k) {
+                entry.push(k.clone());
+            }
+        }
+    }
+
+    /// Broadcast an `AgentAlert` to every online character subscribed to `kind`.
+    pub fn broadcast_agent_alert_to_subscribers(
+        &self,
+        kind: AgentEventKind,
+        msg: ServerMsg,
+    ) -> usize {
+        let targets: Vec<mpsc::Sender<OutboundCommand>> = {
+            let st = self.inner.lock().unwrap();
+            let sub_cids: Vec<u64> = st
+                .agent_event_subscribers
+                .iter()
+                .filter_map(|(&cid, kinds)| kinds.contains(&kind).then_some(cid))
+                .collect();
+            st.by_session
+                .values()
+                .filter(|r| {
+                    r.detached_at.is_none()
+                        && r.char_id.is_some_and(|cid| sub_cids.contains(&cid))
+                })
+                .filter_map(|r| r.outbound.clone())
+                .collect()
+        };
+        let mut sent = 0usize;
+        for tx in targets {
+            if tx.try_send(OutboundCommand::Send(msg.clone())).is_ok() {
+                sent += 1;
+            }
+        }
+        sent
+    }
+
+    /// Look up online `account_id` associated with `char_id` for anti-cheat risk attribution.
+    pub fn find_account_id_by_char(&self, char_id: u64) -> Option<u64> {
+        let st = self.inner.lock().unwrap();
+        st.by_session
+            .values()
+            .find(|r| r.char_id == Some(char_id))
+            .map(|r| r.account_id)
     }
 
     pub fn touch_heartbeat(&self, session_id: u64) {

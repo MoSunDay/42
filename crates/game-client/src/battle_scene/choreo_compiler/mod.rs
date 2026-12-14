@@ -44,7 +44,8 @@ pub fn compile_turn_choreography(events: &[BattleEvent], data: &GameData) -> Vec
             BattleEvent::PetRecalled { .. }
             | BattleEvent::PetSummoned { .. }
             | BattleEvent::MedicineApplied { .. }
-            | BattleEvent::MedicineResisted { .. } => {
+            | BattleEvent::MedicineResisted { .. }
+            | BattleEvent::CaptureAttempted { .. } => {
                 compile_summon_or_medicine(events, &mut idx, seq_index)
             }
             BattleEvent::UnitDefended { .. } | BattleEvent::UnitRetreated { .. } => {

@@ -1,14 +1,61 @@
 //! Production 2.5D Continuous Terrain Mesh, Beveled 3D Terraced Cliffs, Animated Water/Lava,
 //! Ground Decals & GPU-Animated Ambient Weather Particle Compiler (Native + WASM).
 
+mod atmosphere_layers;
 mod balustrades;
+mod battle_arena;
 mod decals;
 mod horizon;
+mod shore_and_decals;
 mod terrain;
+mod water_field;
 mod weather_and_arena;
 
-pub use terrain::compile_map_terrain_mesh;
-pub use weather_and_arena::{compile_battle_arena_mesh, compile_weather_particles_mesh};
+pub use atmosphere_layers::{
+    compile_map_atmosphere_layers, AtmosphereBuildStats, AtmosphereQuality,
+};
+pub use battle_arena::compile_battle_arena_mesh;
+
+/// Compile any synthetic map asset prefix (`__terrain__:`, `__weather__:`, `__arena__:`, `__atmosphere__:`).
+pub fn try_compile_synthetic_map_asset(
+    catalog: &crate::catalog::AssetCatalog,
+    asset_id: &str,
+) -> Result<Option<(xianforge_core::core::ir::AssetModel, crate::render_core::CompiledMeshData)>, String> {
+    if let Some(map_grid_id) = asset_id.strip_prefix("__terrain__:") {
+        let map = catalog.load_map(map_grid_id)?;
+        let mesh = compile_map_terrain_mesh(&map);
+        let mut dummy = xianforge_core::core::ir::AssetModel::new(asset_id, &map.name, "terrain");
+        dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
+        return Ok(Some((dummy, mesh)));
+    }
+    if let Some(weather) = asset_id.strip_prefix("__weather__:") {
+        let mesh = compile_weather_particles_mesh(weather);
+        let mut dummy = xianforge_core::core::ir::AssetModel::new(asset_id, weather, "weather");
+        dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
+        return Ok(Some((dummy, mesh)));
+    }
+    if let Some(map_id) = asset_id.strip_prefix("__arena__:") {
+        let mesh = compile_battle_arena_mesh(map_id);
+        let mut dummy = xianforge_core::core::ir::AssetModel::new(asset_id, map_id, "terrain");
+        dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
+        return Ok(Some((dummy, mesh)));
+    }
+    if let Some(map_grid_id) = asset_id.strip_prefix("__atmosphere__:") {
+        let map = catalog.load_map(map_grid_id)?;
+        let (mesh, _) = compile_map_atmosphere_layers(&map, AtmosphereQuality::High);
+        let mut dummy = xianforge_core::core::ir::AssetModel::new(asset_id, &map.name, "atmosphere");
+        dummy.add_bone("root", None, [0.0; 3], [0.0; 3]);
+        return Ok(Some((dummy, mesh)));
+    }
+    Ok(None)
+}
+pub use shore_and_decals::{append_curved_stone_embankments_and_flora, ShoreBuildStats};
+pub use terrain::{compile_map_terrain_mesh, tile_splat_weights};
+pub use water_field::{
+    build_water_distance_field, extract_smooth_shore_contours, is_water_tile, ShorePolyline,
+    WaterField,
+};
+pub use weather_and_arena::{compile_biome_weather_particles_mesh, compile_weather_particles_mesh};
 
 use xianforge_core::core::math3d::Vec3;
 use xianforge_core::core::palette::hex_to_rgb;
@@ -41,7 +88,7 @@ pub(super) fn push_vert(
         color,
         mat_params,
         flags_and_bone: flags,
-        _pad: [0, 0],
+        ..GpuVertex::default()
     });
     idx
 }

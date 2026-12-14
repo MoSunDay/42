@@ -4,9 +4,14 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
-use game_data::{ClassId, EnlightenmentSchool, GemKind, Grade, PartyEffectKind};
+use game_data::{ClassId, EnlightenmentSchool, GemKind, Grade};
 use shared_proto::{
-    AgentEventKind, AutoCombatPreset, GuildRank, PartyGoalTag, TalentAllocation,
+    AgentEventKind, AutoCombatPreset, GuildRank, TalentAllocation,
+};
+
+pub use crate::cli_daily_squad::{
+    parse_chat_channel, parse_class_csv, parse_csv_strings, parse_party_effect,
+    parse_party_goal, ChatAction, DailyAction, PartyAction,
 };
 
 #[derive(Debug, Parser)]
@@ -68,6 +73,10 @@ pub enum CliCommand {
         #[command(subcommand)]
         action: crate::cli_item::ItemAction,
     },
+    /// XianLife standalone four-track life skills, vigor talismans & commissions
+    Life { #[command(subcommand)] action: crate::cli_life::LifeAction },
+    /// XianTier unified NPC dialogue star challenges (`offer|start|records` across `1★ 戊-`..`7★ 甲+`)
+    Challenge { #[command(subcommand)] action: crate::cli_challenge::ChallengeAction },
 
     /// Inventory inspection with optional Grade filter (e.g. `--grade A,S`)
     Inventory {
@@ -131,6 +140,12 @@ pub enum CliCommand {
         item_id: u64,
     },
 
+    /// Sacrifice an identified Bing/Yi/Jia bag equipment into the persistent forge sacrifice pool
+    ForgeSacrifice {
+        #[arg(long)]
+        item_id: u64,
+    },
+
     /// 10-slot tactical artifact equip, unequip, and same-template recharge
     Artifact {
         #[command(subcommand)]
@@ -155,7 +170,19 @@ pub enum CliCommand {
         action: GuildAction,
     },
 
-    /// 5-member Party, leader trail follow, and free 5×3 formation + 5-effect management
+    /// Multi-channel MMO chat (`world|party|guild|map`) with server anti-spam
+    Chat {
+        #[command(subcommand)]
+        action: ChatAction,
+    },
+
+    /// Daily activity quota readiness (`daily status` across all 7 daily activities)
+    Daily {
+        #[command(subcommand)]
+        action: DailyAction,
+    },
+
+    /// 5-member Party, World recruitment, leader trail follow, and free 5×3 formation
     Party {
         #[command(subcommand)]
         action: PartyAction,
@@ -168,10 +195,14 @@ pub enum CliCommand {
     },
 
     /// Wild PVP challenge (subject to 50% PVP & conqueror one-way privilege redlines)
-    Pvp {
-        #[command(subcommand)]
-        action: PvpAction,
-    },
+    Pvp { #[command(subcommand)] action: PvpAction },
+    /// Pet Progression Realm (`L01` 万灵栖境) status, enter, lure, patrol & hourly spawn engage
+    #[command(name = "pet-realm", alias = "pet_realm")]
+    PetRealm { #[command(subcommand)] action: crate::cli_pet_realm::PetRealmAction },
+    /// Atomic turn-based battle commands (including manual `capture`)
+    Battle { #[command(subcommand)] action: crate::cli_pet_realm::BattleAction },
+    /// XianGuide newbie guide perception, quizzes, starter kits, drills & skip/replay
+    Guide { #[command(subcommand)] action: crate::cli_guide::GuideAction },
 
     /// Configure engineered auto-combat preset (`manual|conservative|balanced|guild_war_all_in`)
     AutoCombat {
@@ -466,63 +497,56 @@ pub enum EventsAction {
 pub enum AutoAction {
     /// Auto-climb Nine Heavens Tower up to daily 10-floor reward cap
     Tower {
-        #[arg(long, default_value_t = false)]
-        until_cap: bool,
-        #[arg(long, default_value = "balanced")]
-        profile: String,
-        #[arg(long, default_value_t = 120)]
-        max_secs: u64,
+        #[arg(long, default_value_t = false)] until_cap: bool,
+        #[arg(long, default_value = "balanced")] profile: String,
+        #[arg(long, default_value_t = 120)] max_secs: u64,
+        #[arg(long)] star: Option<String>,
     },
     /// Heuristic 25-step fog-of-war exploration of Taixu Labyrinth
     #[command(name = "taixu_labyrinth", alias = "taixu-labyrinth")]
     TaixuLabyrinth {
-        #[arg(long, default_value = "greedy-chest")]
-        strategy: String,
-        #[arg(long, default_value_t = 120)]
-        max_secs: u64,
+        #[arg(long, default_value = "greedy-chest")] strategy: String,
+        #[arg(long, default_value_t = 120)] max_secs: u64,
+        #[arg(long)] star: Option<String>,
     },
     /// 5-stage mechanism Boss clear of Five Peaks Purge
     #[command(name = "five_peaks_purge", alias = "five-peaks-purge")]
     FivePeaksPurge {
-        #[arg(long, default_value_t = false)]
-        match_team: bool,
-        #[arg(long, default_value = "aggressive")]
-        profile: String,
-        #[arg(long, default_value_t = 120)]
-        max_secs: u64,
+        #[arg(long, default_value_t = false)] match_team: bool,
+        #[arg(long, default_value = "aggressive")] profile: String,
+        #[arg(long, default_value_t = 120)] max_secs: u64,
+        #[arg(long)] star: Option<String>,
     },
     /// Timed multi-map patrol & contention hunt for Star Mansions or Hexagram Trials
     Hunt {
-        #[arg(long)]
-        mode: String,
-        #[arg(long, default_value = "all")]
-        maps: String,
-        #[arg(long, default_value_t = 600)]
-        max_wait: u64,
-        #[arg(long, default_value = "alert")]
-        on_ambush: String,
+        #[arg(long)] mode: String,
+        #[arg(long, default_value = "all")] maps: String,
+        #[arg(long, default_value_t = 600)] max_wait: u64,
+        #[arg(long, default_value = "alert")] on_ambush: String,
+        #[arg(long)] star: Option<String>,
     },
     /// Open-PVP Spirit Convoy waypoint march with ambush fight/alert policy
     Escort {
-        #[arg(long)]
-        map: String,
-        #[arg(long, default_value = "alert")]
-        on_ambush: String,
-        #[arg(long, default_value_t = 120)]
-        max_secs: u64,
+        #[arg(long)] map: String,
+        #[arg(long, default_value = "alert")] on_ambush: String,
+        #[arg(long, default_value_t = 120)] max_secs: u64,
     },
     /// Declarative war-prep batch executor (`--plan @war-plan.json`)
     #[command(name = "prepare-war", alias = "prepare_war")]
-    PrepareWar {
-        #[arg(long)]
-        plan: String,
-    },
+    PrepareWar { #[arg(long)] plan: String },
     /// Daily Dao Sparring practice (2/day cap, 0 artifact charge cost)
     Spar {
-        #[arg(long, default_value_t = false)]
-        until_cap: bool,
-        #[arg(long, default_value_t = 60)]
-        max_secs: u64,
+        #[arg(long, default_value_t = false)] until_cap: bool,
+        #[arg(long, default_value_t = 60)] max_secs: u64,
+        #[arg(long)] star: Option<String>,
+    },
+    /// Zero-LLM `L01` Pet Realm capture, hourly Bing+ engage & fodder wash-pill recycling macro
+    #[command(name = "pet_realm_hunt", alias = "pet-realm-hunt")]
+    PetRealmHunt {
+        #[arg(long, default_value_t = 18)] steps: u16,
+        #[arg(long, default_value_t = false)] engage_hourly: bool,
+        #[arg(long, default_value_t = true)] release_below_bing: bool,
+        #[arg(long, default_value_t = 60)] max_secs: u64,
     },
 }
 
@@ -643,9 +667,12 @@ pub fn parse_event_kinds_csv(s: &str) -> Result<Vec<AgentEventKind>, String> {
             "charge_low" => AgentEventKind::ChargeLow,
             "guild_ping" => AgentEventKind::GuildPing,
             "quota_done" => AgentEventKind::QuotaDone,
+            "pet_realm_hourly_spawn" | "pet_hourly" | "pet_realm_spawn" => AgentEventKind::PetRealmHourlySpawn,
+            "world_recruit_match" | "world_recruit" => AgentEventKind::WorldRecruitMatch,
+            "party_updated" | "party_update" => AgentEventKind::PartyUpdated,
             other => {
                 return Err(format!(
-                    "unknown event kind '{other}' (use s_grade_drop,ambush,war_countdown,charge_low,guild_ping,quota_done)"
+                    "unknown event kind '{other}' (use s_grade_drop,ambush,war_countdown,charge_low,guild_ping,quota_done,world_recruit_match,party_updated)"
                 ));
             }
         };
@@ -679,118 +706,4 @@ pub fn parse_talent_allocs(s: &str) -> Result<Vec<TalentAllocation>, String> {
         });
     }
     Ok(out)
-}
-
-#[derive(Debug, Subcommand)]
-pub enum PartyAction {
-    /// Query current party snapshot, member positions & 5-effect assignments
-    Status,
-    /// List open parties on the current map
-    List,
-    /// Create a new 1..=5 member party (all slots default to Balanced)
-    Create {
-        #[arg(long, default_value = "free_roam")]
-        goal: String,
-        #[arg(long, default_value_t = false)]
-        auto_approve: bool,
-    },
-    /// Invite a player by character ID (leader only)
-    Invite {
-        #[arg(long)]
-        char_id: u64,
-    },
-    /// Accept an incoming party invitation
-    Accept {
-        #[arg(long)]
-        party_id: u64,
-    },
-    /// Decline an incoming party invitation
-    Decline {
-        #[arg(long)]
-        party_id: u64,
-    },
-    /// Apply to join an existing party
-    Apply {
-        #[arg(long)]
-        party_id: u64,
-    },
-    /// Approve or reject a pending application (leader only)
-    Approve {
-        #[arg(long)]
-        char_id: u64,
-        #[arg(long, default_value_t = false)]
-        reject: bool,
-    },
-    /// Leave the current party
-    Leave,
-    /// Kick a member from the party (leader only)
-    Kick {
-        #[arg(long)]
-        char_id: u64,
-    },
-    /// Transfer leadership to another member (leader only)
-    Transfer {
-        #[arg(long)]
-        char_id: u64,
-    },
-    /// Disband the entire party (leader only)
-    Disband,
-    /// Step away ("暂离"): stop following leader while keeping slot
-    Away,
-    /// Return to following the leader ("归队", auto-transfers across maps if needed)
-    Return,
-    /// Move a member to any cell `(col 0..5, row 0..3)` (auto-swaps if occupied; leader only)
-    SetPos {
-        #[arg(long)]
-        char_id: u64,
-        #[arg(long)]
-        col: u8,
-        #[arg(long)]
-        row: u8,
-    },
-    /// Assign one of the 5 balanced party effects to a hero member (leader only)
-    SetEffect {
-        #[arg(long)]
-        char_id: u64,
-        #[arg(long)]
-        effect: String,
-    },
-    /// Apply the same party effect to all current party members (leader only)
-    ApplyAllEffect {
-        #[arg(long)]
-        effect: String,
-    },
-    /// Apply a named `5×3` coordinate preset from `party_formation.toml` (leader only)
-    ApplyPreset {
-        #[arg(long)]
-        preset: String,
-    },
-}
-
-pub fn parse_party_effect(s: &str) -> Result<PartyEffectKind, String> {
-    match s.trim().to_lowercase().as_str() {
-        "balanced" | "balance" | "均衡" => Ok(PartyEffectKind::Balanced),
-        "offense" | "atk" | "输出" => Ok(PartyEffectKind::Offense),
-        "damage_reduction" | "dr" | "def" | "减伤" => Ok(PartyEffectKind::DamageReduction),
-        "speed" | "spd" | "速度" => Ok(PartyEffectKind::Speed),
-        "vitality" | "vit" | "hp" | "血牛" => Ok(PartyEffectKind::Vitality),
-        other => Err(format!(
-            "unknown party effect '{other}' (use balanced|offense|damage_reduction|speed|vitality)"
-        )),
-    }
-}
-
-pub fn parse_party_goal(s: &str) -> Result<PartyGoalTag, String> {
-    match s.trim().to_lowercase().as_str() {
-        "free_roam" | "roam" => Ok(PartyGoalTag::FreeRoam),
-        "daily_activities" | "daily" => Ok(PartyGoalTag::DailyActivities),
-        "five_peaks" => Ok(PartyGoalTag::FivePeaks),
-        "star_mansion" => Ok(PartyGoalTag::StarMansion),
-        "hexagram_trial" | "hexagram" => Ok(PartyGoalTag::HexagramTrial),
-        "guild_war" | "war" => Ok(PartyGoalTag::GuildWar),
-        "wild_pvp" | "pvp" => Ok(PartyGoalTag::WildPvp),
-        other => Err(format!(
-            "unknown party goal '{other}' (use free_roam|daily_activities|five_peaks|star_mansion|hexagram_trial|guild_war|wild_pvp)"
-        )),
-    }
 }

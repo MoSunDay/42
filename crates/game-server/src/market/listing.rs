@@ -211,7 +211,7 @@ impl MarketService {
             let now = now_unix_ms();
             if tx.execute(
                 "UPDATE character_pets SET locked_for_listing = 1, version = version + 1, updated_at = ?1
-                 WHERE pet_id = ?2 AND owner_char_id = ?3 AND locked_for_listing = 0 AND version = ?4",
+                 WHERE pet_id = ?2 AND owner_char_id = ?3 AND locked_for_listing = 0 AND locked_for_commission = 0 AND version = ?4",
                 params![now, pet_id as i64, seller_char_id as i64, ver],
             )? != 1 {
                 return Err(DbError::rejected(GameErrorCode::ItemLockedInTrade, "concurrent lock on pet"));

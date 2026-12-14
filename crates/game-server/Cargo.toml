@@ -10,6 +10,10 @@ shared-proto.workspace = true
 game-data.workspace = true
 game-core.workspace = true
 game-ai.workspace = true
+xiantier.workspace = true
+xianlife.workspace = true
+xianguide.workspace = true
+xianarena = { path = "../xianarena" }
 xianforge-core.workspace = true
 tokio.workspace = true
 tracing.workspace = true
@@ -26,3 +30,7 @@ xian-shield-server = { path = "../../../xian-shield/crates/xian-shield-server" }
 
 [dev-dependencies]
 xian-shield-client = { path = "../../../xian-shield/crates/xian-shield-client" }
+
+[[bin]]
+name = "xianguide-export"
+path = "src/bin/xianguide_export.rs"

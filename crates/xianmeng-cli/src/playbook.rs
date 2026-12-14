@@ -7,6 +7,8 @@
 //! 6. `auto prepare-war --plan @war-plan.json` (batch gems, potential, Taixu Jade, 10-slot artifact recharge & war signup)
 //! 7. `auto spar` (`dao_sparring`, completing 100% of all 7 daily activities with zero LLM calls!)
 
+use game_data::DialogueChallengeKind;
+use crate::playbook_challenge::{build_playbook_start_challenge, format_star_tag, resolve_playbook_star};
 use std::collections::{HashSet, VecDeque};
 use std::time::{Duration, Instant};
 
@@ -163,35 +165,28 @@ enum StepWaitOutcome {
 
 pub async fn execute_auto_playbook(args: &CliArgs, data: &GameData, action: &AutoAction) -> CliOutput {
     match action {
-        AutoAction::Tower {
-            until_cap,
-            profile,
-            max_secs,
-        } => run_auto_tower(args, data, *until_cap, profile, *max_secs).await,
-        AutoAction::TaixuLabyrinth { strategy, max_secs } => {
-            run_auto_taixu(args, strategy, *max_secs).await
+        AutoAction::Tower { until_cap, profile, max_secs, star } => {
+            run_auto_tower(args, data, *until_cap, profile, *max_secs, star.as_deref()).await
         }
-        AutoAction::FivePeaksPurge {
-            match_team,
-            profile,
-            max_secs,
-        } => run_auto_five_peaks(args, *match_team, profile, *max_secs).await,
-        AutoAction::Hunt {
-            mode,
-            maps,
-            max_wait,
-            on_ambush,
-        } => run_auto_hunt(args, data, mode, maps, *max_wait, on_ambush).await,
-        AutoAction::Escort {
-            map,
-            on_ambush,
-            max_secs,
-        } => run_auto_escort(args, data, map, on_ambush, *max_secs).await,
+        AutoAction::TaixuLabyrinth { strategy, max_secs, star } => {
+            run_auto_taixu(args, strategy, *max_secs, star.as_deref()).await
+        }
+        AutoAction::FivePeaksPurge { match_team, profile, max_secs, star } => {
+            run_auto_five_peaks(args, *match_team, profile, *max_secs, star.as_deref()).await
+        }
+        AutoAction::Hunt { mode, maps, max_wait, on_ambush, star } => {
+            run_auto_hunt(args, data, mode, maps, *max_wait, on_ambush, star.as_deref()).await
+        }
+        AutoAction::Escort { map, on_ambush, max_secs } => {
+            run_auto_escort(args, data, map, on_ambush, *max_secs).await
+        }
         AutoAction::PrepareWar { plan } => run_auto_prepare_war(args, data, plan).await,
-        AutoAction::Spar {
-            until_cap,
-            max_secs,
-        } => run_auto_spar(args, *until_cap, *max_secs).await,
+        AutoAction::Spar { until_cap, max_secs, star } => {
+            run_auto_spar(args, *until_cap, *max_secs, star.as_deref()).await
+        }
+        AutoAction::PetRealmHunt { steps, engage_hourly, release_below_bing, max_secs } => {
+            crate::playbook_pet_realm::run_pet_realm_hunt_playbook(args, data, *steps, *engage_hourly, *release_below_bing, *max_secs).await
+        }
     }
 }
 
@@ -387,6 +382,7 @@ async fn run_auto_tower(
     until_cap: bool,
     profile: &str,
     max_secs: u64,
+    star_arg: Option<&str>,
 ) -> CliOutput {
     let cmd = "auto.tower";
     let mut conn = match connect_and_authenticate(args, cmd).await {
@@ -396,6 +392,10 @@ async fn run_auto_tower(
     if let Err(e) = set_profile_best_effort(&mut conn, profile).await {
         return CliOutput::business_err(cmd, Some(GameErrorCode::BadRequest), e);
     }
+    let chosen_star = match resolve_playbook_star(star_arg, conn.char_snap.as_ref()) {
+        Ok(s) => s,
+        Err(e) => return CliOutput::business_err(cmd, Some(GameErrorCode::BadRequest), e),
+    };
     if let Err(o) = enter_map_wait(&mut conn, cmd, "M01").await {
         return o;
     }
@@ -427,9 +427,9 @@ async fn run_auto_tower(
         }
         if let Err(e) = conn
             .ws
-            .send_msg(&ClientMsg::Activity(ActivityCommand::EnterNineHeavensTower {
-                floor: target_floor,
-            }))
+            .send_msg(&build_playbook_start_challenge(
+                DialogueChallengeKind::NineHeavensTower, chosen_star, "M01", None, Some(target_floor),
+            ))
             .await
         {
             return CliOutput::network_err(cmd, e);
@@ -464,6 +464,8 @@ async fn run_auto_tower(
     conn.ws.close().await;
     let payload = json!({
         "playbook": "tower",
+        "star": chosen_star.as_u8(),
+        "tiangan": format_star_tag(chosen_star),
         "completed": interrupt_reason.is_none(),
         "interrupt_reason": interrupt_reason,
         "floors_cleared": floors_cleared,
@@ -476,7 +478,7 @@ async fn run_auto_tower(
 
 // ==================== 2. `auto taixu_labyrinth` (太虚秘境) ====================
 
-async fn run_auto_taixu(args: &CliArgs, strategy_str: &str, max_secs: u64) -> CliOutput {
+async fn run_auto_taixu(args: &CliArgs, strategy_str: &str, max_secs: u64, star_arg: Option<&str>) -> CliOutput {
     let cmd = "auto.taixu_labyrinth";
     let strategy = match TaixuStrategy::parse(strategy_str) {
         Ok(s) => s,
@@ -496,9 +498,15 @@ async fn run_auto_taixu(args: &CliArgs, strategy_str: &str, max_secs: u64) -> Cl
     let mut steps_taken = 0u32;
     let mut recoveries = 0u32;
 
+    let chosen_star = match resolve_playbook_star(star_arg, conn.char_snap.as_ref()) {
+        Ok(s) => s,
+        Err(e) => return CliOutput::business_err(cmd, Some(GameErrorCode::BadRequest), e),
+    };
     if let Err(e) = conn
         .ws
-        .send_msg(&ClientMsg::Activity(ActivityCommand::EnterTaixuLabyrinth))
+        .send_msg(&build_playbook_start_challenge(
+            DialogueChallengeKind::TaixuLabyrinth, chosen_star, "M01", None, None,
+        ))
         .await
     {
         return CliOutput::network_err(cmd, e);
@@ -600,6 +608,8 @@ async fn run_auto_taixu(args: &CliArgs, strategy_str: &str, max_secs: u64) -> Cl
         cmd,
         json!({
             "playbook": "taixu_labyrinth",
+            "star": chosen_star.as_u8(),
+            "tiangan": format_star_tag(chosen_star),
             "strategy": strategy_str,
             "completed": view.steps_remaining == 0 && interrupt_reason.is_none(),
             "interrupt_reason": interrupt_reason,
@@ -761,6 +771,7 @@ async fn run_auto_five_peaks(
     match_team: bool,
     profile: &str,
     max_secs: u64,
+    star_arg: Option<&str>,
 ) -> CliOutput {
     let cmd = "auto.five_peaks_purge";
     let mut conn = match connect_and_authenticate(args, cmd).await {
@@ -774,7 +785,30 @@ async fn run_auto_five_peaks(
         return o;
     }
 
+    let chosen_star = match resolve_playbook_star(star_arg, conn.char_snap.as_ref()) {
+        Ok(s) => s,
+        Err(e) => return CliOutput::business_err(cmd, Some(GameErrorCode::BadRequest), e),
+    };
     let mut alerts = Vec::new();
+    // Lock chosen XianTier star on the Five Peaks instance before running all 5 stages
+    if let Err(e) = conn
+        .ws
+        .send_msg(&build_playbook_start_challenge(
+            DialogueChallengeKind::FivePeaksPurge, chosen_star, "M01", None, None,
+        ))
+        .await
+    {
+        return CliOutput::network_err(cmd, e);
+    }
+    match recv_activity_step(&mut conn, STEP_RPC_TIMEOUT, &mut alerts).await {
+        Ok(StepWaitOutcome::Feedback { .. }) => {}
+        Ok(StepWaitOutcome::BizError { code, message }) => {
+            conn.ws.close().await;
+            return CliOutput::business_err(cmd, Some(code), message);
+        }
+        Err(e) => return CliOutput::network_err(cmd, e),
+        _ => {}
+    }
     if let Err(e) = conn
         .ws
         .send_msg(&ClientMsg::Activity(ActivityCommand::EnterFivePeaks))
@@ -796,6 +830,8 @@ async fn run_auto_five_peaks(
                     cmd,
                     json!({
                         "playbook": "five_peaks_purge",
+                        "star": chosen_star.as_u8(),
+                        "tiangan": format_star_tag(chosen_star),
                         "completed": true,
                         "interrupt_reason": "s_grade_drop",
                         "match_team": match_team,
@@ -810,6 +846,8 @@ async fn run_auto_five_peaks(
                 cmd,
                 json!({
                     "playbook": "five_peaks_purge",
+                    "star": chosen_star.as_u8(),
+                    "tiangan": format_star_tag(chosen_star),
                     "completed": true,
                     "match_team": match_team,
                     "summary": summary,
@@ -853,6 +891,7 @@ async fn run_auto_hunt(
     maps_arg: &str,
     max_wait: u64,
     on_ambush: &str,
+    star_arg: Option<&str>,
 ) -> CliOutput {
     let cmd = "auto.hunt";
     let ambush_policy = match AmbushPolicy::parse(on_ambush) {
@@ -875,15 +914,25 @@ async fn run_auto_hunt(
     } else {
         "star_mansions"
     };
-    let target_maps: Vec<&'static str> = if is_hexagram || maps_arg.eq_ignore_ascii_case("pvp") {
-        vec!["M06", "M07", "M08", "M09", "M10"]
+    let target_maps: Vec<String> = if maps_arg.eq_ignore_ascii_case("pvp") {
+        ["M06", "M07", "M08", "M09", "M10"].into_iter().map(str::to_string).collect()
+    } else if maps_arg.eq_ignore_ascii_case("all") {
+        if is_hexagram {
+            ["M06", "M07", "M08", "M09", "M10"].into_iter().map(str::to_string).collect()
+        } else {
+            ["M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"].into_iter().map(str::to_string).collect()
+        }
     } else {
-        vec!["M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"]
+        maps_arg.split(',').map(|s| s.trim().to_ascii_uppercase()).filter(|s| !s.is_empty()).collect()
     };
 
     let mut conn = match connect_and_authenticate(args, cmd).await {
         Ok(c) => c,
         Err(o) => return o,
+    };
+    let chosen_star = match resolve_playbook_star(star_arg, conn.char_snap.as_ref()) {
+        Ok(s) => s,
+        Err(e) => return CliOutput::business_err(cmd, Some(GameErrorCode::BadRequest), e),
     };
     let _ = conn
         .ws
@@ -903,7 +952,7 @@ async fn run_auto_hunt(
 
     'outer: while Instant::now() < deadline && !quota_done {
         let mut cleared_this_sweep = false;
-        for &map_id in &target_maps {
+        for map_id in &target_maps {
             if Instant::now() >= deadline {
                 interrupt_reason = Some("timeout".into());
                 break 'outer;
@@ -911,25 +960,20 @@ async fn run_auto_hunt(
             if let Err(o) = enter_map_wait(&mut conn, cmd, map_id).await {
                 return o;
             }
-            let act_cmd = if is_hexagram {
-                ActivityCommand::StartHexagramTrial {
-                    map_id: map_id.into(),
-                    spawn_id: 0,
-                }
+            let kind = if is_hexagram {
+                DialogueChallengeKind::HexagramTrial
             } else {
-                ActivityCommand::StartStarMansion {
-                    map_id: map_id.into(),
-                    spawn_id: 0,
-                }
+                DialogueChallengeKind::StarMansion
             };
-            if let Err(e) = conn.ws.send_msg(&ClientMsg::Activity(act_cmd)).await {
+            let msg = build_playbook_start_challenge(kind, chosen_star, map_id, Some(0), None);
+            if let Err(e) = conn.ws.send_msg(&msg).await {
                 return CliOutput::network_err(cmd, e);
             }
             match recv_activity_step(&mut conn, STEP_RPC_TIMEOUT, &mut alerts).await {
                 Ok(StepWaitOutcome::Feedback { rewards, .. }) => {
                     clears += 1;
                     cleared_this_sweep = true;
-                    maps_cleared.push(map_id);
+                    maps_cleared.push(map_id.clone());
                     loot.extend(rewards);
                     drain_post_activity_snap(&mut conn, &mut alerts).await;
                     if let Some((kind, asum, detail)) = alerts
@@ -943,6 +987,8 @@ async fn run_auto_hunt(
                             json!({
                                 "playbook": "hunt",
                                 "mode": activity_id,
+                                "star": chosen_star.as_u8(),
+                                "tiangan": format_star_tag(chosen_star),
                                 "completed": false,
                                 "interrupt_reason": "s_grade_drop",
                                 "clears": clears,
@@ -977,6 +1023,8 @@ async fn run_auto_hunt(
                             json!({
                                 "playbook": "hunt",
                                 "mode": activity_id,
+                                "star": chosen_star.as_u8(),
+                                "tiangan": format_star_tag(chosen_star),
                                 "completed": false,
                                 "interrupt_reason": "ambush",
                                 "clears": clears,
@@ -996,6 +1044,8 @@ async fn run_auto_hunt(
                             json!({
                                 "playbook": "hunt",
                                 "mode": activity_id,
+                                "star": chosen_star.as_u8(),
+                                "tiangan": format_star_tag(chosen_star),
                                 "completed": false,
                                 "interrupt_reason": "ambush",
                                 "clears": clears,
@@ -1053,6 +1103,8 @@ async fn run_auto_hunt(
         json!({
             "playbook": "hunt",
             "mode": activity_id,
+            "star": chosen_star.as_u8(),
+            "tiangan": format_star_tag(chosen_star),
             "completed": quota_done,
             "interrupt_reason": interrupt_reason,
             "clears": clears,
@@ -1626,11 +1678,15 @@ async fn run_auto_prepare_war(args: &CliArgs, data: &GameData, plan_arg: &str) -
 
 // ==================== 7. `auto spar` (论道演武 — completes all 7 daily activities!) ====================
 
-async fn run_auto_spar(args: &CliArgs, until_cap: bool, max_secs: u64) -> CliOutput {
+async fn run_auto_spar(args: &CliArgs, until_cap: bool, max_secs: u64, star_arg: Option<&str>) -> CliOutput {
     let cmd = "auto.spar";
     let mut conn = match connect_and_authenticate(args, cmd).await {
         Ok(c) => c,
         Err(o) => return o,
+    };
+    let chosen_star = match resolve_playbook_star(star_arg, conn.char_snap.as_ref()) {
+        Ok(s) => s,
+        Err(e) => return CliOutput::business_err(cmd, Some(GameErrorCode::BadRequest), e),
     };
     if let Err(o) = enter_map_wait(&mut conn, cmd, "M01").await {
         return o;
@@ -1647,7 +1703,9 @@ async fn run_auto_spar(args: &CliArgs, until_cap: bool, max_secs: u64) -> CliOut
         }
         if let Err(e) = conn
             .ws
-            .send_msg(&ClientMsg::Activity(ActivityCommand::StartDaoSparring))
+            .send_msg(&build_playbook_start_challenge(
+                DialogueChallengeKind::DaoSparring, chosen_star, "M01", None, None,
+            ))
             .await
         {
             return CliOutput::network_err(cmd, e);
@@ -1676,6 +1734,8 @@ async fn run_auto_spar(args: &CliArgs, until_cap: bool, max_secs: u64) -> CliOut
         cmd,
         json!({
             "playbook": "spar",
+            "star": chosen_star.as_u8(),
+            "tiangan": format_star_tag(chosen_star),
             "completed": true,
             "clears": clears,
             "loot_summary": loot,

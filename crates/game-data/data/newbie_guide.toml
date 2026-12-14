@@ -1,0 +1,136 @@
+# XianGuide Declarative Newbie Guide Root Manifest (Single Source of Truth)
+# Covers all 8 onboarding chapters, 28 hands-on steps (split across newbie_guide/*.toml),
+# bound anti-soft-lock starter kits, counterfactual quizzes, and DynaReason rule triples.
+
+schema_version = 1
+
+[[chapters]]
+id = "ch1"
+order = 1
+title = "第一章 · 破境立身"
+summary_zh = "初入天京仙城：熟悉 2.5D 操控与八维属性，对比拜入四大门派，完成 6 点天赋流派分配与首场论道演武。"
+
+[[chapters]]
+id = "ch2"
+order = 2
+title = "第二章 · 仙工百艺"
+summary_zh = "掌握 XianLife 生活技能体系：理解全对战「胜加败降」精力闭环、四系唯一专精锁定、反垄断榜单加成与仙坊双锁代工。"
+
+[[chapters]]
+id = "ch3"
+order = 3
+title = "第三章 · 神兵百炼"
+summary_zh = "吃透无等级天干五品六部位装备：区域材料打造→精鉴→3D 素衣换装穿戴、6 宝石合成镶嵌、Lv7-10 潜能与太虚定灵玉、4 流派点化与燃烧续燃及交易行试穿。"
+
+[[chapters]]
+id = "ch4"
+order = 4
+title = "第四章 · 万灵归心"
+summary_zh = "深入万灵栖境 (L01) 亲手压血封印抓宠，通晓整点丙+明雷规则、32 灵兽图鉴、洗髓打书克制链、双胚宠 9 技炼妖合宠、化灵燃魂与 5 槽出战。"
+
+[[chapters]]
+id = "ch5"
+order = 5
+title = "第五章 · 仙器玄丹"
+summary_zh = "驾驭 24 件原创战术法器与 10 槽法器带、同本体/灵韵坯充能与 PVE 0 耗/PVP -1 规则，实战演练战意放法器与 4 类丹药阶梯抗药连招。"
+
+[[chapters]]
+id = "ch6"
+order = 6
+title = "第六章 · 阵法合纵"
+summary_zh = "体验五人组队、队长轨迹跟随、5×3 自由拖拽阵势与 5 种无纯正面无代价双向制衡效果（宠不吃阵法），掌握集火/封印战斗指令标记。"
+
+[[chapters]]
+id = "ch7"
+order = 7
+title = "第七章 · 问道日常"
+summary_zh = "逐一贯通全部 7 大日常玩法（问道塔/太虚秘境/二十八宿/五岳诛邪/灵舟护航/六十四卦/论道演武）与 5 安全图 vs 5 开放 PVP 领地图生态。"
+
+[[chapters]]
+id = "ch8"
+order = 8
+title = "第八章 · 仙盟毕业"
+summary_zh = "加入帮派进入聚义山庄 (G01) 理解 7 日世界帮战统一周期，携全套自建配置打通 5v5 毕业演武并检视 AI 教练中文胜率复盘。"
+
+# ==================== 章节防呆教学补给包（硬性红线：全部 bound = true） ====================
+
+[[starter_kits]]
+id = "kit_ch2_life_intro"
+label_zh = "仙工百艺首作练习包"
+silver = 8000
+items = [
+  { item_def_id = "mat_qingqiu_spirit_wood", count = 2, bound = true },
+  { item_def_id = "mat_spirit_herb_dew", count = 2, bound = true },
+  { item_def_id = "item_artifact_essence_minor", count = 1, bound = true },
+]
+recovery_items = [
+  { item_def_id = "mat_spirit_herb_dew", count = 1, bound = true },
+]
+
+[[starter_kits]]
+id = "kit_ch3_equip_forge"
+label_zh = "神兵打造精鉴练习包"
+silver = 18000
+items = [
+  { item_def_id = "mat_qingqiu_spirit_wood", count = 3, bound = true },
+  { item_def_id = "mat_baicao_cloud_silk", count = 3, bound = true },
+]
+recovery_items = [
+  { item_def_id = "mat_baicao_cloud_silk", count = 3, bound = true },
+  { item_def_id = "mat_qingqiu_spirit_wood", count = 2, bound = true },
+]
+
+[[starter_kits]]
+id = "kit_ch3_gem_enlighten"
+label_zh = "宝石点化入门练习包"
+silver = 10000
+items = [
+  { item_def_id = "gem_chiyang_lv01", count = 3, bound = true },
+  { item_def_id = "gem_xuantie_lv01", count = 3, bound = true },
+  { item_def_id = "stone_enlighten_yanyang_wu", count = 1, bound = true },
+]
+recovery_items = [
+  { item_def_id = "gem_chiyang_lv01", count = 3, bound = true },
+  { item_def_id = "gem_xuantie_lv01", count = 3, bound = true },
+  { item_def_id = "stone_enlighten_yanyang_wu", count = 1, bound = true },
+]
+
+[[starter_kits]]
+id = "kit_ch4_pet_capture"
+label_zh = "万灵栖境捕兽补给包"
+silver = 5000
+items = [
+  { item_def_id = "item_pet_capture_rope", count = 5, bound = true },
+  { item_def_id = "item_pet_lure_incense", count = 1, bound = true },
+]
+recovery_items = [
+  { item_def_id = "item_pet_capture_rope", count = 3, bound = true },
+]
+
+[[starter_kits]]
+id = "kit_ch4_pet_growth"
+label_zh = "洗髓打书合宠教学包"
+silver = 12000
+items = [
+  { item_def_id = "elixir_pet_wash", count = 1, bound = true },
+  { item_def_id = "book_pet_p_phys_crit_low", count = 1, bound = true },
+]
+recovery_items = [
+  { item_def_id = "elixir_pet_wash", count = 1, bound = true },
+]
+
+[[starter_kits]]
+id = "kit_ch5_artifact_med"
+label_zh = "法器充能与丹药实战包"
+silver = 8000
+items = [
+  { item_def_id = "art_cangqiong_drum", count = 2, bound = true },
+  { item_def_id = "med_heal_qingyuan_ding", count = 3, bound = true },
+  { item_def_id = "med_mp_ningqi_ding", count = 3, bound = true },
+  { item_def_id = "med_cleanse_seal_pozhang_ding", count = 3, bound = true },
+  { item_def_id = "med_cleanse_debuff_jingluo_ding", count = 3, bound = true },
+]
+recovery_items = [
+  { item_def_id = "med_heal_qingyuan_ding", count = 2, bound = true },
+  { item_def_id = "med_cleanse_seal_pozhang_ding", count = 2, bound = true },
+]

@@ -15,6 +15,9 @@ use xianforge_core::slerp_euler_zyx_deg;
 use super::anim_additive::{
     apply_additive_overlay, ActiveAdditiveChannel, AdditivePoseOverlay,
 };
+use super::spring_bone::{
+    apply_spring_bone_overlay, evaluate_procedural_spring_offsets, SpringWindField,
+};
 use crate::render_core::{mat4_to_col_major, BonePaletteUniform, MAX_GPU_BONES};
 
 /// Optional cross-fade source state + additive upper-body layer attached to a `SceneDrawRequest`.
@@ -287,6 +290,26 @@ pub fn evaluate_blended_bone_palette(
     time_sec: f32,
     blend: Option<&AnimBlendRequest>,
 ) -> BonePaletteUniform {
+    evaluate_blended_bone_palette_with_spring(
+        model,
+        bone_names,
+        anim_name,
+        time_sec,
+        blend,
+        None,
+    )
+}
+
+/// Evaluate skeletal `BonePaletteUniform` with optional real-time pure-functional SpringBone
+/// wind & motion sway overlaid cleanly onto `hair_tail*`, `ribbon_*`, and `skirt_*` chains.
+pub fn evaluate_blended_bone_palette_with_spring(
+    model: &AssetModel,
+    bone_names: &[String],
+    anim_name: Option<&str>,
+    time_sec: f32,
+    blend: Option<&AnimBlendRequest>,
+    spring_world_pos: Option<[f32; 3]>,
+) -> BonePaletteUniform {
     let (to_pose, norm_phase, resolved_to) = sample_clip_pose(model, anim_name, time_sec);
 
     let (mut final_pose, active_face_anim) = if let Some(br) = blend {
@@ -319,6 +342,14 @@ pub fn evaluate_blended_bone_palette(
     if let Some(add_overlay) = blend.and_then(|b| b.additive.as_ref()) {
         let pose_map = final_pose.get_or_insert_with(BTreeMap::new);
         apply_additive_overlay(pose_map, add_overlay);
+    }
+    if let Some(wpos) = spring_world_pos {
+        if model.bones.contains_key("hair_tail") || model.bones.contains_key("ribbon_l") {
+            let wind = SpringWindField::default();
+            let offsets = evaluate_procedural_spring_offsets(wpos, time_sec, anim_name, &wind);
+            let pose_map = final_pose.get_or_insert_with(BTreeMap::new);
+            apply_spring_bone_overlay(pose_map, &offsets);
+        }
     }
     if let Some(ref mut pose) = final_pose {
         // Never allow keyframe scale-hiding or cross-fade lerping to shrink facial expression bones.

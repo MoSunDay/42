@@ -477,8 +477,29 @@ pub fn render_procedural_icon(
     }
 
     // 2. Software Z-buffered orthographic rasterization of the procedural 3D IR model
-    let parts = model.posed_parts(Some("idle"), 0);
-    let (bmin, bmax) = model.rest_bounds();
+    let parts = if model.category == "vfx" {
+        if let Some(clip) = model.animations.get("play") {
+            let peak = (clip.frames / 2).min(clip.frames.saturating_sub(1));
+            model.posed_parts(Some("play"), peak)
+        } else {
+            model.posed_parts(Some("idle"), 0)
+        }
+    } else {
+        model.posed_parts(Some("idle"), 0)
+    };
+    let (bmin, bmax) = if model.category == "vfx" {
+        let mut lo = Vec3::new(f32::INFINITY, f32::INFINITY, f32::INFINITY);
+        let mut hi = Vec3::new(f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
+        for p in &parts {
+            for &v in &p.vertices {
+                lo = Vec3::new(lo.x.min(v.x), lo.y.min(v.y), lo.z.min(v.z));
+                hi = Vec3::new(hi.x.max(v.x), hi.y.max(v.y), hi.z.max(v.z));
+            }
+        }
+        if lo.x.is_finite() && hi.x.is_finite() { (lo, hi) } else { model.rest_bounds() }
+    } else {
+        model.rest_bounds()
+    };
     let center = Vec3::new(
         (bmin.x + bmax.x) * 0.5,
         (bmin.y + bmax.y) * 0.5,

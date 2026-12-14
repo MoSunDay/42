@@ -89,6 +89,8 @@ fn vs_vfx_instanced(in: VertexIn, inst: VfxInstanceIn) -> VertexOut {
         out.inst_dye_tint = inst.dye_tint;
         out.inst_grade_rim = inst.grade_rim;
         out.inst_shadow_phase = inst.shadow_and_phase;
+        out.uv = in.uv;
+        out.view_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
         return out;
     }
 
@@ -106,6 +108,8 @@ fn vs_vfx_instanced(in: VertexIn, inst: VfxInstanceIn) -> VertexOut {
     out.inst_dye_tint = inst.dye_tint;
     out.inst_grade_rim = inst.grade_rim;
     out.inst_shadow_phase = inst.shadow_and_phase;
+    out.uv = in.uv;
+    out.view_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
     return out;
 }
 

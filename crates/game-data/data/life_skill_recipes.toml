@@ -1,0 +1,237 @@
+# ==================== 四系生活技能配方表 ====================
+
+[[recipes]]
+id = "forge_equip_standard"
+name = "常规装备锻造与精鉴"
+profession = "equip_forge"
+action = "forge_equip"
+vigor_cost = 80
+silver_cost = 12000
+score_tier_bps = 10000
+allow_double_yield = false
+materials = []
+
+[[recipes]]
+id = "forge_equip_masterwork"
+name = "稀世灵材精铸"
+profession = "equip_forge"
+action = "forge_equip"
+vigor_cost = 120
+silver_cost = 18000
+score_tier_bps = 12500
+allow_double_yield = false
+materials = [{ item_id = "mat_salvage_dust", count = 20 }]
+
+[[recipes]]
+id = "alchemy_heal_bing"
+name = "炼制·灵芝玉髓膏"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 40
+silver_cost = 3000
+score_tier_bps = 9000
+allow_double_yield = true
+output_medicine_id = "med_heal_lingzhi_bing"
+materials = [{ item_id = "mat_spirit_herb_dew", count = 2 }]
+
+[[recipes]]
+id = "alchemy_mp_bing"
+name = "炼制·清泉聚灵露"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 40
+silver_cost = 3000
+score_tier_bps = 9000
+allow_double_yield = true
+output_medicine_id = "med_mp_qingquan_bing"
+materials = [{ item_id = "mat_spirit_herb_dew", count = 2 }]
+
+[[recipes]]
+id = "alchemy_cleanse_seal_bing"
+name = "炼制·明心破妄丸"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 40
+silver_cost = 3000
+score_tier_bps = 9000
+allow_double_yield = true
+output_medicine_id = "med_cleanse_seal_mingxin_bing"
+materials = [{ item_id = "mat_spirit_herb_dew", count = 2 }]
+
+[[recipes]]
+id = "alchemy_cleanse_debuff_bing"
+name = "炼制·玉露清秽散"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 40
+silver_cost = 3000
+score_tier_bps = 9000
+allow_double_yield = true
+output_medicine_id = "med_cleanse_debuff_yulou_bing"
+materials = [{ item_id = "mat_spirit_herb_dew", count = 2 }]
+
+[[recipes]]
+id = "alchemy_heal_yi"
+name = "炼制·赤芝续脉膏"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 70
+silver_cost = 6000
+score_tier_bps = 10500
+allow_double_yield = true
+output_medicine_id = "med_heal_a"
+materials = [{ item_id = "mat_spirit_herb_dew", count = 2 }, { item_id = "mat_baicao_cloud_silk", count = 1 }]
+
+[[recipes]]
+id = "alchemy_revive_jia"
+name = "炼制·太初复生丹"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 100
+silver_cost = 12000
+score_tier_bps = 13000
+allow_double_yield = true
+output_medicine_id = "med_revive_s"
+materials = [{ item_id = "mat_phoenix_ash_petal", count = 2 }, { item_id = "mat_taixu_prime_essence", count = 1 }]
+
+[[recipes]]
+id = "alchemy_mp_yi"
+name = "炼制·碧落回灵露"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 70
+silver_cost = 6000
+score_tier_bps = 10500
+allow_double_yield = true
+output_medicine_id = "med_mp_a"
+materials = [{ item_id = "mat_qingqiu_spirit_wood", count = 2 }]
+
+[[recipes]]
+id = "alchemy_cleanse_seal_yi"
+name = "炼制·天醒解厄丹"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 70
+silver_cost = 6000
+score_tier_bps = 10500
+allow_double_yield = true
+output_medicine_id = "med_cleanse_seal_a"
+materials = [{ item_id = "mat_mozhu_ink_jade", count = 2 }]
+
+[[recipes]]
+id = "alchemy_cleanse_debuff_yi"
+name = "炼制·澄源涤秽散"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 70
+silver_cost = 6000
+score_tier_bps = 10500
+allow_double_yield = true
+output_medicine_id = "med_cleanse_debuff_a"
+materials = [{ item_id = "mat_canglan_coral_iron", count = 2 }]
+
+[[recipes]]
+id = "alchemy_elixir_pet_wash"
+name = "炼制·净灵洗髓丹"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 90
+silver_cost = 10000
+score_tier_bps = 11500
+allow_double_yield = false
+output_item_id = "elixir_pet_wash"
+materials = [{ item_id = "mat_baicao_cloud_silk", count = 2 }, { item_id = "mat_qingqiu_spirit_wood", count = 2 }]
+
+[[recipes]]
+id = "alchemy_elixir_pet_upgrade"
+name = "炼制·化灵丹"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 120
+silver_cost = 16000
+score_tier_bps = 13500
+allow_double_yield = false
+output_item_id = "elixir_pet_upgrade"
+materials = [{ item_id = "mat_kunlun_frost_marrow", count = 2 }, { item_id = "mat_leize_thunder_amber", count = 2 }]
+
+[[recipes]]
+id = "alchemy_elixir_burn_renewal"
+name = "炼制·九转续燃灵药"
+profession = "alchemy"
+action = "brew_medicine"
+vigor_cost = 130
+silver_cost = 20000
+score_tier_bps = 14000
+allow_double_yield = false
+output_item_id = "elixir_burn_renewal"
+materials = [{ item_id = "mat_huoshan_crimson_gold", count = 2 }, { item_id = "mat_youming_abyss_iron", count = 2 }]
+
+[[recipes]]
+id = "artifact_minor_tactic"
+name = "铸炼·中小战术法器"
+profession = "artifact_craft"
+action = "craft_artifact"
+vigor_cost = 85
+silver_cost = 12000
+score_tier_bps = 11000
+allow_double_yield = false
+output_artifact_id = "art_suohun_bell"
+materials = [{ item_id = "mat_jianzhong_star_steel", count = 2 }, { item_id = "mat_canglan_coral_iron", count = 2 }]
+
+[[recipes]]
+id = "artifact_major_tactic"
+name = "铸炼·高阶群体法器"
+profession = "artifact_craft"
+action = "craft_artifact"
+vigor_cost = 150
+silver_cost = 28000
+score_tier_bps = 15000
+allow_double_yield = false
+output_artifact_id = "art_taiqing_vase"
+materials = [{ item_id = "mat_kunlun_frost_marrow", count = 3 }, { item_id = "mat_taixu_prime_essence", count = 2 }]
+
+[[recipes]]
+id = "artifact_refine_essence_minor"
+name = "凝炼·小灵韵凝晶"
+profession = "artifact_craft"
+action = "refine_artifact_essence"
+vigor_cost = 45
+silver_cost = 5000
+score_tier_bps = 9500
+allow_double_yield = false
+output_item_id = "item_artifact_essence_minor"
+materials = [{ item_id = "mat_salvage_dust", count = 30 }]
+
+[[recipes]]
+id = "artifact_refine_essence_major"
+name = "凝炼·太玄灵韵核"
+profession = "artifact_craft"
+action = "refine_artifact_essence"
+vigor_cost = 80
+silver_cost = 12000
+score_tier_bps = 12000
+allow_double_yield = false
+output_item_id = "item_artifact_essence_major"
+materials = [{ item_id = "mat_salvage_dust", count = 40 }, { item_id = "mat_taixu_prime_essence", count = 1 }]
+
+[[recipes]]
+id = "tame_learn_pet_book"
+name = "御灵铭书·宠物打书"
+profession = "beast_taming"
+action = "tame_learn_book"
+vigor_cost = 55
+silver_cost = 5000
+score_tier_bps = 10000
+allow_double_yield = false
+materials = []
+
+[[recipes]]
+id = "tame_fuse_pets"
+name = "百兽炼妖·灵兽合宠"
+profession = "beast_taming"
+action = "tame_fuse_pets"
+vigor_cost = 110
+silver_cost = 25000
+score_tier_bps = 13000
+allow_double_yield = false
+materials = []

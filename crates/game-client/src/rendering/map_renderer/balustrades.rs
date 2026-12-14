@@ -42,7 +42,7 @@ fn push_box(
         color: [c.x, c.y, c.z],
         mat_params,
         flags_and_bone: shader,
-        _pad: [0, 0],
+        ..GpuVertex::default()
     };
     let (x0, x1) = (cx - hx, cx + hx);
     let (z0, z1) = (cz - hz, cz + hz);

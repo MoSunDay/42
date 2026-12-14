@@ -281,7 +281,7 @@ impl SemanticCatalog {
                 target_entity_idx: unit_ref_to_entity_idx(observer_side, *target),
                 artifact_slot: None,
             }),
-            TurnCommand::Defend | TurnCommand::Retreat => Some(EncodedActionIndex {
+            TurnCommand::Defend | TurnCommand::Retreat | TurnCommand::CapturePet { .. } => Some(EncodedActionIndex {
                 catalog_idx: self.index_of("core:defend")?,
                 target_entity_idx: actor_entity,
                 artifact_slot: None,
@@ -1089,7 +1089,7 @@ fn write_global_ctx(
     match ctx {
         BattleContext::GuildWar { .. } => g[2] = 1.0,
         BattleContext::PvpWild { .. } => g[3] = 1.0,
-        BattleContext::PveActivity { .. } => g[4] = 1.0,
+        BattleContext::PveActivity { .. } | BattleContext::PetRealm { .. } => g[4] = 1.0,
     }
     g[5] = ally_h as f32 / 5.0;
     g[6] = ally_p as f32 / 5.0;

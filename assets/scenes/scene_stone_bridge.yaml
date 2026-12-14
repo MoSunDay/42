@@ -3,17 +3,41 @@ name: 汉白玉拱桥
 category: scene
 description: 白玉弧拱跨水石桥，莲花柱头雕栏
 palette:
-  primary: '#B83535'
-  secondary: '#2B5B73'
-  accent: '#E8B94E'
-  stone: '#E4E7EB'
-  foliage: '#4F9A6E'
-  glow: '#FFF0B8'
-scene:
-  type: stone_bridge
+  primary: "#B83535"
+  secondary: "#2B5B73"
+  accent: "#E8B94E"
+  stone: "#E4E7EB"
+  foliage: "#4F9A6E"
+  glow: "#FFF0B8"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: arched_jade_deck
+      op: box
+      color: stone
+      material: { shader: cloth, roughness: 0.36, texture_slot: 2, uv_scale: [3.0, 1.5] }
+      params: { size: [2.60, 0.22, 1.24], center: [0.0, 0.34, 0.0] }
+      modifiers: [{ op: bend, angle_deg: -24.0, axis: x }]
+    - id: lotus_baluster_posts
+      op: cylinder
+      color: stone
+      material: { shader: cloth, roughness: 0.34, texture_slot: 2 }
+      params: { r_bot: 0.06, r_top: 0.055, height: 0.52, sectors: 8, center: [0.92, 0.48, 0.58] }
+      modifiers: [{ op: mirror, axis: x }, { op: mirror, axis: z }]
+    - id: carved_jade_handrails
+      op: sweep
+      color: stone
+      material: { shader: cloth, roughness: 0.34, texture_slot: 2 }
+      params:
+        shape: rect
+        path: [[-1.12, 0.52, 0.58], [0.0, 0.80, 0.58], [1.12, 0.52, 0.58]]
+        scales: [0.06, 0.06, 0.06]
+        subdivisions: 6
+      modifiers: [{ op: mirror, axis: z }]
+    - id: lotus_gold_finials
+      op: sphere
+      color: accent
+      material: { shader: metal, metallic: 0.84, roughness: 0.22, texture_slot: 5 }
+      params: { radius: 0.075, center: [0.92, 0.78, 0.58] }
+      modifiers: [{ op: mirror, axis: x }, { op: mirror, axis: z }]

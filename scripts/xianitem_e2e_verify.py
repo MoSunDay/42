@@ -8,7 +8,7 @@ runs Headless Firefox via `geckodriver` across 1280x720, 1440x900, and 1920x1080
   3. Unified Item Tooltip (`item_tooltip.js`): 210-item ItemRegistry, source map chips, canonical ID
   4. Chat Item Links (`chat_links.js`): safe token parsing, XSS defense & clickable detail modal
   5. Full-Category Market (`panel_market.js`): 2-level category tree (materials/elixirs/gems/containers)
-  6. 0 JS errors, 0 unhandled promise rejections, screenshots saved to `docs/xianitem_e2e_shots/`.
+  6. 0 JS errors, 0 unhandled promise rejections, screenshots saved to `target/e2e_shots/xianitem/`.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ for k in list(os.environ.keys()):
         del os.environ[k]
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "docs/xianitem_e2e_shots"
+OUT_DIR = Path(os.environ.get("XM_E2E_SHOT_DIR", str(ROOT / "target/e2e_shots/xianitem")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

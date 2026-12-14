@@ -44,6 +44,9 @@ fn make_eq(id: u64, slot: EquipSlot, app_id: &str, grade: Grade, equipped: bool,
         } else {
             shared_proto::ItemContainer::Bag
         },
+        crafter_name: None,
+        crafter_badge: None,
+        guaranteed_min_grade: None,
     }
 }
 
@@ -77,6 +80,7 @@ fn mock_buyer(equips: Vec<EquipSnapshot>) -> CharSnapshot {
         pet_skill_books: Vec::new(),
         inventory: Default::default(),
         daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
     }
 }
 

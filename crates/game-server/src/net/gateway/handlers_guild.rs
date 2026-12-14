@@ -40,6 +40,7 @@ pub(super) async fn handle(
                         &name,
                     ) {
                         Ok(view) => {
+                            let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::GuildJoinedOrCreated { guild_id: view.guild_id });
                             let _ = out_tx
                                 .send(OutboundCommand::Send(ServerMsg::GuildSnapshot(
                                     view,

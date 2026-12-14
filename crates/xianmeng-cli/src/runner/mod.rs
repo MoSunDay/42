@@ -2,9 +2,15 @@
 //! live binary WebSocket RPCs against `game-server` and stable exit codes (`0 / 1 / 2 / 3`).
 
 mod auth_market;
+mod challenge;
+mod daily_squad;
 mod growth;
+mod guide;
 mod items;
+mod life;
 mod party;
+pub(crate) mod pet_realm;
+mod pet_realm_ops;
 mod pet_v2;
 mod social_combat;
 mod world_nav;
@@ -218,6 +224,10 @@ pub async fn execute_cli(args: CliArgs) -> CliOutput {
         }
         CliCommand::Status { .. } => items::handle_status(&args, &data).await,
         CliCommand::Item { action } => items::handle_item(&args, &data, action).await,
+        CliCommand::Life { action } => life::handle_life(&args, action).await,
+        CliCommand::Challenge { action } => challenge::handle_challenge(&args, &data, action).await,
+        CliCommand::PetRealm { action } => pet_realm::handle_pet_realm(&args, &data, action).await,
+        CliCommand::Battle { action } => pet_realm_ops::handle_battle(&args, action).await,
         CliCommand::Inventory { .. } | CliCommand::Map { .. } | CliCommand::Move { .. } => {
             world_nav::handle_world_nav(&args, &data).await
         }
@@ -227,11 +237,15 @@ pub async fn execute_cli(args: CliArgs) -> CliOutput {
         | CliCommand::Jade { .. }
         | CliCommand::Enlighten { .. }
         | CliCommand::Salvage { .. }
+        | CliCommand::ForgeSacrifice { .. }
         | CliCommand::Artifact { .. }
         | CliCommand::Pet { .. }
         | CliCommand::Medicine { .. } => growth::handle_growth(&args, &data).await,
         CliCommand::Guild { action } => social_combat::handle_guild(&args, action).await,
+        CliCommand::Chat { action } => daily_squad::handle_chat(&args, action).await,
+        CliCommand::Daily { action } => daily_squad::handle_daily(&args, &data, action).await,
         CliCommand::Party { action } => party::handle_party(&args, action).await,
+        CliCommand::Guide { action } => guide::handle_guide(&args, &data, action).await,
         CliCommand::War { .. }
         | CliCommand::Pvp { .. }
         | CliCommand::AutoCombat { .. }

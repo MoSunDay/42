@@ -140,6 +140,9 @@ fn concurrent_16_buyers_racing_same_grade_a_listing_conserves_silver_and_single_
         location: "bag".into(),
         destroyed_epoch: None,
         version: 1,
+        crafter_name: None,
+        crafter_badge: None,
+        guaranteed_min_grade: None,
     })
     .unwrap();
 
@@ -253,6 +256,9 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
             location: "bag".into(),
             destroyed_epoch: None,
             version: 1,
+            crafter_name: None,
+            crafter_badge: None,
+            guaranteed_min_grade: None,
         })
         .unwrap();
         let err = db.tx_list_equipment_on_market(cid, 9001, 10_000).unwrap_err();
@@ -301,6 +307,9 @@ fn db_enforces_a_plus_redline_and_idempotent_crash_safe_war_settlement() {
                 location: loc.into(),
                 destroyed_epoch: None,
                 version: 1,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             })
             .unwrap();
         }

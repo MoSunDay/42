@@ -15,7 +15,7 @@ fn base_unchecked() -> GameData {
 fn item_catalog_o1_indices_cover_all_dimensions_and_reverse_domain_lookups() {
     let data = GameData::load_embedded().expect("embedded GameData must validate cleanly");
     let cat = &data.items;
-    assert_eq!(cat.len(), 210);
+    assert_eq!(cat.len(), 222);
     assert!(!cat.is_empty());
 
     // Direct & alias lookups
@@ -77,7 +77,7 @@ fn item_catalog_o1_indices_cover_all_dimensions_and_reverse_domain_lookups() {
         cat.for_pet_book_skill("p_phys_crit_low").unwrap().id,
         "book_pet_p_phys_crit_low"
     );
-    assert_eq!(cat.all_sorted().len(), 210);
+    assert_eq!(cat.all_sorted().len(), 222);
 }
 
 #[test]

@@ -107,3 +107,48 @@ can_revive = false
 source_maps = ["M03", "M09"]
 source_activities = ["spirit_convoy", "five_peaks_purge"]
 asset_id = "item_med_cleanse_debuff"
+
+# ==================== 丙品过渡战斗精丹（XianLife 炼丹可交易成品） ====================
+[[medicines]]
+id = "med_heal_lingzhi_bing"
+name = "灵芝玉髓膏"
+category = "heal_hp"
+grade = "Bing"
+base_value = 1350
+can_revive = false
+source_maps = ["M03"]
+source_activities = ["nine_heavens_tower", "dao_sparring"]
+asset_id = "med_heal_lingzhi_bing"
+
+[[medicines]]
+id = "med_mp_qingquan_bing"
+name = "清泉聚灵露"
+category = "restore_mp"
+grade = "Bing"
+base_value = 700
+can_revive = false
+source_maps = ["M02", "M03"]
+source_activities = ["taixu_labyrinth", "dao_sparring"]
+asset_id = "med_mp_qingquan_bing"
+
+[[medicines]]
+id = "med_cleanse_seal_mingxin_bing"
+name = "明心破妄丸"
+category = "cleanse_seal"
+grade = "Bing"
+base_value = 220
+can_revive = false
+source_maps = ["M03", "M04"]
+source_activities = ["nine_heavens_tower", "taixu_labyrinth"]
+asset_id = "med_cleanse_seal_mingxin_bing"
+
+[[medicines]]
+id = "med_cleanse_debuff_yulou_bing"
+name = "玉露清秽散"
+category = "cleanse_debuff"
+grade = "Bing"
+base_value = 220
+can_revive = false
+source_maps = ["M03", "M04"]
+source_activities = ["nine_heavens_tower", "dao_sparring"]
+asset_id = "med_cleanse_debuff_yulou_bing"

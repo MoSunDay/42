@@ -1,0 +1,43 @@
+id: biome_baicao_valley
+name: 百草灵谷 · 晨露青绿药乡
+map_id: map_baicao_valley
+time_of_day: day
+water_color: "#229E8B"
+lighting:
+  sun_dir: [0.40, 0.82, 0.40]
+  sun_color: "#F6FFE0"
+  shadow_tint: [0.40, 0.56, 0.66]
+  shadow_strength: 0.42
+  ssao_strength: 0.36
+  ambient_color: "#88B5A8"
+  fog_color: "#2C5658"
+  fog_density: 0.25
+horizon:
+  sky_top: "#163442"
+  sky_bottom: "#356E70"
+  ground_inner: "#348056"
+  ground_outer: "#205446"
+  ridge_near: "#3C8564"
+  ridge_far: "#24575A"
+  cloud_mist_color: "#C6EBE0"
+  cloud_mist_alpha: 0.38
+  terrain_pattern: 2
+  base_y: -0.26
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: baicao_emerald_dew
+  saturation: 1.08
+  contrast: 1.04
+  warmth: 0.03
+  tint_highlights: [1.00, 1.03, 0.94]
+  tint_shadows: [0.86, 0.96, 1.02]
+weather:
+  kind: fireflies
+  count: 64
+  color_a: "#A6FF7A"
+  color_b: "#FFF296"
+  alpha: 0.90
+scatter_rules:
+  - { kind: medicinal_herb, density: 0.48, scale_min: 0.70, scale_max: 1.20 }
+  - { kind: moss_pebble, density: 0.32, scale_min: 0.65, scale_max: 1.15 }

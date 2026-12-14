@@ -136,7 +136,7 @@ pub fn build_boots_parts(spec: &PaperDollPieceSpec, _m: &HeroBodyMetrics) -> Vec
 
     for (leg_tag, shin_b) in [("l", "shin_l"), ("r", "shin_r")] {
         let shaft_r = if preset == "boots_plate" { 0.050 } else { 0.045 };
-        let (v, f) = make_cylinder(shaft_r, shaft_r - 0.003, 0.258, 14, 1.0, -0.248, true, true);
+        let (v, f) = make_cylinder(shaft_r, shaft_r - 0.003, 0.278, 14, 1.0, -0.268, true, true);
         parts.push(make_mesh_part(
             format!("eq_boots_shaft_{leg_tag}"),
             shin_b,
@@ -148,7 +148,7 @@ pub fn build_boots_parts(spec: &PaperDollPieceSpec, _m: &HeroBodyMetrics) -> Vec
             Some(mix_rgb(c_pri, c_sec, 0.22)),
             false,
         ));
-        let (v, f) = make_sphere(0.045, 0.037, 0.084, 10, 14, [0.0, -0.234, 0.028]);
+        let (v, f) = make_sphere(0.045, 0.037, 0.084, 10, 14, [0.0, -0.256, 0.028]);
         parts.push(make_mesh_part(format!("eq_boots_foot_{leg_tag}"), shin_b, v, f, c_sec, mat_boot.clone(), 0.18, None, false));
 
         match preset {

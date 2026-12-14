@@ -2,6 +2,7 @@
 //! 10-Slot Artifact Dock, Class Skill Command Panel & Sequential `BattleEvent` Playback Engine.
 
 mod battle_mech_fx;
+mod capture_fx;
 pub mod choreo_compiler;
 mod commands;
 pub mod director;
@@ -31,6 +32,7 @@ pub use replay_stats::{
 };
 
 pub use battle_mech_fx::medicine_category_visuals;
+pub use capture_fx::{capture_tool_display_name, format_captured_pet_label, EscrowedCaptureNotice};
 pub use choreo_compiler::{
     compile_turn_choreography, flatten_sequence_events, ActionSequence, ActionSequenceKind,
     ImpactBeat, ReactionKind, ReactionSubBeat,
@@ -172,6 +174,9 @@ pub struct BattleClientState {
     pub total_medicines_applied: usize,
     pub total_medicine_resisted: usize,
     pub total_pets_summoned: usize,
+    pub total_capture_attempts: usize,
+    pub total_captures_succeeded: usize,
+    pub escrowed_captures: Vec<EscrowedCaptureNotice>,
     pub tactical_stats: MatchTacticalStats,
     pub replay_archive: Option<BattleReplayArchive>,
     pub replay_state: ReplayPlaybackState,
@@ -246,6 +251,9 @@ impl BattleClientState {
             total_medicines_applied: 0,
             total_medicine_resisted: 0,
             total_pets_summoned: 0,
+            total_capture_attempts: 0,
+            total_captures_succeeded: 0,
+            escrowed_captures: Vec::new(),
             tactical_stats: MatchTacticalStats::default(),
             replay_archive: None,
             replay_state: ReplayPlaybackState::default(),
@@ -451,6 +459,7 @@ impl BattleClientState {
                 self.unit_overrides.clear();
                 self.unit_anim_sm.clear();
                 self.defending_units.clear();
+                self.escrowed_captures.clear();
                 self.battle_clock_sec = 0.0;
                 self.victory_elapsed_sec = 0.0;
                 self.combat_log.push(format!(

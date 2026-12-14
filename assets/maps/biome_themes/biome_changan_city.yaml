@@ -1,0 +1,63 @@
+id: biome_changan_city
+name: 天京仙城 · 盛世暖阳与华灯初上
+map_id: map_changan_city
+time_of_day: day
+water_color: "#1B8CA6"
+lighting:
+  sun_dir: [0.46, 0.78, 0.42]
+  sun_color: "#FFF1D0"
+  shadow_tint: [0.45, 0.52, 0.72]
+  shadow_strength: 0.44
+  ssao_strength: 0.36
+  ambient_color: "#869BBE"
+  fog_color: "#284066"
+  fog_density: 0.22
+horizon:
+  sky_top: "#101E3A"
+  sky_bottom: "#2A4670"
+  ground_inner: "#347258"
+  ground_outer: "#234C42"
+  ridge_near: "#427D68"
+  ridge_far: "#274B60"
+  cloud_mist_color: "#CBE2EE"
+  cloud_mist_alpha: 0.34
+  terrain_pattern: 2
+  base_y: -0.26
+  is_ocean: false
+  is_lava: false
+color_grading:
+  lut_preset: changan_golden_jade
+  saturation: 1.06
+  contrast: 1.05
+  warmth: 0.08
+  tint_highlights: [1.04, 0.99, 0.92]
+  tint_shadows: [0.88, 0.92, 1.05]
+weather:
+  kind: petals
+  count: 68
+  color_a: "#FFB4D2"
+  color_b: "#FFF0D6"
+  alpha: 0.84
+scatter_rules:
+  - { kind: fallen_petal, density: 0.38, scale_min: 0.75, scale_max: 1.20 }
+  - { kind: curb_moss, density: 0.30, scale_min: 0.80, scale_max: 1.15 }
+variants:
+  dusk:
+    time_of_day: dusk
+    lighting:
+      sun_dir: [0.74, 0.42, 0.52]
+      sun_color: "#FFB86C"
+      shadow_tint: [0.36, 0.34, 0.58]
+      fog_color: "#3B2F4A"
+      fog_density: 0.28
+    color_grading: { lut_preset: changan_amber_dusk, warmth: 0.22, contrast: 1.10 }
+  moonlight:
+    time_of_day: moonlight
+    lighting:
+      sun_dir: [-0.42, 0.72, 0.54]
+      sun_color: "#BFD8FF"
+      shadow_tint: [0.26, 0.34, 0.58]
+      shadow_strength: 0.52
+      fog_color: "#15233E"
+      fog_density: 0.32
+    color_grading: { lut_preset: song_moonlit_ink, warmth: -0.16, saturation: 0.92 }

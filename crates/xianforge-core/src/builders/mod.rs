@@ -21,6 +21,14 @@ use crate::core::primitives::{
 };
 
 pub fn compile_procedural_blueprint(bp: &Value) -> Result<AssetModel, String> {
+    if bp.get("mesh_graph").is_some() {
+        let mut model = crate::mesh_graph::compile_mesh_graph_blueprint(bp)?;
+        apply_model_edits(&mut model, bp);
+        if bp.get_bool("bake_geometry", true) {
+            crate::baker::bake_asset_model_in_place(&mut model, &crate::baker::BakeConfig::default());
+        }
+        return Ok(model);
+    }
     let cat = bp.get_str("category", "").to_lowercase();
     let mut model = match cat.as_str() {
         "character" | "npc" => humanoid::build_humanoid(bp),
@@ -291,6 +299,11 @@ pub fn append_extra_parts(model: &mut AssetModel, bp: &Value, palette: &BTreeMap
             unlit: mat_v.get_bool("unlit", false),
             outline: mat_v.get_bool("outline", true),
             double_sided: mat_v.get_bool("double_sided", false),
+            texture_slot: mat_v.get_f32("texture_slot", 0.0).max(0.0) as u16,
+            uv_scale: [
+                mat_v.get_f32("uv_scale_u", 1.0),
+                mat_v.get_f32("uv_scale_v", 1.0),
+            ],
         };
         model.add_part(make_mesh_part(name, bone, v, f, hex_to_rgb(hex_c), mat, 0.12, None, matches!(prim.as_str(), "box" | "crystal")));
     }

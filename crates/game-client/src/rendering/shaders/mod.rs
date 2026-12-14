@@ -13,3 +13,6 @@ pub const GUOFENG_25D_WGSL: &str = concat!(
     "\n",
     include_str!("guofeng_25d/05_instanced_vfx.wgsl"),
 );
+
+/// Standalone WGSL source for 2.5D orthographic directional shadow map + lightweight depth SSAO.
+pub const SHADOW_SSAO_WGSL: &str = include_str!("guofeng_25d/06_shadow_ssao.wgsl");

@@ -1,0 +1,30 @@
+id: sfx_life_forge_hammer
+name: 神匠锻铁 · 清越玄铁锤鸣
+category: audio
+tags: [sfx, life_skill, equip_forge]
+audio:
+  kind: sfx
+  duration: 0.82
+  reverb: 0.30
+  master_gain: 0.88
+  variants: 3
+  seed: 421
+  layers:
+    - type: impact
+      base_hz: 310
+      duration: 0.14
+      gain: 0.78
+    - type: bell_modal
+      base_hz: 1180.0
+      delay: 0.04
+      duration: 0.62
+      brightness: 0.88
+      gain: 0.70
+    - type: chime_arp
+      root_midi: 74
+      scale: pentatonic_gong
+      notes: 4
+      instrument: bianzhong
+      delay: 0.16
+      duration: 0.52
+      gain: 0.56

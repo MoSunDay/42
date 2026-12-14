@@ -172,6 +172,9 @@ fn all_core_client_and_server_messages_roundtrip() {
                 tradable: true,
                 equipped: true,
                 container: ItemContainer::Equipped,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             }],
             artifacts: vec![ArtifactSlotSnapshot {
                 item_id: 501,
@@ -235,6 +238,7 @@ fn all_core_client_and_server_messages_roundtrip() {
                 artifact_uids: vec![501],
             },
             daily_quotas: vec![DailyQuotaEntry { activity_id: "hexagram_trials".into(), used_today: 1, daily_limit: 2, banked_charges: 2 }],
+            forge_sacrifice: Default::default(),
         })),
         ServerMsg::PetSkillUpgraded {
             pet_id: 803,
@@ -542,4 +546,41 @@ fn inventory_action_and_view_roundtrip_supports_arbitrary_new_item_def_ids() {
     let frame = encode_frame(99, &feedback).expect("encode InventoryFeedback");
     let (_, decoded) = decode_frame::<ServerMsg>(&frame).expect("decode InventoryFeedback");
     assert_eq!(decoded, feedback);
+}
+
+
+#[test]
+fn remember_account_token_messages_roundtrip() {
+    let client_msgs = [
+        ClientMsg::IssueRememberToken {
+            device_label: "WebTab#1".into(),
+        },
+        ClientMsg::LoginWithRememberToken {
+            username: "qingyun_01".into(),
+            remember_token: format!("rem_{}", "a".repeat(64)),
+            rotate: true,
+        },
+        ClientMsg::RevokeRememberToken {
+            remember_token: format!("rem_{}", "b".repeat(64)),
+        },
+    ];
+    for (idx, msg) in client_msgs.iter().enumerate() {
+        let frame = encode_frame(idx as u32 + 1, msg).expect("encode remember ClientMsg");
+        let (_, decoded) = decode_frame::<ClientMsg>(&frame).expect("decode remember ClientMsg");
+        assert_eq!(&decoded, msg);
+    }
+
+    let server_msgs = [
+        ServerMsg::RememberTokenIssued {
+            username: "qingyun_01".into(),
+            remember_token: format!("rem_{}", "c".repeat(64)),
+            expires_at_ms: 1_800_000_000_000,
+        },
+        ServerMsg::RememberTokenRevoked { revoked: true },
+    ];
+    for (idx, msg) in server_msgs.iter().enumerate() {
+        let frame = encode_frame(idx as u32 + 10, msg).expect("encode remember ServerMsg");
+        let (_, decoded) = decode_frame::<ServerMsg>(&frame).expect("decode remember ServerMsg");
+        assert_eq!(&decoded, msg);
+    }
 }

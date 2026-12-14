@@ -3,30 +3,41 @@
 //! 100% `wasm32-unknown-unknown` compatible: embeds all 9 canonical TOML tables via `include_str!`
 //! while also supporting dynamic override loading for modding/testing.
 
+pub mod challenge_tier_schema;
 pub mod container_schema;
+pub mod economy_schema;
+pub mod guide_schema;
+pub mod map_schema;
 pub mod equipment_appearance_schema;
 pub mod item_catalog;
 pub mod item_schema;
 pub mod loot_schema;
 pub mod party_schema;
 pub mod pet_catalog_schema;
+pub mod pet_realm_schema;
 pub mod pet_skill_schema;
 pub mod schema;
 pub mod validate;
 pub mod validate_equipment;
+pub mod validate_guide;
 pub mod validate_items;
 pub mod validate_loot;
 pub mod validate_party;
+pub mod validate_pet_realm;
+pub mod validate_challenge_tiers;
 pub mod validate_pet_skills;
 pub mod validate_pets;
 
+pub use challenge_tier_schema::*;
 pub use container_schema::*;
 pub use equipment_appearance_schema::*;
+pub use guide_schema::*;
 pub use item_catalog::ItemCatalog;
 pub use item_schema::*;
 pub use loot_schema::*;
 pub use party_schema::*;
 pub use pet_catalog_schema::*;
+pub use pet_realm_schema::*;
 pub use pet_skill_schema::*;
 pub use schema::*;
 pub use validate::{validate_game_data, DataValidationError};
@@ -73,10 +84,18 @@ pub struct TomlBundle<'a> {
     pub material_treasure_items: &'a str,
     pub pet_book_items: &'a str,
     pub container_currency_items: &'a str,
+    pub life_skill_items: &'a str,
     pub item_legacy_aliases: &'a str,
     pub loot_tables: &'a str,
     pub loot_tables_containers: &'a str,
     pub containers: &'a str,
+    pub pet_realm: &'a str,
+    pub newbie_guide: &'a str,
+    pub newbie_guide_ch01_02: &'a str,
+    pub newbie_guide_ch03_04: &'a str,
+    pub newbie_guide_ch05_06: &'a str,
+    pub newbie_guide_ch07_08: &'a str,
+    pub challenge_tiers: &'a str,
 }
 
 impl TomlBundle<'static> {
@@ -107,10 +126,18 @@ impl TomlBundle<'static> {
             material_treasure_items: include_str!("../data/items/material_treasure_items.toml"),
             pet_book_items: include_str!("../data/items/pet_book_items.toml"),
             container_currency_items: include_str!("../data/items/container_currency_items.toml"),
+            life_skill_items: include_str!("../data/items/life_skill_items.toml"),
             item_legacy_aliases: include_str!("../data/items/legacy_aliases.toml"),
             loot_tables: include_str!("../data/loot_tables.toml"),
             loot_tables_containers: include_str!("../data/loot_tables_containers.toml"),
             containers: include_str!("../data/containers.toml"),
+            pet_realm: include_str!("../data/pet_realm.toml"),
+            newbie_guide: include_str!("../data/newbie_guide.toml"),
+            newbie_guide_ch01_02: include_str!("../data/newbie_guide/ch01_02.toml"),
+            newbie_guide_ch03_04: include_str!("../data/newbie_guide/ch03_04.toml"),
+            newbie_guide_ch05_06: include_str!("../data/newbie_guide/ch05_06.toml"),
+            newbie_guide_ch07_08: include_str!("../data/newbie_guide/ch07_08.toml"),
+            challenge_tiers: include_str!("../data/challenge_tiers.toml"),
         }
     }
 }
@@ -134,6 +161,9 @@ pub struct GameData {
     pub items: ItemCatalog,
     pub loot_tables: LootTablesConfig,
     pub containers: ContainersConfig,
+    pub pet_realm: PetRealmConfig,
+    pub newbie_guide: NewbieGuideConfig,
+    pub challenge_tiers: ChallengeTiersConfig,
 }
 
 impl GameData {
@@ -191,7 +221,7 @@ impl GameData {
                 file: "items/categories.toml",
                 source,
             })?;
-        let item_def_sources: [(&'static str, &str); 8] = [
+        let item_def_sources: [(&'static str, &str); 9] = [
             ("items/equipment_items.toml", bundle.equipment_items),
             ("items/artifact_items.toml", bundle.artifact_items),
             ("items/gem_items.toml", bundle.gem_items),
@@ -200,6 +230,7 @@ impl GameData {
             ("items/material_treasure_items.toml", bundle.material_treasure_items),
             ("items/pet_book_items.toml", bundle.pet_book_items),
             ("items/container_currency_items.toml", bundle.container_currency_items),
+            ("items/life_skill_items.toml", bundle.life_skill_items),
         ];
         let mut item_defs = Vec::with_capacity(220);
         for (file, raw) in item_def_sources {
@@ -230,6 +261,31 @@ impl GameData {
                 file: "containers.toml",
                 source,
             })?;
+        let pet_realm: PetRealmConfig = toml::from_str(bundle.pet_realm)
+            .map_err(|source| GameDataError::Toml {
+                file: "pet_realm.toml",
+                source,
+            })?;
+        let mut newbie_guide: NewbieGuideConfig = toml::from_str(bundle.newbie_guide)
+            .map_err(|source| GameDataError::Toml {
+                file: "newbie_guide.toml",
+                source,
+            })?;
+        for (file, raw) in [
+            ("newbie_guide/ch01_02.toml", bundle.newbie_guide_ch01_02),
+            ("newbie_guide/ch03_04.toml", bundle.newbie_guide_ch03_04),
+            ("newbie_guide/ch05_06.toml", bundle.newbie_guide_ch05_06),
+            ("newbie_guide/ch07_08.toml", bundle.newbie_guide_ch07_08),
+        ] {
+            let part: GuideStepsFile =
+                toml::from_str(raw).map_err(|source| GameDataError::Toml { file, source })?;
+            newbie_guide.steps.extend(part.steps);
+        }
+        let challenge_tiers: ChallengeTiersConfig = toml::from_str(bundle.challenge_tiers)
+            .map_err(|source| GameDataError::Toml {
+                file: "challenge_tiers.toml",
+                source,
+            })?;
 
         Ok(Self {
             classes,
@@ -248,6 +304,9 @@ impl GameData {
             items,
             loot_tables,
             containers,
+            pet_realm,
+            newbie_guide,
+            challenge_tiers,
         })
     }
 
@@ -287,7 +346,7 @@ impl GameData {
         None
     }
 
-    /// Total registered maps across core World Maps (10) and Expansion Maps (24).
+    /// Total registered maps across core World Maps (10) and Expansion Maps (25).
     pub fn total_registered_maps(&self) -> usize {
         self.maps.maps.len() + self.maps.expansion_maps.len()
     }
@@ -380,6 +439,10 @@ impl GameData {
         self.party_formation.presets.iter().find(|p| p.id == id)
     }
 
+    pub fn loot_table(&self, id: &str) -> Option<&LootTableSpec> {
+        self.loot_tables.tables.iter().find(|t| t.id == id)
+    }
+
     pub fn item_category_spec(&self, category: ItemCategory) -> Option<&ItemCategorySpec> {
         self.items.category_spec(category)
     }
@@ -394,5 +457,16 @@ impl GameData {
 
     pub fn resolve_item_def(&self, id_or_alias: &str) -> Option<&ItemDef> {
         self.items.resolve(id_or_alias)
+    }
+
+    pub fn challenge_tier(&self, star: ChallengeStar) -> Option<&StarTierRuleSpec> {
+        self.challenge_tiers.tier(star)
+    }
+
+    pub fn dialogue_challenge_binding(
+        &self,
+        kind: DialogueChallengeKind,
+    ) -> Option<&DialogueChallengeBindingSpec> {
+        self.challenge_tiers.binding(kind)
     }
 }

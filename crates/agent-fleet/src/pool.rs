@@ -11,7 +11,7 @@ use game_ai::{CombatProfile, StrategyConfig, TeamDecisionPlanner};
 use game_core::{compute_character_base_stats, BattleEngine, BattleInitState, BattleUnitInit};
 use game_data::{ClassId, GameData};
 use serde::{Deserialize, Serialize};
-use shared_proto::{ActivityCommand, BattleContext, BattleSide, ClientMsg, ServerMsg, UnitRef};
+use shared_proto::{BattleContext, BattleSide, ClientMsg, ServerMsg, UnitRef};
 use tokio::sync::Semaphore;
 use xianmeng_cli::{load_personas, CliWsClient};
 
@@ -403,10 +403,10 @@ async fn run_single_agent_ws_step(
         }
     };
 
-    let char_id = if has_char {
+    let char_snap = if has_char {
         loop {
             match ws.recv_msg_timeout(timeout).await? {
-                Some(ServerMsg::CharSnapshot(s)) => break s.char_id,
+                Some(ServerMsg::CharSnapshot(s)) => break *s,
                 Some(_) => continue,
                 None => return Err("char snapshot timeout".into()),
             }
@@ -419,13 +419,14 @@ async fn run_single_agent_ws_step(
         .await?;
         loop {
             match ws.recv_msg_timeout(timeout).await? {
-                Some(ServerMsg::CharSnapshot(s)) => break s.char_id,
+                Some(ServerMsg::CharSnapshot(s)) => break *s,
                 Some(ServerMsg::Error { message, .. }) => return Err(message),
                 Some(_) => continue,
                 None => return Err("create char timeout".into()),
             }
         }
     };
+    let char_id = char_snap.char_id;
 
     // 2. Enter assigned map (spread across M01..M10!)
     ws.send_msg(&ClientMsg::EnterMap {
@@ -444,10 +445,16 @@ async fn run_single_agent_ws_step(
     // 3. Execute a lightweight activity macro on M01 agents (`dao_sparring` / `nine_heavens_tower`)
     //    or roam on outdoor safe/PVP maps!
     let act_tag = if target_map == "M01" && agent_id.is_multiple_of(2) {
-        ws.send_msg(&ClientMsg::Activity(ActivityCommand::StartDaoSparring))
-            .await?;
+        let (smart_star, smart_msg) = crate::challenge_tier_prep::build_smart_start_challenge_msg(
+            game_data::DialogueChallengeKind::DaoSparring,
+            &char_snap,
+            "M01",
+            None,
+            None,
+        );
+        ws.send_msg(&smart_msg).await?;
         let _ = ws.recv_msg_timeout(timeout).await?;
-        "dao_sparring".to_string()
+        format!("dao_sparring:{}★", smart_star.as_u8())
     } else if target_map.starts_with("M06")
         || target_map.starts_with("M07")
         || target_map.starts_with("M08")

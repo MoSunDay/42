@@ -4,7 +4,7 @@
 Spawns isolated `game-server` (temp SQLite DB on ephemeral port, serving `web-client/dist`)
 and `xianforge serve` Studio (ephemeral port), drives real Headless Firefox via `geckodriver`
 at 1280x720 & 1920x1080, verifies 0 JS / WebGL / Audio errors, and captures live browser
-screenshots into `docs/xianmotion_e2e_shots/`.
+screenshots into `target/e2e_shots/xianmotion/`.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ for k in list(os.environ.keys()):
         del os.environ[k]
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "docs/xianmotion_e2e_shots"
+OUT_DIR = Path(os.environ.get("XM_E2E_SHOT_DIR", str(ROOT / "target/e2e_shots/xianmotion")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

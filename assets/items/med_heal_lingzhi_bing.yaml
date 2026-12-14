@@ -1,0 +1,12 @@
+id: med_heal_lingzhi_bing
+name: 灵芝玉髓膏
+category: item
+item_category: medicine
+item_sub_category: heal_hp
+bound_item_def_ids: [med_heal_lingzhi_bing]
+description: 丙品可交易回血精丹玉瓶（灵芝绯玉鎏银）
+tags: [item, medicine, heal_hp]
+palette: { primary: "#E11D48", secondary: "#FFE4E6", accent: "#F59E0B", ribbon: "#FB7185", weapon_glow: "#FDA4AF" }
+item: { type: elixir_vial, rarity: grade_b }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

@@ -79,7 +79,21 @@ pub fn show_growth_window_with_catalog(
                         ] {
                             let sel = state.active_tab == tab;
                             let bg = if sel { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
-                            if skinned_button(ui, skin, catalog, bg, None, None, lbl, egui::vec2(w, 28.0), if sel { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true).clicked() {
+                            let resp = skinned_button(ui, skin, catalog, bg, None, None, lbl, egui::vec2(w, 28.0), if sel { GOLD_HI } else { TEXT_PRIMARY }, 11.5, true);
+                            let aid = match tab {
+                                GrowthTab::EquipmentAndGems => "growth.tab_gems",
+                                GrowthTab::ForgeWorkshop => "growth.tab_forge",
+                                GrowthTab::Enlightenment => "growth.tab_enlightenment",
+                                GrowthTab::ArtifactRecharge => "growth.tab_artifacts",
+                                GrowthTab::TalentRoutes => "growth.tab_talents",
+                            };
+                            crate::ui::guide::register_ui_anchor(ui.ctx(), aid, resp.rect);
+                            if tab == GrowthTab::EquipmentAndGems {
+                                crate::ui::guide::register_ui_anchor(ui.ctx(), "growth.btn_potential_info", resp.rect);
+                            } else if tab == GrowthTab::ArtifactRecharge {
+                                crate::ui::guide::register_ui_anchor(ui.ctx(), "growth.btn_artifact_recharge", resp.rect);
+                            }
+                            if resp.clicked() {
                                 state.active_tab = tab;
                             }
                         }
@@ -174,7 +188,11 @@ fn render_equipment_tab(
                 paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, equip_icon_asset(c.slot), c.grade, 26.0);
                 render_tiangan_seal(ui, c.grade);
                 if !c.identified {
-                    if skinned_button(ui, skin, catalog, "ui_btn_cta_gold_9slice", None, None, &format!("鉴定胚子 [{}] {}", c.slot_name, c.appearance_name), egui::vec2(220.0, 25.0), GOLD_HI, 11.0, true).clicked() {
+                    let floor_suffix = c
+                        .guaranteed_min_grade
+                        .map(|g| format!(" [保底≥{}]", g.zh_name()))
+                        .unwrap_or_default();
+                    if skinned_button(ui, skin, catalog, "ui_btn_cta_gold_9slice", None, None, &format!("鉴定胚子 [{}] {}{}", c.slot_name, c.appearance_name, floor_suffix), egui::vec2(248.0, 25.0), GOLD_HI, 11.0, true).clicked() {
                         if let Ok(msg) = state.request_identify_equipment(c.item_id) {
                             outbound.push(msg);
                         }

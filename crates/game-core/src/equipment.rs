@@ -53,6 +53,7 @@ pub struct EquipmentInstance {
     pub tradable: bool,
     pub equipped: bool,
     pub destroyed_epoch: Option<u32>,
+    pub guaranteed_min_grade: Option<Grade>,
 }
 
 impl EquipmentInstance {
@@ -127,6 +128,9 @@ impl EquipmentInstance {
             } else {
                 shared_proto::ItemContainer::Bag
             },
+            crafter_name: None,
+            crafter_badge: None,
+            guaranteed_min_grade: self.guaranteed_min_grade,
         }
     }
 
@@ -160,6 +164,7 @@ impl EquipmentInstance {
             tradable: s.identified && !s.burn_active && s.grade.is_tradable() && s.tradable,
             equipped: s.equipped,
             destroyed_epoch: None,
+            guaranteed_min_grade: s.guaranteed_min_grade,
         }
     }
 }
@@ -296,6 +301,7 @@ pub fn generate_equipment_with_appearance(
         tradable: grade.is_tradable(),
         equipped: false,
         destroyed_epoch: None,
+        guaranteed_min_grade: None,
     })
 }
 

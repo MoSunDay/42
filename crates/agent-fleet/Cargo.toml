@@ -13,6 +13,8 @@ dynareason-policy = ["game-ai/dynareason-policy"]
 shared-proto.workspace = true
 game-data.workspace = true
 game-core.workspace = true
+xiantier.workspace = true
+xianguide.workspace = true
 game-ai.workspace = true
 game-server = { path = "../game-server" }
 sim-bench = { path = "../sim-bench" }
@@ -21,4 +23,5 @@ tokio.workspace = true
 tracing.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+toml.workspace = true
 clap.workspace = true

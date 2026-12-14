@@ -14,6 +14,12 @@ pub mod migrate_v6;
 pub mod migrate_v7;
 pub mod migrate_v8;
 pub mod migrate_v9;
+pub mod migrate_v10;
+pub mod migrate_v11;
+pub mod migrate_v12;
+pub mod migrate_v13;
+pub mod migrate_v14;
+pub mod migrate_v15;
 pub mod turso_driver;
 pub mod turso_values;
 pub mod tx;
@@ -444,6 +450,12 @@ fn run_migrations(conn: &TursoConn) -> Result<(), DbError> {
     migrate_v7::apply_migration_v7(conn)?;
     migrate_v8::apply_migration_v8(conn)?;
     migrate_v9::ensure_turso_autoincrement_backing_tables(conn)?;
+    migrate_v10::apply_migration_v10(conn)?;
+    migrate_v11::apply_migration_v11(conn)?;
+    migrate_v12::apply_migration_v12(conn)?;
+    migrate_v13::apply_migration_v13(conn)?;
+    migrate_v14::apply_migration_v14(conn)?;
+    migrate_v15::apply_migration_v15(conn)?;
     uid_alloc::ensure_uid_sequences_and_seed(conn)?;
     Ok(())
 }

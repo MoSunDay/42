@@ -288,6 +288,7 @@ fn world_scene_party_overhead_badges_follower_move_guard_and_menu() {
         skill_points_total: 6, unlocked_skills: Vec::new(), talents: Vec::new(),
         equipment: Vec::new(), gems: Vec::new(), artifacts: Vec::new(),
         pets: Vec::new(), medicines: Vec::new(), daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
         burn_renewal_elixirs: 0, crafting_materials: Vec::new(),
         pet_upgrade_pills: 0, pet_skill_books: Vec::new(),
         inventory: Default::default(),

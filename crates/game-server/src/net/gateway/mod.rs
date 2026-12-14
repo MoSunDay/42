@@ -9,11 +9,16 @@ mod handlers_activities_a;
 mod handlers_activities_b;
 mod handlers_artifacts_pets;
 mod handlers_auth;
+mod handlers_challenge_tier;
+mod handlers_chat;
 mod handlers_equipment;
+mod handlers_guide;
 mod handlers_guild;
 mod handlers_inventory;
+mod handlers_life;
 mod handlers_market;
 mod handlers_party;
+mod handlers_pet_realm;
 mod handlers_world_battle;
 mod http;
 pub mod idempotency;
@@ -43,6 +48,7 @@ use crate::guild_war::GuildWarManager;
 use crate::market::{P2pTradeManager, StallManager};
 use crate::net::session::SessionManager;
 use crate::party::PartyManager;
+use crate::pet_realm::PetRealmManager;
 use crate::pvp::PvpBattleManager;
 use crate::taixu::TaixuLabyrinthManager;
 use crate::tower_convoy::{NineHeavensTowerManager, SpiritConvoyManager};
@@ -135,6 +141,8 @@ pub struct GatewayState {
     pub guild_war: GuildWarManager,
     pub war_auctions: WarAuctionManager,
     pub parties: PartyManager,
+    pub world_chat: crate::world_chat::WorldChatAndRecruitService,
+    pub pet_realm: PetRealmManager,
     pub pvp: PvpBattleManager,
     pub stalls: StallManager,
     pub p2p_trades: P2pTradeManager,
@@ -189,6 +197,8 @@ impl GatewayState {
             guild_war: GuildWarManager::new(),
             war_auctions: WarAuctionManager::new(),
             parties: PartyManager::new(),
+            world_chat: crate::world_chat::WorldChatAndRecruitService::new(),
+            pet_realm: PetRealmManager::new(),
             pvp: PvpBattleManager::new(),
             stalls: StallManager::new(),
             p2p_trades: P2pTradeManager::new(),
@@ -230,6 +240,7 @@ pub struct RunningGateway {
     pub local_addr: SocketAddr,
     pub state: Arc<GatewayState>,
     shutdown_tx: Option<oneshot::Sender<()>>,
+    bg_shutdown_tx: Option<tokio::sync::watch::Sender<bool>>,
 }
 
 impl RunningGateway {
@@ -237,12 +248,27 @@ impl RunningGateway {
         let listener = TcpListener::bind(cfg.bind_addr).await?;
         let local_addr = listener.local_addr()?;
         let state = Arc::new(GatewayState::new(&cfg)?);
+        let _ = state.pet_realm.recover_or_spawn_current_wave(
+            &state.db,
+            &state.data,
+            shield::now_unix_ms(),
+            true,
+        );
         let audit_tx = audit_sink::spawn_audit_batch_writer(
             state.db.clone(),
             state.anticheat.persisted_counter_handle(),
         );
         state.anticheat.attach_audit_sink(audit_tx);
         let (shutdown_tx, mut shutdown_rx) = oneshot::channel();
+        let (bg_shutdown_tx, bg_shutdown_rx) = tokio::sync::watch::channel(false);
+        crate::pet_realm::hourly_broadcast::spawn_hourly_ticker_task(
+            state.clone(),
+            bg_shutdown_rx,
+        );
+        crate::life_adapter::commission_tx::spawn_commission_expiry_sweeper(
+            Arc::new(state.db.clone()),
+            state.data.clone(),
+        );
 
         let accept_state = state.clone();
         tokio::spawn(async move {
@@ -268,10 +294,14 @@ impl RunningGateway {
             local_addr,
             state,
             shutdown_tx: Some(shutdown_tx),
+            bg_shutdown_tx: Some(bg_shutdown_tx),
         })
     }
 
     pub fn shutdown(mut self) {
+        if let Some(tx) = self.bg_shutdown_tx.take() {
+            let _ = tx.send(true);
+        }
         if let Some(tx) = self.shutdown_tx.take() {
             let _ = tx.send(());
         }

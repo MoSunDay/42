@@ -1,22 +1,64 @@
 id: scene_peach_tree
 name: 桃花古树
 category: scene
-description: 2.5D 仙侠场景植被 — 盘曲古干与层叠粉霞桃花树冠（带微风轻摆动画）
-tags:
-- scene
-- tree
-- nature
+description: 2.5D 仙侠场景植被 — 盘曲古干与层叠粉霞桃花树冠
+tags: [scene, tree, nature]
 palette:
-  secondary: '#5C3C2E'
-  foliage: '#F594B8'
-  accent: '#F2C14E'
-scene:
-  type: peach_tree
-animations:
-- idle
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
-  outline_px: 1.15
+  secondary: "#5A3A2C"
+  foliage: "#F594B8"
+  accent: "#F8C8D8"
+animations: [idle]
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2, outline_px: 1.15 }
+mesh_graph:
+  nodes:
+    - id: twisted_peach_trunk
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.80, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[0.0, 0.0, 0.0], [-0.14, 0.56, 0.06], [0.12, 1.16, -0.04], [0.02, 1.66, 0.02]]
+        scales: [0.18, 0.135, 0.105, 0.065]
+        subdivisions: 6
+    - id: blossom_branch_a
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.80, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[0.04, 1.08, 0.0], [0.46, 1.38, 0.24], [0.76, 1.56, 0.34]]
+        scales: [0.08, 0.055, 0.03]
+        subdivisions: 4
+    - id: blossom_branch_b
+      op: sweep
+      color: secondary
+      material: { shader: cloth, roughness: 0.80, texture_slot: 13 }
+      params:
+        shape: circle
+        path: [[-0.06, 1.14, -0.02], [-0.48, 1.42, -0.20], [-0.74, 1.62, -0.28]]
+        scales: [0.08, 0.055, 0.03]
+        subdivisions: 4
+    - id: blossom_crown_main
+      op: ellipsoid
+      color: foliage
+      material: { shader: cloth, roughness: 0.58, texture_slot: 14 }
+      params: { radii: [0.72, 0.44, 0.66], center: [0.02, 1.94, 0.0] }
+      modifiers: [{ op: noise_displace, amplitude: 0.08, freq: 3.8, seed: 11 }]
+    - id: blossom_cloud_right
+      op: ellipsoid
+      color: accent
+      material: { shader: cloth, roughness: 0.56, texture_slot: 14 }
+      params: { radii: [0.58, 0.36, 0.54], center: [0.74, 1.68, 0.32] }
+      modifiers: [{ op: noise_displace, amplitude: 0.07, freq: 4.2, seed: 23 }]
+    - id: blossom_cloud_left
+      op: ellipsoid
+      color: foliage
+      material: { shader: cloth, roughness: 0.58, texture_slot: 14 }
+      params: { radii: [0.56, 0.34, 0.52], center: [-0.72, 1.72, -0.24] }
+      modifiers: [{ op: noise_displace, amplitude: 0.07, freq: 4.1, seed: 37 }]
+    - id: blossom_cloud_front
+      op: ellipsoid
+      color: accent
+      material: { shader: cloth, roughness: 0.56, texture_slot: 14 }
+      params: { radii: [0.46, 0.30, 0.44], center: [-0.26, 1.54, 0.48] }
+      modifiers: [{ op: noise_displace, amplitude: 0.06, freq: 4.4, seed: 59 }]

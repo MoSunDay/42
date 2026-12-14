@@ -9,9 +9,16 @@
 pub mod agent_loop;
 pub mod cli;
 pub mod cli_item;
+pub mod cli_challenge;
+pub mod cli_daily_squad;
+pub mod cli_guide;
+pub mod cli_life;
+pub mod cli_pet_realm;
 pub mod output;
 pub mod playbook;
+pub mod playbook_challenge;
 pub mod playbook_items;
+pub mod playbook_pet_realm;
 pub mod runner;
 pub mod transport;
 
@@ -21,8 +28,12 @@ pub use agent_loop::{
     PersonaStrategicReasoner, RollingAgentMemory, StrategicDecisionBackend, StrategicTurnPlan,
     XIANMENG_PERSONAS_JSON, XIANMENG_SKILL_MD,
 };
-pub use cli::{AgentAction, AutoAction, CliArgs, CliCommand, PartyAction};
+pub use cli::{AgentAction, AutoAction, ChatAction, CliArgs, CliCommand, DailyAction, PartyAction};
+pub use cli_guide::GuideAction;
 pub use cli_item::ItemAction;
+pub use cli_challenge::{parse_challenge_kind, parse_challenge_star, ChallengeAction};
+pub use cli_life::{LifeAction, LifeCommissionAction, LifeTalismanAction};
+pub use cli_pet_realm::{parse_unit_ref, BattleAction, PetRealmAction};
 pub use output::{
     build_compact_state_summary, cli_json_schema, estimate_tokens, CliErrorDetail, CliExitCode,
     CliOutput,

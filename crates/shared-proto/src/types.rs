@@ -71,6 +71,43 @@ pub struct EquipSnapshot {
     pub equipped: bool,
     #[serde(default)]
     pub container: ItemContainer,
+    #[serde(default)]
+    pub crafter_name: Option<String>,
+    #[serde(default)]
+    pub crafter_badge: Option<String>,
+    /// Guaranteed minimum five-tier grade carried by an unidentified crafted blank via 打造祭炼.
+    #[serde(default)]
+    pub guaranteed_min_grade: Option<Grade>,
+}
+
+/// Maximum equipment forge sacrifice value (`4 甲 = 100`, where `1 丙 = 1`, `1 乙 = 5`, `1 甲 = 25`).
+pub const FORGE_SACRIFICE_MAX_VALUE: u32 = 100;
+
+/// Persistent per-character equipment forge sacrifice pool (`打造祭炼池`) synced inside `CharSnapshot`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ForgeSacrificeSnapshot {
+    pub bing_count: u32,
+    pub yi_count: u32,
+    pub jia_count: u32,
+    /// Converted 5-base sacrifice value capped at `max_value` (`100` = 4 甲).
+    pub sacrifice_value: u32,
+    /// Maximum sacrifice value (`100` = 4 甲).
+    pub max_value: u32,
+    /// Guaranteed minimum grade (`None` / `Some(丙)` / `Some(乙)` / `Some(甲)`).
+    pub guaranteed_min_grade: Option<Grade>,
+}
+
+impl Default for ForgeSacrificeSnapshot {
+    fn default() -> Self {
+        Self {
+            bing_count: 0,
+            yi_count: 0,
+            jia_count: 0,
+            sacrifice_value: 0,
+            max_value: FORGE_SACRIFICE_MAX_VALUE,
+            guaranteed_min_grade: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -207,6 +244,8 @@ pub struct CharSnapshot {
     pub pet_skill_books: Vec<PetBookStack>,
     #[serde(default)]
     pub inventory: InventoryView,
+    #[serde(default)]
+    pub forge_sacrifice: ForgeSacrificeSnapshot,
     pub daily_quotas: Vec<DailyQuotaEntry>,
 }
 

@@ -3,8 +3,8 @@
 use game_data::{ClassId, FormationPos, Grade, MedicineCategory, PartyEffectKind, PetRole, SkillKind};
 use shared_proto::{BattleSide, StatusEffectView, UnitRef};
 
-pub const DEFAULT_FORMATION_ROW_SPACING: f32 = 1.35;
-pub const DEFAULT_PET_FORWARD_OFFSET: f32 = 0.62;
+pub const DEFAULT_FORMATION_ROW_SPACING: f32 = 2.20;
+pub const DEFAULT_PET_FORWARD_OFFSET: f32 = 1.05;
 
 /// Compute 45° diagonal 2.5D/3D battlefield world coordinates and facing yaw for any
 /// custom `5×3` hero `FormationPos` or its front-attached summon pet ("宠跟人走").
@@ -567,6 +567,7 @@ pub enum CommandTab {
     Artifacts,
     Medicines,
     SummonPets,
+    Capture,
     QuickActions,
 }
 

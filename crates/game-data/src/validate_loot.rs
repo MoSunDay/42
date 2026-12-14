@@ -3,8 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
-    ContainerMode, DataValidationError, GameData, ItemCategory, ItemDomainRef, LootEntrySpec,
-    LootTableSpec, MAX_BATCH_OPEN_QTY,
+    ContainerMode, DataValidationError, GameData, Grade, ItemCategory, ItemDomainRef,
+    LootEntrySpec, LootTableSpec, MAX_BATCH_OPEN_QTY,
 };
 
 fn is_valid_loot_slug(id: &str) -> bool {
@@ -208,6 +208,59 @@ fn validate_containers(
                             ));
                         }
                         _ => {}
+                    }
+                }
+            }
+            ContainerMode::FixedBundle { grants } => {
+                if grants.is_empty() {
+                    errors.push(DataValidationError::new(
+                        "containers.toml",
+                        format!("FixedBundle container '{}' must define >= 1 grant", rule.container_id),
+                    ));
+                }
+                for (idx, opt) in grants.iter().enumerate() {
+                    if opt.qty == 0 {
+                        errors.push(DataValidationError::new(
+                            "containers.toml",
+                            format!(
+                                "FixedBundle container '{}' grant[{idx}] '{}' qty must be >= 1",
+                                rule.container_id, opt.item_def_id
+                            ),
+                        ));
+                    }
+                    match data.items.get(&opt.item_def_id) {
+                        None => errors.push(DataValidationError::new(
+                            "containers.toml",
+                            format!(
+                                "FixedBundle container '{}' grant[{idx}] '{}' is not a canonical ItemDefId",
+                                rule.container_id, opt.item_def_id
+                            ),
+                        )),
+                        Some(def)
+                            if def.category == ItemCategory::Equipment
+                                && (opt.grade != Some(Grade::Wu)
+                                    || opt.bound_override != Some(true)) =>
+                        {
+                            errors.push(DataValidationError::new(
+                                "containers.toml",
+                                format!(
+                                    "FixedBundle container '{}' grant[{idx}] equipment '{}' must be bound Grade::Wu only (Craft->Identify redline)",
+                                    rule.container_id, opt.item_def_id
+                                ),
+                            ));
+                        }
+                        _ => {}
+                    }
+                    if let Some(ch) = opt.initial_charges {
+                        if ch == 0 || ch > data.artifacts.max_charges {
+                            errors.push(DataValidationError::new(
+                                "containers.toml",
+                                format!(
+                                    "FixedBundle container '{}' grant[{idx}] initial_charges={ch} outside 1..={}",
+                                    rule.container_id, data.artifacts.max_charges
+                                ),
+                            ));
+                        }
                     }
                 }
             }

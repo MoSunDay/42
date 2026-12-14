@@ -1,0 +1,12 @@
+id: item_artifact_essence_major
+name: 太玄灵韵核
+category: item
+item_category: treasure
+item_sub_category: artifact_essence
+bound_item_def_ids: [item_artifact_essence_major]
+description: 天工秘法凝炼的乙品紫金法器灵核，专为高阶大法器补能
+tags: [item, treasure, artifact_essence]
+palette: { primary: "#7C3AED", secondary: "#EDE9FE", accent: "#F5C242", ribbon: "#A78BFA", weapon_glow: "#C4B5FD" }
+item: { type: spirit_essence, rarity: grade_a }
+animations: [idle]
+render: { frame_size: 128, directions: 1, ssaa: 2 }

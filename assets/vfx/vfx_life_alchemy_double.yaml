@@ -1,0 +1,7 @@
+id: vfx_life_alchemy_double
+name: 丹成双珠 · 八卦灵韵升华
+category: vfx
+description: 炼丹触发丹成双珠或丙升乙阶的翠玉八卦灵光与双丹旋环
+palette: { primary: "#10B981", secondary: "#A7F3D0", core: "#ECFDF5", accent: "#FBBF24" }
+vfx: { type: life_alchemy_double, frames: 16, fps: 16 }
+render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

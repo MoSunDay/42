@@ -420,38 +420,25 @@ pub async fn run_ecosystem_acceptance_audit(
     let (mut eco_runner, eco_snap) =
         connect_and_create(addr, "eco_daily_runner", "日常执事", ClassId::Xuanlei).await;
 
-    // 1. Star Mansions (M02)
+    use crate::challenge_tier_prep::build_smart_start_challenge_msg;
+    use game_data::DialogueChallengeKind as Dck;
+
+    // 1. Star Mansions (M02) via smart XianTier star selection
     let _ = enter_map_clean(&mut eco_runner, "M02").await;
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::StartStarMansion {
-            map_id: "M02".into(),
-            spawn_id: 0,
-        }))
-        .await
-        .unwrap();
+    let (_, m1) = build_smart_start_challenge_msg(Dck::StarMansion, &eco_snap, "M02", Some(0), None);
+    eco_runner.send_msg(&m1).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("star_mansions (二十八宿)".into()).or_insert(0) += 1;
     }
 
-    // 2. Hexagram Trials (M06) + 3. Spirit Convoy PVP (M06)
+    // 2. Hexagram Trials (M06) via smart XianTier star + 3. Spirit Convoy PVP (M06)
     let _ = enter_map_clean(&mut eco_runner, "M06").await;
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::StartHexagramTrial {
-            map_id: "M06".into(),
-            spawn_id: 0,
-        }))
-        .await
-        .unwrap();
+    let (_, m2) = build_smart_start_challenge_msg(Dck::HexagramTrial, &eco_snap, "M06", Some(0), None);
+    eco_runner.send_msg(&m2).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("hexagram_trials (六十四卦)".into()).or_insert(0) += 1;
     }
-
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::StartSpiritConvoy {
-            map_id: "M06".into(),
-        }))
-        .await
-        .unwrap();
+    eco_runner.send_msg(&ClientMsg::Activity(ActivityCommand::StartSpiritConvoy { map_id: "M06".into() })).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("spirit_convoy (灵舟护航)".into()).or_insert(0) += 1;
     }
@@ -459,62 +446,43 @@ pub async fn run_ecosystem_acceptance_audit(
     // Return to Safe Capital M01 for Five Peaks Purge, Taixu Labyrinth, Nine Heavens Tower & Dao Sparring
     let _ = enter_map_clean(&mut eco_runner, "M01").await;
 
-    // 4. Five Peaks Purge (M01, daily cap = 1)
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::EnterFivePeaks))
-        .await
-        .unwrap();
+    // 4. Five Peaks Purge (M01, lock smart XianTier star then clear all 5 stages, daily cap = 1)
+    let (_, m4) = build_smart_start_challenge_msg(Dck::FivePeaksPurge, &eco_snap, "M01", None, None);
+    eco_runner.send_msg(&m4).await.unwrap();
+    let _ = recv_activity_clear(&mut eco_runner).await;
+    eco_runner.send_msg(&ClientMsg::Activity(ActivityCommand::EnterFivePeaks)).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("five_peaks_purge (五岳诛邪)".into()).or_insert(0) += 1;
     }
-    // Verify 2nd attempt same day strictly hits DailyQuotaExhausted (daily cap = 1!)
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::EnterFivePeaks))
-        .await
-        .unwrap();
+    eco_runner.send_msg(&ClientMsg::Activity(ActivityCommand::EnterFivePeaks)).await.unwrap();
     loop {
         match recv_non_aoi(&mut eco_runner).await {
             ServerMsg::CharSnapshot(_) => continue,
-            ServerMsg::Error {
-                code: GameErrorCode::DailyQuotaExhausted,
-                ..
-            } => break,
-            _ => {
-                redline_violations += 1;
-                break;
-            }
+            ServerMsg::Error { code: GameErrorCode::DailyQuotaExhausted, .. } => break,
+            _ => { redline_violations += 1; break; }
         }
     }
 
-    // 5. Taixu Labyrinth (M01)
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::EnterTaixuLabyrinth))
-        .await
-        .unwrap();
+    // 5. Taixu Labyrinth (M01) via smart XianTier star
+    let (_, m5) = build_smart_start_challenge_msg(Dck::TaixuLabyrinth, &eco_snap, "M01", None, None);
+    eco_runner.send_msg(&m5).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("taixu_labyrinth (太虚秘境)".into()).or_insert(0) += 1;
     }
 
-    // 6. Nine Heavens Tower (M01)
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::EnterNineHeavensTower {
-            floor: 1,
-        }))
-        .await
-        .unwrap();
+    // 6. Nine Heavens Tower (M01) via smart XianTier star
+    let (_, m6) = build_smart_start_challenge_msg(Dck::NineHeavensTower, &eco_snap, "M01", None, Some(1));
+    eco_runner.send_msg(&m6).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("nine_heavens_tower (九重问道塔)".into()).or_insert(0) += 1;
     }
 
-    // 7. Dao Sparring (M01)
-    eco_runner
-        .send_msg(&ClientMsg::Activity(ActivityCommand::StartDaoSparring))
-        .await
-        .unwrap();
+    // 7. Dao Sparring (M01) via smart XianTier star
+    let (_, m7) = build_smart_start_challenge_msg(Dck::DaoSparring, &eco_snap, "M01", None, None);
+    eco_runner.send_msg(&m7).await.unwrap();
     if recv_activity_clear(&mut eco_runner).await {
         *daily_activity_clears.entry("dao_sparring (论道演武)".into()).or_insert(0) += 1;
     }
-    let _ = eco_snap;
     eco_runner.close().await;
 
     // Live A+ Market supply/demand price waves + C/B redline block + 「太虚定灵玉」 price discovery

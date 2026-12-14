@@ -59,6 +59,21 @@ enum Commands {
     },
     /// Validate `server.toml` and all embedded `game-data` redlines, then exit.
     CheckConfig,
+    /// Atomically grant a canonical item stack/instance to an account/character via Turso ACID InventoryService.
+    GrantItem {
+        /// Target account username (or character name fallback).
+        #[arg(long)]
+        username: String,
+        /// Canonical `ItemDefId` (e.g. `box_newbie_starter_gift`).
+        #[arg(long)]
+        item_def_id: String,
+        /// Quantity to grant (`>= 1`).
+        #[arg(long, default_value_t = 1)]
+        qty: u32,
+        /// Force bound on grant.
+        #[arg(long, default_value_t = false)]
+        bound: bool,
+    },
 }
 
 fn load_effective_config(cli: &Cli) -> Result<(ServerConfig, PathBuf), String> {
@@ -134,6 +149,85 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 src.display(),
                 backed.display(),
                 bytes
+            );
+        }
+        Commands::GrantItem {
+            username,
+            item_def_id,
+            qty,
+            bound,
+        } => {
+            use game_server::db::{now_unix_ms, params, OptionalExtension};
+            use game_server::inventory::{tx_grant_items, ItemGrant};
+
+            let data = GameData::load_embedded()?;
+            let def = data
+                .items
+                .resolve(&item_def_id)
+                .ok_or_else(|| format!("unknown item_def_id '{item_def_id}'"))?;
+            let db_path = {
+                let p = PathBuf::from(&cfg.storage.db_path);
+                if p.is_absolute() { p } else { base_dir.join(p) }
+            };
+            let db = Database::open(&db_path)?;
+            let grant = if bound {
+                ItemGrant::bound(def.id.as_str(), qty)
+            } else {
+                ItemGrant::new(def.id.as_str(), qty)
+            };
+            let receipt = db.with_immediate_tx(|tx| {
+                let found: Option<(i64, String, String)> = tx
+                    .query_row(
+                        "SELECT c.char_id, a.username, c.name
+                         FROM characters c
+                         JOIN accounts a ON c.account_id = a.account_id
+                         WHERE a.username = ?1 OR c.name = ?1
+                         ORDER BY c.char_id ASC
+                         LIMIT 1",
+                        [username.as_str()],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    )
+                    .optional()?;
+                let Some((cid, acct_user, char_name)) = found else {
+                    return Err(game_server::db::DbError::rejected(
+                        shared_proto::GameErrorCode::CharacterNotFound,
+                        format!("未找到账号或角色 '{username}'"),
+                    ));
+                };
+                let granted = tx_grant_items(tx, &data, cid as u64, &[grant.clone()], "admin_grant_item")?;
+                let balance_after = granted.last().map(|g| g.balance_after).unwrap_or(0);
+                let now = now_unix_ms();
+                tx.execute(
+                    "INSERT INTO audit_logs (action_type, actor_char_id, entity_id, detail_json, created_at)
+                     VALUES ('admin_grant_item', ?1, ?1, ?2, ?3)",
+                    params![
+                        cid,
+                        format!(
+                            r#"{{"username":"{}","item_def_id":"{}","qty":{},"bound":{},"balance_after":{}}}"#,
+                            acct_user,
+                            def.id.as_str(),
+                            qty,
+                            bound,
+                            balance_after
+                        ),
+                        now
+                    ],
+                )?;
+                Ok((cid as u64, acct_user, char_name, balance_after))
+            })?;
+            println!(
+                "{}",
+                serde_json::json!({
+                    "ok": true,
+                    "char_id": receipt.0,
+                    "username": receipt.1,
+                    "char_name": receipt.2,
+                    "item_def_id": def.id.as_str(),
+                    "item_name": def.name,
+                    "qty": qty,
+                    "bound": bound,
+                    "balance_after": receipt.3,
+                })
             );
         }
         Commands::Serve => {

@@ -7,7 +7,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use game_core::DeterministicRng;
-use game_data::GameData;
+use game_data::{ChallengeStar, DialogueChallengeKind, GameData};
+use xiantier::{assert_locked_instance_star, error_code as tier_error_code, resolve_and_validate_star};
 use crate::db::params;
 use serde::{Deserialize, Serialize};
 use shared_proto::{DailyQuotaEntry, GameErrorCode};
@@ -296,6 +297,8 @@ struct TaixuRun {
     merchant_pouches: u16,
     boss_defeated: bool,
     blessings: Vec<TaixuBlessing>,
+    challenge_star: ChallengeStar,
+    star_scaling_active: bool,
 }
 
 impl TaixuRun {
@@ -354,6 +357,21 @@ impl TaixuLabyrinthManager {
         self.runs.lock().unwrap().get(&char_id).map(|r| r.to_view())
     }
 
+    /// Return the locked `ChallengeStar` of a character's active Taixu run, if any.
+    pub fn active_run_star(&self, char_id: u64) -> Option<ChallengeStar> {
+        self.runs.lock().unwrap().get(&char_id).map(|r| r.challenge_star)
+    }
+
+    /// Build a star-matched Taixu AmbushElite (3-unit) or FloorBoss (5-unit) encounter via `game-ai`.
+    pub fn build_taixu_room_encounter(
+        data: &GameData,
+        is_boss: bool,
+        star: ChallengeStar,
+        seed: u64,
+    ) -> Vec<game_core::BattleUnitInit> {
+        game_ai::build_taixu_encounter_with_star(data, is_boss, star, shared_proto::BattleSide::TeamB, seed)
+    }
+
     /// Enter 「太虚秘境」 (`M01` or `M02`):
     /// - If player already has an active run, returns it cleanly (reconnect-safe!).
     /// - Otherwise validates daily quota (`1/day`, bankable up to `2`), atomically deducts 1 charge
@@ -367,10 +385,31 @@ impl TaixuLabyrinthManager {
         current_map_id: &str,
         seed: u64,
     ) -> Result<(TaixuRunView, Option<DailyQuotaEntry>), DbError> {
-        // Reconnect-safe resume if run is still active
-        if let Some(view) = self.get_run_view(char_id) {
-            return Ok((view, None));
+        self.enter_labyrinth_with_star(db, data, daily, char_id, current_map_id, None, seed)
+    }
+
+    /// Enter or resume 「太虚秘境」 locking `requested_star` for the entire 25-step exploration run.
+    #[allow(clippy::too_many_arguments)]
+    pub fn enter_labyrinth_with_star(
+        &self,
+        db: &Database,
+        data: &GameData,
+        daily: &DailyQuotaService,
+        char_id: u64,
+        current_map_id: &str,
+        requested_star: Option<ChallengeStar>,
+        seed: u64,
+    ) -> Result<(TaixuRunView, Option<DailyQuotaEntry>), DbError> {
+        let kind = DialogueChallengeKind::TaixuLabyrinth;
+        if let Some(existing_star) = self.active_run_star(char_id) {
+            assert_locked_instance_star(data, kind, existing_star, requested_star)
+                .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?;
+            if let Some(view) = self.get_run_view(char_id) {
+                return Ok((view, None));
+            }
         }
+        let resolved_star = resolve_and_validate_star(data, kind, requested_star)
+            .map_err(|e| DbError::rejected(tier_error_code(&e), e.to_string()))?;
 
         daily.validate_entry(db, data, char_id, "taixu_labyrinth", current_map_id, 1, 1)?;
         let today = daily.current_day();
@@ -401,6 +440,8 @@ impl TaixuLabyrinthManager {
             merchant_pouches: 0,
             boss_defeated: false,
             blessings: Vec::new(),
+            challenge_star: resolved_star,
+            star_scaling_active: requested_star.is_some(),
             board,
         };
         let view = run.to_view();
@@ -537,7 +578,15 @@ impl TaixuLabyrinthManager {
         };
 
         if let Some(run) = finished_run {
-            let rewards_summary = settle_taixu_rewards(db, data, &run)?;
+            let mut rewards_summary = settle_taixu_rewards(db, data, &run)?;
+            let taixu_won = run.boss_defeated || run.elites_defeated > 0;
+            if let Ok(settled) = crate::life_adapter::battle_vigor::settle_pve_vigor(
+                db, data, 34, xianlife::ports::BattleKind::TaixuLabyrinth, &[run.char_id], taixu_won, 6,
+            ) {
+                for s in settled {
+                    rewards_summary.push(s.summary_line);
+                }
+            }
             let summary = format!(
                 "{event_summary} —— 秘境探索结束（步数已尽/传送结算：宝箱 {}、伏兵 {}、层主{}）",
                 run.chests_opened,
@@ -673,6 +722,9 @@ fn settle_taixu_rewards(
     let mut ctx = LootContext::new("taixu_labyrinth", base_seed)
         .with_map("M02", false)
         .with_extra_rolls(extra_rolls);
+    if run.star_scaling_active {
+        ctx = ctx.with_challenge_star(data, DialogueChallengeKind::TaixuLabyrinth, run.challenge_star);
+    }
     if !run.boss_defeated {
         let partial_silver =
             10_000u32 + (u32::from(run.chests_opened) * 2_000) + (u32::from(run.elites_defeated) * 1_500);
@@ -712,9 +764,21 @@ fn settle_taixu_rewards(
             data,
             run.char_id,
             bonus_tbl,
-            LootContext::new("taixu_labyrinth", base_seed ^ 0x9E37_79B9).with_map("M02", false),
+            {
+                let b = LootContext::new("taixu_labyrinth", base_seed ^ 0x9E37_79B9).with_map("M02", false);
+                if run.star_scaling_active {
+                    b.with_challenge_star(data, DialogueChallengeKind::TaixuLabyrinth, run.challenge_star)
+                } else {
+                    b
+                }
+            },
         )?;
         summary.extend(bonus_out.summary_lines);
+        if run.boss_defeated && run.star_scaling_active {
+            if let Ok(r) = crate::challenge_dialogue::record_challenge_star_clear_in_tx(tx, data, run.char_id, DialogueChallengeKind::TaixuLabyrinth, run.challenge_star, u16::from(TAIXU_MAX_STEPS.saturating_sub(run.steps_remaining)).max(1)) {
+                summary.extend(r.milestone_summary_lines);
+            }
+        }
 
         tx.execute(
             "INSERT INTO audit_logs (action_type, actor_char_id, entity_id, detail_json, created_at)

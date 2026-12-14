@@ -154,6 +154,9 @@ async fn cli_schema_exit_codes_0_1_2_3_token_budget_and_full_atomic_commands() {
                 location: "bag".into(),
                 destroyed_epoch: None,
                 version: 1,
+                crafter_name: None,
+                crafter_badge: None,
+                guaranteed_min_grade: None,
             })
             .unwrap();
     }

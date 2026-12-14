@@ -126,6 +126,47 @@ pub(super) async fn handle_admin_post(path: &str, state: &Arc<GatewayState>) -> 
                 .to_string(),
             )
         }
+        "/admin/pet-realm/spawn" => {
+            let now = super::shield::now_unix_ms();
+            match state
+                .pet_realm
+                .force_spawn_admin_wave(&state.db, &state.data, now)
+            {
+                Ok((view, anchor_label)) => {
+                    state.anticheat.record_pet_realm_spawn_broadcast(view.spawn_id, now);
+                    let (players, agents) =
+                        crate::pet_realm::hourly_broadcast::broadcast_hourly_spawn(
+                            &state.world,
+                            &state.sessions,
+                            &state.data,
+                            &view,
+                            &anchor_label,
+                        );
+                    (
+                        "200 OK",
+                        serde_json::json!({
+                            "ok": true,
+                            "spawn_id": view.spawn_id,
+                            "wave_hour_epoch": view.wave_hour_epoch,
+                            "archetype_id": view.archetype_id,
+                            "pet_name": view.pet_name,
+                            "grade": crate::pet_realm::hourly_broadcast::pet_realm_grade_lower(view.grade),
+                            "rating_score": view.rating_score,
+                            "pos_x": view.pos_x,
+                            "pos_y": view.pos_y,
+                            "anchor_label": anchor_label,
+                            "notified_players": players,
+                            "notified_agents": agents,
+                        })
+                        .to_string(),
+                    )
+                }
+                Err(e) => (
+                    "500 Internal Server Error",
+                    serde_json::json!({ "ok": false, "error": e.to_string() }).to_string(),
+                ),
+            }
+        }
         "/admin/backup" => {
             let ts = crate::db::now_unix_ms();
             let dest = state.backup_dir.join(format!("xianmeng_backup_{ts}.sqlite"));

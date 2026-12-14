@@ -6,12 +6,14 @@
 
 use std::collections::HashMap;
 
-use game_data::{Grade, ItemDef};
+use game_data::{Grade, ItemDef, SkillKind};
+use shared_proto::{encode_appearance_code, extract_equipped_appearances, CharSnapshot};
 
 use crate::atlas::render_procedural_icon;
 use crate::catalog::AssetCatalog;
 use crate::rendering::item_icon_overlay::{composite_item_icon_badges, derive_item_icon_badges};
-use crate::ui::market_tryon::{render_paperdoll_tryon_preview, MarketTryOnPreview};
+use crate::paperdoll_cache::paperdoll_asset_key_with_appearance;
+use crate::ui::market_tryon::{render_hero_bust_portrait, render_paperdoll_tryon_preview, MarketTryOnPreview};
 use crate::ui::ui_theme::{grade_color, grade_seal_bg};
 
 const FALLBACK_ICON_ASSET: &str = "item_spirit_crystal";
@@ -140,6 +142,88 @@ impl ItemIconCache {
         let tid = handle.id();
         self.textures.insert(key, handle);
         Some(tid)
+    }
+
+    /// Rasterize (once per appearance + equipped set) a crisp bust portrait for the Top-Left Hero HUD.
+    pub fn ensure_hero_portrait(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        snap: &CharSnapshot,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(48, 160);
+        let apps = extract_equipped_appearances(&snap.equipment);
+        let pd_key = paperdoll_asset_key_with_appearance(&snap.hero_asset_id, Some(&snap.appearance), &apps);
+        let key = format!("portrait:{pd_key}:{px}");
+        if let Some(handle) = self.textures.get(&key) {
+            return Some(handle.id());
+        }
+        let encoded = format!("{}@{}", snap.hero_asset_id, encode_appearance_code(&snap.appearance));
+        let rgba = render_hero_bust_portrait(catalog, &encoded, &apps, px).ok()?;
+        Some(self.insert_rgba_texture(ctx, key, rgba))
+    }
+
+    /// Rasterize (once per appearance + equipped set) a full-body 3D paperdoll preview for Bag/Stats.
+    pub fn ensure_hero_fullbody(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        snap: &CharSnapshot,
+        width: u32,
+        height: u32,
+    ) -> Option<egui::TextureId> {
+        let apps = extract_equipped_appearances(&snap.equipment);
+        let pd_key = paperdoll_asset_key_with_appearance(&snap.hero_asset_id, Some(&snap.appearance), &apps);
+        let key = format!("hero_body:{pd_key}:{width}x{height}");
+        if let Some(handle) = self.textures.get(&key) {
+            return Some(handle.id());
+        }
+        let encoded = format!("{}@{}", snap.hero_asset_id, encode_appearance_code(&snap.appearance));
+        let rgba = render_paperdoll_tryon_preview(catalog, &encoded, &apps, 14.0, width, height).ok()?;
+        Some(self.insert_rgba_texture(ctx, key, rgba))
+    }
+
+    fn insert_rgba_texture(&mut self, ctx: &egui::Context, key: String, rgba: xianforge_core::RgbaImage) -> egui::TextureId {
+        let image = egui::ColorImage::from_rgba_unmultiplied(
+            [rgba.width as usize, rgba.height as usize],
+            &rgba.data,
+        );
+        let handle = ctx.load_texture(key.clone(), image, egui::TextureOptions::LINEAR);
+        let tid = handle.id();
+        self.textures.insert(key, handle);
+        tid
+    }
+
+    /// Rasterize (once) a procedural VFX skill icon for battle spell cards.
+    pub fn ensure_skill_icon(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        vfx_asset_id: &str,
+        kind: SkillKind,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let grade = match kind {
+            SkillKind::Seal | SkillKind::Debuff => Grade::Yi,
+            SkillKind::Heal | SkillKind::Cleanse | SkillKind::Revive => Grade::Bing,
+            SkillKind::Buff | SkillKind::CounterStance => Grade::Ding,
+            _ => Grade::Jia,
+        };
+        let fallback = match kind {
+            SkillKind::Heal | SkillKind::Cleanse => "vfx_heal_aura",
+            SkillKind::Revive => "vfx_revive_lotus",
+            SkillKind::Seal | SkillKind::Debuff => "vfx_seal_talisman",
+            SkillKind::MagicAttack => "vfx_lightning_strike",
+            SkillKind::Buff | SkillKind::CounterStance => "vfx_buff_shield",
+            _ => "vfx_triple_slash",
+        };
+        let aid = if catalog.has_visual(vfx_asset_id) {
+            vfx_asset_id
+        } else {
+            fallback
+        };
+        self.ensure_asset_icon(ctx, catalog, aid, grade, size)
     }
 }
 

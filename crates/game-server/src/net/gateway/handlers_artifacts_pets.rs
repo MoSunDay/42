@@ -41,6 +41,7 @@ pub(super) async fn handle(
                 slot_idx,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::ArtifactEquipped { artifact_id: item_id.to_string(), slot_idx });
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                             snap,
@@ -117,6 +118,7 @@ pub(super) async fn handle(
                 sacrifice_item_id,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::ArtifactRecharged { slot_idx: target_slot_idx, added_charges: 1 });
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                             snap,
@@ -154,6 +156,7 @@ pub(super) async fn handle(
                 level,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::GemSynthed { gem_kind: format!("{gem_kind:?}").to_ascii_lowercase(), target_level: level.saturating_add(1) });
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                             snap,
@@ -194,6 +197,7 @@ pub(super) async fn handle(
                 loadout_slot,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PetLoadoutSet { slot_idx: loadout_slot });
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                             snap,
@@ -230,6 +234,7 @@ pub(super) async fn handle(
                 pet_id,
             ) {
                 Ok(snap) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PetWashed);
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(
                             snap,
@@ -265,6 +270,7 @@ pub(super) async fn handle(
             let seed = (now_unix_ms() as u64) ^ main_pet_id.wrapping_mul(31) ^ sub_pet_id;
             match pet_service::fuse_pets_tx(&state.db, &state.data, cid, main_pet_id, sub_pet_id, seed) {
                 Ok(res) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PetFused { result_skill_count: res.new_pet.skills.len() as u8 });
                     let _ = out_tx
                         .send(OutboundCommand::Send(ServerMsg::PetFusionResult {
                             new_pet: res.new_pet,
@@ -347,6 +353,7 @@ pub(super) async fn handle(
             let seed = (now_unix_ms() as u64) ^ pet_id.wrapping_mul(313);
             match pet_service::learn_pet_book_tx(&state.db, &state.data, cid, pet_id, &skill_id, seed) {
                 Ok(()) => {
+                    let _ = crate::guide_adapter::emit_and_notify(&state.db, &state.data, &state.sessions, cid, xianguide::GuideDomainEvent::PetBookLearned { skill_id: skill_id.clone() });
                     if let Ok(snap) = AuthCharService::build_char_snapshot(&state.db, &state.data, cid) {
                         let _ = out_tx
                             .send(OutboundCommand::Send(ServerMsg::CharSnapshot(Box::new(snap))))
@@ -437,6 +444,12 @@ pub(super) async fn handle(
                 .await;
         }
         ClientMsg::SubscribeAgentEvents { kinds } => {
+            if let Some(cid) = active_session_id
+                .and_then(|sid| state.sessions.get_session_identity(sid))
+                .and_then(|(_, cid)| cid)
+            {
+                state.sessions.subscribe_agent_events(cid, &kinds);
+            }
             let kind_names: Vec<String> =
                 kinds.iter().map(|k| format!("{k:?}")).collect();
             let _ = out_tx

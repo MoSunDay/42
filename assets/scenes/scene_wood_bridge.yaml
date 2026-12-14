@@ -1,19 +1,44 @@
 id: scene_wood_bridge
 name: 九曲朱栏栈桥
 category: scene
-description: 曲水莲池朱漆木栏栈桥
+description: 曲水莲池朱漆木栏栈桥与桥头暖灯
 palette:
-  primary: '#A93732'
-  secondary: '#6B4429'
-  accent: '#E5B64C'
-  stone: '#C4CDD8'
-  foliage: '#4A9168'
-  glow: '#FF9A4D'
-scene:
-  type: wood_bridge
+  primary: "#A93732"
+  secondary: "#6B4429"
+  accent: "#E5B64C"
+  stone: "#C4CDD8"
+  foliage: "#4A9168"
+  glow: "#FF9A4D"
 animations: [idle]
-render:
-  frame_size: 192
-  directions: 1
-  pitch_deg: 26
-  ssaa: 2
+render: { frame_size: 192, directions: 1, pitch_deg: 26, ssaa: 2 }
+mesh_graph:
+  nodes:
+    - id: timber_deck
+      op: box
+      color: secondary
+      material: { shader: cloth, roughness: 0.56, texture_slot: 4, uv_scale: [3.0, 1.5] }
+      params: { size: [2.40, 0.14, 1.12], center: [0.0, 0.20, 0.0] }
+    - id: bridge_pilings
+      op: cylinder
+      color: secondary
+      material: { shader: cloth, roughness: 0.72, texture_slot: 13 }
+      params: { r_bot: 0.07, r_top: 0.07, height: 0.52, sectors: 8, center: [0.96, 0.0, 0.48] }
+      modifiers: [{ op: mirror, axis: x }, { op: mirror, axis: z }]
+    - id: lacquer_rail_posts
+      op: cylinder
+      color: primary
+      material: { shader: cloth, roughness: 0.42, texture_slot: 4 }
+      params: { r_bot: 0.048, r_top: 0.044, height: 0.56, sectors: 8, center: [0.96, 0.50, 0.52] }
+      modifiers: [{ op: mirror, axis: x }, { op: mirror, axis: z }]
+    - id: lacquer_top_rail
+      op: box
+      color: primary
+      material: { shader: cloth, roughness: 0.42, texture_slot: 4 }
+      params: { size: [2.24, 0.07, 0.07], center: [0.0, 0.72, 0.52] }
+      modifiers: [{ op: mirror, axis: z }]
+    - id: bridgehead_lanterns
+      op: sphere
+      color: glow
+      material: { shader: jade, emissive: 0.88, roughness: 0.20, texture_slot: 9 }
+      params: { radius: 0.07, center: [0.96, 0.82, 0.52] }
+      modifiers: [{ op: mirror, axis: x }, { op: mirror, axis: z }]

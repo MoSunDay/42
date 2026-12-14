@@ -25,10 +25,10 @@ pub(super) fn build_magic_circle_mesh(spec: &str, variant: &str) -> CompiledMesh
     let flags = SHADER_MAGIC_CIRCLE | FLAG_UNLIT;
     let col = [1.0, 0.96, 0.88];
     let verts = vec![
-        GpuVertex { pos: [-r, 0.0, -r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [-1.0, -1.0, pat, 0.92], flags_and_bone: flags, _pad: [0, 0] },
-        GpuVertex { pos: [ r, 0.0, -r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [ 1.0, -1.0, pat, 0.92], flags_and_bone: flags, _pad: [0, 0] },
-        GpuVertex { pos: [ r, 0.0,  r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [ 1.0,  1.0, pat, 0.92], flags_and_bone: flags, _pad: [0, 0] },
-        GpuVertex { pos: [-r, 0.0,  r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [-1.0,  1.0, pat, 0.92], flags_and_bone: flags, _pad: [0, 0] },
+        GpuVertex { pos: [-r, 0.0, -r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [-1.0, -1.0, pat, 0.92], flags_and_bone: flags, ..GpuVertex::default() },
+        GpuVertex { pos: [ r, 0.0, -r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [ 1.0, -1.0, pat, 0.92], flags_and_bone: flags, ..GpuVertex::default() },
+        GpuVertex { pos: [ r, 0.0,  r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [ 1.0,  1.0, pat, 0.92], flags_and_bone: flags, ..GpuVertex::default() },
+        GpuVertex { pos: [-r, 0.0,  r], normal: [0.0, 1.0, 0.0], color: col, mat_params: [-1.0,  1.0, pat, 0.92], flags_and_bone: flags, ..GpuVertex::default() },
     ];
     let inds = vec![0, 1, 2, 0, 2, 3];
     CompiledMeshData {
@@ -79,7 +79,7 @@ fn append_curved_ribbon(
             color,
             mat_params: [u, -1.0, 0.95, opacity],
             flags_and_bone: flags,
-            _pad: [0, 0],
+            ..GpuVertex::default()
         });
         verts.push(GpuVertex {
             pos: [ca * r_out, y_mid + 0.04 * taper, sa * r_out],
@@ -87,7 +87,7 @@ fn append_curved_ribbon(
             color,
             mat_params: [u, 1.0, 0.95, opacity],
             flags_and_bone: flags,
-            _pad: [0, 0],
+            ..GpuVertex::default()
         });
     }
     for i in 0..segs as u32 {
@@ -128,7 +128,7 @@ pub(super) fn build_slash_ribbon_mesh(spec: &str, variant: &str) -> CompiledMesh
                         color: [1.0, 0.96, 0.86],
                         mat_params: [u, -1.0, 0.96, 0.95],
                         flags_and_bone: flags,
-                        _pad: [0, 0],
+                        ..GpuVertex::default()
                     });
                     additive_vertices.push(GpuVertex {
                         pos: [ca * rad + sa * w, sa * rad - ca * w, z],
@@ -136,7 +136,7 @@ pub(super) fn build_slash_ribbon_mesh(spec: &str, variant: &str) -> CompiledMesh
                         color: [1.0, 0.96, 0.86],
                         mat_params: [u, 1.0, 0.96, 0.95],
                         flags_and_bone: flags,
-                        _pad: [0, 0],
+                        ..GpuVertex::default()
                     });
                 }
                 for i in 0..segs as u32 {
@@ -207,7 +207,7 @@ pub(super) fn append_uv_sphere(
                 color,
                 mat_params: [u, v, emissive, opacity],
                 flags_and_bone: shader_flags,
-                _pad: [0, 0],
+                ..GpuVertex::default()
             });
         }
     }
@@ -248,7 +248,7 @@ pub(super) fn build_fresnel_barrier_mesh(spec: &str, variant: &str) -> CompiledM
                         color: [0.85, 0.92, 1.0],
                         mat_params: [0.0, 0.2, 0.9, op],
                         flags_and_bone: flags,
-                        _pad: [0, 0],
+                        ..GpuVertex::default()
                     });
                     v_out.push(GpuVertex {
                         pos: [ca * rad * 0.92, h * 0.85, sa * rad * 0.92],
@@ -256,7 +256,7 @@ pub(super) fn build_fresnel_barrier_mesh(spec: &str, variant: &str) -> CompiledM
                         color: [0.95, 0.96, 1.0],
                         mat_params: [0.0, 0.2, 0.95, op],
                         flags_and_bone: flags,
-                        _pad: [0, 0],
+                        ..GpuVertex::default()
                     });
                 }
                 for i in 0..sides as u32 {
@@ -278,7 +278,7 @@ pub(super) fn build_fresnel_barrier_mesh(spec: &str, variant: &str) -> CompiledM
                     color: [0.95, 0.98, 1.0],
                     mat_params: [0.0, 0.2, 0.95, 0.65],
                     flags_and_bone: flags,
-                    _pad: [0, 0],
+                    ..GpuVertex::default()
                 });
                 additive_vertices.push(GpuVertex {
                     pos: [ca * 0.68, 0.42, sa * 0.68],
@@ -286,7 +286,7 @@ pub(super) fn build_fresnel_barrier_mesh(spec: &str, variant: &str) -> CompiledM
                     color: [0.95, 0.98, 1.0],
                     mat_params: [0.0, 0.2, 0.95, 0.65],
                     flags_and_bone: flags,
-                    _pad: [0, 0],
+                    ..GpuVertex::default()
                 });
             }
             for i in 0..sides as u32 {

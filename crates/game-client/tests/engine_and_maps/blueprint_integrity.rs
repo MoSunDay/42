@@ -22,22 +22,22 @@ fn full_game_data_asset_catalog_zero_broken_links() {
     assert_eq!(report.pets_verified, 32);
     assert_eq!(report.equipment_slots_verified, 6);
     assert_eq!(report.gems_verified, 6);
-    assert_eq!(report.medicines_verified, 9);
-    assert_eq!(report.distinct_medicine_blueprints, 4);
+    assert_eq!(report.medicines_verified, 13);
+    assert_eq!(report.distinct_medicine_blueprints, 8);
     assert_eq!(report.artifacts_verified, 24);
     assert_eq!(report.distinct_artifact_blueprints, 24);
     assert_eq!(report.maps_verified, 10);
     assert_eq!(report.boss_variants_verified, 3);
-    assert!(report.vfx_verified >= 39);
+    assert!(report.vfx_verified >= 43);
     assert_eq!(report.bgm_verified, 7);
-    assert!(report.sfx_verified >= 62);
+    assert!(report.sfx_verified >= 66);
     assert!(report.ui_components >= 20);
     assert_eq!(report.visual_blueprints, AssetCatalog::total_visual_blueprints());
     assert_eq!(report.map_blueprints, MAP_BLUEPRINTS.len());
     assert_eq!(report.audio_blueprints, AUDIO_BLUEPRINTS.len());
 
     // Zero-huge-image guarantee: entire game's 239+ pure-text blueprints stay well under 384 KB raw (< 50 KB gzip)!
-    assert_eq!(report.items_catalog_verified, 210);
+    assert_eq!(report.items_catalog_verified, 222);
     assert!(
         report.embedded_text_bytes < 384 * 1024,
         "Pure-text declarative asset catalog unexpectedly large: {} bytes",
@@ -138,6 +138,9 @@ fn assets_directory_matches_embedded_manifest_with_zero_binary_bloat() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let assets_dir = manifest_dir.join("../../assets");
     let maps_ext_dir = assets_dir.join("maps_ext");
+    let biome_themes_dir = assets_dir.join("maps").join("biome_themes");
+    let materials_dir = assets_dir.join("materials");
+    let mesh_graphs_dir = assets_dir.join("mesh_graphs");
     let mut disk_ids = BTreeSet::new();
     let mut streamed_ext_count = 0usize;
     let mut stack = vec![assets_dir.clone()];
@@ -178,6 +181,27 @@ fn assets_directory_matches_embedded_manifest_with_zero_binary_bloat() {
                 streamed_ext_count += 1;
                 continue;
             }
+            if p.starts_with(&biome_themes_dir) {
+                let raw = std::fs::read_to_string(&p).expect("read biome theme yaml");
+                xianforge_core::parse_biome_theme_yaml(&raw, None)
+                    .unwrap_or_else(|e| panic!("Invalid biome theme {}: {e}", p.display()));
+                total_core_disk_bytes += std::fs::metadata(&p).unwrap().len();
+                continue;
+            }
+            if p.starts_with(&materials_dir) {
+                let raw = std::fs::read_to_string(&p).expect("read material library yaml");
+                xianforge_core::parse_material_library_yaml(&raw)
+                    .unwrap_or_else(|e| panic!("Invalid material library {}: {e}", p.display()));
+                total_core_disk_bytes += std::fs::metadata(&p).unwrap().len();
+                continue;
+            }
+            if p.starts_with(&mesh_graphs_dir) {
+                let raw = std::fs::read_to_string(&p).expect("read mesh_graph yaml");
+                xianforge_core::compile_mesh_graph_yaml(&raw)
+                    .unwrap_or_else(|e| panic!("Invalid mesh_graph {}: {e}", p.display()));
+                total_core_disk_bytes += std::fs::metadata(&p).unwrap().len();
+                continue;
+            }
             total_core_disk_bytes += std::fs::metadata(&p).unwrap().len();
             let stem = p.file_stem().and_then(|s| s.to_str()).unwrap().to_string();
             disk_ids.insert(stem);
@@ -190,6 +214,7 @@ fn assets_directory_matches_embedded_manifest_with_zero_binary_bloat() {
         .chain(EXPANDED_PET_BLUEPRINTS.iter())
         .chain(MAP_BLUEPRINTS.iter())
         .chain(AUDIO_BLUEPRINTS.iter())
+        .chain(game_client::assets::life_vfx_blueprints::LIFE_VFX_BLUEPRINTS.iter())
         .chain(game_client::assets::ui_blueprints::UI_BLUEPRINTS.iter())
         .map(|b| b.id.to_string())
         .collect();

@@ -46,6 +46,7 @@ fn build_agent_snap(char_id: u64, silver: u64, stacks: Vec<ItemStackEntry>) -> C
             artifact_uids: Vec::new(),
         },
         daily_quotas: Vec::new(),
+        forge_sacrifice: Default::default(),
     }
 }
 

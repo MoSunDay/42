@@ -6,7 +6,7 @@ use game_data::{ClassId, FormationPos, GameData, Grade, PartyEffectKind};
 use serde::{Deserialize, Serialize};
 use shared_proto::{
     BattlePetMeta, BattleUnitSnapshot, CombatStats, EquippedAppearanceEntry, HeroAppearance,
-    UnitRef,
+    UnitRef, WildCaptureMeta,
 };
 
 use crate::artifacts::ArtifactLoadout;
@@ -58,6 +58,10 @@ pub struct BattleUnitInit {
     pub equipped_appearances: Vec<EquippedAppearanceEntry>,
     #[serde(default)]
     pub appearance: Option<HeroAppearance>,
+    #[serde(default)]
+    pub wild_pet_instance: Option<PetInstance>,
+    #[serde(default)]
+    pub wild_capture_meta: Option<WildCaptureMeta>,
 }
 
 impl BattleUnitInit {
@@ -93,6 +97,8 @@ impl BattleUnitInit {
             party_effect: PartyEffectKind::Balanced,
             equipped_appearances: Vec::new(),
             appearance: None,
+            wild_pet_instance: None,
+            wild_capture_meta: None,
         }
     }
 
@@ -193,6 +199,8 @@ impl BattleUnitInit {
             party_effect: PartyEffectKind::Balanced,
             equipped_appearances: Vec::new(),
             appearance: None,
+            wild_pet_instance: None,
+            wild_capture_meta: None,
         }
     }
 
@@ -218,6 +226,13 @@ impl BattleUnitInit {
         self.pet_grade = Some(grade);
         self.pet_rating_score = rating_score;
         self.pet_burn_active = burn_active;
+        self
+    }
+
+    /// Attach capturable wild summon instance & capture metadata onto a pet unit.
+    pub fn with_wild_capture(mut self, pet: PetInstance, meta: WildCaptureMeta) -> Self {
+        self.wild_pet_instance = Some(pet);
+        self.wild_capture_meta = Some(meta);
         self
     }
 }
@@ -292,6 +307,12 @@ pub struct BattleUnit {
     pub equipped_appearances: Vec<EquippedAppearanceEntry>,
     #[serde(default)]
     pub appearance: Option<HeroAppearance>,
+    #[serde(default)]
+    pub wild_pet_instance: Option<PetInstance>,
+    #[serde(default)]
+    pub wild_capture_meta: Option<WildCaptureMeta>,
+    #[serde(default)]
+    pub captured_by: Option<UnitRef>,
 }
 
 impl BattleUnit {
@@ -385,6 +406,9 @@ impl BattleUnit {
             party_dmg_taken_pct: party_mods.dmg_taken_pct,
             equipped_appearances: init.equipped_appearances,
             appearance: init.appearance,
+            wild_pet_instance: init.wild_pet_instance,
+            wild_capture_meta: init.wild_capture_meta,
+            captured_by: None,
         };
         crate::battle::pet_skills::apply_pet_entry_passives(&mut unit);
         unit
@@ -700,6 +724,7 @@ impl BattleUnit {
                     grade: self.pet_grade,
                     rating_score: self.pet_rating_score,
                     burn_active: self.pet_burn_active,
+                    wild_capture: self.wild_capture_meta.clone(),
                 })
             } else {
                 None

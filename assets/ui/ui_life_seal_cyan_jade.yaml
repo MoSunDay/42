@@ -1,0 +1,13 @@
+id: ui_life_seal_cyan_jade
+category: ui
+name: "青玉印·大师印"
+ui:
+  screen: shared
+  kind: emblem_icon
+  width: 32
+  height: 32
+  slice_9: [0, 0, 0, 0]
+  radius: 8.0
+  alpha: 0
+  palette: { bg_top: "#123C42", bg_bot: "#081E22", border: "#2DD4BF", highlight: "#CCFBF1", accent: "#FDE68A", inner_rim: "#1E5F68" }
+  ornaments: { double_gilt_rim: false, corner_cloud_scroll: false, jade_studs: false, top_specular_sheen: false, inner_scroll_glow: false, inset_shadow: false, side_rivets: false, glyph: rotate }
