@@ -22,6 +22,7 @@ pub mod social_panel;
 pub mod ui_auth_creator;
 pub mod ui_bag;
 pub mod ui_bag_equipped;
+pub mod ui_equip_hover;
 pub mod ui_battle;
 pub mod ui_battle_capture;
 pub mod ui_battle_cursor;

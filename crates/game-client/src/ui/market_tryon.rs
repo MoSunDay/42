@@ -164,7 +164,7 @@ pub fn rasterize_fullbody_turntable(
     width: u32,
     height: u32,
 ) -> RgbaImage {
-    rasterize_turntable_framed(model, yaw_deg, 14.0, 0.50, 0.62, width, height)
+    rasterize_turntable_framed(model, yaw_deg, 11.0, 0.485, 0.525, width, height)
 }
 
 fn rasterize_turntable_framed(

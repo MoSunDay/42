@@ -9,7 +9,12 @@ use crate::ui::bag_panel::{
     build_batch_salvage_wu_ding, build_move_row_msg, collect_container_rows, BagPanelState,
     NativeBagTab,
 };
+use crate::ui::equip_icon_ui::paint_equipment_icon;
 use crate::ui::item_icon_cache::{paint_item_icon, ItemIconCache};
+use crate::ui::ui_equip_hover::{
+    build_equip_hover_model, ensure_equip_hover_preview_tex, show_equip_hover_popup,
+    resolve_equip_preview_asset_id,
+};
 use crate::ui::ui_bag_equipped::render_bag_equipped_sidebar;
 use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_modal_scroll_header};
 use crate::ui::ui_item_tooltip::{build_item_tooltip_model, render_item_tooltip_body};
@@ -82,7 +87,7 @@ pub fn show_bag_window_with_events_and_skin(
             show_skinned_panel(
                 ui, skin, catalog, "ui_skin_lacquer_gilt", egui::Margin::symmetric(18, 14),
                 |ui, skin| {
-                    let bag_w = (screen.width() - 44.0).clamp(820.0, 960.0);
+                    let bag_w = (screen.width() - 36.0).clamp(860.0, 1040.0);
                     ui.set_width(bag_w);
                     if paint_modal_scroll_header(
                         ui, skin, catalog, "ui_icon_bag",
@@ -121,7 +126,7 @@ pub fn show_bag_window_with_events_and_skin(
                         ui.colored_label(SAFE_HI, format!("[提示] {msg}"));
                     }
                     ui.add_space(3.0);
-                    paint_skinned_divider(ui, skin, catalog, 936.0);
+                    paint_skinned_divider(ui, skin, catalog, (bag_w - 24.0).max(760.0));
                     ui.add_space(4.0);
 
                     match state.active_tab {
@@ -130,7 +135,7 @@ pub fn show_bag_window_with_events_and_skin(
                                 render_bag_equipped_sidebar(ui, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
                                 ui.add_space(8.0);
                                 ui.vertical(|ui| {
-                                    ui.set_width((bag_w - 310.0).max(480.0));
+                                    ui.set_width((bag_w - 384.0).max(460.0));
                                     render_container_pane(ui, state, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
                                 });
                             });
@@ -250,7 +255,7 @@ fn render_container_pane(
     ui.separator();
 
     let rows = collect_container_rows(snap, data, state, container);
-    egui::ScrollArea::vertical().max_height(390.0).show(ui, |ui| {
+    egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
         if rows.is_empty() {
             paint_empty_state_medallion(
                 ui,
@@ -264,17 +269,22 @@ fn render_container_pane(
         }
         for row in &rows {
             let item_def = data.items.resolve(&row.item_def_id);
-            guofeng_card_frame(grade_color(row.grade)).show(ui, |ui| {
+            let equip_snap = if row.category == ItemCategory::Equipment {
+                row.item_uid.and_then(|uid| snap.equipment.iter().find(|e| e.item_id == uid))
+            } else {
+                None
+            };
+            let is_equip_row = row.category == ItemCategory::Equipment || equip_snap.is_some();
+            let mut eq_hovered = false;
+            let card_resp = guofeng_card_frame(grade_color(row.grade)).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    let icon_resp = paint_item_icon(ui, icon_cache.as_deref_mut(), catalog, item_def, row.grade, Some(row.bound), 38.0);
-                    if let Some(def) = item_def {
-                        let model = build_item_tooltip_model(def, Some(snap), data, Some(row.grade), Some(row.bound), row.item_uid);
-                        let mut dummy_id = false;
-                        let mut dummy_intents = Vec::new();
-                        icon_resp.clone().on_hover_ui(|tip_ui| {
-                            render_item_tooltip_body(tip_ui, &model, def, catalog, None, false, &mut dummy_id, &mut dummy_intents);
-                        });
-                    }
+                    let icon_resp = if is_equip_row {
+                        let eq_aid = resolve_equip_preview_asset_id(equip_snap, item_def);
+                        let burn = equip_snap.map(|e| e.burn_active).unwrap_or(false);
+                        paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, eq_aid, row.grade, burn, row.bound, 40.0)
+                    } else {
+                        paint_item_icon(ui, icon_cache.as_deref_mut(), catalog, item_def, row.grade, Some(row.bound), 38.0)
+                    };
                     if icon_resp.clicked() {
                         if ui.input(|i| i.modifiers.shift) {
                             let kind = match row.category {
@@ -298,7 +308,24 @@ fn render_container_pane(
                         }
                     }
                     render_tiangan_seal(ui, row.grade);
-                    ui.colored_label(grade_color(row.grade), format!("{} ×{}", row.name, row.count));
+                    let name_resp = ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(format!("{} ×{}", row.name, row.count))
+                                .color(grade_color(row.grade)),
+                        )
+                        .sense(egui::Sense::hover()),
+                    );
+                    if is_equip_row {
+                        eq_hovered = icon_resp.hovered() || name_resp.hovered();
+                    } else if let Some(def) = item_def {
+                        let model = build_item_tooltip_model(def, Some(snap), data, Some(row.grade), Some(row.bound), row.item_uid);
+                        let mut dummy_id = false;
+                        let mut dummy_intents = Vec::new();
+                        let anchor = if name_resp.hovered() { name_resp.clone() } else { icon_resp.clone() };
+                        anchor.on_hover_ui(|tip_ui| {
+                            render_item_tooltip_body(tip_ui, &model, def, catalog, None, false, &mut dummy_id, &mut dummy_intents);
+                        });
+                    }
                     ui.label(if row.tradable { "[可交易]" } else { "[绑定]" });
                     if container == ItemContainer::Bag {
                         if let Some(uid) = row.item_uid {
@@ -342,7 +369,23 @@ fn render_container_pane(
                         outbound.push(build_move_row_msg(row, opposite));
                     }
                 });
-            });
+            }).response;
+            if is_equip_row && (eq_hovered || ui.rect_contains_pointer(card_resp.rect)) {
+                let status_hint = if container == ItemContainer::Warehouse { "仙府仓库" } else { "背包中" };
+                let hover_model = build_equip_hover_model(
+                    equip_snap, item_def, Some(snap), data, Some(row.grade), Some(row.bound), status_hint,
+                );
+                let enlarged_tex = ensure_equip_hover_preview_tex(
+                    ui.ctx(), icon_cache.as_deref_mut(), catalog, &hover_model.appearance_id,
+                    hover_model.grade, hover_model.burn_active, hover_model.bound,
+                );
+                show_equip_hover_popup(
+                    ui,
+                    ("bag_equip_row_hover", row.item_uid.unwrap_or(0), &row.item_def_id),
+                    &hover_model,
+                    enlarged_tex,
+                );
+            }
         }
     });
 }

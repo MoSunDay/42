@@ -23,7 +23,7 @@ pub fn ensure_equipment_icon(
     bound: bool,
     size: u32,
 ) -> Option<egui::TextureId> {
-    let px = size.clamp(32, 128);
+    let px = size.clamp(32, 256);
     let key = format!(
         "equip:{}:{:?}:burn{}:b{}:{}",
         appearance_id,
