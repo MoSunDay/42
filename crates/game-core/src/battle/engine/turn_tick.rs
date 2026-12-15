@@ -31,6 +31,23 @@ impl BattleEngine {
             });
             return;
         };
+        if target_unit.departed {
+            events.push(BattleEvent::ActionSkipped {
+                actor,
+                reason: "medicine_target_departed".into(),
+            });
+            return;
+        }
+        if !target_unit.alive
+            && (target_unit.is_pet
+                || target_unit.death_policy == shared_proto::DeathExitPolicy::ExitOnDeath)
+        {
+            events.push(BattleEvent::ActionSkipped {
+                actor,
+                reason: "cannot_revive_exited_or_pet".into(),
+            });
+            return;
+        }
         if is_sealed_medicine(&target_unit.statuses) {
             events.push(BattleEvent::ActionSkipped {
                 actor,
@@ -98,7 +115,7 @@ impl BattleEngine {
         }
     }
 
-    pub(super) fn run_end_of_turn_tick(&mut self, events: &mut Vec<BattleEvent>) {
+    pub(super) fn run_end_of_turn_tick(&mut self, data: &GameData, events: &mut Vec<BattleEvent>) {
         let keys: Vec<(u8, u8)> = self.units.keys().copied().collect();
         let mut defeated_units = Vec::new();
         for key in keys {
@@ -168,20 +185,23 @@ impl BattleEngine {
             }
         }
         for u_ref in defeated_units {
-            self.on_unit_defeated(u_ref);
+            self.on_unit_defeated(u_ref, events);
         }
+        crate::battle::encounter_rules::run_end_of_turn_rules(self, data, events);
         self.elixir_echo_used_sides = [false, false];
     }
 
     pub(in crate::battle) fn first_alive_on_side(&self, side: BattleSide) -> Option<UnitRef> {
         self.units
             .values()
-            .find(|u| u.unit_ref.side == side && u.alive)
+            .find(|u| u.unit_ref.side == side && u.alive && !u.departed)
             .map(|u| u.unit_ref)
     }
 
     pub(super) fn has_side_wiped_or_retreated(&self) -> bool {
-        if self.retreated_side.is_some() {
+        if self.retreated_side.is_some()
+            || crate::battle::encounter_rules::is_special_battle_terminated(self)
+        {
             return true;
         }
         self.first_alive_on_side(BattleSide::TeamA).is_none()
@@ -192,6 +212,9 @@ impl BattleEngine {
     pub(super) fn check_victory(&self) -> Option<Option<BattleSide>> {
         if let Some(retreated) = self.retreated_side {
             return Some(Some(opposite_side(retreated)));
+        }
+        if let Some(special) = crate::battle::encounter_rules::check_special_victory(self) {
+            return Some(special);
         }
 
         let a_alive = self

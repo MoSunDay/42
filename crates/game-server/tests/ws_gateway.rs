@@ -153,6 +153,7 @@ async fn duplicate_login_kicks_old_client_and_reconnect_replays_active_battle() 
         turn_deadline_secs: 30,
         seed: 2026_2222,
         units: vec![],
+        encounter_summary: None,
     };
     gw.state
         .sessions

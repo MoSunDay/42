@@ -34,7 +34,7 @@ fn make_unit(uref: UnitRef, name: &str, class_id: ClassId, asset: &str, hp: u32)
         party_effect: PartyEffectKind::Balanced,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -61,6 +61,7 @@ fn frame_locked_damage_hp_float_hitstop_and_strict_return_before_next_actor() {
             make_unit(ally_a, "玄雷法尊", ClassId::Xuanlei, "hero_longtaizi", 2200),
             make_unit(hero_b, "敌方剑修", ClassId::Tianjian, "hero_jianxiake_xuanwu", 3000),
         ],
+        encounter_summary: None,
     };
     let mut end_snap = snap.clone();
     end_snap.turn = 2;
@@ -186,6 +187,7 @@ fn protector_steps_forward_counter_retaliates_and_magic_combo_announces_second_w
             make_unit(tgt, "目标丙", ClassId::Lingxu, "hero_lingxugong", 1500),
             make_unit(guard, "护卫丁", ClassId::Jishi, "hero_xuancaie", 2600),
         ],
+        encounter_summary: None,
     };
     let mut end_snap = snap.clone();
     end_snap.turn = 2;
@@ -282,6 +284,7 @@ fn overhead_callout_acted_tracking_and_pvp_speed_lock_work_end_to_end() {
             make_unit(hero_a, "青云剑尊", ClassId::Tianjian, "hero_jianxiake", 2500),
             make_unit(hero_b, "敌方雷尊", ClassId::Xuanlei, "hero_longtaizi", 2500),
         ],
+        encounter_summary: None,
     };
     let mut end_snap = snap.clone();
     end_snap.turn = 2;

@@ -69,6 +69,8 @@ impl WasmBrowserClient {
         swap(&mut self.life_ui, &mut other.life_ui);
         swap(&mut self.life_wb_sel, &mut other.life_wb_sel);
         swap(&mut self.guide_ui, &mut other.guide_ui);
+        swap(&mut self.npc_bond_ui, &mut other.npc_bond_ui);
+        swap(&mut self.pending_cross_map_nav, &mut other.pending_cross_map_nav);
         swap(&mut self.challenge_dialogue_ui, &mut other.challenge_dialogue_ui);
         swap(&mut self.active_tab_alert, &mut other.alert);
         swap(&mut self.active_tab_unread, &mut other.unread_count);

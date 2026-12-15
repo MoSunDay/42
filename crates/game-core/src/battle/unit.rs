@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use game_data::{ClassId, FormationPos, GameData, Grade, PartyEffectKind};
 use serde::{Deserialize, Serialize};
 use shared_proto::{
-    BattlePetMeta, BattleUnitSnapshot, CombatStats, EquippedAppearanceEntry, HeroAppearance,
-    UnitRef, WildCaptureMeta,
+    BattlePetMeta, BattleUnitSnapshot, CombatStats, DeathExitPolicy, EquippedAppearanceEntry,
+    HeroAppearance, UnitRef, WildCaptureMeta,
 };
 
 use crate::artifacts::ArtifactLoadout;
@@ -62,6 +62,12 @@ pub struct BattleUnitInit {
     pub wild_pet_instance: Option<PetInstance>,
     #[serde(default)]
     pub wild_capture_meta: Option<WildCaptureMeta>,
+    #[serde(default)]
+    pub death_policy: DeathExitPolicy,
+    #[serde(default)]
+    pub role_tag: Option<String>,
+    #[serde(default)]
+    pub linked_group: Option<String>,
 }
 
 impl BattleUnitInit {
@@ -99,7 +105,25 @@ impl BattleUnitInit {
             appearance: None,
             wild_pet_instance: None,
             wild_capture_meta: None,
+            death_policy: DeathExitPolicy::StayCorpse,
+            role_tag: None,
+            linked_group: None,
         }
+    }
+
+    pub fn with_death_policy(mut self, policy: DeathExitPolicy) -> Self {
+        self.death_policy = policy;
+        self
+    }
+
+    pub fn with_role_tag(mut self, tag: impl Into<String>) -> Self {
+        self.role_tag = Some(tag.into());
+        self
+    }
+
+    pub fn with_linked_group(mut self, group: impl Into<String>) -> Self {
+        self.linked_group = Some(group.into());
+        self
     }
 
     pub fn with_appearance(mut self, appearance: HeroAppearance) -> Self {
@@ -201,6 +225,9 @@ impl BattleUnitInit {
             appearance: None,
             wild_pet_instance: None,
             wild_capture_meta: None,
+            death_policy: DeathExitPolicy::ExitOnDeath,
+            role_tag: None,
+            linked_group: None,
         }
     }
 
@@ -313,6 +340,16 @@ pub struct BattleUnit {
     pub wild_capture_meta: Option<WildCaptureMeta>,
     #[serde(default)]
     pub captured_by: Option<UnitRef>,
+    #[serde(default)]
+    pub death_policy: DeathExitPolicy,
+    #[serde(default)]
+    pub role_tag: Option<String>,
+    #[serde(default)]
+    pub linked_group: Option<String>,
+    #[serde(default)]
+    pub departed: bool,
+    #[serde(default)]
+    pub last_death_exorcised: bool,
 }
 
 impl BattleUnit {
@@ -409,6 +446,15 @@ impl BattleUnit {
             wild_pet_instance: init.wild_pet_instance,
             wild_capture_meta: init.wild_capture_meta,
             captured_by: None,
+            death_policy: if init.is_pet {
+                DeathExitPolicy::ExitOnDeath
+            } else {
+                init.death_policy
+            },
+            role_tag: init.role_tag,
+            linked_group: init.linked_group,
+            departed: false,
+            last_death_exorcised: false,
         };
         crate::battle::pet_skills::apply_pet_entry_passives(&mut unit);
         unit
@@ -639,6 +685,8 @@ impl BattleUnit {
                 }
 
                 if defeated {
+                    let was_wraith = crate::battle::pet_skills::is_undying_wraith(self);
+                    self.last_death_exorcised = was_wraith && ctx.attacker_has_exorcism;
                     self.wraith_revive_turns = crate::battle::pet_skills::pet_wraith_revive_turns(
                         self,
                         ctx.attacker_has_exorcism,
@@ -729,6 +777,9 @@ impl BattleUnit {
             } else {
                 None
             },
+            role_tag: self.role_tag.clone(),
+            linked_group: self.linked_group.clone(),
+            death_policy: self.death_policy,
         }
     }
 }

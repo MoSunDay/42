@@ -14,6 +14,9 @@ use crate::core::primitives::{
 use super::{HeroBodyMetrics, PaperDollPieceSpec};
 
 pub fn build_helmet_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<MeshPart> {
+    if let Some(extra) = super::slot_extras::try_build_extra_helmet(spec, m) {
+        return extra;
+    }
     let mut parts = Vec::new();
     let hs = m.head_scale;
     let rx = 0.158 * hs;

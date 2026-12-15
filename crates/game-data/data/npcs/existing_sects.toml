@@ -1,0 +1,265 @@
+# 11 Existing Sect Sanctuary NPCs (S01..S04)
+
+[[npcs]]
+id = "npc_s01_xuanqing"
+name = "玄清子"
+title = "灵虚仙宫掌门"
+map_id = "S01"
+pos_x = 22
+pos_y = 19
+is_expansion_npc = false
+legacy_labels = ["灵虚掌门", "玄清子"]
+class_id = "lingxu"
+personality = "scholarly"
+functional_role = "sect_guide"
+bio = "灵虚仙宫之主，观星推演三百年，一纸玄篆可定乾坤。"
+greeting = "云海翻涌，道友登观星台所为何事？"
+chat_lines = ["封神与锁脉择机而施，切莫盲目浪费先手。", "观星非为算命，乃为察觉战局微澜。"]
+pk_taunt = "登我观星台，便领教一番灵虚先觉的奥妙吧！"
+pk_victory_line = "先机已失，回去再悟御风之道。"
+pk_defeat_line = "好敏锐的直觉，不愧是九州俊杰！"
+invite_accept_line = "既为同道知己，老夫便随你下山游历一番。"
+invite_decline_line = "掌门事务繁杂，交情更深时再邀老夫同行吧。"
+fixed_appearance = { gender = "male", hair_style = "taoist_bun", hair_color = "#D6DCE8", skin_tone = "#F4D3B6", face_shape = "slender", eye_style = "wise", eye_color = "#3E629C", brow_style = "gentle", mouth_style = "calm", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_taixu", armor_appearance_id = "app_armor_taixu", helmet_appearance_id = "app_helmet_taixu", belt_appearance_id = "app_belt_taixu", boots_appearance_id = "app_boots_taixu", necklace_appearance_id = "app_neck_taixu", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_qingluan_finch", pet_name = "星羽青鸾", signature_seed = 20101 }
+event_weights = { pk_duel = 22, dao_riddle = 34, gift_exchange = 14, secret_rumor = 18, quiet_chat = 12 }
+
+[[npcs]]
+id = "npc_s01_talent_elder"
+name = "灵虚传功长老"
+title = "云海专精导师"
+map_id = "S01"
+pos_x = 26
+pos_y = 16
+is_expansion_npc = false
+legacy_labels = ["专精传功长老"]
+class_id = "lingxu"
+personality = "righteous"
+functional_role = "companion"
+bio = "负责传授灵虚四系专精的传功长老，言简意赅却字字珠玑。"
+greeting = "专精之道贵在取舍，道友今日想研习哪一脉？"
+chat_lines = ["禁器与断药专精在帮战中往往能扭转乾坤。", "莫贪多求全，把一路长板打到极致方能克敌。"]
+pk_taunt = "纸上论道不如实战一演，接我三道玄篆！"
+pk_victory_line = "记住被封印时的反制节奏，方有精进。"
+pk_defeat_line = "化解得极为漂亮，专精火候已成！"
+invite_accept_line = "好！我正想在实战中指点你一二，入队！"
+invite_decline_line = "待你与我再多论几次道，我便随行相助。"
+fixed_appearance = { gender = "male", hair_style = "noble_knot", hair_color = "#2E3548", skin_tone = "#F2CFAF", face_shape = "oval", eye_style = "wise", eye_color = "#46689E", brow_style = "stern", mouth_style = "calm", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_beidou", armor_appearance_id = "app_armor_beidou", helmet_appearance_id = "app_helmet_beidou", belt_appearance_id = "app_belt_beidou", boots_appearance_id = "app_boots_beidou", necklace_appearance_id = "app_neck_beidou", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_yunling", pet_name = "观星云灵", signature_seed = 20102 }
+event_weights = { pk_duel = 34, dao_riddle = 24, gift_exchange = 16, secret_rumor = 14, quiet_chat = 12 }
+
+[[npcs]]
+id = "npc_s01_tower_taoist"
+name = "守塔道人"
+title = "观星古塔清修者"
+map_id = "S01"
+pos_x = 7
+pos_y = 18
+is_expansion_npc = false
+legacy_labels = ["镇妖塔守塔道人", "守塔道人"]
+class_id = "lingxu"
+personality = "aloof"
+functional_role = "companion"
+bio = "独守云海古塔数十载的清修道人，眼神澄澈如秋水。"
+greeting = "古塔风寒，道友能行至此地，定有慧根。"
+chat_lines = ["古塔每层皆映心魔，稳心神便稳阵脚。", "清净非逃世，而是为了出剑时无杂念。"]
+pk_taunt = "塔前清寂，请道友以武破静，切磋一局！"
+pk_victory_line = "心绪尚有涟漪，静坐片刻再试。"
+pk_defeat_line = "一剑破静，贫道佩服。"
+invite_accept_line = "既是有缘知己，贫道愿随你入世行道。"
+invite_decline_line = "清修未毕，待彼此相知再同行。"
+fixed_appearance = { gender = "male", hair_style = "taoist_bun", hair_color = "#444C58", skin_tone = "#F0CEB2", face_shape = "slender", eye_style = "wise", eye_color = "#3C6E7C", brow_style = "natural", mouth_style = "calm", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_songhe", armor_appearance_id = "app_armor_songhe", helmet_appearance_id = "app_helmet_songhe", belt_appearance_id = "app_belt_songhe", boots_appearance_id = "app_boots_songhe", necklace_appearance_id = "app_neck_songhe", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_xuanjia_turtle", pet_name = "镇塔灵龟", signature_seed = 20103 }
+event_weights = { pk_duel = 36, dao_riddle = 22, gift_exchange = 12, secret_rumor = 16, quiet_chat = 14 }
+
+[[npcs]]
+id = "npc_s02_guxing_master"
+name = "孤星剑主"
+title = "天剑问道峰掌门"
+map_id = "S02"
+pos_x = 22
+pos_y = 19
+is_expansion_npc = false
+legacy_labels = ["天剑掌门", "孤星剑主"]
+class_id = "tianjian"
+personality = "martial"
+functional_role = "sect_guide"
+bio = "绝壁剑坪上独步天下的剑道宗师，一式破空孤星威震八方。"
+greeting = "绝壁风急，你的剑，可曾出鞘？"
+chat_lines = ["剑气三叠贵在点杀破局，千刃飞霜胜在压血线。", "剑客宁折不弯，但亦要懂得藏锋蓄势的时机。"]
+pk_taunt = "来绝壁剑坪岂能不交手？拔剑与我一战！"
+pk_victory_line = "剑势虽勇，收锋略慢半拍。"
+pk_defeat_line = "痛快！这一剑已有宗师气象！"
+invite_accept_line = "能接住我孤星剑意的人不多，算我一个！"
+invite_decline_line = "剑主不轻易与陌路同行，多来切磋几回吧。"
+fixed_appearance = { gender = "male", hair_style = "high_ponytail", hair_color = "#20232E", skin_tone = "#F0CCA8", face_shape = "heroic", eye_style = "sharp", eye_color = "#4A668C", brow_style = "heroic", mouth_style = "serious", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_jianzhong", armor_appearance_id = "app_armor_jianzhong", helmet_appearance_id = "app_helmet_jianzhong", belt_appearance_id = "app_belt_jianzhong", boots_appearance_id = "app_boots_jianzhong", necklace_appearance_id = "app_neck_jianzhong", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_jianzhong_spirit", pet_name = "孤星古剑灵", signature_seed = 20201 }
+event_weights = { pk_duel = 42, dao_riddle = 16, gift_exchange = 14, secret_rumor = 14, quiet_chat = 14 }
+
+[[npcs]]
+id = "npc_s02_ouye_smith"
+name = "铸剑宗师欧冶"
+title = "绝壁神兵锻师"
+map_id = "S02"
+pos_x = 8
+pos_y = 17
+is_expansion_npc = false
+legacy_labels = ["铸剑宗师", "欧冶"]
+class_id = "tianjian"
+personality = "righteous"
+functional_role = "forge_master"
+bio = "天剑峰上专司淬炼飞剑与枪锋的铸兵泰斗，性情豪迈。"
+greeting = "剑锋淬火讲究一气呵成，道友可要试剑？"
+chat_lines = ["好剑配好主，剑枪珠扇四系兵刃各具灵性。", "点化共鸣若凑成四件套，战力便如脱胎换骨。"]
+pk_taunt = "刚淬好一柄新锋，借道友试一试剑气！"
+pk_victory_line = "哈哈，这口新剑锋芒太盛，莫怪莫怪。"
+pk_defeat_line = "好家伙，差点震裂我的试剑石！"
+invite_accept_line = "同去同去，我也想看看我的兵刃在实战中表现如何！"
+invite_decline_line = "先喝几坛好酒混熟了，再谈结伴闯荡！"
+fixed_appearance = { gender = "male", hair_style = "high_ponytail", hair_color = "#2C2422", skin_tone = "#EBC19E", face_shape = "heroic", eye_style = "sharp", eye_color = "#7A4C2C", brow_style = "stern", mouth_style = "smile", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_longquan", armor_appearance_id = "app_armor_longquan", helmet_appearance_id = "app_helmet_longquan", belt_appearance_id = "app_belt_longquan", boots_appearance_id = "app_boots_longquan", necklace_appearance_id = "app_neck_longquan", fallback_asset_id = "npc_blacksmith" }
+fixed_pet = { archetype_id = "pet_mozhu_bear", pet_name = "淬火铁熊", signature_seed = 20202 }
+event_weights = { pk_duel = 34, dao_riddle = 24, gift_exchange = 16, secret_rumor = 14, quiet_chat = 12 }
+
+[[npcs]]
+id = "npc_s02_sword_coach"
+name = "试剑教头"
+title = "问道峰剑坪教习"
+map_id = "S02"
+pos_x = 35
+pos_y = 17
+is_expansion_npc = false
+legacy_labels = ["试剑教头"]
+class_id = "tianjian"
+personality = "martial"
+functional_role = "companion"
+bio = "日夜操练门下弟子的凌厉女剑修，出剑如电、赏罚分明。"
+greeting = "站姿挺拔些！来找我讨教剑招，还是想邀我试阵？"
+chat_lines = ["斩魂绝刃专克高回复阵容，遇上济世谷时别忘了留怒气。", "每日挥剑千次，不如真刀实枪演练一局。"]
+pk_taunt = "别光站着听讲，上坪来，接我十招试剑！"
+pk_victory_line = "破绽明显，回去加练步法再来！"
+pk_defeat_line = "干脆利落！教头我今天算见着好苗子了！"
+invite_accept_line = "既然身手过关，我便随你出山历练一番！"
+invite_decline_line = "想请教头出马，先攒够咱俩的同门情分再说。"
+fixed_appearance = { gender = "female", hair_style = "high_ponytail", hair_color = "#24222D", skin_tone = "#FADAC5", face_shape = "slender", eye_style = "sharp", eye_color = "#3D5E82", brow_style = "heroic", mouth_style = "calm", lip_hue_idx = 2, weapon_appearance_id = "app_weapon_hanmei", armor_appearance_id = "app_armor_hanmei", helmet_appearance_id = "app_helmet_hanmei", belt_appearance_id = "app_belt_hanmei", boots_appearance_id = "app_boots_hanmei", necklace_appearance_id = "app_neck_hanmei", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_shuangya_wolf", pet_name = "寒锋霜狼", signature_seed = 20203 }
+event_weights = { pk_duel = 42, dao_riddle = 16, gift_exchange = 14, secret_rumor = 14, quiet_chat = 14 }
+
+[[npcs]]
+id = "npc_s03_zixiao_master"
+name = "紫霄真人"
+title = "玄雷紫霄殿主"
+map_id = "S03"
+pos_x = 22
+pos_y = 18
+is_expansion_npc = false
+legacy_labels = ["玄雷殿主", "紫霄真人"]
+class_id = "xuanlei"
+personality = "righteous"
+functional_role = "sect_guide"
+bio = "执掌九天玄雷与赤阳业火的玄雷殿主，声如洪钟、气度恢弘。"
+greeting = "雷池电闪，道友能抗住这股威压，心性不俗！"
+chat_lines = ["雷火交感叠满之时，便是倾覆战局之刻。", "风雷破盾专克龟甲护盾，看清敌阵再择术法。"]
+pk_taunt = "来雷池天坛，岂能不尝一尝九天玄雷的滋味？接招！"
+pk_victory_line = "雷威浩荡，下次记得提前运转法抗。"
+pk_defeat_line = "竟在雷海中稳如泰山，好本事！"
+invite_accept_line = "雷鸣所向，披靡无前！本座愿随你共战！"
+invite_decline_line = "与本座并肩须有深厚道缘，且多来论法。"
+fixed_appearance = { gender = "male", hair_style = "taoist_bun", hair_color = "#2E2646", skin_tone = "#F2CEB0", face_shape = "heroic", eye_style = "sharp", eye_color = "#7048B8", brow_style = "heroic", mouth_style = "calm", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_leize", armor_appearance_id = "app_armor_leize", helmet_appearance_id = "app_helmet_leize", belt_appearance_id = "app_belt_leize", boots_appearance_id = "app_boots_leize", necklace_appearance_id = "app_neck_leize", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_jiuxiao_roc", pet_name = "紫霄雷鹏", signature_seed = 20301 }
+event_weights = { pk_duel = 34, dao_riddle = 24, gift_exchange = 16, secret_rumor = 14, quiet_chat = 12 }
+
+[[npcs]]
+id = "npc_s03_thunder_mentor"
+name = "雷法专精导师"
+title = "紫霄传法真修"
+map_id = "S03"
+pos_x = 26
+pos_y = 15
+is_expansion_npc = false
+legacy_labels = ["雷法专精导师"]
+class_id = "xuanlei"
+personality = "playful"
+functional_role = "companion"
+bio = "痴迷雷火法术组合的奇女子，总爱在雷池旁试验新法阵。"
+greeting = "嘿！要不要看看我刚调校好的双雷交感法诀？"
+chat_lines = ["震魂噬灵烧蓝战术专治持久战，对手断蓝便寸步难行。", "业莲焚心单体爆发极高，最适合集火秒掉对方医者。"]
+pk_taunt = "理论说再多不如电一下来得直观，来切磋一局吧！"
+pk_victory_line = "滋啦——哈哈，头发没竖起来吧？"
+pk_defeat_line = "哇哦，你居然躲过了我的连环雷链，厉害！"
+invite_accept_line = "正好缺个靠谱搭档测新法术，带上我吧！"
+invite_decline_line = "我们才刚聊上话呢，熟了之后我天天跟你组队！"
+fixed_appearance = { gender = "female", hair_style = "twin_buns", hair_color = "#36285A", skin_tone = "#FCE0CB", face_shape = "round", eye_style = "bright", eye_color = "#8654D0", brow_style = "natural", mouth_style = "smile", lip_hue_idx = 2, weapon_appearance_id = "app_weapon_xinghe", armor_appearance_id = "app_armor_xinghe", helmet_appearance_id = "app_helmet_xinghe", belt_appearance_id = "app_belt_xinghe", boots_appearance_id = "app_boots_xinghe", necklace_appearance_id = "app_neck_xinghe", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_leiwen_bronze", pet_name = "雷纹灵傀", signature_seed = 20302 }
+event_weights = { pk_duel = 28, dao_riddle = 22, gift_exchange = 22, secret_rumor = 18, quiet_chat = 10 }
+
+[[npcs]]
+id = "npc_s04_qinglian_master"
+name = "青莲医仙"
+title = "济世悬壶谷主"
+map_id = "S04"
+pos_x = 29
+pos_y = 18
+is_expansion_npc = false
+legacy_labels = ["济世谷主", "青莲医仙"]
+class_id = "jishi"
+personality = "warm"
+functional_role = "sect_guide"
+bio = "济世悬壶谷主，白衣胜雪，既能春风化雨救人，亦可青莲业浪退敌。"
+greeting = "灵泉药香迎客来，道友近来修行可还顺遂？"
+chat_lines = ["磐石护道印与玄灵启明阵先手铺开，整队便稳了一半。", "医道非只守不攻，关键时刻一记净世清障胜过千军。"]
+pk_taunt = "以莲会友，不如切磋一局，让我观你攻防气象。"
+pk_victory_line = "莫灰心，受创之处我已为你抚平。"
+pk_defeat_line = "攻势温厚沉稳，令人赏心悦目。"
+invite_accept_line = "既蒙道友信赖，青莲愿随君护佑全队平安。"
+invite_decline_line = "悬壶谷事务尚多，待情谊醇厚时我必随行。"
+fixed_appearance = { gender = "female", hair_style = "flowing_long", hair_color = "#253038", skin_tone = "#FDE2CE", face_shape = "oval", eye_style = "gentle", eye_color = "#2D8A70", brow_style = "gentle", mouth_style = "smile", lip_hue_idx = 1, weapon_appearance_id = "app_weapon_qinglian", armor_appearance_id = "app_armor_qinglian", helmet_appearance_id = "app_helmet_qinglian", belt_appearance_id = "app_belt_qinglian", boots_appearance_id = "app_boots_qinglian", necklace_appearance_id = "app_neck_qinglian", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_qinglian_fairy", pet_name = "净世青莲仙", signature_seed = 20401 }
+event_weights = { pk_duel = 22, dao_riddle = 20, gift_exchange = 28, secret_rumor = 14, quiet_chat = 16 }
+
+[[npcs]]
+id = "npc_s04_valley_apothecary"
+name = "灵泉采药师"
+title = "悬壶谷药圃管事"
+map_id = "S04"
+pos_x = 8
+pos_y = 15
+is_expansion_npc = false
+legacy_labels = ["百草药师"]
+class_id = "jishi"
+personality = "warm"
+functional_role = "apothecary"
+bio = "常年在悬壶谷灵泉畔培育仙草的青年药师，心地善良健谈。"
+greeting = "这些灵草刚浇过晨露，道友要挑些成丹良药吗？"
+chat_lines = ["济世谷灵泉育出的甘露丹，解封回蓝皆为上品。", "平日里多备几粒解控丹，闯高星副本心里才踏实。"]
+pk_taunt = "别看我整天摆弄花草，防身医术也不弱，来过两招？"
+pk_victory_line = "承让啦，快尝颗我炼的清心糖补补气！"
+pk_defeat_line = "哎呀，还是道友实战老练，佩服佩服！"
+invite_accept_line = "出去采风顺便帮你加血，乐意之至！"
+invite_decline_line = "这批灵草还没晒好，咱们多聊几回熟了我就跟你走。"
+fixed_appearance = { gender = "male", hair_style = "side_braid", hair_color = "#2A3830", skin_tone = "#F6D5B8", face_shape = "round", eye_style = "gentle", eye_color = "#348C6A", brow_style = "natural", mouth_style = "smile", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_feicui", armor_appearance_id = "app_armor_feicui", helmet_appearance_id = "app_helmet_feicui", belt_appearance_id = "app_belt_feicui", boots_appearance_id = "app_boots_feicui", necklace_appearance_id = "app_neck_feicui", fallback_asset_id = "npc_merchant" }
+fixed_pet = { archetype_id = "pet_taoling_dew", pet_name = "灵泉露珠", signature_seed = 20402 }
+event_weights = { pk_duel = 22, dao_riddle = 20, gift_exchange = 28, secret_rumor = 14, quiet_chat = 16 }
+
+[[npcs]]
+id = "npc_s04_xuanhu_elder"
+name = "悬壶专精长老"
+title = "济世妙手传功师"
+map_id = "S04"
+pos_x = 32
+pos_y = 16
+is_expansion_npc = false
+legacy_labels = ["悬壶专精长老"]
+class_id = "jishi"
+personality = "scholarly"
+functional_role = "companion"
+bio = "潜心钻研磐岳御兵盾与青莲焚世诀的医道长老，温文尔雅。"
+greeting = "攻守一体方为医道至境，道友可愿共探？"
+chat_lines = ["面对物理爆发队，预判一记磐岳御兵盾可化险为夷。", "群疗与单疗各有妙用，盯紧残血队友方显真章。"]
+pk_taunt = "医武同源，请道友出手试一试我的护心屏障！"
+pk_victory_line = "屏障未破，道友下次可试着先驱散增益。"
+pk_defeat_line = "一击破盾！好精准的时机拿捏！"
+invite_accept_line = "同道相邀，老夫自当披挂随行！"
+invite_decline_line = "老夫尚有医案待录，待交情深厚再一同出游。"
+fixed_appearance = { gender = "male", hair_style = "taoist_bun", hair_color = "#4A525E", skin_tone = "#F4D4BA", face_shape = "oval", eye_style = "wise", eye_color = "#3B7E8C", brow_style = "gentle", mouth_style = "calm", lip_hue_idx = 0, weapon_appearance_id = "app_weapon_qingci", armor_appearance_id = "app_armor_qingci", helmet_appearance_id = "app_helmet_qingci", belt_appearance_id = "app_belt_qingci", boots_appearance_id = "app_boots_qingci", necklace_appearance_id = "app_neck_qingci", fallback_asset_id = "npc_elder_taishang" }
+fixed_pet = { archetype_id = "pet_yujiao_qilin", pet_name = "玉角瑞麟", signature_seed = 20403 }
+event_weights = { pk_duel = 22, dao_riddle = 34, gift_exchange = 14, secret_rumor = 18, quiet_chat = 12 }

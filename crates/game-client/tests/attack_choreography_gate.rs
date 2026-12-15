@@ -44,7 +44,7 @@ fn mk_unit(side: BattleSide, slot: u8, asset_id: &str, hp: u32) -> BattleUnitSna
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -196,6 +196,7 @@ fn triple_slash_combo_basic_single_slash_vault_approach_and_180_turn_recovery() 
             mk_unit(BattleSide::TeamA, 0, "hero_jianxiake", 1200),
             mk_unit(BattleSide::TeamB, 0, "hero_longtaizi", 1200),
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     let basic_events = vec![BattleEvent::DamageDealt {

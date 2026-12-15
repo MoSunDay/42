@@ -21,7 +21,8 @@ Commit: (working-tree, 基于 9df7b24a17ca965f0f06dbe3c25ed3456ca6df25)
    - 支持 Rayon 多核并行导出二进制 `.glb`（含蒙皮校验 `glb_validate.rs`）、`.obj`、8 方向 PNG Sprite Sheet、动态 GIF、头像/珍品图标与 `atlas.json`；离线产出目录 `dist/` 已纳入 `.gitignore`，可随时由 `assets/` 完整重生成。
 3. **交互式 3D 部位微调与 Web CUI**：
    - WebGL2 视口支持 2.5D 正交锁/3D 自由旋转、8 方向罗盘、部位编辑（`part_edits`/`bone_edits`/`extra_parts` 对称联动）与浏览器内直跑全部 CUI 指令。
-4. **5 类自动化质量审计（`render/*_audit.rs`）**：
+4. **52 套四系武器试衣台与程序化装备图标直出**：`/api/paperdoll/catalog` 与 `web/console/tabs/paperdoll.js` 直接读取 `xianforge_core::builtin_style_sets()`（`include_str!` 编译期直读 TOML）展示全部 52 套（312 件）外观并支持剑/枪/珠/折扇筛选与搜索；`item_icon_preview.rs`、`item_workshop.rs`、`item_binding_audit.rs` 支持对 `app_*` 装备图标直接调用 `build_equipment_icon_by_id` 渲染与校验，无需在 `assets/items/` 膨胀 312 份 YAML。
+5. **5 类自动化质量审计（`render/*_audit.rs`）**：
    - 内置视觉审计（`audit.rs`）、动作流畅度审计（`motion_audit.rs`）、物理合理性审计（`physics_audit.rs`）、纸娃娃换装对齐审计（`paperdoll_audit.rs`）与物品目录/图集绑定审计（`item_binding_audit.rs`）。
 
 ## 关键状态与异常

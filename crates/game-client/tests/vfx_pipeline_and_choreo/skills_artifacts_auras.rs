@@ -159,7 +159,7 @@ fn all_24_artifacts_manifest_3d_models_and_18_plus_persistent_buffs_layer_cleanl
                     party_effect: Default::default(),
                     equipped_appearances: Vec::new(),
                     appearance: None,
-                    pet_meta: None,
+                    pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
                 },
                 BattleUnitSnapshot {
                     unit_ref: enemy_ref,
@@ -175,10 +175,11 @@ fn all_24_artifacts_manifest_3d_models_and_18_plus_persistent_buffs_layer_cleanl
                     party_effect: Default::default(),
                     equipped_appearances: Vec::new(),
                     appearance: None,
-                    pet_meta: None,
+                    pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
                 },
             ],
-        };
+        encounter_summary: None,
+    };
         client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
         client.apply_server_msg(ServerMsg::TurnResolution {
             battle_id: 7700,
@@ -256,7 +257,7 @@ fn all_24_artifacts_manifest_3d_models_and_18_plus_persistent_buffs_layer_cleanl
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     };
     let mut tier_draws = Vec::new();
     let emitted = append_persistent_status_auras_for_unit(&stacked_unit, [0.0, 0.0, 0.0], 1.2, &mut tier_draws);
@@ -294,9 +295,10 @@ fn all_24_artifacts_manifest_3d_models_and_18_plus_persistent_buffs_layer_cleanl
                 party_effect: Default::default(),
                 equipped_appearances: Vec::new(),
                 appearance: None,
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
             },
         ],
+        encounter_summary: None,
     };
     showcase.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     showcase.apply_server_msg(ServerMsg::TurnResolution {

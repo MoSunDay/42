@@ -16,6 +16,7 @@ game-core.workspace = true
 xianlife.workspace = true
 xianguide.workspace = true
 xiantier.workspace = true
+xianbond.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 bytemuck = { version = "1.25", features = ["derive"] }

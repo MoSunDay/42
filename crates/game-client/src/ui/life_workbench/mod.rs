@@ -12,12 +12,14 @@ pub mod tab_leaderboard;
 
 use std::sync::OnceLock;
 
-use game_data::{EquipSlot, GameData};
+use game_data::{EquipSlot, GameData, WeaponType};
 use shared_proto::{
     CharSnapshot, ClientMsg, ItemContainer, LifeCommand, WireLifeSkillKind,
 };
 use xianlife::spec::{load_embedded_spec, LifeSkillSpec};
 
+use crate::assets::catalog::AssetCatalog;
+use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::life_state::{
     wire_badge_label, wire_profession_title, LifeClientState, LifeUiTab,
 };
@@ -48,6 +50,8 @@ pub struct LifeWorkbenchSelection {
     pub track_tab: WireLifeSkillKind,
     pub equip_slot: EquipSlot,
     pub equip_appearance_id: String,
+    pub equip_weapon_filter: Option<WeaponType>,
+    pub equip_search: String,
     pub equip_masterwork: bool,
     pub alchemy_combat_only: bool,
     pub alchemy_recipe_id: String,
@@ -71,6 +75,8 @@ impl Default for LifeWorkbenchSelection {
             track_tab: WireLifeSkillKind::EquipForge,
             equip_slot: EquipSlot::Armor,
             equip_appearance_id: "app_armor_qingyun_robe".to_string(),
+            equip_weapon_filter: None,
+            equip_search: String::new(),
             equip_masterwork: false,
             alchemy_combat_only: true,
             alchemy_recipe_id: "alchemy_heal_bing".to_string(),
@@ -172,6 +178,20 @@ pub fn show_life_workbench_window(
     data: &GameData,
     outbound: &mut Vec<ClientMsg>,
 ) {
+    show_life_workbench_window_with_icons(ctx, state, sel, snap, data, None, None, outbound);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn show_life_workbench_window_with_icons(
+    ctx: &egui::Context,
+    state: &mut LifeClientState,
+    sel: &mut LifeWorkbenchSelection,
+    snap: &CharSnapshot,
+    data: &GameData,
+    catalog: Option<&AssetCatalog>,
+    mut icon_cache: Option<&mut ItemIconCache>,
+    outbound: &mut Vec<ClientMsg>,
+) {
     if !state.workbench_open {
         return;
     }
@@ -212,7 +232,7 @@ pub fn show_life_workbench_window(
                     ui.add_space(4.0);
                     egui::ScrollArea::vertical().show(ui, |ui| match sel.track_tab {
                         WireLifeSkillKind::EquipForge => {
-                            tab_equip_forge::render_equip_forge_tab(ui, state, sel, snap, data, spec, outbound);
+                            tab_equip_forge::render_equip_forge_tab(ui, state, sel, snap, data, spec, catalog, icon_cache.as_deref_mut(), outbound);
                         }
                         WireLifeSkillKind::Alchemy => {
                             tab_alchemy::render_alchemy_tab(ui, state, sel, snap, data, spec, outbound);

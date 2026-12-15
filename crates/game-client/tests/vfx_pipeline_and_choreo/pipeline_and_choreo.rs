@@ -252,7 +252,7 @@ fn battle_client_dispatches_multi_target_choreography_and_renders_cleanly() {
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     };
     let snap = BattleSnapshot {
         battle_id: 9001,
@@ -268,6 +268,7 @@ fn battle_client_dispatches_multi_target_choreography_and_renders_cleanly() {
             make_unit(BattleSide::TeamB, 3, "妖将丁", "hero_longtaizi"),
             make_unit(BattleSide::TeamB, 4, "妖将戊", "hero_jianxiake"),
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
 

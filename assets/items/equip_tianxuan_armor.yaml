@@ -3,7 +3,7 @@ name: 天玄战甲
 category: item
 item_category: equipment
 item_sub_category: armor
-bound_item_def_ids: [eq_armor_qingyun_robe, eq_armor_xuantie_plate, eq_armor_zixiao_vestment, eq_armor_chiyan_raiment, eq_armor_mozhu_tunic, eq_armor_bingxue_gown]
+bound_item_def_ids: []
 description: 仙盟斩道六大装备槽之一（铠甲 · B品绑定玄蓝框）
 palette:
   primary: "#2C4F82"

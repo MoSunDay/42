@@ -364,11 +364,31 @@ fn render_member_effect_column(
                     ui.horizontal(|ui| {
                         ui.label(egui::RichText::new(&m.name).size(12.0).strong().color(if sel { GOLD_HI } else { TEXT_PRIMARY }));
                         ui.label(egui::RichText::new(class_short(m.class_id)).size(10.5).color(TEXT_SECONDARY));
+                        if m.is_npc {
+                            ui.label(egui::RichText::new(format!("[道友·{}]", if m.rating_label.is_empty() { "对齐" } else { m.rating_label.as_str() })).size(9.5).strong().color(JADE_HI));
+                        }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             ui.label(egui::RichText::new(format!("[{}]", m.effect.short_tag())).size(10.5).strong().color(effect_color(m.effect)));
                             ui.label(egui::RichText::new(st_txt).size(10.0).color(st_col));
                         });
                     });
+                    if m.is_npc {
+                        ui.horizontal(|ui| {
+                            let pet_txt = m.pet_name.as_deref().unwrap_or("固定灵兽");
+                            ui.label(egui::RichText::new(format!("伴灵：{pet_txt} · 友好 {}", m.affinity)).size(9.5).color(TEXT_SECONDARY));
+                            if can_edit {
+                                if let Some(ref nid) = m.npc_id {
+                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                        if ui.small_button("请离").clicked() {
+                                            outbound.push(ClientMsg::NpcBond(
+                                                shared_proto::NpcBondClientMsg::DismissNpcFromParty { npc_id: nid.clone() },
+                                            ));
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    }
                 })
                 .response
                 .interact(egui::Sense::click());

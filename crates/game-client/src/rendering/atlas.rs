@@ -212,7 +212,11 @@ impl ProceduralAtlas {
             return Ok(region);
         }
         self.icon_cache_misses += 1;
-        let model = catalog.compile_visual_with_grade(&def.icon_asset_id, grade)?;
+        let model = if matches!(def.domain_ref, game_data::ItemDomainRef::Equipment { .. }) {
+            catalog.compile_equipment_icon(&def.icon_asset_id, grade, ignited)?
+        } else {
+            catalog.compile_visual_with_grade(&def.icon_asset_id, grade)?
+        };
         let mut img = render_procedural_icon(&model, grade, ignited, size);
         composite_item_icon_badges(&mut img, badges);
         self.insert_rgba(&key, &img, [12, 12, 12, 12])
@@ -505,17 +509,33 @@ pub fn render_procedural_icon(
         (bmin.y + bmax.y) * 0.5,
         (bmin.z + bmax.z) * 0.5,
     );
-    let dx = bmax.x - bmin.x;
-    let dy = bmax.y - bmin.y;
-    let dz = bmax.z - bmin.z;
-    let diag = (dx * dx + dy * dy + dz * dz).sqrt().max(0.4);
-    let half_ext = (diag * 0.54).max(0.36);
-
     let view = Mat4::isometric_camera(14.0, 20.0, center, 8.0);
     let v_nm = view.normal_matrix();
+    let mut vx_min = f32::INFINITY;
+    let mut vx_max = f32::NEG_INFINITY;
+    let mut vy_min = f32::INFINITY;
+    let mut vy_max = f32::NEG_INFINITY;
+    for part in &parts {
+        for &v in &part.vertices {
+            let vp = view.transform_point(v);
+            if vp.x.is_finite() && vp.y.is_finite() {
+                vx_min = vx_min.min(vp.x);
+                vx_max = vx_max.max(vp.x);
+                vy_min = vy_min.min(vp.y);
+                vy_max = vy_max.max(vp.y);
+            }
+        }
+    }
+    let (v_cx, v_cy, half_ext) = if vx_min.is_finite() && vy_min.is_finite() {
+        let half_x = ((vx_max - vx_min) * 0.5).max(0.12);
+        let half_y = ((vy_max - vy_min) * 0.5).max(0.12);
+        ((vx_min + vx_max) * 0.5, (vy_min + vy_max) * 0.5, half_x.max(half_y))
+    } else {
+        (0.0, 0.0, 0.40)
+    };
     let half_w = w as f32 * 0.5;
     let half_h = h as f32 * 0.5;
-    let scale = (half_w.min(half_h) * 0.84) / half_ext;
+    let scale = (half_w.min(half_h) * 0.82) / half_ext;
 
     let key_l = Vec3::new(0.42, 0.72, 0.56).normalized();
     let view_v = Vec3::new(0.0, 0.0, 1.0);
@@ -539,12 +559,12 @@ pub fn render_procedural_icon(
                 continue;
             }
             let (p0, p1, p2) = (v_view[i0], v_view[i1], v_view[i2]);
-            let sx0 = half_w + p0.x * scale;
-            let sy0 = half_h - p0.y * scale;
-            let sx1 = half_w + p1.x * scale;
-            let sy1 = half_h - p1.y * scale;
-            let sx2 = half_w + p2.x * scale;
-            let sy2 = half_h - p2.y * scale;
+            let sx0 = half_w + (p0.x - v_cx) * scale;
+            let sy0 = half_h - (p0.y - v_cy) * scale;
+            let sx1 = half_w + (p1.x - v_cx) * scale;
+            let sy1 = half_h - (p1.y - v_cy) * scale;
+            let sx2 = half_w + (p2.x - v_cx) * scale;
+            let sy2 = half_h - (p2.y - v_cy) * scale;
 
             let area = (sx1 - sx0) * (sy2 - sy0) - (sy1 - sy0) * (sx2 - sx0);
             if area.abs() < 1e-5 {

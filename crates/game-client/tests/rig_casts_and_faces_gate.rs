@@ -45,7 +45,7 @@ fn mk_unit(side: BattleSide, slot: u8, asset_id: &str, class_id: Option<ClassId>
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -184,6 +184,7 @@ fn six_differentiated_cast_clips_are_asymmetric_pairwise_distinct_and_routed_in_
             mk_unit(BattleSide::TeamA, 0, "hero_lingxugong", Some(ClassId::Lingxu)),
             mk_unit(BattleSide::TeamB, 0, "hero_jianxiake", Some(ClassId::Tianjian)),
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     let events = vec![

@@ -42,7 +42,7 @@ fn make_unit(uref: UnitRef, name: &str, hp: u32, shield: u32) -> BattleUnitSnaps
         party_effect: PartyEffectKind::Balanced,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -110,6 +110,7 @@ fn local_hitstop_freezes_only_combatants_vibrates_victim_and_pauses_flash_and_fl
             make_unit(bystander, "旁观队友", 2600, 0),
             make_unit(victim, "受击敌将", 2600, 0),
         ],
+        encounter_summary: None,
     };
     let mut client = BattleClientState::new(data, catalog, attacker, ClassId::Tianjian);
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
@@ -260,6 +261,7 @@ fn triple_slash_escalates_28_46_82ms_and_accessibility_scales_reduced_static() {
         turn_deadline_secs: 99,
         seed: 32,
         units: vec![make_unit(attacker, "剑尊", 3000, 0), make_unit(victim, "木桩", 4000, 0)],
+        encounter_summary: None,
     };
     let mut client = BattleClientState::new(data, catalog, attacker, ClassId::Tianjian);
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));

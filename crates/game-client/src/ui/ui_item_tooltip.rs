@@ -163,47 +163,18 @@ fn count_owned(def: &ItemDef, snap: Option<&CharSnapshot>) -> (u32, u32) {
 
 fn describe_domain_ref(domain_ref: &ItemDomainRef, data: &GameData) -> Vec<String> {
     match domain_ref {
-        ItemDomainRef::Equipment { slot, .. } => vec![
-            format!("装备部位：{slot:?}（无等级固定品阶，打造→鉴定成型）"),
-            "7~10级宝石激活潜能；燃烧可+10%全属性（可用九转续燃灵药续期）".into(),
-        ],
-        ItemDomainRef::Artifact { artifact_id } => {
-            if let Some(a) = data.artifact(artifact_id) {
-                vec![format!("法器：{:?} · 定位 {:?} · 怒气消耗 {}", a.category, a.tactic_role, a.rage_cost)]
-            } else {
-                vec!["仙门战术法器".into()]
-            }
-        }
-        ItemDomainRef::Gem { gem_kind, level } => vec![
-            format!("宝石种类：{gem_kind:?} · 等级 L{level}（5级起自由交易，7~10级激活潜能）"),
-        ],
-        ItemDomainRef::EnlightenmentStone { grade, school } => {
-            vec![format!("点化品阶：{} · 流派 {:?}（附加额外天干词条）", grade.zh_title(), school)]
-        }
-        ItemDomainRef::Medicine { medicine_id, category } => {
-            let name = data.medicine(medicine_id).map(|m| m.name.as_str()).unwrap_or(medicine_id);
-            vec![format!("战斗灵药：{name}（{category:?}，按抗药递减生效）")]
-        }
-        ItemDomainRef::Container { container_id } => {
-            if let Some(spec) = data.containers.get(container_id) {
-                match &spec.mode {
-                    ContainerMode::RandomPool { .. } => {
-                        vec![format!("随机宝匣（单次最多开启 {} 个）：{}", spec.max_batch_open, spec.description)]
-                    }
-                    ContainerMode::PlayerChoice { options } => {
-                        vec![format!("自选宝匣（{} 选 1）：{}", options.len(), spec.description)]
-                    }
-                    ContainerMode::FixedBundle { grants } => {
-                        vec![format!("迎新固定礼包（必得全部 {} 件奖励）：{}", grants.len(), spec.description)]
-                    }
-                }
-            } else {
-                vec!["可开启宝匣/礼袋".into()]
-            }
-        }
-        ItemDomainRef::PetSkillBook { skill_id } => {
-            vec![format!("灵兽灵诀书：{skill_id}（用于9格技能槽打书/垫书）")]
-        }
+        ItemDomainRef::Equipment { slot, appearance_id } => crate::ui::equip_icon_ui::format_equipment_domain_lines(*slot, appearance_id, data),
+        ItemDomainRef::Artifact { artifact_id } => vec![data.artifact(artifact_id).map(|a| format!("法器：{:?} · 定位 {:?} · 怒气消耗 {}", a.category, a.tactic_role, a.rage_cost)).unwrap_or_else(|| "仙门战术法器".into())],
+        ItemDomainRef::Gem { gem_kind, level } => vec![format!("宝石种类：{gem_kind:?} · 等级 L{level}（5级起自由交易，7~10级激活潜能）")],
+        ItemDomainRef::EnlightenmentStone { grade, school } => vec![format!("点化品阶：{} · 流派 {:?}（附加额外天干词条）", grade.zh_title(), school)],
+        ItemDomainRef::Medicine { medicine_id, category } => vec![format!("战斗灵药：{}（{category:?}，按抗药递减生效）", data.medicine(medicine_id).map(|m| m.name.as_str()).unwrap_or(medicine_id))],
+        ItemDomainRef::Container { container_id } => match data.containers.get(container_id).map(|s| (&s.mode, s.max_batch_open, s.description.as_str())) {
+            Some((ContainerMode::RandomPool { .. }, max_b, d)) => vec![format!("随机宝匣（单次最多开启 {max_b} 个）：{d}")],
+            Some((ContainerMode::PlayerChoice { options }, _, d)) => vec![format!("自选宝匣（{} 选 1）：{d}", options.len())],
+            Some((ContainerMode::FixedBundle { grants }, _, d)) => vec![format!("迎新固定礼包（必得全部 {} 件奖励）：{d}", grants.len())],
+            None => vec!["可开启宝匣/礼袋".into()],
+        },
+        ItemDomainRef::PetSkillBook { skill_id } => vec![format!("灵兽灵诀书：{skill_id}（用于9格技能槽打书/垫书）")],
         ItemDomainRef::SpiritAnchorJade => vec!["甲品至宝：顺延潜能装备世界帮战销毁周期".into()],
         ItemDomainRef::BurnRenewalElixir => vec!["乙品至宝：顺延燃烧+10%装备帮战后枯萎周期".into()],
         ItemDomainRef::PetUpgradePill => vec!["化灵丹：将灵兽一项低阶一般灵诀破境升阶为高阶".into()],

@@ -247,7 +247,7 @@ fn thirty_six_status_auras_32_icons_and_gpu_translucent_phantom_stealth_without_
         shield: 0,
         alive,
         is_pet: true,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         statuses: keys
             .iter()
             .map(|k| StatusEffectView { key: (*k).into(), remaining_turns: 2, value: 0 })
@@ -287,6 +287,7 @@ fn thirty_six_status_auras_32_icons_and_gpu_translucent_phantom_stealth_without_
         turn: 2,
         turn_deadline_secs: 99,
         units: vec![mk_unit(true, &["stealth"])],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap));
     let (_, battle_draws) = client.build_25d_battle_draws(0.5);

@@ -6,6 +6,8 @@ use shared_proto::ClientMsg;
 
 use crate::assets::catalog::AssetCatalog;
 use crate::social_panel::{MarketGradeFilter, SocialPanelState};
+use game_data::WeaponType;
+use crate::ui::equip_icon_ui::paint_equipment_icon;
 use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
 use crate::ui::typography::{format_grouped_u64, rich_heading_in, rich_numeric_in};
 use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_stage_pedestal_backdrop};
@@ -63,24 +65,37 @@ pub(crate) fn render_market_aplus_tab(
     });
     ui.add_space(3.0);
     ui.horizontal_wrapped(|ui| {
-        ui.label("外观风格：");
-        let all_sel = state.market_style_filter.is_none();
-        if ui.selectable_label(all_sel, "全风格").clicked() {
-            state.market_style_filter = None;
+        ui.label("武器类型：");
+        if ui.selectable_label(state.market_weapon_filter.is_none(), "全系").clicked() {
+            state.market_weapon_filter = None;
         }
-        for (tag, zh) in [
-            ("qingyun", "青云"),
-            ("xuantie", "玄铁"),
-            ("zixiao", "紫霄"),
-            ("chiyan", "赤焰"),
-            ("mozhu", "墨竹"),
-            ("bingxue", "冰雪"),
-        ] {
-            let sel = state.market_style_filter.as_deref() == Some(tag);
-            if ui.selectable_label(sel, zh).clicked() {
-                state.market_style_filter = Some(tag.to_string());
+        for wt in WeaponType::all() {
+            if ui.selectable_label(state.market_weapon_filter == Some(wt), wt.zh_name()).clicked() {
+                state.market_weapon_filter = Some(wt);
             }
         }
+        ui.separator();
+        ui.label("外观套装：");
+        let sets = state.data.equipment_sets();
+        let cur_lbl = state
+            .market_style_filter
+            .as_deref()
+            .and_then(|tag| sets.iter().find(|s| s.style_tag == tag).map(|s| s.set_name.as_str()))
+            .unwrap_or("全部52套");
+        egui::ComboBox::from_id_salt("market_set_filter_combo")
+            .selected_text(cur_lbl)
+            .width(150.0)
+            .show_ui(ui, |ui| {
+                if ui.selectable_label(state.market_style_filter.is_none(), "全部套装").clicked() {
+                    state.market_style_filter = None;
+                }
+                for s in &sets {
+                    let sel = state.market_style_filter.as_deref() == Some(s.style_tag.as_str());
+                    if ui.selectable_label(sel, &s.set_name).clicked() {
+                        state.market_style_filter = Some(s.style_tag.clone());
+                    }
+                }
+            });
     });
 
     if let Some(preview) = state.tryon_preview.clone() {
@@ -155,8 +170,11 @@ pub(crate) fn render_market_aplus_tab(
     for card in cards {
         guofeng_card_frame(grade_color(card.grade)).show(ui, |ui| {
             ui.horizontal(|ui| {
-                let aid = category_icon_asset(card.category);
-                paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, aid, card.grade, 34.0);
+                if let Some(ref app_id) = card.appearance_id {
+                    paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, app_id, card.grade, false, false, 34.0);
+                } else {
+                    paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, category_icon_asset(card.category), card.grade, 34.0);
+                }
                 render_tiangan_seal(ui, card.grade);
                 ui.vertical(|ui| {
                     ui.label(rich_heading_in(ui.ctx(), format!("[{}] {}", card.category, card.title), 12.0, grade_color(card.grade)));
@@ -196,8 +214,11 @@ pub(crate) fn render_market_aplus_tab(
     for item in state.listable_bag_items() {
         guofeng_card_frame(if item.can_list { grade_color(item.grade) } else { BORDER_GOLD }).show(ui, |ui| {
             ui.horizontal(|ui| {
-                let aid = category_icon_asset(item.category);
-                paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, aid, item.grade, 26.0);
+                if let Some(ref app_id) = item.appearance_id {
+                    paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, app_id, item.grade, false, !item.tradable, 26.0);
+                } else {
+                    paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, category_icon_asset(item.category), item.grade, 26.0);
+                }
                 render_tiangan_seal(ui, item.grade);
                 ui.colored_label(
                     grade_color(item.grade),

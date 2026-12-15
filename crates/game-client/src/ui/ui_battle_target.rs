@@ -109,7 +109,7 @@ pub fn is_valid_target(battle: &BattleClientState, kind: PendingTargetKind, uref
         PendingTargetKind::EnemyAlive => !is_ally && u.alive,
         PendingTargetKind::EnemyCapturable => is_unit_capturable_enemy(battle, u),
         PendingTargetKind::AllyAlive => is_ally && u.alive,
-        PendingTargetKind::AllyDead => is_ally && !u.alive,
+        PendingTargetKind::AllyDead => is_ally && !u.alive && !u.is_pet && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -257,6 +257,23 @@ pub fn render_top_center_countdown(
                         });
                     });
 
+                if let Some(summary) = snap.encounter_summary.as_deref().filter(|s| !s.is_empty()) {
+                    ui.add_space(4.0);
+                    egui::Frame::new()
+                        .fill(egui::Color32::from_rgba_unmultiplied(18, 22, 28, 226))
+                        .stroke(egui::Stroke::new(1.0, JADE_HI.linear_multiply(0.80)))
+                        .corner_radius(egui::CornerRadius::same(6))
+                        .inner_margin(egui::Margin::symmetric(10, 3))
+                        .show(ui, |ui| {
+                            ui.label(
+                                egui::RichText::new(summary)
+                                    .size(10.8)
+                                    .strong()
+                                    .color(JADE_HI),
+                            );
+                        });
+                }
+
                 if let Some(act) = pending_action {
                     ui.add_space(5.0);
                     egui::Frame::new()
@@ -302,6 +319,16 @@ fn render_unit_hover_tooltip(ui: &mut egui::Ui, battle: &BattleClientState, u: &
     let role_tag = if u.is_pet { "灵兽" } else { "人物" };
     ui.label(egui::RichText::new(format!("[{side_tag}·{role_tag}] {}", u.name)).size(12.0).strong().color(GOLD_HI));
     ui.label(format!("气血 {}/{} · 法力 {}/{}", u.hp, u.max_hp, u.mp, u.max_mp));
+    let death_txt = if u.is_pet || u.death_policy == shared_proto::DeathExitPolicy::ExitOnDeath {
+        "死亡规则：立即退场（不可拉起）"
+    } else {
+        "死亡规则：倒地留场（可拉起）"
+    };
+    if let Some(tag) = u.role_tag.as_deref() {
+        ui.colored_label(JADE_HI, format!("战场定位：{tag} · {death_txt}"));
+    } else {
+        ui.colored_label(TEXT_SECONDARY, death_txt);
+    }
     if !u.equipped_appearances.is_empty() {
         ui.separator();
         ui.label(egui::RichText::new("当前穿戴装备：").size(10.5).color(JADE_HI));

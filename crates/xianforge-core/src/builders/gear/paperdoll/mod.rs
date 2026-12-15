@@ -9,8 +9,10 @@
 //! - Removing any slot automatically restores the underlying plain white under-robe!
 
 pub mod catalog;
+pub mod icon_model;
 pub mod slot_armor;
 pub mod slot_armor_accents;
+pub mod slot_extras;
 mod helmet_fit;
 pub mod slot_helmet;
 pub mod slot_neck_weapon;
@@ -19,9 +21,10 @@ pub mod style_materials;
 pub mod tier_vfx;
 
 pub use catalog::{
-    builtin_appearances, builtin_style_set, find_builtin_appearance, resolve_builtin_appearance,
-    BuiltinAppearanceDef,
+    builtin_appearances, builtin_style_set, builtin_style_sets, find_builtin_appearance,
+    resolve_builtin_appearance, BuiltinAppearanceDef, BuiltinStyleSetMeta, PaperDollWeaponType,
 };
+pub use icon_model::{build_equipment_icon_by_id, build_equipment_icon_model};
 pub use tier_vfx::{tier_visual_profile, TierVisualProfile};
 
 use std::collections::BTreeMap;
@@ -279,7 +282,7 @@ pub fn compose_character_with_equipment(
         let has_long_skirt = by_slot.get(&PaperDollSlot::Armor).is_some_and(|a| {
             matches!(
                 a.visual_preset.as_str(),
-                "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial"
+                "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial" | "robe_lotus"
             )
         });
         let anim_names: Vec<String> = model.animations.keys().cloned().collect();
@@ -307,7 +310,7 @@ fn cull_underlayer_parts(
     let armor_covers_forearms = armor_spec.is_some_and(|a| {
         matches!(
             a.visual_preset.as_str(),
-            "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial" | "armor_heavy" | "warrior_flame" | "tunic_martial"
+            "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial" | "robe_lotus" | "armor_heavy" | "warrior_flame" | "tunic_martial"
         )
     });
 

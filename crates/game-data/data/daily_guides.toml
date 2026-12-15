@@ -1,0 +1,127 @@
+# 7 大日常活动声明式指引主表（每项日常关联真实安全区拟人化指引 NPC，支持右侧人物指引点击自动导航）
+
+[[guides]]
+activity_id = "star_mansions"
+tagline = "整点/半点四象星降 · 高阶主材与法器主力日常"
+guide_npc_id = "npc_m01_star_astrologer"
+target_map_id = "M01"
+target_x = 29
+target_y = 19
+nav_label = "前往天京仙城 · 钦天观星使 (29,19)"
+arrival_action = "open_challenge_dialogue"
+reward_tags = ["沧澜海晶铁", "雷泽紫电珀", "战术法器", "灵石"]
+party_tip = "1~5人可战；单人亦可邀请高友好度安全区 NPC 道友组队并肩破阵"
+mechanic_tip = "注意查看星宿词缀与推荐星级（1★戊- 至 7★甲+），挑战失败不扣每日额度"
+steps = [
+  { title = "寻访钦天观星使", detail = "点击本条指引自动导航至天京仙城 (29,19) 钦天观星使，了解当期星象词缀。" },
+  { title = "整备队伍与阵效", detail = "1~5人皆可挑战；建议配置封系/医修队友（支持邀约安全区拟人 NPC 入队）。" },
+  { title = "选星迎战赢高阶主材", detail = "依自身天干评级挑选合适星级开战，每日可领 3 次丰厚奖励。" },
+]
+
+[[guides]]
+activity_id = "hexagram_trials"
+tagline = "开放战区顶级卦阵 · 甲品定灵玉与续燃灵药核心来源"
+guide_npc_id = "npc_m01_hexagram_sage"
+target_map_id = "M01"
+target_x = 8
+target_y = 9
+nav_label = "前往天京仙城 · 卦象游方先生 (8,9)"
+arrival_action = "open_challenge_dialogue"
+reward_tags = ["甲品太虚定灵玉", "幽冥玄煞铁", "太虚先天灵魄", "九转续燃灵药"]
+party_tip = "需 3~5 人组队；可通过世界招募或邀请 2~4 名高友好度 NPC 道友补齐战力"
+mechanic_tip = "卦主满配 10 法器反制 AI，务必携带解封丹药与护盾/治疗职业，失败不扣次数"
+steps = [
+  { title = "问道卦象游方先生", detail = "自动导航至天京仙城 (8,9) 卦象游方先生，查看六十四卦破阵诀窍。" },
+  { title = "集结 3~5 人强阵", detail = "组满 3~5 名队员（含结交 NPC 伙伴）并配置 5×3 自由站位与阵效。" },
+  { title = "赴战区选星破卦", detail = "前往 M06~M10 任一战区选星挑战卦主，每日可领 2 次顶级掉落。" },
+]
+
+[[guides]]
+activity_id = "five_peaks_purge"
+tagline = "五岳五关机制团本 · 四流派点化灵石与打造主材"
+guide_npc_id = "npc_m01_five_peaks_guide"
+target_map_id = "M01"
+target_x = 31
+target_y = 14
+nav_label = "前往天京仙城 · 五岳接引真君 (31,14)"
+arrival_action = "open_challenge_dialogue"
+reward_tags = ["四流派点化灵石", "剑冢星纹钢", "昆仑玄冰髓", "九转续燃灵药"]
+party_tip = "需 3~5 人组队；推荐 1 封 + 1 医 + 3 输出（可混合真人与高友好度 NPC 队友）"
+mechanic_tip = "五关递进机制：吞灵控血、阴阳双生同杀、奇偶反伤、玄坛控战意、魔尊转阶段"
+steps = [
+  { title = "寻访五岳接引真君", detail = "自动导航至天京仙城 (31,14) 五岳接引真君开启五岳诛邪选星入口。" },
+  { title = "确认 3~5 人队形", detail = "确保队伍满 3 人并检查丹药抗性与出战灵兽状态。" },
+  { title = "逐关破阵赢点化灵石", detail = "按机制稳步通关五岳五阵，每日享 1 次全关丰厚奖励。" },
+]
+
+[[guides]]
+activity_id = "taixu_labyrinth"
+tagline = "25 步迷雾奇遇探索 · 中小战术法器充能本体"
+guide_npc_id = "npc_m01_taixu_explorer"
+target_map_id = "M01"
+target_x = 18
+target_y = 30
+nav_label = "前往天京仙城 · 太虚探秘术士 (18,30)"
+arrival_action = "open_challenge_dialogue"
+reward_tags = ["中/小战术法器", "青丘灵木", "太虚先天灵魄"]
+party_tip = "1~3 人轻装探索；单人带 1~2 位结交 NPC 道友效率极高"
+mechanic_tip = "每日 1 次且最多存储 2 次，失败扣除额度，建议先取祝福节点再战守卫"
+steps = [
+  { title = "寻访太虚探秘术士", detail = "自动导航至天京仙城 (18,30) 太虚探秘术士开启太虚秘境入口。" },
+  { title = "择优推进 25 步迷雾", detail = "优先触发祝福、宝箱与云游商奇遇，积蓄增益状态。" },
+  { title = "击败秘境守卫收官", detail = "以最佳状态迎战深处守卫，赢取战术法器本体与打造材料。" },
+]
+
+[[guides]]
+activity_id = "nine_heavens_tower"
+tagline = "1~50 层递进问道试炼 · 稳定日产宝石与墨竹玄玉"
+guide_npc_id = "npc_m01_tower_swordsman"
+target_map_id = "M01"
+target_x = 16
+target_y = 19
+nav_label = "前往天京仙城 · 凌霄试塔客 (16,19)"
+arrival_action = "open_challenge_dialogue"
+reward_tags = ["基础宝石", "墨竹玄玉", "小型战术法器", "里程碑奖"]
+party_tip = "1~5 人均可爬塔；高友好度 NPC 队友可陪你一路突破每 5 层剑灵关"
+mechanic_tip = "每日上限 10 层快速试炼收益，每 5 层额外解锁里程碑奖励，失败不扣次"
+steps = [
+  { title = "寻访凌霄试塔客", detail = "自动导航至天京仙城 (16,19) 凌霄试塔客开启九重问道塔选星。" },
+  { title = "逐层挑战守关剑灵", detail = "从当前进度层出发，每 5 层留意守关卦将的高爆发回合。" },
+  { title = "拿满 10 层日常宝石", detail = "每日清完 10 层稳定积攒基础宝石与墨竹玄玉打造材料。" },
+]
+
+[[guides]]
+activity_id = "spirit_convoy"
+tagline = "横穿五战区灵舟护送 · 赤焰熔金与续燃灵药高产"
+guide_npc_id = "npc_m01_convoy_captain"
+target_map_id = "M01"
+target_x = 37
+target_y = 27
+nav_label = "前往天京仙城 · 灵舟总镖头 (37,27)"
+arrival_action = "start_spirit_convoy"
+reward_tags = ["赤焰熔金", "九转续燃灵药", "高额灵石"]
+party_tip = "1~5 人护航；与帮派同袍或结交道友同行更安全"
+mechanic_tip = "需进入 M06~M10 开放战区开启护航，本帮占领战区享免疫劫舟，失败扣次"
+steps = [
+  { title = "向灵舟总镖头领命", detail = "自动导航至天京仙城 (37,27) 灵舟总镖头了解今日护航航线。" },
+  { title = "前往开放战区启航", detail = "进入 M06~M10 任一战区（优先选本帮占领地图）点击开启灵舟护航。" },
+  { title = "护送灵脉安抵终点", detail = "每日可护航 3 次，稳收赤焰熔金主材与九转续燃灵药。" },
+]
+
+[[guides]]
+activity_id = "dao_sparring"
+tagline = "天京免损实弹演武 · 百草云丝与门派功勋"
+guide_npc_id = "npc_m01_sparring_referee"
+target_map_id = "M01"
+target_x = 23
+target_y = 14
+nav_label = "前往天京仙城 · 论道执事 (23,14)"
+arrival_action = "open_challenge_dialogue"
+reward_tags = ["百草云丝", "门派功勋", "零损耗演练"]
+party_tip = "1~5 人实弹切磋；亦极适合带新结交的 NPC 队友磨合技能节奏"
+mechanic_tip = "全程免扣法器充能与装备耐久，每日可领 2 次奖励，失败不扣次"
+steps = [
+  { title = "寻访论道执事", detail = "自动导航至天京仙城 (23,14) 论道执事打开问道演武选星。" },
+  { title = "挑选星级与自动预设", detail = "可借镜像高智 AI 测试自身法器顺序、阵效配比与灵兽出手。" },
+  { title = "完成 2 场演武领功勋", detail = "每日轻松拿下 2 次百草云丝材料与门派功勋奖励。" },
+]

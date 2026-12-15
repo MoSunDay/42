@@ -33,7 +33,7 @@ impl PartyManager {
             return Err(GameErrorCode::PartyLockedInBattle);
         }
         party.slots.retain(|s| s.char_id != char_id);
-        let is_empty = party.slots.is_empty();
+        let is_empty = !super::npc_companion::party_has_any_human(party);
         if is_empty {
             st.parties.remove(&pid);
             st.char_to_party.remove(&char_id);
@@ -122,7 +122,7 @@ impl PartyManager {
         let Some(target_idx) = party.slot_index(target_char_id) else {
             return Err(GameErrorCode::InvalidTarget);
         };
-        if party.slots[target_idx].status == PartyMemberStatus::Offline {
+        if party.slots[target_idx].npc_id.is_some() || party.slots[target_idx].status == PartyMemberStatus::Offline {
             return Err(GameErrorCode::InvalidTarget);
         }
         let old_idx = party.slot_index(leader_char_id);
@@ -329,7 +329,7 @@ impl PartyManager {
         let next_idx = party
             .slots
             .iter()
-            .position(|s| s.status == PartyMemberStatus::Following)
+            .position(|s| s.npc_id.is_none() && s.status == PartyMemberStatus::Following)
             .or_else(|| {
                 party
                     .slots

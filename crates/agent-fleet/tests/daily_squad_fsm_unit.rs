@@ -48,6 +48,12 @@ fn make_member(cid: u64, cls: ClassId, status: PartyMemberStatus) -> PartyMember
         formation_pos: FormationPos::default_for_slot(0),
         effect: PartyEffectKind::Balanced,
         in_battle: false,
+                is_npc: false,
+                npc_id: None,
+                rating_label: String::new(),
+                pet_name: None,
+                pet_archetype_id: None,
+                affinity: 0,
     }
 }
 

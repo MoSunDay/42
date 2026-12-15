@@ -10,7 +10,15 @@
   "height": 32,
   "tile_w": 64,
   "tile_h": 32,
-  "atmosphere": {"sun_color":"#CBD5FF","ambient_color":"#3C3670","fog_color":"#1B183B","fog_density":0.36,"water_color":"#2C428A","weather":"thunder","particle_density":0.88},
+  "atmosphere": {
+    "sun_color": "#CBD5FF",
+    "ambient_color": "#3C3670",
+    "fog_color": "#1B183B",
+    "fog_density": 0.36,
+    "water_color": "#2C428A",
+    "weather": "thunder",
+    "particle_density": 0.88
+  },
   "tiles": [
     "77777777777777777777777777777777777777777777",
     "75555555555555555555555555555555555555555557",
@@ -114,60 +122,457 @@
     "00000000000000000000000000000000000000000000"
   ],
   "decals": [
-    {"x":22.00,"y":15.50,"kind":"bagua_plaza","radius":4.60,"yaw_deg":0.0,"color":"#C084FC","alpha":0.86},
-    {"x":22.00,"y":4.00,"kind":"rune_circle","radius":2.80,"yaw_deg":0.0,"color":"#A855F7","alpha":0.80},
-    {"x":5.00,"y":15.50,"kind":"rune_circle","radius":2.20,"yaw_deg":0.0,"color":"#818CF8","alpha":0.78},
-    {"x":38.50,"y":15.50,"kind":"rune_circle","radius":2.20,"yaw_deg":0.0,"color":"#818CF8","alpha":0.78},
-    {"x":17.00,"y":27.00,"kind":"rune_circle","radius":1.80,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.82}
+    {
+      "x": 22.0,
+      "y": 15.5,
+      "kind": "bagua_plaza",
+      "radius": 4.6,
+      "yaw_deg": 0.0,
+      "color": "#C084FC",
+      "alpha": 0.86
+    },
+    {
+      "x": 22.0,
+      "y": 4.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#A855F7",
+      "alpha": 0.8
+    },
+    {
+      "x": 5.0,
+      "y": 15.5,
+      "kind": "rune_circle",
+      "radius": 2.2,
+      "yaw_deg": 0.0,
+      "color": "#818CF8",
+      "alpha": 0.78
+    },
+    {
+      "x": 38.5,
+      "y": 15.5,
+      "kind": "rune_circle",
+      "radius": 2.2,
+      "yaw_deg": 0.0,
+      "color": "#818CF8",
+      "alpha": 0.78
+    },
+    {
+      "x": 17.0,
+      "y": 27.0,
+      "kind": "rune_circle",
+      "radius": 1.8,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.82
+    }
   ],
   "regions": [
-    {"name":"紫霄引雷前庭","x":14,"y":24,"w":16,"h":6,"kind":"entrance"},
-    {"name":"中央雷池天坛","x":12,"y":10,"w":20,"h":12,"kind":"plaza"},
-    {"name":"九霄紫霄主殿","x":13,"y":2,"w":18,"h":6,"kind":"sanctum"},
-    {"name":"西翼蓄雷阵塔","x":2,"y":11,"w":6,"h":10,"kind":"landmark"},
-    {"name":"东翼惊蛰阵塔","x":36,"y":11,"w":6,"h":10,"kind":"landmark"}
+    {
+      "name": "紫霄引雷前庭",
+      "x": 14,
+      "y": 24,
+      "w": 16,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "中央雷池天坛",
+      "x": 12,
+      "y": 10,
+      "w": 20,
+      "h": 12,
+      "kind": "plaza"
+    },
+    {
+      "name": "九霄紫霄主殿",
+      "x": 13,
+      "y": 2,
+      "w": 18,
+      "h": 6,
+      "kind": "sanctum"
+    },
+    {
+      "name": "西翼蓄雷阵塔",
+      "x": 2,
+      "y": 11,
+      "w": 6,
+      "h": 10,
+      "kind": "landmark"
+    },
+    {
+      "name": "东翼惊蛰阵塔",
+      "x": 36,
+      "y": 11,
+      "w": 6,
+      "h": 10,
+      "kind": "landmark"
+    }
   ],
   "props": [
-    {"x":22,"y":22,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"引雷南桥","yaw_deg":90.0,"layer":"ground"},
-    {"x":22,"y":8,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"紫霄北桥","yaw_deg":90.0,"layer":"ground"},
-    {"x":9,"y":15,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"西电石桥","layer":"ground"},
-    {"x":33,"y":15,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"东雷石桥","layer":"ground"},
-    {"x":22,"y":15,"asset_id":"scene_xuanlei_tower","blocks":true,"scale":1.62,"label":"九霄引雷主铜塔","footprint":[2,2]},
-    {"x":22,"y":3,"asset_id":"scene_palace_hall","blocks":true,"scale":1.42,"label":"玄雷紫霄大殿","footprint":[3,2]},
-    {"x":17,"y":27,"asset_id":"scene_portal","blocks":false,"scale":1.12,"label":"天京仙城传送阵"},
-    {"x":17,"y":13,"asset_id":"scene_xuanlei_conduit","blocks":true,"scale":1.18,"label":"雷池导电柱"},
-    {"x":27,"y":13,"asset_id":"scene_xuanlei_conduit","blocks":true,"scale":1.18,"label":"雷池导电柱"},
-    {"x":17,"y":18,"asset_id":"scene_xuanlei_conduit","blocks":true,"scale":1.18,"label":"雷池导电柱"},
-    {"x":27,"y":18,"asset_id":"scene_xuanlei_conduit","blocks":true,"scale":1.18,"label":"雷池导电柱"},
-    {"x":4,"y":13,"asset_id":"scene_leize_thunder_pillar","blocks":true,"scale":1.18,"label":"古雷阵柱"},
-    {"x":4,"y":18,"asset_id":"scene_leize_thunder_pillar","blocks":true,"scale":1.18,"label":"古雷阵柱"},
-    {"x":39,"y":13,"asset_id":"scene_leize_thunder_pillar","blocks":true,"scale":1.18,"label":"古雷阵柱"},
-    {"x":39,"y":18,"asset_id":"scene_leize_thunder_pillar","blocks":true,"scale":1.18,"label":"古雷阵柱"},
-    {"x":16,"y":4,"asset_id":"scene_xuanlei_tower","blocks":true,"scale":1.12,"label":"护殿引雷塔"},
-    {"x":28,"y":4,"asset_id":"scene_xuanlei_tower","blocks":true,"scale":1.12,"label":"护殿引雷塔"},
-    {"x":5,"y":25,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.15,"label":"紫电灵晶簇"},
-    {"x":10,"y":26,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.15,"label":"紫电灵晶簇"},
-    {"x":34,"y":26,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.15,"label":"紫电灵晶簇"},
-    {"x":38,"y":25,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.15,"label":"紫电灵晶簇"},
-    {"x":4,"y":5,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.15,"label":"紫电灵晶簇"},
-    {"x":39,"y":5,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.15,"label":"紫电灵晶簇"},
-    {"x":19,"y":24,"asset_id":"scene_lantern_post","blocks":true,"scale":1.02,"label":"紫电石灯"},
-    {"x":25,"y":24,"asset_id":"scene_lantern_post","blocks":true,"scale":1.02,"label":"紫电石灯"},
-    {"x":19,"y":10,"asset_id":"scene_lantern_post","blocks":true,"scale":1.02,"label":"紫电石灯"},
-    {"x":25,"y":10,"asset_id":"scene_lantern_post","blocks":true,"scale":1.02,"label":"紫电石灯"},
-    {"x":22,"y":18,"asset_id":"hero_longtaizi","blocks":false,"scale":1.08,"label":"玄雷殿主·紫霄真人"},
-    {"x":26,"y":15,"asset_id":"npc_elder_taishang","blocks":false,"scale":1.00,"label":"雷法专精导师"},
-    {"x":22,"y":20,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":22,"y":11,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":180.0,"layer":"ground"},
-    {"x":14,"y":15,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":-90.0,"layer":"ground"},
-    {"x":29,"y":15,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":90.0,"layer":"ground"},
-    {"x":22,"y":6,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":22,"y":7,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"}
+    {
+      "x": 22,
+      "y": 22,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "引雷南桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 8,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "紫霄北桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "西电石桥",
+      "layer": "ground"
+    },
+    {
+      "x": 33,
+      "y": 15,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "东雷石桥",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "asset_id": "scene_xuanlei_tower",
+      "blocks": true,
+      "scale": 1.62,
+      "label": "九霄引雷主铜塔",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 22,
+      "y": 3,
+      "asset_id": "scene_palace_hall",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "玄雷紫霄大殿",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "x": 17,
+      "y": 27,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "天京仙城传送阵"
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "asset_id": "scene_xuanlei_conduit",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "雷池导电柱"
+    },
+    {
+      "x": 27,
+      "y": 13,
+      "asset_id": "scene_xuanlei_conduit",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "雷池导电柱"
+    },
+    {
+      "x": 17,
+      "y": 18,
+      "asset_id": "scene_xuanlei_conduit",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "雷池导电柱"
+    },
+    {
+      "x": 27,
+      "y": 18,
+      "asset_id": "scene_xuanlei_conduit",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "雷池导电柱"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "asset_id": "scene_leize_thunder_pillar",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "古雷阵柱"
+    },
+    {
+      "x": 4,
+      "y": 18,
+      "asset_id": "scene_leize_thunder_pillar",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "古雷阵柱"
+    },
+    {
+      "x": 39,
+      "y": 13,
+      "asset_id": "scene_leize_thunder_pillar",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "古雷阵柱"
+    },
+    {
+      "x": 39,
+      "y": 18,
+      "asset_id": "scene_leize_thunder_pillar",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "古雷阵柱"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "asset_id": "scene_xuanlei_tower",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "护殿引雷塔"
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "asset_id": "scene_xuanlei_tower",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "护殿引雷塔"
+    },
+    {
+      "x": 5,
+      "y": 25,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "紫电灵晶簇"
+    },
+    {
+      "x": 10,
+      "y": 26,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "紫电灵晶簇"
+    },
+    {
+      "x": 34,
+      "y": 26,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "紫电灵晶簇"
+    },
+    {
+      "x": 38,
+      "y": 25,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "紫电灵晶簇"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "紫电灵晶簇"
+    },
+    {
+      "x": 39,
+      "y": 5,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "紫电灵晶簇"
+    },
+    {
+      "x": 19,
+      "y": 24,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "紫电石灯"
+    },
+    {
+      "x": 25,
+      "y": 24,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "紫电石灯"
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "紫电石灯"
+    },
+    {
+      "x": 25,
+      "y": 10,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "紫电石灯"
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "asset_id": "hero_longtaizi",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "玄雷殿主·紫霄真人"
+    },
+    {
+      "x": 26,
+      "y": 15,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "雷法专精导师"
+    },
+    {
+      "x": 22,
+      "y": 20,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 11,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": 180.0,
+      "layer": "ground"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": -90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 29,
+      "y": 15,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 6,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 7,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "紫霄真人",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 19,
+      "y": 16,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "引雷炼体道徒",
+      "yaw_deg": 15.0
+    }
   ],
   "markers": [
-    {"x":22,"y":27,"kind":"spawn","label":"玄雷殿山门入世点","target_map":""},
-    {"x":17,"y":27,"kind":"portal","label":"返回天京仙城","target_map":"map_changan_city","target_x":23,"target_y":18},
-    {"x":22,"y":18,"kind":"npc","label":"玄雷殿主·紫霄真人","target_map":"","npc_role":"sect_master"},
-    {"x":26,"y":15,"kind":"npc","label":"雷法专精导师","target_map":"","npc_role":"talent_master"}
+    {
+      "x": 22,
+      "y": 27,
+      "kind": "spawn",
+      "label": "玄雷殿山门入世点",
+      "target_map": ""
+    },
+    {
+      "x": 17,
+      "y": 27,
+      "kind": "portal",
+      "label": "返回天京仙城",
+      "target_map": "map_changan_city",
+      "target_x": 23,
+      "target_y": 18
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "kind": "npc",
+      "label": "玄雷殿主·紫霄真人",
+      "target_map": "",
+      "npc_role": "sect_master"
+    },
+    {
+      "x": 26,
+      "y": 15,
+      "kind": "npc",
+      "label": "雷法专精导师",
+      "target_map": "",
+      "npc_role": "talent_master"
+    },
+    {
+      "x": 19,
+      "y": 16,
+      "kind": "npc",
+      "label": "引雷炼体道徒（紫霄殿狂雷先锋）",
+      "target_map": "",
+      "npc_role": "companion"
+    }
   ]
 }

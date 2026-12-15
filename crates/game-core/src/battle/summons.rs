@@ -3,7 +3,7 @@
 
 use game_data::GameData;
 use serde::{Deserialize, Serialize};
-use shared_proto::{BattleEvent, GameErrorCode, TurnCommand, UnitRef};
+use shared_proto::{BattleEvent, DeathExitPolicy, GameErrorCode, TurnCommand, UnitExitReason, UnitRef};
 
 use crate::battle::engine::{unit_key, BattleEngine};
 use crate::battle::unit::{BattleUnit, BattleUnitInit};
@@ -342,30 +342,66 @@ impl BattleEngine {
         });
     }
 
-    /// Record a front-row pet's defeat on its owner's roster so it can never be re-summoned this battle.
-    /// Skipped while a `幽冥魂` (`wraith_revive_turns > 0`) pet remains on field awaiting resurrection.
-    pub(super) fn on_unit_defeated(&mut self, unit_ref: UnitRef) {
-        let (is_pet, in_wraith_countdown) = self
-            .units
-            .get(&unit_key(unit_ref))
-            .map(|u| (u.is_pet, u.wraith_revive_turns > 0))
-            .unwrap_or((false, false));
-        if !is_pet || in_wraith_countdown {
+    /// Record a defeated unit's exit-on-death & roster cleanup, emit `UnitExitedField`,
+    /// and dispatch encounter-rule death triggers (e.g. Hexagram node shatter, Taixu phantom collapse).
+    pub(in crate::battle) fn on_unit_defeated(
+        &mut self,
+        unit_ref: UnitRef,
+        events: &mut Vec<BattleEvent>,
+    ) {
+        let info = self.units.get(&unit_key(unit_ref)).map(|u| {
+            (
+                u.is_pet,
+                u.wraith_revive_turns > 0,
+                u.death_policy,
+                u.departed,
+                u.last_death_exorcised,
+            )
+        });
+        let Some((is_pet, in_wraith_countdown, death_policy, already_departed, exorcised)) = info
+        else {
             return;
-        }
-        if let Some(owner_ref) = owner_for_pet(unit_ref) {
-            if let Some(owner) = self.units.get_mut(&unit_key(owner_ref)) {
-                if let Some(active_slot) = owner.active_pet_loadout_slot.take() {
-                    if let Some(entry) = owner
-                        .pet_roster
-                        .iter_mut()
-                        .find(|e| e.loadout_slot == active_slot)
-                    {
-                        entry.defeated = true;
+        };
+
+        if is_pet && !in_wraith_countdown {
+            if let Some(owner_ref) = owner_for_pet(unit_ref) {
+                if let Some(owner) = self.units.get_mut(&unit_key(owner_ref)) {
+                    if let Some(active_slot) = owner.active_pet_loadout_slot.take() {
+                        if let Some(entry) = owner
+                            .pet_roster
+                            .iter_mut()
+                            .find(|e| e.loadout_slot == active_slot)
+                        {
+                            entry.defeated = true;
+                        }
                     }
                 }
             }
         }
+
+        let should_exit = !already_departed
+            && ((is_pet && !in_wraith_countdown)
+                || (!is_pet && death_policy == DeathExitPolicy::ExitOnDeath));
+        if should_exit {
+            if let Some(u) = self.units.get_mut(&unit_key(unit_ref)) {
+                u.departed = true;
+                u.alive = false;
+                u.hp = 0;
+                u.shield = 0;
+                u.statuses.clear();
+            }
+            let reason = if exorcised {
+                UnitExitReason::Exorcised
+            } else {
+                UnitExitReason::Defeated
+            };
+            events.push(BattleEvent::UnitExitedField {
+                unit: unit_ref,
+                reason,
+            });
+        }
+
+        crate::battle::encounter_rules::on_unit_defeated_rules(self, unit_ref, events);
     }
 
     /// Remaining battle summons (`0..=5`) available for `owner`.

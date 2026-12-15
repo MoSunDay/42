@@ -93,6 +93,8 @@ impl PvpBattleManager {
         let mut finished_participants: Vec<u64> = Vec::new();
         let mut updated_snap_for_sessions: Vec<(u64, Option<BattleSnapshot>)> = Vec::new();
         let mut pve_reward_grant: Option<PveRewardGrant> = None;
+        let mut npc_pk_settlement: Option<(super::NpcPkBattleMeta, bool)> = None;
+        let mut npc_companion_win: Option<(u64, Vec<String>)> = None;
         let mut vigor_batch: Option<crate::life_adapter::battle_vigor::BattleVigorBatch> = None;
         let mut hourly_spawn_finish: Option<(u64, String, bool, Option<u64>, bool)> = None;
         let mut turn_tools_spent: Vec<(u64, String)> = Vec::new();
@@ -191,11 +193,28 @@ impl PvpBattleManager {
             });
 
             if all_humans_ready {
+                // Keep 灵舟护航 escort core in pure defensive stance
+                if let Some(escort_ref) = battle
+                    .pve_driver
+                    .as_ref()
+                    .and_then(super::pve_mechanics::convoy_escort_unit)
+                {
+                    if battle.engine.unit(escort_ref).is_some_and(|u| u.alive && !u.departed)
+                        && battle.engine.pending_command(escort_ref).is_none()
+                    {
+                        let _ = battle.engine.submit_command(escort_ref, TurnCommand::Defend);
+                    }
+                }
+
                 // Fill deterministic AI decisions for all uncommanded alive units (enemies, AI allies, auto pets)
                 let no_enemy_med_spam = matches!(
                     battle.pve_encounter.as_deref(),
                     Some("dao_sparring" | "tower_trial")
                 );
+                let mut scripted_pre_events = Vec::new();
+                let active_star = battle
+                    .challenge_star
+                    .unwrap_or(game_data::ChallengeStar::Star4Bing);
                 for side in [BattleSide::TeamA, BattleSide::TeamB] {
                     let has_uncommanded = battle
                         .engine
@@ -218,6 +237,24 @@ impl PvpBattleManager {
                                 side,
                                 &battle.pet_realm_telemetry,
                             )
+                        } else if side == BattleSide::TeamB {
+                            if let Some(driver) = battle.pve_driver.as_mut() {
+                                let (p, pre) = super::pve_mechanics::decide_pve_enemy_turn(
+                                    driver,
+                                    &mut battle.engine,
+                                    data,
+                                    active_star,
+                                );
+                                scripted_pre_events.extend(pre);
+                                p
+                            } else {
+                                TeamDecisionPlanner::decide_team_turn(
+                                    &battle.engine,
+                                    data,
+                                    side,
+                                    CombatProfile::Balanced,
+                                )
+                            }
                         } else {
                             TeamDecisionPlanner::decide_team_turn(
                                 &battle.engine,
@@ -232,7 +269,6 @@ impl PvpBattleManager {
                                     && side == BattleSide::TeamB
                                     && matches!(action.command, TurnCommand::UseMedicine { .. })
                                 {
-                                    // Keep starter PVE sparring & tower fights brisk (no 10x enemy revive loop!)
                                     battle
                                         .engine
                                         .alive_units_on_side(BattleSide::TeamA)
@@ -255,10 +291,17 @@ impl PvpBattleManager {
                     .any(|&u| matches!(battle.engine.pending_command(u), Some(TurnCommand::Retreat)));
                 let prev_tools_len = battle.engine.capture_tools_consumed().len();
                 let prev_captures_len = battle.engine.captured_pets().len();
-                let res = battle
+                let mut res = battle
                     .engine
                     .resolve_turn(data)
                     .map_err(|e| e.error_code())?;
+                if !scripted_pre_events.is_empty() {
+                    scripted_pre_events.append(&mut res.events);
+                    res.events = scripted_pre_events;
+                }
+                if let Some(driver) = battle.pve_driver.as_mut() {
+                    super::pve_mechanics::observe_pve_turn_events(driver, res.turn, &res.events);
+                }
                 battle.submitted_this_turn.clear();
                 if matches!(
                     battle.engine.context(),
@@ -380,7 +423,19 @@ impl PvpBattleManager {
                             Some((*sid, map_id.clone(), team_a_won, winner_cid, was_captured));
                     }
                     let seed = battle.engine.seed();
-                    if let Some(enc) = pve_tag {
+                    if let Some(pk_meta) = battle.npc_pk_duel.clone() {
+                        npc_pk_settlement = Some((pk_meta, res.winner == Some(BattleSide::TeamA)));
+                    } else if let Some(enc) = pve_tag {
+                        if res.winner == Some(BattleSide::TeamA) && !battle.npc_companion_ids.is_empty() {
+                            if let Some((&leader_cid, _)) = battle
+                                .participants
+                                .iter()
+                                .find(|(_, u)| u.side == BattleSide::TeamA && u.slot == 0)
+                                .or_else(|| battle.participants.iter().find(|(_, u)| u.side == BattleSide::TeamA))
+                            {
+                                npc_companion_win = Some((leader_cid, battle.npc_companion_ids.clone()));
+                            }
+                        }
                         if res.winner == Some(BattleSide::TeamA) {
                             let team_a_humans: Vec<u64> = battle
                                 .participants
@@ -537,6 +592,78 @@ impl PvpBattleManager {
                     world, &map_id, view, notice,
                 );
             }
+        }
+
+        // Settle dialogue-triggered NPC PK duel outside battle lock (zero daily-quota / durability cost!)
+        if let Some((meta, player_won)) = npc_pk_settlement {
+            let (aff_delta, silver_gain) = if player_won {
+                (xianbond::PK_WIN_AFFINITY_GAIN as i16, meta.reward_silver)
+            } else {
+                (xianbond::PK_LOSS_AFFINITY_GAIN as i16, (meta.reward_silver / 3).max(150))
+            };
+            let updated_bond = db
+                .apply_npc_event_settlement(
+                    meta.char_id,
+                    meta.reset_day,
+                    &meta.npc_id,
+                    aff_delta,
+                    silver_gain,
+                    Some(player_won),
+                )
+                .unwrap_or_default();
+            let (npc_name, npc_reply) = data
+                .npc(&meta.npc_id)
+                .map(|n| {
+                    (
+                        n.name.as_str(),
+                        if player_won { n.pk_defeat_line.as_str() } else { n.pk_victory_line.as_str() },
+                    )
+                })
+                .unwrap_or(("道友", "切磋甚欢！"));
+            let outcome_text = if player_won {
+                format!("切磋获胜！{npc_name}：「{npc_reply}」（友好度 +{aff_delta}，灵石 +{silver_gain}）")
+            } else {
+                format!("切磋惜败！{npc_name}：「{npc_reply}」（虽败犹荣，友好度 +{aff_delta}，灵石 +{silver_gain}）")
+            };
+            let rewards = vec![
+                outcome_text.clone(),
+                format!("友好度 +{aff_delta}（当前 {} · {}）", updated_bond.affinity, xianbond::stage_for_affinity(updated_bond.affinity).zh_label()),
+                format!("灵石 +{silver_gain}"),
+            ];
+            broadcast_msgs.push((
+                meta.char_id,
+                ServerMsg::BattleEnd {
+                    battle_id,
+                    winner: Some(if player_won { BattleSide::TeamA } else { BattleSide::TeamB }),
+                    rewards_summary: rewards.clone(),
+                },
+            ));
+            broadcast_msgs.push((
+                meta.char_id,
+                ServerMsg::NpcBond(shared_proto::NpcBondServerMsg::EventResolved {
+                    event_id: meta.event_id,
+                    npc_id: meta.npc_id.clone(),
+                    outcome_text,
+                    affinity_delta: aff_delta,
+                    new_affinity: updated_bond.affinity,
+                    stage_label: xianbond::stage_for_affinity(updated_bond.affinity).zh_label().to_string(),
+                    rewards_summary: rewards,
+                    battle_started: false,
+                }),
+            ));
+            updated_snap_for_sessions.push((meta.char_id, None));
+            if let Ok(refreshed) = AuthCharService::build_char_snapshot(db, data, meta.char_id) {
+                broadcast_msgs.push((meta.char_id, ServerMsg::CharSnapshot(Box::new(refreshed))));
+            }
+        }
+
+        // Credit affinity & party_battles to accompanying NPC teammates on PVE victory
+        if let Some((leader_cid, companion_ids)) = npc_companion_win {
+            let _ = db.record_npc_party_battle_wins(
+                leader_cid,
+                &companion_ids,
+                xianbond::PARTY_BATTLE_WIN_AFFINITY_GAIN as i16,
+            );
         }
 
         // Persist interactive PVE victory rewards atomically outside battle lock for ALL TeamA humans

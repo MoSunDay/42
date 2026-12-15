@@ -217,7 +217,7 @@ pub(super) fn fit_hair_for_helmet(
                 }
             }
         }
-        "helm_warlord" => {
+        "helm_warlord" | "hood_shadow" => {
             let dome_y = cy + ry * 0.36;
             let dome_cz = -0.016 * hs;
             let z_ratio = rz / rx;
@@ -261,7 +261,7 @@ pub(super) fn fit_hair_for_helmet(
                 }
             }
         }
-        "crown_jade" | "diadem_thunder" => {
+        "crown_jade" | "diadem_thunder" | "crown_imperial" | "crown_lotus" => {
             let crown_y = cy + ry * 0.96;
             let crown_cz = -0.026 * hs;
             let (band_y, max_rx, max_rz) = if preset == "diadem_thunder" {
@@ -295,7 +295,7 @@ pub(super) fn fit_hair_for_helmet(
                 }
             }
         }
-        "headband_phoenix" => {
+        "headband_phoenix" | "circlet_star" => {
             let band_y = cy + 0.092 * hs;
             for part in &mut model.parts {
                 let n = part.name.as_str();

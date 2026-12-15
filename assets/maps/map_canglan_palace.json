@@ -10,7 +10,24 @@
   "height": 32,
   "tile_w": 64,
   "tile_h": 32,
-  "atmosphere": {"sky_top":"#071B33","sky_bottom":"#0F456E","fog_color":"#0D3A5E","fog_density":0.36,"sun_dir":[0.28,0.86,0.42],"sun_color":"#BCEFFF","ambient_color":"#4B9AC7","water_color":"#0B6E9E","water_foam":"#8CE8FF","water_speed":1.35,"weather":"bubbles","particle_density":0.85},
+  "atmosphere": {
+    "sky_top": "#071B33",
+    "sky_bottom": "#0F456E",
+    "fog_color": "#0D3A5E",
+    "fog_density": 0.36,
+    "sun_dir": [
+      0.28,
+      0.86,
+      0.42
+    ],
+    "sun_color": "#BCEFFF",
+    "ambient_color": "#4B9AC7",
+    "water_color": "#0B6E9E",
+    "water_foam": "#8CE8FF",
+    "water_speed": 1.35,
+    "weather": "bubbles",
+    "particle_density": 0.85
+  },
   "tiles": [
     "66666666666666666666666666666666666666666666",
     "66666666666666666666666666666666666666666666",
@@ -114,68 +131,561 @@
     "00000000000000000000000000000000000000000000"
   ],
   "decals": [
-    {"x":22.00,"y":17.00,"kind":"lotus_ring","radius":4.20,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.86},
-    {"x":8.00,"y":17.00,"kind":"rune_circle","radius":2.40,"yaw_deg":0.0,"color":"#5EEAD4","alpha":0.72},
-    {"x":36.00,"y":17.00,"kind":"rune_circle","radius":2.40,"yaw_deg":0.0,"color":"#5EEAD4","alpha":0.72},
-    {"x":22.00,"y":28.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.82},
-    {"x":36.00,"y":17.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#818CF8","alpha":0.82}
+    {
+      "x": 22.0,
+      "y": 17.0,
+      "kind": "lotus_ring",
+      "radius": 4.2,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.86
+    },
+    {
+      "x": 8.0,
+      "y": 17.0,
+      "kind": "rune_circle",
+      "radius": 2.4,
+      "yaw_deg": 0.0,
+      "color": "#5EEAD4",
+      "alpha": 0.72
+    },
+    {
+      "x": 36.0,
+      "y": 17.0,
+      "kind": "rune_circle",
+      "radius": 2.4,
+      "yaw_deg": 0.0,
+      "color": "#5EEAD4",
+      "alpha": 0.72
+    },
+    {
+      "x": 22.0,
+      "y": 28.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.82
+    },
+    {
+      "x": 36.0,
+      "y": 17.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#818CF8",
+      "alpha": 0.82
+    }
   ],
   "regions": [
-    {"name":"沧澜水晶龙宫","x":12,"y":2,"w":20,"h":10,"kind":"shrine"},
-    {"name":"明珠碧海大广场","x":14,"y":12,"w":16,"h":10,"kind":"plaza"},
-    {"name":"西海珊瑚礁","x":3,"y":12,"w":10,"h":10,"kind":"scenic"},
-    {"name":"东海灵晶礁","x":31,"y":12,"w":10,"h":10,"kind":"scenic"}
+    {
+      "name": "沧澜水晶龙宫",
+      "x": 12,
+      "y": 2,
+      "w": 20,
+      "h": 10,
+      "kind": "shrine"
+    },
+    {
+      "name": "明珠碧海大广场",
+      "x": 14,
+      "y": 12,
+      "w": 16,
+      "h": 10,
+      "kind": "plaza"
+    },
+    {
+      "name": "西海珊瑚礁",
+      "x": 3,
+      "y": 12,
+      "w": 10,
+      "h": 10,
+      "kind": "scenic"
+    },
+    {
+      "name": "东海灵晶礁",
+      "x": 31,
+      "y": 12,
+      "w": 10,
+      "h": 10,
+      "kind": "scenic"
+    }
   ],
   "props": [
-    {"x":22,"y":23,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"沧澜南玉桥","yaw_deg":90.0,"layer":"ground"},
-    {"x":13,"y":17,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"西珊瑚玉桥","layer":"ground"},
-    {"x":31,"y":17,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"东珊瑚玉桥","layer":"ground"},
-    {"x":22,"y":28,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"返回天京仙城","layer":"fx"},
-    {"x":24,"y":28,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":36,"y":17,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往雷泽古墟(PVP)","layer":"fx"},
-    {"x":38,"y":17,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":15,"y":6,"asset_id":"scene_bell_tower","blocks":true,"scale":1.22,"label":"定海观潮塔","footprint":[2,2]},
-    {"x":29,"y":6,"asset_id":"scene_changan_pavilion","blocks":true,"scale":1.24,"label":"听涛碧玉亭","footprint":[2,2]},
-    {"x":22,"y":26,"asset_id":"scene_city_gate","blocks":false,"scale":1.32,"label":"水晶海门牌坊"},
-    {"x":19,"y":15,"asset_id":"npc_elder_taishang","blocks":false,"scale":1.00,"label":"沧澜水府使者","yaw_deg":15.0},
-    {"x":17,"y":13,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.18,"label":"沧澜明珠珊瑚柱"},
-    {"x":27,"y":13,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.34,"label":"沧澜明珠珊瑚柱"},
-    {"x":17,"y":20,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.18,"label":"沧澜明珠珊瑚柱"},
-    {"x":27,"y":20,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.34,"label":"沧澜明珠珊瑚柱"},
-    {"x":6,"y":14,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.18,"label":"沧澜明珠珊瑚柱"},
-    {"x":10,"y":20,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.34,"label":"沧澜明珠珊瑚柱"},
-    {"x":34,"y":14,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.18,"label":"沧澜明珠珊瑚柱"},
-    {"x":38,"y":20,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.34,"label":"沧澜明珠珊瑚柱"},
-    {"x":14,"y":9,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.18,"label":"沧澜明珠珊瑚柱"},
-    {"x":30,"y":9,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.34,"label":"沧澜明珠珊瑚柱"},
-    {"x":17,"y":27,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.18,"label":"沧澜明珠珊瑚柱"},
-    {"x":27,"y":27,"asset_id":"scene_longgong_coral","blocks":true,"scale":1.34,"label":"沧澜明珠珊瑚柱"},
-    {"x":6,"y":19,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.12,"label":"深海灵晶矿簇"},
-    {"x":10,"y":14,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.12,"label":"深海灵晶矿簇"},
-    {"x":34,"y":20,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.12,"label":"深海灵晶矿簇"},
-    {"x":38,"y":14,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.12,"label":"深海灵晶矿簇"},
-    {"x":18,"y":8,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.12,"label":"深海灵晶矿簇"},
-    {"x":26,"y":8,"asset_id":"scene_crystal_cluster","blocks":true,"scale":1.12,"label":"深海灵晶矿簇"},
-    {"x":19,"y":20,"asset_id":"scene_lantern_post","blocks":true,"scale":0.95,"label":"水府明珠灯"},
-    {"x":25,"y":20,"asset_id":"scene_lantern_post","blocks":true,"scale":0.95,"label":"水府明珠灯"},
-    {"x":19,"y":11,"asset_id":"scene_lantern_post","blocks":true,"scale":0.95,"label":"水府明珠灯"},
-    {"x":25,"y":11,"asset_id":"scene_lantern_post","blocks":true,"scale":0.95,"label":"水府明珠灯"},
-    {"x":4,"y":6,"asset_id":"scene_rock_mountain","blocks":false,"scale":1.35,"label":"深海礁峰"},
-    {"x":40,"y":6,"asset_id":"scene_rock_mountain","blocks":false,"scale":1.35,"label":"深海礁峰"},
-    {"x":5,"y":27,"asset_id":"scene_rock_mountain","blocks":false,"scale":1.35,"label":"深海礁峰"},
-    {"x":39,"y":27,"asset_id":"scene_rock_mountain","blocks":false,"scale":1.35,"label":"深海礁峰"},
-    {"x":13,"y":25,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"沧海灵莲","layer":"ground"},
-    {"x":31,"y":25,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"沧海灵莲","layer":"ground"},
-    {"x":12,"y":11,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"沧海灵莲","layer":"ground"},
-    {"x":32,"y":11,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"沧海灵莲","layer":"ground"},
-    {"x":22,"y":12,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"}
+    {
+      "x": 22,
+      "y": 23,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "沧澜南玉桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 13,
+      "y": 17,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "西珊瑚玉桥",
+      "layer": "ground"
+    },
+    {
+      "x": 31,
+      "y": 17,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "东珊瑚玉桥",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 28,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "返回天京仙城",
+      "layer": "fx"
+    },
+    {
+      "x": 24,
+      "y": 28,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 36,
+      "y": 17,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往雷泽古墟(PVP)",
+      "layer": "fx"
+    },
+    {
+      "x": 38,
+      "y": 17,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "asset_id": "scene_bell_tower",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "定海观潮塔",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 29,
+      "y": 6,
+      "asset_id": "scene_changan_pavilion",
+      "blocks": true,
+      "scale": 1.24,
+      "label": "听涛碧玉亭",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 22,
+      "y": 26,
+      "asset_id": "scene_city_gate",
+      "blocks": false,
+      "scale": 1.32,
+      "label": "水晶海门牌坊"
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "沧澜水府使者",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 27,
+      "y": 13,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.34,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 17,
+      "y": 20,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 27,
+      "y": 20,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.34,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 10,
+      "y": 20,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.34,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 34,
+      "y": 14,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 38,
+      "y": 20,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.34,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 30,
+      "y": 9,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.34,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 17,
+      "y": 27,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 27,
+      "y": 27,
+      "asset_id": "scene_longgong_coral",
+      "blocks": true,
+      "scale": 1.34,
+      "label": "沧澜明珠珊瑚柱"
+    },
+    {
+      "x": 6,
+      "y": 19,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "深海灵晶矿簇"
+    },
+    {
+      "x": 10,
+      "y": 14,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "深海灵晶矿簇"
+    },
+    {
+      "x": 34,
+      "y": 20,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "深海灵晶矿簇"
+    },
+    {
+      "x": 38,
+      "y": 14,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "深海灵晶矿簇"
+    },
+    {
+      "x": 18,
+      "y": 8,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "深海灵晶矿簇"
+    },
+    {
+      "x": 26,
+      "y": 8,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.12,
+      "label": "深海灵晶矿簇"
+    },
+    {
+      "x": 19,
+      "y": 20,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.95,
+      "label": "水府明珠灯"
+    },
+    {
+      "x": 25,
+      "y": 20,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.95,
+      "label": "水府明珠灯"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.95,
+      "label": "水府明珠灯"
+    },
+    {
+      "x": 25,
+      "y": 11,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.95,
+      "label": "水府明珠灯"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "asset_id": "scene_rock_mountain",
+      "blocks": false,
+      "scale": 1.35,
+      "label": "深海礁峰"
+    },
+    {
+      "x": 40,
+      "y": 6,
+      "asset_id": "scene_rock_mountain",
+      "blocks": false,
+      "scale": 1.35,
+      "label": "深海礁峰"
+    },
+    {
+      "x": 5,
+      "y": 27,
+      "asset_id": "scene_rock_mountain",
+      "blocks": false,
+      "scale": 1.35,
+      "label": "深海礁峰"
+    },
+    {
+      "x": 39,
+      "y": 27,
+      "asset_id": "scene_rock_mountain",
+      "blocks": false,
+      "scale": 1.35,
+      "label": "深海礁峰"
+    },
+    {
+      "x": 13,
+      "y": 25,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "沧海灵莲",
+      "layer": "ground"
+    },
+    {
+      "x": 31,
+      "y": 25,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "沧海灵莲",
+      "layer": "ground"
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "沧海灵莲",
+      "layer": "ground"
+    },
+    {
+      "x": 32,
+      "y": 11,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "沧海灵莲",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 12,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "踏浪枪侠",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 4,
+      "y": 17,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "珊瑚占灵女",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "碧珠引雷客",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 19,
+      "y": 25,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "海莲医修",
+      "yaw_deg": 15.0
+    }
   ],
   "markers": [
-    {"x":22,"y":26,"kind":"spawn","label":"沧澜水府海门","target_map":""},
-    {"x":19,"y":15,"kind":"npc","label":"沧澜龙宫使者","target_map":"","npc_role":"quest"},
-    {"x":25,"y":17,"kind":"boss","label":"二十八宿·沧澜星降点","target_map":""},
-    {"x":8,"y":15,"kind":"gather","label":"深海碧玉髓晶脉","target_map":""},
-    {"x":22,"y":28,"kind":"portal","label":"返回天京仙城","target_map":"map_changan_city","target_x":4,"target_y":19,"radius":2},
-    {"x":36,"y":17,"kind":"portal","label":"前往雷泽古墟(PVP)","target_map":"map_leize_pvp","target_x":6,"target_y":20,"radius":2}
+    {
+      "x": 22,
+      "y": 26,
+      "kind": "spawn",
+      "label": "沧澜水府海门",
+      "target_map": ""
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "kind": "npc",
+      "label": "沧澜龙宫使者",
+      "target_map": "",
+      "npc_role": "quest"
+    },
+    {
+      "x": 25,
+      "y": 17,
+      "kind": "boss",
+      "label": "二十八宿·沧澜星降点",
+      "target_map": ""
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "kind": "gather",
+      "label": "深海碧玉髓晶脉",
+      "target_map": ""
+    },
+    {
+      "x": 22,
+      "y": 28,
+      "kind": "portal",
+      "label": "返回天京仙城",
+      "target_map": "map_changan_city",
+      "target_x": 4,
+      "target_y": 19,
+      "radius": 2
+    },
+    {
+      "x": 36,
+      "y": 17,
+      "kind": "portal",
+      "label": "前往雷泽古墟(PVP)",
+      "target_map": "map_leize_pvp",
+      "target_x": 6,
+      "target_y": 20,
+      "radius": 2
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "kind": "npc",
+      "label": "踏浪枪侠（沧澜海域巡锋）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 4,
+      "y": 17,
+      "kind": "npc",
+      "label": "珊瑚占灵女（沧澜秘潮星师）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "kind": "npc",
+      "label": "碧珠引雷客（沧澜深海驭雷修）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 19,
+      "y": 25,
+      "kind": "npc",
+      "label": "海莲医修（沧澜净水悬壶使）",
+      "target_map": "",
+      "npc_role": "companion"
+    }
   ]
 }

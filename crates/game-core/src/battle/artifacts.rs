@@ -143,7 +143,7 @@ impl BattleEngine {
                 let dead_allies: Vec<UnitRef> = self
                     .units
                     .values()
-                    .filter(|u| u.unit_ref.side == actor.side && !u.alive)
+                    .filter(|u| u.unit_ref.side == actor.side && !u.alive && !u.departed && !u.is_pet && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse)
                     .map(|u| u.unit_ref)
                     .collect();
                 for dead in dead_allies {
@@ -174,17 +174,23 @@ impl BattleEngine {
                 }
             }
             "single_revive_pct" => {
+                let can_revive = |u: &crate::battle::unit::BattleUnit| {
+                    !u.alive
+                        && !u.departed
+                        && !u.is_pet
+                        && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse
+                };
                 let target = if requested_target.side == actor.side
                     && self
                         .units
                         .get(&unit_key(requested_target))
-                        .is_some_and(|u| !u.alive)
+                        .is_some_and(can_revive)
                 {
                     Some(requested_target)
                 } else {
                     self.units
                         .values()
-                        .find(|u| u.unit_ref.side == actor.side && !u.alive)
+                        .find(|u| u.unit_ref.side == actor.side && can_revive(u))
                         .map(|u| u.unit_ref)
                 };
                 if let Some(dead) = target {

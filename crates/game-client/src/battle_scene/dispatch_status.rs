@@ -429,6 +429,137 @@ impl BattleClientState {
                     *grade,
                 );
             }
+            BattleEvent::UnitExitedField { unit, reason } => {
+                let uname = self.unit_display_name(*unit);
+                let (epos, _) = self.unit_world_pos(*unit);
+                let (label, c_start, c_end) = match reason {
+                    shared_proto::UnitExitReason::LinkedGroupWiped => (
+                        "破阵退场",
+                        [1.0, 0.84, 0.34],
+                        [0.36, 0.96, 0.78],
+                    ),
+                    shared_proto::UnitExitReason::PhantomCollapsed => (
+                        "幻影溃散",
+                        [0.72, 0.42, 1.0],
+                        [0.36, 0.88, 1.0],
+                    ),
+                    shared_proto::UnitExitReason::Exorcised => (
+                        "镇邪击飞",
+                        [1.0, 0.62, 0.24],
+                        [1.0, 0.94, 0.56],
+                    ),
+                    shared_proto::UnitExitReason::Captured => (
+                        "收服退场",
+                        [0.30, 0.94, 0.74],
+                        [1.0, 0.96, 0.72],
+                    ),
+                    shared_proto::UnitExitReason::Defeated => (
+                        "退场",
+                        [0.48, 0.88, 1.0],
+                        [0.96, 0.98, 1.0],
+                    ),
+                };
+                self.choreographer.spawn_dissipation_burst(epos, false);
+                self.particle_pool.emit(crate::vfx_choreo::ParticleEmitParams {
+                    origin: [epos[0], 0.36, epos[2]],
+                    shape: crate::vfx_choreo::ParticleEmitterShape::HelixRise {
+                        radius: 0.44,
+                        angular_vel: 6.8,
+                        rise_speed: 2.9,
+                    },
+                    count: 20,
+                    density: 1.0,
+                    color_start: c_start,
+                    color_end: c_end,
+                    size: 0.075,
+                    lifetime_sec: 0.52,
+                    gravity: 0.0,
+                    bounce_restitution: 0.0,
+                    velocity_stretch: 0.06,
+                });
+                self.push_floating_text(
+                    [epos[0], 1.72, epos[2]],
+                    format!("{label}"),
+                    FloatingTextKind::Status,
+                    0,
+                    0,
+                    "jade",
+                    0.96,
+                );
+                self.active_playback_banner = format!("「{uname}」{label}");
+                self.defending_units.remove(unit);
+                self.unit_overrides.remove(unit);
+                if let Some(snap) = self.snapshot.as_mut() {
+                    snap.units.retain(|u| u.unit_ref != *unit);
+                }
+            }
+            BattleEvent::MechanicTriggered {
+                rule_id: _,
+                banner,
+                affected_units,
+            } => {
+                self.active_playback_banner = banner.clone();
+                for &u in affected_units {
+                    let (pos, _) = self.unit_world_pos(u);
+                    self.particle_pool.emit(crate::vfx_choreo::ParticleEmitParams {
+                        origin: [pos[0], 0.14, pos[2]],
+                        shape: crate::vfx_choreo::ParticleEmitterShape::RingBurst {
+                            radius: 0.42,
+                            speed_min: 0.9,
+                            speed_max: 1.9,
+                        },
+                        count: 14,
+                        density: 1.0,
+                        color_start: [1.0, 0.84, 0.32],
+                        color_end: [0.36, 0.96, 0.80],
+                        size: 0.065,
+                        lifetime_sec: 0.46,
+                        gravity: 0.0,
+                        bounce_restitution: 0.0,
+                        velocity_stretch: 0.04,
+                    });
+                }
+            }
+            BattleEvent::UnitSpawned { unit, reason: _ } => {
+                let u_snap = (**unit).clone();
+                let uref = u_snap.unit_ref;
+                let uname = u_snap.name.clone();
+                if let Some(snap) = self.snapshot.as_mut() {
+                    if let Some(existing) = snap.units.iter_mut().find(|u| u.unit_ref == uref) {
+                        *existing = u_snap;
+                    } else {
+                        snap.units.push(u_snap);
+                    }
+                }
+                let (pos, _) = self.unit_world_pos(uref);
+                self.particle_pool.emit(crate::vfx_choreo::ParticleEmitParams {
+                    origin: [pos[0], 0.18, pos[2]],
+                    shape: crate::vfx_choreo::ParticleEmitterShape::RingBurst {
+                        radius: 0.46,
+                        speed_min: 1.0,
+                        speed_max: 2.1,
+                    },
+                    count: 18,
+                    density: 1.0,
+                    color_start: [1.0, 0.82, 0.28],
+                    color_end: [1.0, 0.96, 0.78],
+                    size: 0.07,
+                    lifetime_sec: 0.48,
+                    gravity: 0.0,
+                    bounce_restitution: 0.0,
+                    velocity_stretch: 0.04,
+                });
+                self.push_floating_text(
+                    [pos[0], 1.75, pos[2]],
+                    "降临".into(),
+                    FloatingTextKind::Status,
+                    0,
+                    0,
+                    "gold",
+                    0.96,
+                );
+                self.active_playback_banner = format!("「{uname}」阵现战场！");
+            }
             BattleEvent::TurnEnded { .. } => {
                 self.defending_units.clear();
             }

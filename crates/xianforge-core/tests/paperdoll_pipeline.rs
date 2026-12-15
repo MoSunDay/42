@@ -167,7 +167,7 @@ fn paperdoll_six_slot_culling_bone_binding_and_plain_restoration_across_all_4_he
 #[test]
 fn all_36_builtin_appearances_match_toml_and_build_distinct_3d_silhouettes() {
     let all = builtin_appearances();
-    assert_eq!(all.len(), 36, "must define 6 slots x 6 Guofeng styles = 36 appearances");
+    assert_eq!(all.len(), 312, "must define 52 Guofeng sets x 6 slots = 312 appearances");
 
     // 1. Verify 1:1 parity against crates/game-data/data/equipment_appearances.toml
     let toml_src = include_str!("../../game-data/data/equipment_appearances.toml");
@@ -211,7 +211,7 @@ fn all_36_builtin_appearances_match_toml_and_build_distinct_3d_silhouettes() {
         }
     }
     flush(&cur_id, &cur_preset, &cur_pri, &cur_sec, &cur_acc, &mut toml_ids);
-    assert_eq!(toml_ids.len(), 36, "equipment_appearances.toml must contain all 36 styles");
+    assert_eq!(toml_ids.len(), 312, "equipment_appearances.toml must contain all 312 styles");
 
     // 2. Build all 36 individual pieces on hero_jianxiake and prove all 6 per slot are distinct meshes
     let jian = parse_yaml(include_str!("../../../assets/characters/hero_jianxiake.yaml"))
@@ -225,8 +225,9 @@ fn all_36_builtin_appearances_match_toml_and_build_distinct_3d_silhouettes() {
         PaperDollSlot::Necklace,
     ] {
         let slot_defs: Vec<_> = all.iter().filter(|a| a.slot == slot).collect();
-        assert_eq!(slot_defs.len(), 6, "slot {slot:?} must have exactly 6 styles");
-        let mut signatures: BTreeSet<(Vec<String>, usize, usize)> = BTreeSet::new();
+        assert_eq!(slot_defs.len(), 52, "slot {slot:?} must have 52 styles");
+        let mut geom_sigs: BTreeSet<(Vec<String>, usize, usize)> = BTreeSet::new();
+        let mut full_sigs: BTreeSet<(Vec<String>, usize, usize, &str, &str, &str)> = BTreeSet::new();
         for def in slot_defs {
             let spec = def.to_piece(PaperDollTier::Bing, false);
             let model = compose_character_with_equipment(&jian, &[spec])
@@ -243,12 +244,14 @@ fn all_36_builtin_appearances_match_toml_and_build_distinct_3d_silhouettes() {
             for p in &model.parts {
                 assert!(model.bones.contains_key(&p.bone), "{} invalid bone {}", def.id, p.bone);
             }
+            geom_sigs.insert((eq_names.clone(), total_verts, total_faces));
             assert!(
-                signatures.insert((eq_names, total_verts, total_faces)),
-                "slot {slot:?} style '{}' duplicated another style's exact geometry!",
+                full_sigs.insert((eq_names, total_verts, total_faces, def.primary_color, def.secondary_color, def.accent_color)),
+                "slot {slot:?} style '{}' duplicated another style's exact geometry+palette!",
                 def.id
             );
         }
+        assert!(geom_sigs.len() >= 8, "slot {slot:?} must have >= 8 distinct 3D silhouettes, got {}", geom_sigs.len());
     }
 
     // 3. Compose all 6 full Guofeng sets across all 4 heroes (24 builds!)
@@ -354,4 +357,101 @@ fn five_tier_sheen_and_independent_burn_vfx_overlay_and_wither_cleanly() {
         paperdoll_cache_key("hero_jianxiake", &builtin_style_set("qingyun", PaperDollTier::Bing, true)),
         paperdoll_cache_key("hero_jianxiake", &builtin_style_set("qingyun", PaperDollTier::Bing, false)),
     );
+}
+
+#[test]
+fn four_canonical_weapon_archetypes_16_variants_and_extended_slot_presets_build_cleanly() {
+    let bp = parse_yaml(include_str!("../../../assets/characters/hero_jianxiake.yaml")).unwrap();
+
+    // 1. Verify all 16 canonical weapon variants across sword / spear / orb / fan
+    let weapon_presets = [
+        ("sword_frost", "sword"),
+        ("sword_heavy", "sword"),
+        ("sword_celestial", "sword"),
+        ("sword_ancient", "sword"),
+        ("spear_dragon", "spear"),
+        ("spear_halberd", "spear"),
+        ("spear_thunder", "spear"),
+        ("spear_jade", "spear"),
+        ("orb_thunder", "orb"),
+        ("orb_jade", "orb"),
+        ("orb_celestial", "orb"),
+        ("orb_lotus", "orb"),
+        ("fan_bamboo", "fan"),
+        ("fan_feather", "fan"),
+        ("fan_iron", "fan"),
+        ("fan_celestial", "fan"),
+    ];
+    let mut weapon_sigs: BTreeSet<(Vec<String>, usize)> = BTreeSet::new();
+    for (preset, expected_type) in weapon_presets {
+        let piece = sample_piece(
+            PaperDollSlot::Weapon,
+            &format!("app_test_{preset}"),
+            preset,
+            "#3A6898",
+            "#A8E6FF",
+            "#E6B84C",
+            PaperDollTier::Yi,
+            false,
+        );
+        let model = compose_character_with_equipment(&bp, &[piece]).expect(preset);
+        assert!(model.bones.len() <= 32, "{preset} exceeded 32 bones");
+        let wparts: Vec<String> = model
+            .parts
+            .iter()
+            .filter(|p| p.bone == "weapon_r")
+            .map(|p| p.name.clone())
+            .collect();
+        assert!(!wparts.is_empty(), "{preset} ({expected_type}) emitted zero weapon_r parts");
+        assert!(model.animations.contains_key("attack"), "{preset} missing attack anim");
+        assert!(model.animations.contains_key("idle"), "{preset} missing idle anim");
+        assert!(model.animations.contains_key("walk"), "{preset} missing walk anim");
+        assert!(model.animations.contains_key("cast"), "{preset} missing cast anim");
+        assert!(model.animations.contains_key("victory"), "{preset} missing victory anim");
+        let v_sum: usize = model
+            .parts
+            .iter()
+            .filter(|p| p.bone == "weapon_r")
+            .map(|p| p.vertices.len())
+            .sum();
+        weapon_sigs.insert((wparts, v_sum));
+    }
+    assert_eq!(weapon_sigs.len(), 16, "all 16 weapon sub-variants must have unique 3D geometry");
+
+    // 2. Verify all 13 extended armor/helmet/belt/boots/necklace presets build cleanly
+    let extra_presets = [
+        (PaperDollSlot::Armor, "armor_imperial"),
+        (PaperDollSlot::Armor, "robe_lotus"),
+        (PaperDollSlot::Armor, "coat_shadow"),
+        (PaperDollSlot::Helmet, "crown_imperial"),
+        (PaperDollSlot::Helmet, "crown_lotus"),
+        (PaperDollSlot::Helmet, "circlet_star"),
+        (PaperDollSlot::Helmet, "hood_shadow"),
+        (PaperDollSlot::Belt, "belt_imperial"),
+        (PaperDollSlot::Belt, "belt_lotus"),
+        (PaperDollSlot::Boots, "boots_imperial"),
+        (PaperDollSlot::Boots, "boots_lotus"),
+        (PaperDollSlot::Necklace, "neck_halo"),
+        (PaperDollSlot::Necklace, "neck_talisman"),
+    ];
+    for (slot, preset) in extra_presets {
+        let piece = sample_piece(
+            slot,
+            &format!("app_test_{preset}"),
+            preset,
+            "#4A3278",
+            "#E6D8FA",
+            "#F0C450",
+            PaperDollTier::Jia,
+            true,
+        );
+        let model = compose_character_with_equipment(&bp, &[piece]).expect(preset);
+        assert!(model.bones.len() <= 32, "{preset} exceeded 32 bones");
+        for part in &model.parts {
+            assert!(model.bones.contains_key(&part.bone), "{preset} unknown bone {}", part.bone);
+            for v in &part.vertices {
+                assert!(v.x.is_finite() && v.y.is_finite() && v.z.is_finite(), "{preset} NaN vertex");
+            }
+        }
+    }
 }

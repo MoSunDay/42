@@ -111,7 +111,7 @@ fn all_thirty_four_maps_authoritative_spawns_portals_and_enter_map() {
     assert_eq!(world_maps.len(), 10);
     assert_eq!(world_maps.iter().filter(|m| m.is_pvp).count(), 5);
     let all_maps = world.list_all_maps();
-    assert_eq!(all_maps.len(), 34);
+    assert_eq!(all_maps.len(), 62);
 
     // Every single one of the 24 expansion maps must be status="ready", loaded on server,
     // meet min_width x min_height, have a walkable spawn, valid portals & A* paths, and support enter_map!
@@ -177,7 +177,7 @@ fn all_thirty_four_maps_authoritative_spawns_portals_and_enter_map() {
 
     // End-to-end EnterMap tour across representative expansion maps from every single category!
     let (tx, _rx) = mpsc::channel(64);
-    for target in ["S01", "G02", "D05", "T01", "W03", "P02", "B01", "B02", "M01"] {
+    for target in ["S01", "G02", "D05", "T01", "W03", "P02", "B01", "B02", "H01", "H09", "N01", "N18", "M01"] {
         let (msg, sx, sy) = world
             .enter_map(sample_entity(202), target, None, tx.clone())
             .unwrap_or_else(|e| panic!("enter_map({target}) failed: {e:?}"));

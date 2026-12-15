@@ -110,7 +110,7 @@ impl GuildWarManager {
             ));
         }
         let specs = parties
-            .following_combatants_for(leader_char_id)
+            .following_human_combatants_for(leader_char_id)
             .ok_or_else(|| DbError::rejected(GameErrorCode::NotInParty, "当前未加入任何队伍"))?;
         let member_char_ids: Vec<u64> = specs.iter().map(|s| s.char_id).collect();
         let member_formations: Vec<(FormationPos, PartyEffectKind)> = specs

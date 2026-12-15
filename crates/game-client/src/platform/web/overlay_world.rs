@@ -61,22 +61,53 @@ impl WasmBrowserClient {
             if let Some(reg) = map.region_at(gx, gy) {
                 region_name = reg.name.clone();
             }
-            for prop in &map.props {
-                if !prop.asset_id.starts_with("npc_") {
-                    continue;
+            let map_npcs = self.game_data.npcs_on_map(&self.active_map_id);
+            if !map_npcs.is_empty() {
+                for npc in map_npcs {
+                    let (wx, wz) = tile_to_world(npc.pos_x as f32, npc.pos_y as f32);
+                    let wy = map.sample_surface_height(npc.pos_x as f32, npc.pos_y as f32);
+                    if let Some([su, sv]) = self.camera.project_to_norm(Vec3::new(wx, wy + 2.02, wz), w, h) {
+                        if (-0.1..=1.1).contains(&su) && (-0.1..=1.1).contains(&sv) {
+                            let aff = self.npc_bond_ui.bond_for(&npc.id).map_or(0, |b| b.affinity);
+                            let tag = format!(
+                                "[{}] {} · {}",
+                                xianbond::sect_zh_name(npc.class_id),
+                                npc.name,
+                                self.npc_bond_ui.player_rating_label
+                            );
+                            npc_labels.push(serde_json::json!({
+                                "npc_id": npc.id,
+                                "label": tag,
+                                "name": npc.name,
+                                "pet_name": npc.fixed_pet.pet_name,
+                                "affinity": aff,
+                                "asset_id": npc.fixed_appearance.fallback_asset_id,
+                                "tile_x": npc.pos_x,
+                                "tile_y": npc.pos_y,
+                                "u": su,
+                                "v": sv,
+                            }));
+                        }
+                    }
                 }
-                let (wx, wz) = tile_to_world(prop.x as f32, prop.y as f32);
-                let wy = map.sample_surface_height(prop.x as f32, prop.y as f32);
-                if let Some([su, sv]) = self.camera.project_to_norm(Vec3::new(wx, wy + 1.98, wz), w, h) {
-                    if (-0.1..=1.1).contains(&su) && (-0.1..=1.1).contains(&sv) {
-                        npc_labels.push(serde_json::json!({
-                            "label": prop.label,
-                            "asset_id": prop.asset_id,
-                            "tile_x": prop.x,
-                            "tile_y": prop.y,
-                            "u": su,
-                            "v": sv,
-                        }));
+            } else {
+                for prop in &map.props {
+                    if !prop.asset_id.starts_with("npc_") {
+                        continue;
+                    }
+                    let (wx, wz) = tile_to_world(prop.x as f32, prop.y as f32);
+                    let wy = map.sample_surface_height(prop.x as f32, prop.y as f32);
+                    if let Some([su, sv]) = self.camera.project_to_norm(Vec3::new(wx, wy + 1.98, wz), w, h) {
+                        if (-0.1..=1.1).contains(&su) && (-0.1..=1.1).contains(&sv) {
+                            npc_labels.push(serde_json::json!({
+                                "label": prop.label,
+                                "asset_id": prop.asset_id,
+                                "tile_x": prop.x,
+                                "tile_y": prop.y,
+                                "u": su,
+                                "v": sv,
+                            }));
+                        }
                     }
                 }
             }
@@ -293,6 +324,7 @@ impl WasmBrowserClient {
             self.social_panel.apply_server_msg(msg.clone());
             crate::ui::life_state::apply_life_server_msg(&mut self.life_ui, msg);
             crate::ui::guide::apply_guide_server_msg(&mut self.guide_ui, msg);
+            crate::ui::npc_bond::apply_npc_bond_server_msg(&mut self.npc_bond_ui, msg);
             crate::ui::ui_challenge_dialogue::apply_challenge_tier_server_msg(&mut self.challenge_dialogue_ui, msg);
             crate::ui::ui_pet_realm_hud::apply_pet_realm_server_msg(&mut self.world_hud_ui.pet_realm, msg);
             crate::ui::ui_pet_capture_state::apply_pet_capture_server_msg(&mut self.world_hud_ui.capture_ui, msg);
@@ -322,6 +354,11 @@ impl WasmBrowserClient {
                     if *map_id == self.game_data.pet_realm.map_id {
                         auto_outbound.push(ClientMsg::QueryPetRealmStatus { map_id: map_id.clone() });
                     }
+                    if !self.npc_bond_ui.roster_queried {
+                        self.npc_bond_ui.roster_queried = true;
+                        auto_outbound.push(ClientMsg::NpcBond(shared_proto::NpcBondClientMsg::QueryRoster));
+                    }
+                    super::auto_nav::resume_cross_map_nav_if_arrived(self);
                 }
                 ServerMsg::AoiSync { map_id, entered, moved, left } => {
                     if *map_id == self.active_map_id {

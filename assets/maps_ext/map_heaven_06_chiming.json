@@ -1,0 +1,362 @@
+{
+  "schema_version": 2,
+  "id": "map_heaven_06_chiming",
+  "name": "六重·赤明丹霞天",
+  "category": "map",
+  "zone_type": "pvp",
+  "bgm": "bgm_kunlun_huoshan",
+  "description": "中三天 · 丹霞仙炉：赤霞铺染千峰仙云，太古八卦丹炉悬空吐纳真火，盛产极品阳炎石与赤霄法幡。",
+  "width": 44,
+  "height": 32,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#FFD49E",
+    "ambient_color": "#7D5648",
+    "fog_color": "#3B1D24",
+    "fog_density": 0.22,
+    "water_color": "#9E3B1C",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee9988888889eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee999988888889999eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee9999888888889999eeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee9999888888899999eeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee999988888889999eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee9988888889eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeee88888eeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeee5888885555eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeee5555559999999555555eeeeeeeeeeee",
+    "eeeeeeeeee555559999999999999995555eeeeeeeeee",
+    "eeeeeeeee555599999999999999999995555eeeeeeee",
+    "eeeeeeee55599999998888888889999999555eeeeeee",
+    "eeeeeeee55599999988888888888999999555eeeeeee",
+    "eeeeeeee555999998888888888888999995555eeeeee",
+    "eeeeeeee55599999988888888888999999555eeeeeee",
+    "eeeeeeee5559999999888888888999999955eeeeeeee",
+    "eeeeeeeee55559999999999999999999555eeeeeeeee",
+    "eeeeeeeeeee55559999999999999995555eeeeeeeeee",
+    "eeeeeeeeeeeeee555559888889555555eeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeee55888885555eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeee9988888999eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee9999888888999eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee999898888899999eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee999998888899999eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee9999888889999eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeee998888899eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000333333333300000000000000000",
+    "00000000000000033333333333333300000000000000",
+    "00000000000000033333333333333330000000000000",
+    "00000000000000033333333333333330000000000000",
+    "00000000000000033333333333333300000000000000",
+    "00000000000000000333333333300000000000000000",
+    "00000000000000000000222220000000000000000000",
+    "00000000000000000002222222222000000000000000",
+    "00000000000002222222222222222222000000000000",
+    "00000000002222222222222222222222220000000000",
+    "00000000022222222222222222222222222200000000",
+    "00000000222222222222222222222222222220000000",
+    "00000000222222222222222222222222222220000000",
+    "00000000222222222222222222222222222222000000",
+    "00000000222222222222222222222222222220000000",
+    "00000000222222222222222222222222222200000000",
+    "00000000022222222222222222222222222000000000",
+    "00000000000222222222222222222222220000000000",
+    "00000000000000222222222222222222000000000000",
+    "00000000000000000022222222222000000000000000",
+    "00000000000000000000011100000000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000011111111110000000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000000011111111100000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000111111111100000000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111110111111110000000000000",
+    "00000000000000011101111111011110000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000000111111111100000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000001111111111000000000000000",
+    "00000000000001111111111111111111000000000000",
+    "00000000001111111111111111111111110000000000",
+    "00000000011111011111111111111101111100000000",
+    "00000000111111111111111111111111111110000000",
+    "00000000111111111111111111111111111110000000",
+    "00000000111111011111111111111101111111000000",
+    "00000000111111111111111111111111111110000000",
+    "00000000111111111111111111111111111100000000",
+    "00000000011111011111111111111101111000000000",
+    "00000000000111111111111111111111110000000000",
+    "00000000000000111111111111111111000000000000",
+    "00000000000000000011111111111000000000000000",
+    "00000000000000000000011100000000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000011111111110000000000000000",
+    "00000000000000001011111111101000000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000000011111111100000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 22.0,
+      "y": 15.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#FB923C",
+      "alpha": 0.85
+    },
+    {
+      "x": 22.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#FB923C",
+      "alpha": 0.82
+    },
+    {
+      "x": 18.0,
+      "y": 26.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "赤明丹霞接引台",
+      "x": 15,
+      "y": 24,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "赤明丹霞灵脉主坛",
+      "x": 12,
+      "y": 9,
+      "w": 21,
+      "h": 13,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "赤明丹霞秘殿高台",
+      "x": 14,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 22,
+      "y": 22,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 23,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "灵脉仙桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "飞升上重天阵"
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "赤明丹圣 · 离火道人"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "asset_id": "scene_yaowang_furnace",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "赤明丹霞核心圣物"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "asset_id": "scene_vermilion_phoenix_statue",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 30,
+      "y": 12,
+      "asset_id": "scene_vermilion_phoenix_statue",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "asset_id": "scene_vermilion_phoenix_statue",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 30,
+      "y": 18,
+      "asset_id": "scene_vermilion_phoenix_statue",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 26,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 30,
+      "y": 15,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 17,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引路仙灯"
+    },
+    {
+      "x": 27,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引路仙灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 22,
+      "y": 26,
+      "kind": "spawn",
+      "label": "赤明丹霞入口",
+      "target_map": ""
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_heaven_05_xuanxiao",
+      "target_x": 22,
+      "target_y": 26
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "kind": "boss",
+      "label": "赤明丹圣 · 离火道人",
+      "target_map": ""
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "kind": "npc",
+      "label": "赤明丹圣 · 离火道人",
+      "target_map": ""
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "kind": "portal",
+      "label": "前往下一重天",
+      "target_map": "map_heaven_07_yuqing",
+      "target_x": 23,
+      "target_y": 28
+    }
+  ]
+}

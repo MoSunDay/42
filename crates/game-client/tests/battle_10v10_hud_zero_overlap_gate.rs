@@ -56,7 +56,7 @@ fn build_10v10_full_status_snapshot() -> BattleSnapshot {
                 shield: 850,
                 alive: true,
                 is_pet,
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
                 statuses: vec![
                     StatusEffectView { key: "shield".into(), remaining_turns: 3, value: 850 },
                     StatusEffectView { key: "seal_magic".into(), remaining_turns: 2, value: 0 },
@@ -80,6 +80,7 @@ fn build_10v10_full_status_snapshot() -> BattleSnapshot {
         turn: 3,
         turn_deadline_secs: 99,
         units,
+        encounter_summary: None,
     }
 }
 

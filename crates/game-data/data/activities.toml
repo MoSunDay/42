@@ -13,6 +13,8 @@ pvp_maps_only = false
 npc_ai_tier = "elite"
 allowed_maps = ["M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"]
 loot_table_id = "lt_star_mansions"
+mechanic_title = "三元同陨·护法互拉"
+mechanic_summary = "1主怪+2护法须同回合同时死亡：回合末存活护法拉起主怪、存活主怪拉起死亡护法；其余星兵与所有召唤兽死亡立即退场"
 description = "整点/半点四象二十八星宿降临多张地图，自带专属星象词缀与精英协同 AI，主产高阶打造材料（沧澜海晶铁/雷泽紫电珀）与法器，每日最多 3 次奖励"
 
 [[activities]]
@@ -27,6 +29,8 @@ pvp_maps_only = true
 npc_ai_tier = "hexagram_sovereign"
 allowed_maps = ["M06", "M07", "M08", "M09", "M10"]
 loot_table_id = "lt_hexagram_trials"
+mechanic_title = "阴阳极性·破阵断卦"
+mechanic_summary = "奇数回合阳卦物免法易伤、偶数回合阴卦法免物易伤；击破对应阵眼立即破盾并令卦主破卦虚弱(+35%承伤)，每3回合重铸阵眼"
 description = "仅在 5 张 PVP 地图降临的顶级易经六十四卦阵挑战！卦主 5 人队满配 10 法器反制 AI，占领帮派享单向宣战清场优势，产出幽冥玄煞铁/太虚先天灵魄/九转续燃灵药与甲品太虚定灵玉"
 
 [[activities]]
@@ -42,6 +46,8 @@ npc_ai_tier = "elite"
 allowed_maps = ["M01"]
 loot_table_id = "lt_five_peaks_finale"
 bonus_loot_table_ids = ["lt_five_peaks_stage"]
+mechanic_title = "五岳解谜·连关破阵"
+mechanic_summary = "5关独立机制连战：双煞同杀/奇偶反伤/业火驱散/玄坛断怒/五岳魔尊双转阶段，全部随从与召唤兽死亡即退场"
 description = "五岳 5 关递进式机制解谜团队副本（吞灵控血/阴阳双生同杀/奇偶反伤/玄坛控战意/五岳魔尊转阶段），主产 4 大流派点化灵石、剑冢星纹钢/昆仑玄冰髓打造主材与九转续燃灵药"
 
 [[activities]]
@@ -57,6 +63,8 @@ npc_ai_tier = "standard"
 allowed_maps = ["M01", "M02"]
 loot_table_id = "lt_taixu_labyrinth"
 bonus_loot_table_ids = ["lt_taixu_boss_bonus"]
+mechanic_title = "迷雾祝福·斩真破幻"
+mechanic_summary = "12×12迷雾拾取的暴击/速度/满怒/增伤祝福实装入战；斩杀秘境真身瞬间令所有太虚幻影坍缩退场"
 description = "25 步 Roguelike 迷雾探索，随机奇遇/祝福/宝箱/伏兵/秘境守卫，主产中/小战术法器充能本体与青丘灵木/太虚先天灵魄打造材料（每日 1 次、可存 2 次）"
 
 [[activities]]
@@ -72,6 +80,8 @@ npc_ai_tier = "standard"
 allowed_maps = ["M01"]
 loot_table_id = "lt_nine_heavens_tower_farm"
 bonus_loot_table_ids = ["lt_nine_heavens_tower_milestone"]
+mechanic_title = "层缀试炼·剑意限时"
+mechanic_summary = "每层轮换疾风/坚壁/破法/连斩词缀，超时回合叠层问道剑意攻速飙升；每5层镇塔考官触发专属破阵脚本"
 description = "1~50 层递进问道试炼塔（每 5 层守关剑灵/卦将）+ 每日 10 层快速试炼收益上限，稳定产出基础宝石、墨竹玄玉打造材料与小法器"
 
 [[activities]]
@@ -86,6 +96,8 @@ pvp_maps_only = true
 npc_ai_tier = "none"
 allowed_maps = ["M06", "M07", "M08", "M09", "M10"]
 loot_table_id = "lt_spirit_convoy"
+mechanic_title = "护舟生存·突围倒计时"
+mechanic_summary = "独有守护战：力保己方聚灵宝舟核心撑过4回合突围脱险（或全歼劫匪）即胜，宝舟损毁即败，劫匪与召唤兽死亡即退场"
 description = "穿越 5 张开放 PVP 地图的高收益灵舟护送与灵脉采集，占领帮派享单向宣战护航免疫劫舟，产出赤焰熔金打造材料与九转续燃灵药，每日 3 次"
 
 [[activities]]
@@ -100,4 +112,6 @@ pvp_maps_only = false
 npc_ai_tier = "elite"
 allowed_maps = ["M01"]
 loot_table_id = "lt_dao_sparring"
+mechanic_title = "动态镜像·战术考题"
+mechanic_summary = "随机抽取破封/断怒/点杀/援护四大演武考题，战中达成战术动作累积悟道分触发全队演武悟道，免耗法器充能"
 description = "天京仙城免扣法器充能实弹演练场，切磋镜像高智 AI 测试自动作战预设与法器配装，产出百草云丝打造材料与门派功勋，每日 2 次奖励"

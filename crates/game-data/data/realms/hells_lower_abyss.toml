@@ -1,0 +1,344 @@
+# 冥界 · 十八层地狱（下篇 N10–N18：中六炼狱后段 + 下六绝狱业火轮回 + 冥路与返程锚点）
+
+[[nodes]]
+id = "N10"
+name = "十层·牛坑骨狱"
+short_name = "牛坑·骨驿"
+plane = "eighteen_hells"
+layer = 10
+stratum = "middle_hells"
+is_pvp = false
+recommended_star = 5
+realm_title = "中六炼狱 · 白骨驿原"
+guardian = "牛头镇驿使 · 阿傍"
+lore = "太古巨兽遗骸筑成镇狱石坊，地府中段唯一休整补给营地，行者于此整肃丹药。"
+landmark = "ghost_gate"
+pos = [0.43, 0.54]
+label_anchor = "below"
+accent_hex = "#CBD5E1"
+featured_drops = ["med_heal_a", "med_mp_a", "art_zhenyue_seal"]
+map_grid_id = "map_hell_10_niukeng"
+bgm_asset_id = "bgm_mozhu_manor"
+parent_hub_id = "M10"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[nodes]]
+id = "N11"
+name = "十一层·石压沉狱"
+short_name = "石压沉狱"
+plane = "eighteen_hells"
+layer = 11
+stratum = "middle_hells"
+is_pvp = true
+recommended_star = 5
+realm_title = "中六炼狱 · 镇魂巨崖"
+guardian = "镇岩魔将 · 磐石尊"
+lore = "万钧玄岩悬空压顶，古符石柱撑起狭长回廊，盛产重甲神盾与岁月战锤。"
+landmark = "blade_frost_peak"
+pos = [0.29, 0.45]
+label_anchor = "below"
+accent_hex = "#94A3B8"
+featured_drops = ["gem_xuantie", "art_suiyue_hammer", "art_xuanjia_shield"]
+map_grid_id = "map_hell_11_shiya"
+bgm_asset_id = "bgm_jianzhong_leize"
+parent_hub_id = "M10"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[nodes]]
+id = "N12"
+name = "十二层·舂臼碎狱"
+short_name = "舂臼碎狱"
+plane = "eighteen_hells"
+layer = 12
+stratum = "middle_hells"
+is_pvp = true
+recommended_star = 5
+realm_title = "中六炼狱 · 陨星天臼"
+guardian = "碎星狱主 · 裂地煞"
+lore = "陨铁巨杵日夜轰鸣砸落玄石天臼，余震裂地三尺，试炼体魄与镇岳守心之能。"
+landmark = "boiling_cauldron"
+pos = [0.16, 0.54]
+label_anchor = "below"
+accent_hex = "#E879F9"
+featured_drops = ["art_cangqiong_drum", "gem_changsheng"]
+map_grid_id = "map_hell_12_chongjiu"
+bgm_asset_id = "bgm_guild_war_battle"
+parent_hub_id = "M10"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[nodes]]
+id = "N13"
+name = "十三层·血池冥狱"
+short_name = "血池冥狱"
+plane = "eighteen_hells"
+layer = 13
+stratum = "abyssal_hells"
+is_pvp = true
+recommended_star = 6
+realm_title = "下六绝狱 · 赤河深渊"
+guardian = "血莲冥妃 · 殷红袖"
+lore = "冥血汇聚成无边赤海，白骨浮桥通往血莲祭坛，煞气冲霄乃下六绝狱首关。"
+landmark = "naihe_bridge"
+pos = [0.16, 0.76]
+label_anchor = "below"
+accent_hex = "#EF4444"
+featured_drops = ["art_fanhun_talisman", "enlighten_youming", "gem_chiyang"]
+map_grid_id = "map_hell_13_xuechi"
+bgm_asset_id = "bgm_guild_war_battle"
+parent_hub_id = "M10"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "N14"
+name = "十四层·枉死古城"
+short_name = "枉死古城"
+plane = "eighteen_hells"
+layer = 14
+stratum = "abyssal_hells"
+is_pvp = false
+recommended_star = 6
+realm_title = "下六绝狱 · 招魂古墟"
+guardian = "枉死城守 · 钟馗影"
+lore = "残垣古楼笼罩青灯孤烟，招魂古幡轻摇，为深渊远征队最后的休整据点。"
+landmark = "ghost_gate"
+pos = [0.30, 0.85]
+label_anchor = "below"
+accent_hex = "#34D399"
+featured_drops = ["med_revive_s", "art_suohun_bell", "art_suxue_cup"]
+map_grid_id = "map_hell_14_wangsi"
+bgm_asset_id = "bgm_mozhu_manor"
+parent_hub_id = "M10"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "N15"
+name = "十五层·磔刑裂狱"
+short_name = "磔刑裂狱"
+plane = "eighteen_hells"
+layer = 15
+stratum = "abyssal_hells"
+is_pvp = true
+recommended_star = 6
+realm_title = "下六绝狱 · 断界黑塔"
+guardian = "断界刑尊 · 黑渊"
+lore = "虚空裂隙撕开冥域苍穹，铁索悬桥贯穿镇魔黑塔，罡风夹杂空间断刃。"
+landmark = "blade_frost_peak"
+pos = [0.44, 0.76]
+label_anchor = "below"
+accent_hex = "#A855F7"
+featured_drops = ["art_fuyao_flag", "gem_xuanling", "enlighten_youming"]
+map_grid_id = "map_hell_15_zhexing"
+bgm_asset_id = "bgm_jianzhong_leize"
+parent_hub_id = "M10"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "N16"
+name = "十六层·火山焚狱"
+short_name = "火山焚狱"
+plane = "eighteen_hells"
+layer = 16
+stratum = "abyssal_hells"
+is_pvp = true
+recommended_star = 7
+realm_title = "下六绝狱 · 九幽熔海"
+guardian = "九幽业火王 · 炎罗"
+lore = "万丈黑曜火山喷涌不灭业火，熔岩瀑布直坠无底深渊，焚尽一切虚妄。"
+landmark = "volcano_caldera"
+pos = [0.58, 0.85]
+label_anchor = "below"
+accent_hex = "#FB7185"
+featured_drops = ["art_chixiao_banner", "art_lihuo_lamp", "gem_chiyang"]
+map_grid_id = "map_hell_16_huoshan"
+bgm_asset_id = "bgm_kunlun_huoshan"
+parent_hub_id = "M10"
+min_width = 46
+min_height = 34
+status = "ready"
+
+[[nodes]]
+id = "N17"
+name = "十七层·石磨劫狱"
+short_name = "石磨劫狱"
+plane = "eighteen_hells"
+layer = 17
+stratum = "abyssal_hells"
+is_pvp = true
+recommended_star = 7
+realm_title = "下六绝狱 · 太古混沌碾"
+guardian = "混沌磨主 · 无相尊"
+lore = "太古巨型石磨随因果业风缓缓转动，碾碎宿命尘埃，前方便是终极阿鼻渊。"
+landmark = "samsara_abyss"
+pos = [0.72, 0.76]
+label_anchor = "below"
+accent_hex = "#C084FC"
+featured_drops = ["taixu_spirit_anchor_jade", "art_chengfeng_seal", "art_suiyue_hammer"]
+map_grid_id = "map_hell_17_shimo"
+bgm_asset_id = "bgm_guild_war_battle"
+parent_hub_id = "M10"
+min_width = 46
+min_height = 34
+status = "ready"
+
+[[nodes]]
+id = "N18"
+name = "十八层·刀锯绝狱"
+short_name = "刀锯·阿鼻"
+plane = "eighteen_hells"
+layer = 18
+stratum = "abyssal_hells"
+is_pvp = true
+recommended_star = 7
+realm_title = "下六绝狱 · 阿鼻轮回终渊"
+guardian = "十殿终主 · 冥渊阎罗"
+lore = "十八层地狱最深极处，六道轮回古盘悬于阿鼻黑渊，破此终劫可得太虚定灵至宝。"
+landmark = "samsara_abyss"
+pos = [0.85, 0.78]
+label_anchor = "above"
+accent_hex = "#F43F5E"
+featured_drops = ["taixu_spirit_anchor_jade", "art_fanhun_talisman", "art_xuanhuang_bell", "med_revive_s"]
+map_grid_id = "map_hell_18_daoju"
+bgm_asset_id = "bgm_guild_war_battle"
+parent_hub_id = "M10"
+min_width = 48
+min_height = 36
+status = "ready"
+
+# --- 十八层地狱盘旋沉降冥路（17 顺层主脉 + 2 幽冥密道） ---
+[[routes]]
+plane = "eighteen_hells"
+from = "N01"
+to = "N02"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N02"
+to = "N03"
+curve_bias = -0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N03"
+to = "N04"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N04"
+to = "N05"
+curve_bias = -0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N05"
+to = "N06"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N06"
+to = "N07"
+curve_bias = 0.16
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N07"
+to = "N08"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N08"
+to = "N09"
+curve_bias = -0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N09"
+to = "N10"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N10"
+to = "N11"
+curve_bias = -0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N11"
+to = "N12"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N12"
+to = "N13"
+curve_bias = -0.16
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N13"
+to = "N14"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N14"
+to = "N15"
+curve_bias = -0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N15"
+to = "N16"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N16"
+to = "N17"
+curve_bias = -0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N17"
+to = "N18"
+curve_bias = 0.08
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N04"
+to = "N10"
+curve_bias = -0.07
+is_secret = true
+
+[[routes]]
+plane = "eighteen_hells"
+from = "N10"
+to = "N14"
+curve_bias = 0.07
+is_secret = true
+
+# --- 跨界返阳锚点 ---
+[[portals]]
+source_plane = "eighteen_hells"
+source_map_id = "N01"
+target_plane = "mortal_kyushu"
+target_map_id = "M10"
+pos = [0.16, 0.08]
+label = "返阳古阵 · 回幽冥裂谷"
+hint = "自鬼门关返阳通道重返九州南境幽冥裂谷"

@@ -39,6 +39,27 @@ pub struct UnitRef {
     pub slot: u8,
 }
 
+/// Authoritative battlefield persistence policy when a unit is truly defeated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum DeathExitPolicy {
+    /// Unit remains down on field (`alive = false`) and may be revived (heroes, linked boss cores).
+    #[default]
+    StayCorpse,
+    /// Unit immediately leaves the battlefield upon defeat and can never be revived
+    /// (mandatory for all summons/pets and regular PVE monsters).
+    ExitOnDeath,
+}
+
+/// Cause emitted with `BattleEvent::UnitExitedField` for client VFX & telemetry clarity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UnitExitReason {
+    Defeated,
+    LinkedGroupWiped,
+    PhantomCollapsed,
+    Exorcised,
+    Captured,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TurnCommand {
     BasicAttack { target: UnitRef },
@@ -114,6 +135,12 @@ pub struct BattleUnitSnapshot {
     pub appearance: Option<HeroAppearance>,
     #[serde(default)]
     pub pet_meta: Option<BattlePetMeta>,
+    #[serde(default)]
+    pub role_tag: Option<String>,
+    #[serde(default)]
+    pub linked_group: Option<String>,
+    #[serde(default)]
+    pub death_policy: DeathExitPolicy,
 }
 
 impl BattleUnitSnapshot {
@@ -141,6 +168,8 @@ pub struct BattleSnapshot {
     pub turn_deadline_secs: u16,
     pub seed: u64,
     pub units: Vec<BattleUnitSnapshot>,
+    #[serde(default)]
+    pub encounter_summary: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -271,5 +300,22 @@ pub enum BattleEvent {
         escrowed_until_victory: bool,
         pet_name: String,
         grade: Option<Grade>,
+    },
+    /// Emitted when a defeated summon/pet, non-core monster, shattered triad, collapsed phantom,
+    /// or captured wild creature immediately leaves the battlefield (`退场`).
+    UnitExitedField {
+        unit: UnitRef,
+        reason: UnitExitReason,
+    },
+    /// Emitted when a daily encounter rule fires (e.g. 星宿护法互拉, 六十四卦破阵眼, 问道剑意).
+    MechanicTriggered {
+        rule_id: String,
+        banner: String,
+        affected_units: Vec<UnitRef>,
+    },
+    /// Emitted when an encounter mechanic dynamically reinforces/recasts a battlefield unit.
+    UnitSpawned {
+        unit: Box<BattleUnitSnapshot>,
+        reason: String,
     },
 }

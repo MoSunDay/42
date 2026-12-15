@@ -5,6 +5,8 @@
 //! - Live `BattleClientState` turn-based event playback, binary `/ws`, and WebAudio unlock.
 
 mod assets_export;
+mod auto_nav;
+mod npc_bond_bridge;
 mod battle_api;
 mod egui_bridge;
 mod challenge_bridge;
@@ -137,6 +139,8 @@ pub struct WasmBrowserClient {
     life_ui: crate::ui::life_state::LifeClientState,
     life_wb_sel: crate::ui::life_workbench::LifeWorkbenchSelection,
     guide_ui: crate::ui::guide::GuideClientState,
+    npc_bond_ui: crate::ui::npc_bond::NpcBondUiState,
+    pending_cross_map_nav: Option<crate::ui::guide::AutoNavigateTarget>,
     challenge_dialogue_ui: crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState,
     // Shared multi-tab host state (1..=5 isolated GameSessionTabs sharing single GPU/asset host)
     shared_cjk_font_bytes: Option<Vec<u8>>,
@@ -386,6 +390,8 @@ impl WasmBrowserClient {
             life_ui: crate::ui::life_state::LifeClientState::default(),
             life_wb_sel: crate::ui::life_workbench::LifeWorkbenchSelection::default(),
             guide_ui: crate::ui::guide::GuideClientState::new(),
+            npc_bond_ui: crate::ui::npc_bond::NpcBondUiState::new(),
+            pending_cross_map_nav: None,
             challenge_dialogue_ui: crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState::default(),
             shared_cjk_font_bytes: None,
             shared_egui_ppp: 1.0,

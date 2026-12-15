@@ -1,0 +1,296 @@
+# 仙界 · 九重天全域规划（H01–H09：下三天问道云阶 / 中三天星枢雷劫 / 上三天大罗极境）
+
+[[nodes]]
+id = "H01"
+name = "一重·南天云阙天"
+short_name = "南天云阙"
+plane = "nine_heavens"
+layer = 1
+stratum = "lower_heavens"
+is_pvp = false
+recommended_star = 2
+realm_title = "下三天 · 飞升接引枢"
+guardian = "南天巡云使 · 楚云鹤"
+lore = "九重天首阶仙门，白玉云桥跨接万丈苍溟，凡尘飞升修士皆于此验道录籍。"
+landmark = "cloud_gate"
+pos = [0.22, 0.78]
+label_anchor = "below"
+accent_hex = "#7DD3FC"
+featured_drops = ["gem_biyu", "med_mp_a", "art_hanyu_pendant"]
+map_grid_id = "map_heaven_01_nantian"
+bgm_asset_id = "bgm_changan_city"
+parent_hub_id = "M01"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "H02"
+name = "二重·青冥灵风天"
+short_name = "青冥灵风"
+plane = "nine_heavens"
+layer = 2
+stratum = "lower_heavens"
+is_pvp = false
+recommended_star = 3
+realm_title = "下三天 · 浮岛罡风"
+guardian = "青冥御风君 · 风清扬"
+lore = "七十二座青玉浮岛悬于清风之中，古松垂瀑，御风而行可悟迅捷神通。"
+landmark = "sky_island"
+pos = [0.51, 0.81]
+label_anchor = "below"
+accent_hex = "#5EEAD4"
+featured_drops = ["gem_liufeng", "art_songfeng_fan", "enlighten_jifeng"]
+map_grid_id = "map_heaven_02_qingming"
+bgm_asset_id = "bgm_mozhu_manor"
+parent_hub_id = "M01"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[nodes]]
+id = "H03"
+name = "三重·瑶池翠微天"
+short_name = "瑶池翠微"
+plane = "nine_heavens"
+layer = 3
+stratum = "lower_heavens"
+is_pvp = false
+recommended_star = 3
+realm_title = "下三天 · 仙泉莲台"
+guardian = "瑶池仙姑 · 素心真人"
+lore = "碧波瑶池倾落九天玉瀑，青莲摇曳仙雾间，饮池水可涤净尘垢、固本培元。"
+landmark = "jade_lotus_pool"
+pos = [0.79, 0.74]
+label_anchor = "below"
+accent_hex = "#6EE7B7"
+featured_drops = ["gem_changsheng", "art_qingdi_lotus", "med_heal_a", "enlighten_qinglian"]
+map_grid_id = "map_heaven_03_yaochi"
+bgm_asset_id = "bgm_taolin_yaowang"
+parent_hub_id = "M01"
+min_width = 42
+min_height = 30
+status = "ready"
+
+[[nodes]]
+id = "H04"
+name = "四重·紫薇星宿天"
+short_name = "紫薇星宿"
+plane = "nine_heavens"
+layer = 4
+stratum = "middle_heavens"
+is_pvp = true
+recommended_star = 4
+realm_title = "中三天 · 周天星枢"
+guardian = "紫薇星君 · 司空曜"
+lore = "星河倒悬于玉盘之上，二十八宿浮塔随天轨运转，诸派天骄争锋夺取星辉法宝。"
+landmark = "star_observatory"
+pos = [0.75, 0.52]
+label_anchor = "below"
+accent_hex = "#A78BFA"
+featured_drops = ["gem_xuanling", "art_zhoutian_banner", "art_liangyi_mirror"]
+map_grid_id = "map_heaven_04_ziwei"
+bgm_asset_id = "bgm_longgong_palace"
+parent_hub_id = "M01"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "H05"
+name = "五重·玄霄雷狱天"
+short_name = "玄霄雷狱"
+plane = "nine_heavens"
+layer = 5
+stratum = "middle_heavens"
+is_pvp = true
+recommended_star = 5
+realm_title = "中三天 · 九霄劫雷"
+guardian = "玄霄雷尊 · 震穹真君"
+lore = "劫云万里翻涌紫电，九根引雷天柱镇压雷海，渡过此天雷劫方具金仙道骨。"
+landmark = "thunder_spire"
+pos = [0.49, 0.50]
+label_anchor = "below"
+accent_hex = "#C084FC"
+featured_drops = ["gem_xuanling", "art_jinglei_drum", "art_guanri_cone"]
+map_grid_id = "map_heaven_05_xuanxiao"
+bgm_asset_id = "bgm_jianzhong_leize"
+parent_hub_id = "M07"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "H06"
+name = "六重·赤明丹霞天"
+short_name = "赤明丹霞"
+plane = "nine_heavens"
+layer = 6
+stratum = "middle_heavens"
+is_pvp = true
+recommended_star = 5
+realm_title = "中三天 · 丹霞仙炉"
+guardian = "赤明丹圣 · 离火道人"
+lore = "赤霞铺染千峰仙云，太古八卦丹炉悬空吐纳真火，盛产极品阳炎石与赤霄法幡。"
+landmark = "volcano_caldera"
+pos = [0.22, 0.48]
+label_anchor = "below"
+accent_hex = "#FB923C"
+featured_drops = ["gem_chiyang", "art_lihuo_lamp", "art_chixiao_banner", "enlighten_yanyang"]
+map_grid_id = "map_heaven_06_chiming"
+bgm_asset_id = "bgm_kunlun_huoshan"
+parent_hub_id = "M09"
+min_width = 44
+min_height = 32
+status = "ready"
+
+[[nodes]]
+id = "H07"
+name = "七重·玉清凌霄天"
+short_name = "玉清凌霄"
+plane = "nine_heavens"
+layer = 7
+stratum = "upper_heavens"
+is_pvp = false
+recommended_star = 6
+realm_title = "上三天 · 群仙论道枢"
+guardian = "凌霄玉帝使 · 太白仙翁"
+lore = "金瓦玉柱高耸云巅，蟠龙玉阶绵延百丈，为上三天休整论道、集结冲顶之仙都。"
+landmark = "celestial_palace"
+pos = [0.28, 0.25]
+label_anchor = "below"
+accent_hex = "#FDE047"
+featured_drops = ["gem_xuantie", "art_xuanhuang_bell", "med_revive_s"]
+map_grid_id = "map_heaven_07_yuqing"
+bgm_asset_id = "bgm_changan_city"
+parent_hub_id = "M01"
+min_width = 46
+min_height = 34
+status = "ready"
+
+[[nodes]]
+id = "H08"
+name = "八重·上清太虚天"
+short_name = "上清太虚"
+plane = "nine_heavens"
+layer = 8
+stratum = "upper_heavens"
+is_pvp = true
+recommended_star = 6
+realm_title = "上三天 · 混沌卦穹"
+guardian = "上清玄尊 · 灵宝剑祖"
+lore = "虚空星涡与先天八卦交织，剑气纵横三千里，唯甲品仙器与巅峰仙盟可立于此。"
+landmark = "star_observatory"
+pos = [0.73, 0.25]
+label_anchor = "below"
+accent_hex = "#F472B6"
+featured_drops = ["taixu_spirit_anchor_jade", "art_pojun_sword", "art_taiqing_vase"]
+map_grid_id = "map_heaven_08_shangqing"
+bgm_asset_id = "bgm_guild_war_battle"
+parent_hub_id = "M06"
+min_width = 46
+min_height = 34
+status = "ready"
+
+[[nodes]]
+id = "H09"
+name = "九重·太清大罗天"
+short_name = "太清大罗"
+plane = "nine_heavens"
+layer = 9
+stratum = "upper_heavens"
+is_pvp = true
+recommended_star = 7
+realm_title = "上三天 · 九霄极巅"
+guardian = "大罗道尊 · 鸿蒙无极"
+lore = "三界至高玉京，鸿蒙紫气化作太极天轮悬于穹顶，斩道证果、俯瞰九州尽在此巅。"
+landmark = "taiji_apex"
+pos = [0.51, 0.14]
+label_anchor = "below"
+accent_hex = "#FBBF24"
+featured_drops = ["taixu_spirit_anchor_jade", "art_taiqing_vase", "art_xuanhuang_bell", "med_revive_s"]
+map_grid_id = "map_heaven_09_daluo"
+bgm_asset_id = "bgm_guild_war_battle"
+parent_hub_id = "M01"
+min_width = 48
+min_height = 36
+status = "ready"
+
+# --- 九重天飞升盘旋天路（8 主脉 + 3 云海捷径） ---
+[[routes]]
+plane = "nine_heavens"
+from = "H01"
+to = "H02"
+curve_bias = 0.10
+
+[[routes]]
+plane = "nine_heavens"
+from = "H02"
+to = "H03"
+curve_bias = 0.12
+
+[[routes]]
+plane = "nine_heavens"
+from = "H03"
+to = "H04"
+curve_bias = 0.14
+
+[[routes]]
+plane = "nine_heavens"
+from = "H04"
+to = "H05"
+curve_bias = -0.10
+
+[[routes]]
+plane = "nine_heavens"
+from = "H05"
+to = "H06"
+curve_bias = -0.10
+
+[[routes]]
+plane = "nine_heavens"
+from = "H06"
+to = "H07"
+curve_bias = -0.14
+
+[[routes]]
+plane = "nine_heavens"
+from = "H07"
+to = "H08"
+curve_bias = 0.12
+
+[[routes]]
+plane = "nine_heavens"
+from = "H08"
+to = "H09"
+curve_bias = 0.12
+
+[[routes]]
+plane = "nine_heavens"
+from = "H07"
+to = "H09"
+curve_bias = -0.12
+
+[[routes]]
+plane = "nine_heavens"
+from = "H02"
+to = "H05"
+curve_bias = -0.08
+is_secret = true
+
+[[routes]]
+plane = "nine_heavens"
+from = "H05"
+to = "H08"
+curve_bias = 0.08
+is_secret = true
+
+# --- 跨界返程锚点 ---
+[[portals]]
+source_plane = "nine_heavens"
+source_map_id = "H01"
+target_plane = "mortal_kyushu"
+target_map_id = "M01"
+pos = [0.37, 0.90]
+label = "云舟下界 · 返九州天京"
+hint = "乘南天接引云舟俯降凡尘，直返天京仙城"

@@ -39,7 +39,7 @@ fn make_unit(
         statuses: Vec::new(), formation_pos, party_effect,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -79,6 +79,12 @@ fn sample_party_snapshot(in_battle: bool, member2_status: PartyMemberStatus) -> 
                 formation_pos: pos,
                 effect: eff,
                 in_battle,
+                is_npc: false,
+                npc_id: None,
+                rating_label: String::new(),
+                pet_name: None,
+                pet_archetype_id: None,
+                affinity: 0,
             })
             .collect(),
         pending_applications: Vec::new(),
@@ -133,6 +139,7 @@ fn free_formation_3d_zero_overlap_pet_follow_and_hero_only_auras() {
         turn_deadline_secs: 99,
         units,
         seed: 42,
+        encounter_summary: None,
     };
 
     let mut client = BattleClientState::new(

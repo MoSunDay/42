@@ -3,6 +3,8 @@
 
 pub mod anchor_registry;
 pub mod coach_modal;
+pub mod auto_nav_model;
+pub mod daily_tracker;
 pub mod handbook_modal;
 pub mod quiz_drawer;
 pub mod spotlight_overlay;
@@ -22,10 +24,15 @@ pub use quiz_drawer::{build_submit_quiz_msg, show_guide_quiz_drawer};
 pub use spotlight_overlay::{
     compute_spotlight_layout, show_guide_spotlight_overlay, SpotlightLayout,
 };
-pub use tracker_card::show_guide_tracker_card;
+pub use daily_tracker::{
+    pick_active_daily_row, resolve_daily_auto_nav_target, resolve_newbie_step_auto_nav_target,
+    resolve_npc_auto_nav_target, show_right_daily_guide_card, AutoNavArrivalKind,
+    AutoNavigateTarget, DailyGuideTrackerState, RightGuideTab,
+};
+pub use tracker_card::{show_guide_tracker_card, show_guide_tracker_card_with_daily};
 pub use world_beacon::{
     arrival_beacon_alpha, resolve_step_world_target, sample_guide_beacon_chain,
-    show_guide_world_beacon, GuideWorldBeaconCtx, GuideWorldTarget,
+    show_active_auto_nav_beacon, show_guide_world_beacon, GuideWorldBeaconCtx, GuideWorldTarget,
 };
 
 use game_data::{GameData, GuideChapterSpec, GuideStepSpec};
@@ -49,6 +56,9 @@ pub enum GuideUiAction {
     OpenQuizDrawer(String),
     OpenHandbook,
     OpenCoachModal,
+    AutoNavigate(AutoNavigateTarget),
+    OpenNpcRoster,
+    OpenDailyChecklist,
 }
 
 /// Client-side state container for the XianGuide pure-Rust `egui` overlay suite.
@@ -73,6 +83,7 @@ pub struct GuideClientState {
     pub toast_ttl_secs: f32,
     pub last_quiz_feedback: Option<(bool, String)>,
     pub last_coach_summary: Option<GuideBattleCoachSummary>,
+    pub daily_tracker: DailyGuideTrackerState,
 }
 
 impl Default for GuideClientState {
@@ -103,6 +114,7 @@ impl GuideClientState {
             toast_ttl_secs: 0.0,
             last_quiz_feedback: None,
             last_coach_summary: None,
+            daily_tracker: DailyGuideTrackerState::default(),
         }
     }
 }

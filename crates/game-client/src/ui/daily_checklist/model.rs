@@ -1,6 +1,6 @@
-//! Pure-functional data model & action resolver for the Daily Activity Checklist (`日常清单`).
+//! Pure-functional data model, daily-guide resolver & action builder for the Daily Activity Checklist (`日常清单`).
 
-use game_data::{DialogueChallengeKind, GameData};
+use game_data::{DailyArrivalAction, DailyGuideSpec, DialogueChallengeKind, GameData};
 use shared_proto::{ActivityCommand, CharSnapshot, ClientMsg};
 
 use crate::ui::challenge_tier_state::build_open_dialogue_msg;
@@ -10,6 +10,27 @@ pub enum DailyChecklistFilter {
     #[default]
     PendingOnly,
     All,
+    SafeOnly,
+    PvpOnly,
+}
+
+/// Semantic UI actions emitted by the upgraded Daily Activity Guide panel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DailyUiAction {
+    /// Pin `activity_id` onto the right-side Character Guide (`右边人物指引`).
+    TrackDaily(String),
+    /// Immediately auto-navigate (cross-map + A* walk + auto-interact) to this daily's guide NPC.
+    AutoNavigateDaily {
+        activity_id: String,
+        map_id: String,
+        tile_x: u16,
+        tile_y: u16,
+        npc_id: String,
+        npc_label: String,
+        arrival: DailyArrivalAction,
+    },
+    /// Open the full 63-NPC Humanized Bond Roster modal.
+    OpenNpcRoster,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,7 +49,11 @@ pub struct DailyChecklistRow {
     pub allowed_maps: Vec<String>,
     pub primary_map_id: String,
     pub description: String,
+    pub mechanic_title: String,
+    pub mechanic_summary: String,
     pub dialogue_kind: Option<DialogueChallengeKind>,
+    pub guide: Option<DailyGuideSpec>,
+    pub guide_npc_name: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,8 +79,17 @@ pub fn activity_dialogue_kind(activity_id: &str) -> Option<DialogueChallengeKind
     }
 }
 
-/// Pure aggregation of today's daily activities against live `CharSnapshot.daily_quotas`.
-/// Unfinished activities sort first; relative `activities.toml` ordering is preserved per bucket.
+/// Pure filter predicate for daily checklist rows.
+pub fn matches_daily_filter(row: &DailyChecklistRow, filter: DailyChecklistFilter) -> bool {
+    match filter {
+        DailyChecklistFilter::PendingOnly => !row.is_done,
+        DailyChecklistFilter::All => true,
+        DailyChecklistFilter::SafeOnly => !row.pvp_maps_only,
+        DailyChecklistFilter::PvpOnly => row.pvp_maps_only,
+    }
+}
+
+/// Pure aggregation of today's daily activities + declarative `daily_guides.toml` guidance.
 pub fn build_daily_checklist(data: &GameData, snap: &CharSnapshot) -> DailyChecklistSummary {
     let mut pending_rows = Vec::new();
     let mut done_rows = Vec::new();
@@ -79,6 +113,12 @@ pub fn build_daily_checklist(data: &GameData, snap: &CharSnapshot) -> DailyCheck
             .first()
             .cloned()
             .unwrap_or_else(|| "M01".to_string());
+        let guide = data.daily_guide(&act.id).cloned();
+        let guide_npc_name = guide
+            .as_ref()
+            .and_then(|g| data.npc(&g.guide_npc_id))
+            .map(|n| n.name.clone());
+
         let row = DailyChecklistRow {
             activity_id: act.id.clone(),
             name: act.name.clone(),
@@ -94,7 +134,11 @@ pub fn build_daily_checklist(data: &GameData, snap: &CharSnapshot) -> DailyCheck
             allowed_maps: act.allowed_maps.clone(),
             primary_map_id,
             description: act.description.clone(),
+            mechanic_title: act.mechanic_title.clone(),
+            mechanic_summary: act.mechanic_summary.clone(),
             dialogue_kind: activity_dialogue_kind(&act.id),
+            guide,
+            guide_npc_name,
         };
         if is_done {
             done_rows.push(row);
@@ -148,6 +192,24 @@ pub fn build_daily_quick_action(
     )
 }
 
+/// Pure builder converting a daily row's guide metadata into a `DailyUiAction::AutoNavigateDaily`.
+pub fn build_daily_auto_nav_action(row: &DailyChecklistRow) -> Option<DailyUiAction> {
+    let g = row.guide.as_ref()?;
+    let npc_label = row
+        .guide_npc_name
+        .clone()
+        .unwrap_or_else(|| g.nav_label.clone());
+    Some(DailyUiAction::AutoNavigateDaily {
+        activity_id: row.activity_id.clone(),
+        map_id: g.target_map_id.clone(),
+        tile_x: g.target_x,
+        tile_y: g.target_y,
+        npc_id: g.guide_npc_id.clone(),
+        npc_label,
+        arrival: g.arrival_action,
+    })
+}
+
 pub(crate) fn format_allowed_maps_brief(data: &GameData, allowed_maps: &[String]) -> String {
     let labels: Vec<String> = allowed_maps
         .iter()
@@ -171,7 +233,7 @@ pub(crate) fn format_allowed_maps_brief(data: &GameData, allowed_maps: &[String]
 pub(crate) fn build_hover_preview(summary: &DailyChecklistSummary) -> String {
     if summary.pending_activities == 0 {
         return format!(
-            "【每日日常清单】\n今日全部 {} 项日常已完成！点击可查看明细。",
+            "【每日日常清单】\n今日全部 {} 项日常已完成！点击可查看明细与指引。",
             summary.total_activities
         );
     }
@@ -182,7 +244,7 @@ pub(crate) fn build_hover_preview(summary: &DailyChecklistSummary) -> String {
         .map(|r| format!("• {}：剩余 {}/{} 次", r.name, r.remaining_today, r.daily_limit))
         .collect();
     format!(
-        "【今日未完成日常（{}/{} 项）】\n{}\n点击打开日常清单快捷前往",
+        "【今日未完成日常（{}/{} 项）】\n{}\n点击打开日常指引并一键自动导航",
         summary.pending_activities,
         summary.total_activities,
         lines.join("\n")

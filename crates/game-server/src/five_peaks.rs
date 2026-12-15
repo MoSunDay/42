@@ -587,7 +587,8 @@ fn run_boss_script_stage(
         },
         seed,
         all_units,
-    );
+    )
+    .with_encounter_summary(game_ai::five_peaks_stage_summary(stage));
     let mut engine = BattleEngine::new(init, data)
         .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
     let mut runtime = BossScriptRuntime::new();

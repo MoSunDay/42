@@ -66,7 +66,7 @@ fn ten_v_ten_heavy_aoe_stress_test_enforces_pool_bounds_frame_budget_and_zero_le
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         });
         units.push(BattleUnitSnapshot {
             unit_ref: UnitRef { side: BattleSide::TeamA, slot: (slot + 5) as u8 },
@@ -81,7 +81,7 @@ fn ten_v_ten_heavy_aoe_stress_test_enforces_pool_bounds_frame_budget_and_zero_le
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         });
     }
     for (slot, (cid, aid, name)) in classes_b.iter().enumerate() {
@@ -103,7 +103,7 @@ fn ten_v_ten_heavy_aoe_stress_test_enforces_pool_bounds_frame_budget_and_zero_le
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         });
         units.push(BattleUnitSnapshot {
             unit_ref: UnitRef { side: BattleSide::TeamB, slot: (slot + 5) as u8 },
@@ -118,7 +118,7 @@ fn ten_v_ten_heavy_aoe_stress_test_enforces_pool_bounds_frame_budget_and_zero_le
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         });
     }
 
@@ -129,6 +129,7 @@ fn ten_v_ten_heavy_aoe_stress_test_enforces_pool_bounds_frame_budget_and_zero_le
         turn_deadline_secs: 99,
         seed: 2026,
         units,
+        encounter_summary: None,
     };
 
     let self_ref = UnitRef { side: BattleSide::TeamA, slot: 1 };

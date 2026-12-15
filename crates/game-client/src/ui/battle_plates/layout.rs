@@ -81,7 +81,11 @@ pub fn unit_live_world_pos(battle: &BattleClientState, uref: UnitRef) -> [f32; 3
 
 /// Pure helper returning the formatted battlefield display name for any character or pet.
 pub fn format_unit_plate_name(u: &BattleUnitSnapshot) -> String {
-    if u.alive { u.name.clone() } else { format!("{}[倒]", u.name) }
+    let base = match u.role_tag.as_deref() {
+        Some(tag) if !tag.is_empty() => format!("[{tag}]{}", u.name),
+        _ => u.name.clone(),
+    };
+    if u.alive { base } else { format!("{base}[倒]") }
 }
 
 /// Pure helper selecting crisp Guofeng name color by side, unit role (character vs pet) & life state.

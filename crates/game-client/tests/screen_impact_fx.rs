@@ -293,7 +293,7 @@ fn battle_ko_triggers_impact_frame_shockwave_and_smooth_time_dilation() {
         party_effect: PartyEffectKind::Balanced,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     };
     let snap = BattleSnapshot {
         battle_id: 1,
@@ -305,6 +305,7 @@ fn battle_ko_triggers_impact_frame_shockwave_and_smooth_time_dilation() {
         },
         turn_deadline_secs: 99,
         units: vec![make_unit(hero, "剑客", 1000), make_unit(foe, "妖将", 120)],
+        encounter_summary: None,
     };
     state.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     state.apply_server_msg(ServerMsg::TurnResolution {

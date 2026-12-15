@@ -7,6 +7,7 @@
 use std::path::Path;
 
 use game_data::{BindPolicy, GameData, Grade, ItemDomainRef};
+use xianforge_core::{build_equipment_icon_by_id, PaperDollTier};
 
 use crate::builders::compile_blueprint;
 use crate::core::blueprint::load_blueprint;
@@ -50,8 +51,19 @@ pub fn render_item_grade_preview_png(
     let bound = bound_override
         .unwrap_or_else(|| def_opt.map(|d| d.bind_policy == BindPolicy::BindOnPickup).unwrap_or(false));
 
-    let (bp, _) = load_blueprint(asset_id, assets_dir)?;
-    let model = compile_blueprint(&bp)?;
+    let tier = match grade {
+        Grade::Wu => PaperDollTier::Wu,
+        Grade::Ding => PaperDollTier::Ding,
+        Grade::Bing => PaperDollTier::Bing,
+        Grade::Yi => PaperDollTier::Yi,
+        Grade::Jia => PaperDollTier::Jia,
+    };
+    let model = if let Some(eq_model) = build_equipment_icon_by_id(asset_id, tier, burn_active) {
+        eq_model
+    } else {
+        let (bp, _) = load_blueprint(asset_id, assets_dir)?;
+        compile_blueprint(&bp)?
+    };
     let dim = size.clamp(64, 256);
     let framing = compute_camera_framing(&model, 20.0);
     let fg = render_model_frame(
@@ -202,4 +214,25 @@ fn draw_lock_seal(img: &mut RgbaImage) {
     fill_rect(img, x0 + 7 * scale, y0 + 3 * scale, scale, 2 * scale, [226, 212, 190, 255]);
     fill_rect(img, x0 + 2 * scale, y0 + 5 * scale, 7 * scale, 5 * scale, [180, 122, 66, 255]);
     fill_rect(img, x0 + 5 * scale, y0 + 7 * scale, scale, 2 * scale, [28, 18, 12, 255]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn renders_procedural_equipment_icon_for_all_four_weapon_types() {
+        let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let assets_dir = manifest_dir.parent().unwrap().parent().unwrap().join("assets");
+        for target in [
+            "app_weapon_qingfeng_sword",
+            "app_weapon_chiyan_spear",
+            "app_weapon_xuanlei_staff",
+            "app_weapon_mozhu_fan",
+        ] {
+            let png = render_item_grade_preview_png(&assets_dir, target, Some("Jia"), None, Some(false), true, 64)
+                .unwrap_or_else(|e| panic!("failed preview for {target}: {e}"));
+            assert!(png.len() > 200 && &png[0..4] == b"\x89PNG", "invalid PNG for {target}");
+        }
+    }
 }

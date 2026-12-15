@@ -10,7 +10,24 @@
   "height": 32,
   "tile_w": 64,
   "tile_h": 32,
-  "atmosphere": {"sky_top":"#0F2224","sky_bottom":"#274746","fog_color":"#233F40","fog_density":0.34,"sun_dir":[0.35,0.76,0.54],"sun_color":"#E8FCEB","ambient_color":"#6E9E95","water_color":"#1B7A7C","water_foam":"#B9F0E6","water_speed":0.85,"weather":"fireflies","particle_density":0.8},
+  "atmosphere": {
+    "sky_top": "#0F2224",
+    "sky_bottom": "#274746",
+    "fog_color": "#233F40",
+    "fog_density": 0.34,
+    "sun_dir": [
+      0.35,
+      0.76,
+      0.54
+    ],
+    "sun_color": "#E8FCEB",
+    "ambient_color": "#6E9E95",
+    "water_color": "#1B7A7C",
+    "water_foam": "#B9F0E6",
+    "water_speed": 0.85,
+    "weather": "fireflies",
+    "particle_density": 0.8
+  },
   "tiles": [
     "77777777777777777777777777777777777777777777",
     "7bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb7",
@@ -114,80 +131,690 @@
     "00000000000000000000000000000000000000000000"
   ],
   "decals": [
-    {"x":22.00,"y":19.00,"kind":"bagua_plaza","radius":3.60,"yaw_deg":0.0,"color":"#4FD1C5","alpha":0.82},
-    {"x":22.00,"y":9.00,"kind":"moss_patch","radius":2.40,"yaw_deg":0.0,"color":"#68D391","alpha":0.52},
-    {"x":22.00,"y":29.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.82},
-    {"x":5.00,"y":26.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#34D399","alpha":0.82},
-    {"x":39.00,"y":9.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#7DD3FC","alpha":0.82}
+    {
+      "x": 22.0,
+      "y": 19.0,
+      "kind": "bagua_plaza",
+      "radius": 3.6,
+      "yaw_deg": 0.0,
+      "color": "#4FD1C5",
+      "alpha": 0.82
+    },
+    {
+      "x": 22.0,
+      "y": 9.0,
+      "kind": "moss_patch",
+      "radius": 2.4,
+      "yaw_deg": 0.0,
+      "color": "#68D391",
+      "alpha": 0.52
+    },
+    {
+      "x": 22.0,
+      "y": 29.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.82
+    },
+    {
+      "x": 5.0,
+      "y": 26.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#34D399",
+      "alpha": 0.82
+    },
+    {
+      "x": 39.0,
+      "y": 9.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#7DD3FC",
+      "alpha": 0.82
+    }
   ],
   "regions": [
-    {"name":"墨竹主院·凌霄书阁","x":12,"y":3,"w":20,"h":10,"kind":"shrine"},
-    {"name":"青石演武广场","x":14,"y":15,"w":16,"h":9,"kind":"plaza"},
-    {"name":"西翠竹荷塘","x":2,"y":13,"w":11,"h":12,"kind":"scenic"},
-    {"name":"东幽篁荷塘","x":30,"y":13,"w":12,"h":12,"kind":"scenic"}
+    {
+      "name": "墨竹主院·凌霄书阁",
+      "x": 12,
+      "y": 3,
+      "w": 20,
+      "h": 10,
+      "kind": "shrine"
+    },
+    {
+      "name": "青石演武广场",
+      "x": 14,
+      "y": 15,
+      "w": 16,
+      "h": 9,
+      "kind": "plaza"
+    },
+    {
+      "name": "西翠竹荷塘",
+      "x": 2,
+      "y": 13,
+      "w": 11,
+      "h": 12,
+      "kind": "scenic"
+    },
+    {
+      "name": "东幽篁荷塘",
+      "x": 30,
+      "y": 13,
+      "w": 12,
+      "h": 12,
+      "kind": "scenic"
+    }
   ],
   "props": [
-    {"x":9,"y":19,"asset_id":"scene_wood_bridge","blocks":false,"scale":1.25,"label":"西竹池九曲桥","layer":"ground"},
-    {"x":33,"y":19,"asset_id":"scene_wood_bridge","blocks":false,"scale":1.25,"label":"东竹池九曲桥","layer":"ground"},
-    {"x":22,"y":29,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"返回天京仙城","layer":"fx"},
-    {"x":24,"y":29,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":5,"y":26,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往百草灵谷","layer":"fx"},
-    {"x":39,"y":9,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往昆仑冰原(PVP)","layer":"fx"},
-    {"x":41,"y":9,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":22,"y":6,"asset_id":"scene_palace_hall","blocks":true,"scale":1.45,"label":"墨竹雅院主殿","footprint":[3,2]},
-    {"x":15,"y":6,"asset_id":"scene_inn_house","blocks":true,"scale":1.10,"label":"西墨轩厢房","footprint":[2,2]},
-    {"x":29,"y":6,"asset_id":"scene_changan_pavilion","blocks":true,"scale":1.22,"label":"听竹凉亭","footprint":[2,2]},
-    {"x":22,"y":24,"asset_id":"scene_city_gate","blocks":false,"scale":1.28,"label":"墨竹山庄门楼"},
-    {"x":38,"y":4,"asset_id":"scene_waterfall_cliff","blocks":true,"scale":1.55,"label":"竹岭飞瀑","footprint":[2,2]},
-    {"x":18,"y":17,"asset_id":"scene_sword_rack","blocks":true,"scale":1.05,"label":"演武剑架"},
-    {"x":26,"y":17,"asset_id":"scene_sword_rack","blocks":true,"scale":1.05,"label":"演武剑架"},
-    {"x":20,"y":16,"asset_id":"npc_elder_taishang","blocks":false,"scale":0.98,"label":"墨竹庄主","yaw_deg":15.0},
-    {"x":8,"y":16,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"墨池红莲","layer":"ground"},
-    {"x":8,"y":22,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"墨池红莲","layer":"ground"},
-    {"x":35,"y":16,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"墨池红莲","layer":"ground"},
-    {"x":35,"y":22,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.08,"label":"墨池红莲","layer":"ground"},
-    {"x":3,"y":4,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁"},
-    {"x":6,"y":4,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.30,"label":"墨竹翠篁","yaw_deg":40.0},
-    {"x":9,"y":5,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.44,"label":"墨竹翠篁","yaw_deg":80.0},
-    {"x":3,"y":12,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁","yaw_deg":120.0},
-    {"x":4,"y":14,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.30,"label":"墨竹翠篁","yaw_deg":160.0},
-    {"x":11,"y":5,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.44,"label":"墨竹翠篁","yaw_deg":200.0},
-    {"x":34,"y":4,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁","yaw_deg":240.0},
-    {"x":35,"y":12,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.30,"label":"墨竹翠篁","yaw_deg":280.0},
-    {"x":40,"y":14,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.44,"label":"墨竹翠篁","yaw_deg":320.0},
-    {"x":3,"y":23,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁"},
-    {"x":5,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.30,"label":"墨竹翠篁","yaw_deg":40.0},
-    {"x":10,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.44,"label":"墨竹翠篁","yaw_deg":80.0},
-    {"x":15,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁","yaw_deg":120.0},
-    {"x":29,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.30,"label":"墨竹翠篁","yaw_deg":160.0},
-    {"x":34,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.44,"label":"墨竹翠篁","yaw_deg":200.0},
-    {"x":40,"y":29,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁","yaw_deg":240.0},
-    {"x":41,"y":22,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.30,"label":"墨竹翠篁","yaw_deg":280.0},
-    {"x":13,"y":23,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.44,"label":"墨竹翠篁","yaw_deg":320.0},
-    {"x":31,"y":23,"asset_id":"scene_mozhu_bamboo","blocks":true,"scale":1.16,"label":"墨竹翠篁"},
-    {"x":4,"y":7,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.22,"label":"水墨叠石"},
-    {"x":41,"y":6,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.22,"label":"水墨叠石"},
-    {"x":19,"y":14,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"竹苑宫灯"},
-    {"x":25,"y":14,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"竹苑宫灯"},
-    {"x":19,"y":22,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"竹苑宫灯"},
-    {"x":25,"y":22,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"竹苑宫灯"},
-    {"x":15,"y":10,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"竹苑宫灯"},
-    {"x":29,"y":10,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"竹苑宫灯"},
-    {"x":16,"y":22,"asset_id":"scene_flower_bush","blocks":false,"scale":0.88,"label":"幽谷兰草","layer":"ground"},
-    {"x":28,"y":22,"asset_id":"scene_flower_bush","blocks":false,"scale":0.88,"label":"幽谷兰草","layer":"ground"},
-    {"x":8,"y":28,"asset_id":"scene_flower_bush","blocks":false,"scale":0.88,"label":"幽谷兰草","layer":"ground"},
-    {"x":36,"y":28,"asset_id":"scene_flower_bush","blocks":false,"scale":0.88,"label":"幽谷兰草","layer":"ground"},
-    {"x":22,"y":13,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":11,"y":9,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":-90.0,"layer":"ground"},
-    {"x":32,"y":9,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":90.0,"layer":"ground"}
+    {
+      "x": 9,
+      "y": 19,
+      "asset_id": "scene_wood_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "西竹池九曲桥",
+      "layer": "ground"
+    },
+    {
+      "x": 33,
+      "y": 19,
+      "asset_id": "scene_wood_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "东竹池九曲桥",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 29,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "返回天京仙城",
+      "layer": "fx"
+    },
+    {
+      "x": 24,
+      "y": 29,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 5,
+      "y": 26,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往百草灵谷",
+      "layer": "fx"
+    },
+    {
+      "x": 39,
+      "y": 9,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往昆仑冰原(PVP)",
+      "layer": "fx"
+    },
+    {
+      "x": 41,
+      "y": 9,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 22,
+      "y": 6,
+      "asset_id": "scene_palace_hall",
+      "blocks": true,
+      "scale": 1.45,
+      "label": "墨竹雅院主殿",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.1,
+      "label": "西墨轩厢房",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 29,
+      "y": 6,
+      "asset_id": "scene_changan_pavilion",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "听竹凉亭",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 22,
+      "y": 24,
+      "asset_id": "scene_city_gate",
+      "blocks": false,
+      "scale": 1.28,
+      "label": "墨竹山庄门楼"
+    },
+    {
+      "x": 38,
+      "y": 4,
+      "asset_id": "scene_waterfall_cliff",
+      "blocks": true,
+      "scale": 1.55,
+      "label": "竹岭飞瀑",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 18,
+      "y": 17,
+      "asset_id": "scene_sword_rack",
+      "blocks": true,
+      "scale": 1.05,
+      "label": "演武剑架"
+    },
+    {
+      "x": 26,
+      "y": 17,
+      "asset_id": "scene_sword_rack",
+      "blocks": true,
+      "scale": 1.05,
+      "label": "演武剑架"
+    },
+    {
+      "x": 20,
+      "y": 16,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 0.98,
+      "label": "墨竹庄主",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 8,
+      "y": 16,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "墨池红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 8,
+      "y": 22,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "墨池红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 35,
+      "y": 16,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "墨池红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 35,
+      "y": 22,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "墨池红莲",
+      "layer": "ground"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.3,
+      "label": "墨竹翠篁",
+      "yaw_deg": 40.0
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.44,
+      "label": "墨竹翠篁",
+      "yaw_deg": 80.0
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁",
+      "yaw_deg": 120.0
+    },
+    {
+      "x": 4,
+      "y": 14,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.3,
+      "label": "墨竹翠篁",
+      "yaw_deg": 160.0
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.44,
+      "label": "墨竹翠篁",
+      "yaw_deg": 200.0
+    },
+    {
+      "x": 34,
+      "y": 4,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁",
+      "yaw_deg": 240.0
+    },
+    {
+      "x": 35,
+      "y": 12,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.3,
+      "label": "墨竹翠篁",
+      "yaw_deg": 280.0
+    },
+    {
+      "x": 40,
+      "y": 14,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.44,
+      "label": "墨竹翠篁",
+      "yaw_deg": 320.0
+    },
+    {
+      "x": 3,
+      "y": 23,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁"
+    },
+    {
+      "x": 5,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.3,
+      "label": "墨竹翠篁",
+      "yaw_deg": 40.0
+    },
+    {
+      "x": 10,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.44,
+      "label": "墨竹翠篁",
+      "yaw_deg": 80.0
+    },
+    {
+      "x": 15,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁",
+      "yaw_deg": 120.0
+    },
+    {
+      "x": 29,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.3,
+      "label": "墨竹翠篁",
+      "yaw_deg": 160.0
+    },
+    {
+      "x": 34,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.44,
+      "label": "墨竹翠篁",
+      "yaw_deg": 200.0
+    },
+    {
+      "x": 40,
+      "y": 29,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁",
+      "yaw_deg": 240.0
+    },
+    {
+      "x": 41,
+      "y": 22,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.3,
+      "label": "墨竹翠篁",
+      "yaw_deg": 280.0
+    },
+    {
+      "x": 13,
+      "y": 23,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.44,
+      "label": "墨竹翠篁",
+      "yaw_deg": 320.0
+    },
+    {
+      "x": 31,
+      "y": 23,
+      "asset_id": "scene_mozhu_bamboo",
+      "blocks": true,
+      "scale": 1.16,
+      "label": "墨竹翠篁"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "水墨叠石"
+    },
+    {
+      "x": 41,
+      "y": 6,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "水墨叠石"
+    },
+    {
+      "x": 19,
+      "y": 14,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "竹苑宫灯"
+    },
+    {
+      "x": 25,
+      "y": 14,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "竹苑宫灯"
+    },
+    {
+      "x": 19,
+      "y": 22,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "竹苑宫灯"
+    },
+    {
+      "x": 25,
+      "y": 22,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "竹苑宫灯"
+    },
+    {
+      "x": 15,
+      "y": 10,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "竹苑宫灯"
+    },
+    {
+      "x": 29,
+      "y": 10,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "竹苑宫灯"
+    },
+    {
+      "x": 16,
+      "y": 22,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.88,
+      "label": "幽谷兰草",
+      "layer": "ground"
+    },
+    {
+      "x": 28,
+      "y": 22,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.88,
+      "label": "幽谷兰草",
+      "layer": "ground"
+    },
+    {
+      "x": 8,
+      "y": 28,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.88,
+      "label": "幽谷兰草",
+      "layer": "ground"
+    },
+    {
+      "x": 36,
+      "y": 28,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.88,
+      "label": "幽谷兰草",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": -90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 32,
+      "y": 9,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "青竹剑徒",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 36,
+      "y": 6,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "寒林墨客",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "asset_id": "npc_blacksmith",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "玄铁铸盾师",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 39,
+      "y": 26,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "听竹琴侠",
+      "yaw_deg": -15.0
+    }
   ],
   "markers": [
-    {"x":22,"y":27,"kind":"spawn","label":"墨竹山庄石门入口","target_map":""},
-    {"x":20,"y":16,"kind":"npc","label":"墨竹庄主（护盾/铸铁之道）","target_map":"","npc_role":"quest"},
-    {"x":25,"y":19,"kind":"boss","label":"六十四卦·竹影卦阵点","target_map":""},
-    {"x":5,"y":6,"kind":"gather","label":"寒潭玄铁矿脉","target_map":""},
-    {"x":22,"y":29,"kind":"portal","label":"返回天京仙城","target_map":"map_changan_city","target_x":12,"target_y":6,"radius":2},
-    {"x":5,"y":26,"kind":"portal","label":"前往百草灵谷","target_map":"map_baicao_valley","target_x":39,"target_y":25,"radius":2},
-    {"x":39,"y":9,"kind":"portal","label":"前往昆仑冰原(PVP)","target_map":"map_kunlun_pvp","target_x":5,"target_y":26,"radius":2}
+    {
+      "x": 22,
+      "y": 27,
+      "kind": "spawn",
+      "label": "墨竹山庄石门入口",
+      "target_map": ""
+    },
+    {
+      "x": 20,
+      "y": 16,
+      "kind": "npc",
+      "label": "墨竹庄主（护盾/铸铁之道）",
+      "target_map": "",
+      "npc_role": "quest"
+    },
+    {
+      "x": 25,
+      "y": 19,
+      "kind": "boss",
+      "label": "六十四卦·竹影卦阵点",
+      "target_map": ""
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "kind": "gather",
+      "label": "寒潭玄铁矿脉",
+      "target_map": ""
+    },
+    {
+      "x": 22,
+      "y": 29,
+      "kind": "portal",
+      "label": "返回天京仙城",
+      "target_map": "map_changan_city",
+      "target_x": 12,
+      "target_y": 6,
+      "radius": 2
+    },
+    {
+      "x": 5,
+      "y": 26,
+      "kind": "portal",
+      "label": "前往百草灵谷",
+      "target_map": "map_baicao_valley",
+      "target_x": 39,
+      "target_y": 25,
+      "radius": 2
+    },
+    {
+      "x": 39,
+      "y": 9,
+      "kind": "portal",
+      "label": "前往昆仑冰原(PVP)",
+      "target_map": "map_kunlun_pvp",
+      "target_x": 5,
+      "target_y": 26,
+      "radius": 2
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "kind": "npc",
+      "label": "青竹剑徒（墨竹山庄大师兄）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 36,
+      "y": 6,
+      "kind": "npc",
+      "label": "寒林墨客（竹海符篆书家）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "kind": "npc",
+      "label": "玄铁铸盾师（寒潭锻甲巧匠）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 39,
+      "y": 26,
+      "kind": "npc",
+      "label": "听竹琴侠（竹海御雷乐修）",
+      "target_map": "",
+      "npc_role": "companion"
+    }
   ]
 }

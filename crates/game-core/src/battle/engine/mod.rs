@@ -16,6 +16,9 @@ use shared_proto::{
 };
 
 use crate::battle::capture::{resolve_effective_captures, CaptureToolConsumption, CapturedBattlePet};
+use crate::battle::encounter_rules::{
+    init_encounter_runtime, run_start_of_turn_rules, EncounterRule, EncounterRuntimeState,
+};
 use crate::battle::unit::BattleUnit;
 use crate::rng::DeterministicRng;
 use crate::CoreError;
@@ -40,6 +43,12 @@ pub struct BattleEngine {
     pub(in crate::battle) captured_pets: Vec<CapturedBattlePet>,
     #[serde(default)]
     pub(in crate::battle) capture_tools_consumed: Vec<CaptureToolConsumption>,
+    #[serde(default)]
+    encounter_rules: Vec<EncounterRule>,
+    #[serde(default)]
+    encounter_summary: Option<String>,
+    #[serde(default)]
+    pub(in crate::battle) encounter_state: EncounterRuntimeState,
 }
 
 impl BattleEngine {
@@ -48,6 +57,7 @@ impl BattleEngine {
         let mut team_a_alive = 0usize;
         let mut team_b_alive = 0usize;
 
+        let encounter_state = init_encounter_runtime(&init.encounter_rules, &init.units);
         for u_init in init.units {
             if u_init.unit_ref.slot >= 10 {
                 return Err(CoreError::rejected(
@@ -94,6 +104,9 @@ impl BattleEngine {
             elixir_echo_used_sides: [false, false],
             captured_pets: Vec::new(),
             capture_tools_consumed: Vec::new(),
+            encounter_rules: init.encounter_rules,
+            encounter_summary: init.encounter_summary,
+            encounter_state,
         };
         engine.sync_preplaced_pet_formation_positions();
         engine.auto_deploy_starter_pets(data)?;
@@ -144,6 +157,14 @@ impl BattleEngine {
         self.retreated_side
     }
 
+    pub fn encounter_rules(&self) -> &[EncounterRule] {
+        &self.encounter_rules
+    }
+
+    pub fn encounter_summary(&self) -> Option<&str> {
+        self.encounter_summary.as_deref()
+    }
+
     pub fn unit(&self, unit_ref: UnitRef) -> Option<&BattleUnit> {
         self.units.get(&unit_key(unit_ref))
     }
@@ -155,7 +176,7 @@ impl BattleEngine {
     pub fn alive_units_on_side(&self, side: BattleSide) -> Vec<UnitRef> {
         self.units
             .values()
-            .filter(|u| u.unit_ref.side == side && u.alive)
+            .filter(|u| u.unit_ref.side == side && u.alive && !u.departed)
             .map(|u| u.unit_ref)
             .collect()
     }
@@ -292,6 +313,7 @@ impl BattleEngine {
 
         let current_turn = self.turn;
         events.push(BattleEvent::TurnStarted { turn: current_turn });
+        run_start_of_turn_rules(self, data, events);
 
         // 1. Timeout auto-pilot fills any missing alive unit commands (skip alloc if all submitted)
         let missing_any = self
@@ -320,7 +342,7 @@ impl BattleEngine {
 
         // 4. EndOfTurnTick: DoTs -> status duration decay -> reset turn flags & turn medicine count
         self.phase = BattlePhase::EndOfTurnTick;
-        self.run_end_of_turn_tick(events);
+        self.run_end_of_turn_tick(data, events);
         events.push(BattleEvent::TurnEnded { turn: current_turn });
 
         // 5. VictoryCheck
@@ -364,7 +386,13 @@ impl BattleEngine {
             turn: self.turn,
             turn_deadline_secs: self.turn_deadline_secs,
             seed: self.seed,
-            units: self.units.values().map(BattleUnit::to_snapshot).collect(),
+            units: self
+                .units
+                .values()
+                .filter(|u| !u.departed)
+                .map(BattleUnit::to_snapshot)
+                .collect(),
+            encounter_summary: self.encounter_summary.clone(),
         }
     }
 

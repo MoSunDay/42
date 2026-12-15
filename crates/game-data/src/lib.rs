@@ -8,6 +8,9 @@ pub mod container_schema;
 pub mod economy_schema;
 pub mod guide_schema;
 pub mod map_schema;
+pub mod daily_guide_schema;
+pub mod npc_schema;
+pub mod realm_atlas_schema;
 pub mod equipment_appearance_schema;
 pub mod item_catalog;
 pub mod item_schema;
@@ -27,6 +30,8 @@ pub mod validate_pet_realm;
 pub mod validate_challenge_tiers;
 pub mod validate_pet_skills;
 pub mod validate_pets;
+pub mod validate_npcs;
+pub mod validate_realms;
 
 pub use challenge_tier_schema::*;
 pub use container_schema::*;
@@ -39,6 +44,9 @@ pub use party_schema::*;
 pub use pet_catalog_schema::*;
 pub use pet_realm_schema::*;
 pub use pet_skill_schema::*;
+pub use daily_guide_schema::*;
+pub use npc_schema::*;
+pub use realm_atlas_schema::*;
 pub use schema::*;
 pub use validate::{validate_game_data, DataValidationError};
 
@@ -96,6 +104,17 @@ pub struct TomlBundle<'a> {
     pub newbie_guide_ch05_06: &'a str,
     pub newbie_guide_ch07_08: &'a str,
     pub challenge_tiers: &'a str,
+    pub realm_kyushu: &'a str,
+    pub realm_heavens: &'a str,
+    pub realm_hells_upper: &'a str,
+    pub realm_hells_lower: &'a str,
+    pub npcs_existing_world: &'a str,
+    pub npcs_existing_sects: &'a str,
+    pub npcs_existing_hubs: &'a str,
+    pub npcs_expansion_m01_m02: &'a str,
+    pub npcs_expansion_m03_m05: &'a str,
+    pub npcs_expansion_ext: &'a str,
+    pub daily_guides: &'a str,
 }
 
 impl TomlBundle<'static> {
@@ -138,6 +157,17 @@ impl TomlBundle<'static> {
             newbie_guide_ch05_06: include_str!("../data/newbie_guide/ch05_06.toml"),
             newbie_guide_ch07_08: include_str!("../data/newbie_guide/ch07_08.toml"),
             challenge_tiers: include_str!("../data/challenge_tiers.toml"),
+            realm_kyushu: include_str!("../data/realms/kyushu.toml"),
+            realm_heavens: include_str!("../data/realms/nine_heavens.toml"),
+            realm_hells_upper: include_str!("../data/realms/hells_upper_mid.toml"),
+            realm_hells_lower: include_str!("../data/realms/hells_lower_abyss.toml"),
+            npcs_existing_world: include_str!("../data/npcs/existing_world.toml"),
+            npcs_existing_sects: include_str!("../data/npcs/existing_sects.toml"),
+            npcs_existing_hubs: include_str!("../data/npcs/existing_hubs.toml"),
+            npcs_expansion_m01_m02: include_str!("../data/npcs/expansion_m01_m02.toml"),
+            npcs_expansion_m03_m05: include_str!("../data/npcs/expansion_m03_m05.toml"),
+            npcs_expansion_ext: include_str!("../data/npcs/expansion_ext.toml"),
+            daily_guides: include_str!("../data/daily_guides.toml"),
         }
     }
 }
@@ -164,6 +194,9 @@ pub struct GameData {
     pub pet_realm: PetRealmConfig,
     pub newbie_guide: NewbieGuideConfig,
     pub challenge_tiers: ChallengeTiersConfig,
+    pub realm_atlas: RealmAtlasConfig,
+    pub npcs: NpcCatalog,
+    pub daily_guides: DailyGuideCatalog,
 }
 
 impl GameData {
@@ -193,7 +226,7 @@ impl GameData {
             .map_err(|source| GameDataError::Toml { file: "enlightenment.toml", source })?;
         let artifacts: ArtifactsConfig =
             toml::from_str(bundle.artifacts).map_err(|source| GameDataError::Toml { file: "artifacts.toml", source })?;
-        let maps: MapsConfig =
+        let mut maps: MapsConfig =
             toml::from_str(bundle.maps).map_err(|source| GameDataError::Toml { file: "maps.toml", source })?;
         let activities: ActivitiesConfig =
             toml::from_str(bundle.activities).map_err(|source| GameDataError::Toml { file: "activities.toml", source })?;
@@ -286,6 +319,43 @@ impl GameData {
                 file: "challenge_tiers.toml",
                 source,
             })?;
+        let realm_kyushu: RealmAtlasFile = toml::from_str(bundle.realm_kyushu)
+            .map_err(|source| GameDataError::Toml { file: "realms/kyushu.toml", source })?;
+        let realm_heavens: RealmAtlasFile = toml::from_str(bundle.realm_heavens)
+            .map_err(|source| GameDataError::Toml { file: "realms/nine_heavens.toml", source })?;
+        let realm_hells_upper: RealmAtlasFile = toml::from_str(bundle.realm_hells_upper)
+            .map_err(|source| GameDataError::Toml { file: "realms/hells_upper_mid.toml", source })?;
+        let realm_hells_lower: RealmAtlasFile = toml::from_str(bundle.realm_hells_lower)
+            .map_err(|source| GameDataError::Toml { file: "realms/hells_lower_abyss.toml", source })?;
+        let realm_atlas = RealmAtlasConfig::merge_files(&[
+            realm_kyushu,
+            realm_heavens,
+            realm_hells_upper,
+            realm_hells_lower,
+        ]);
+        let mut all_npcs = Vec::new();
+        for (file, raw) in [
+            ("npcs/existing_world.toml", bundle.npcs_existing_world),
+            ("npcs/existing_sects.toml", bundle.npcs_existing_sects),
+            ("npcs/existing_hubs.toml", bundle.npcs_existing_hubs),
+            ("npcs/expansion_m01_m02.toml", bundle.npcs_expansion_m01_m02),
+            ("npcs/expansion_m03_m05.toml", bundle.npcs_expansion_m03_m05),
+            ("npcs/expansion_ext.toml", bundle.npcs_expansion_ext),
+        ] {
+            let part: NpcCatalogFile =
+                toml::from_str(raw).map_err(|source| GameDataError::Toml { file, source })?;
+            all_npcs.extend(part.npcs);
+        }
+        let npcs = NpcCatalog { npcs: all_npcs };
+        let daily_guides: DailyGuideCatalog = toml::from_str(bundle.daily_guides)
+            .map_err(|source| GameDataError::Toml { file: "daily_guides.toml", source })?;
+        for node in &realm_atlas.nodes {
+            if let Some(em) = node.to_expansion_map() {
+                if !maps.expansion_maps.iter().any(|existing| existing.id == em.id) {
+                    maps.expansion_maps.push(em);
+                }
+            }
+        }
 
         Ok(Self {
             classes,
@@ -307,6 +377,9 @@ impl GameData {
             pet_realm,
             newbie_guide,
             challenge_tiers,
+            realm_atlas,
+            npcs,
+            daily_guides,
         })
     }
 
@@ -349,6 +422,14 @@ impl GameData {
     /// Total registered maps across core World Maps (10) and Expansion Maps (25).
     pub fn total_registered_maps(&self) -> usize {
         self.maps.maps.len() + self.maps.expansion_maps.len()
+    }
+
+    pub fn realm_node(&self, map_id: &str) -> Option<&RealmNodeSpec> {
+        self.realm_atlas.node(map_id)
+    }
+
+    pub fn realm_nodes(&self, plane: RealmPlane) -> Vec<&RealmNodeSpec> {
+        self.realm_atlas.nodes_in(plane)
     }
 
     pub fn activity(&self, id: &str) -> Option<&ActivitySpec> {
@@ -424,6 +505,48 @@ impl GameData {
             .find(|a| a.slot == slot)
     }
 
+    /// Return all equipment appearances matching a canonical 4-type weapon archetype.
+    pub fn weapons_by_type(&self, wt: WeaponType) -> Vec<&EquipmentAppearanceSpec> {
+        self.equipment_appearances
+            .appearances
+            .iter()
+            .filter(|a| a.slot == EquipSlot::Weapon && a.weapon_type == Some(wt))
+            .collect()
+    }
+
+    /// Return ordered summaries of all distinct equipment sets (`style_tag`).
+    pub fn equipment_sets(&self) -> Vec<EquipmentSetSummary> {
+        let mut order: Vec<String> = Vec::new();
+        let mut by_tag: std::collections::HashMap<&str, EquipmentSetSummary> =
+            std::collections::HashMap::new();
+        for a in &self.equipment_appearances.appearances {
+            let entry = by_tag.entry(a.style_tag.as_str()).or_insert_with(|| {
+                order.push(a.style_tag.clone());
+                EquipmentSetSummary {
+                    style_tag: a.style_tag.clone(),
+                    set_name: if a.set_name.is_empty() {
+                        a.style_tag.clone()
+                    } else {
+                        a.set_name.clone()
+                    },
+                    weapon_type: None,
+                    piece_count: 0,
+                }
+            });
+            if !a.set_name.is_empty() && entry.set_name == entry.style_tag {
+                entry.set_name = a.set_name.clone();
+            }
+            if a.slot == EquipSlot::Weapon && a.weapon_type.is_some() {
+                entry.weapon_type = a.weapon_type;
+            }
+            entry.piece_count += 1;
+        }
+        order
+            .into_iter()
+            .filter_map(|tag| by_tag.remove(tag.as_str()))
+            .collect()
+    }
+
     pub fn crafting_material(&self, id: &str) -> Option<&CraftingMaterialSpec> {
         self.equipment
             .crafting_materials
@@ -468,5 +591,21 @@ impl GameData {
         kind: DialogueChallengeKind,
     ) -> Option<&DialogueChallengeBindingSpec> {
         self.challenge_tiers.binding(kind)
+    }
+
+    pub fn npc(&self, id: &str) -> Option<&NpcProfileSpec> {
+        self.npcs.by_id(id)
+    }
+
+    pub fn npcs_on_map(&self, map_id: &str) -> Vec<&NpcProfileSpec> {
+        self.npcs.on_map(map_id)
+    }
+
+    pub fn npc_by_map_label(&self, map_id: &str, label: &str) -> Option<&NpcProfileSpec> {
+        self.npcs.match_map_label(map_id, label)
+    }
+
+    pub fn daily_guide(&self, activity_id: &str) -> Option<&DailyGuideSpec> {
+        self.daily_guides.by_activity_id(activity_id)
     }
 }

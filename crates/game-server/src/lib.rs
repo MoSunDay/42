@@ -20,6 +20,7 @@ pub mod life_adapter;
 pub mod loot;
 pub mod market;
 pub mod net;
+pub mod npc_bond;
 pub mod party;
 pub mod party_coop_daily;
 pub mod pet_realm;

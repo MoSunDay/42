@@ -30,7 +30,7 @@ fn mk_unit(
         name: name.to_string(),
         asset_id: asset.to_string(),
         is_pet,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         class_id,
         formation_pos: FormationPos::default_for_slot(slot),
         party_effect: game_data::PartyEffectKind::Balanced,
@@ -70,6 +70,7 @@ fn build_multi_class_battle_snapshot() -> BattleSnapshot {
             stage: 1,
         },
         units,
+        encounter_summary: None,
     }
 }
 

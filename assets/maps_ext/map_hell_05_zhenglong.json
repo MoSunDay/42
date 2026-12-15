@@ -1,0 +1,356 @@
+{
+  "schema_version": 2,
+  "id": "map_hell_05_zhenglong",
+  "name": "五层·蒸笼雾狱",
+  "category": "map",
+  "zone_type": "pvp",
+  "bgm": "bgm_kunlun_huoshan",
+  "description": "上六幽狱 · 硫磺瘴谷：地底阴泉终日沸腾，赤青瘴雾遮蔽峡谷，唯备清心玉露者可稳步穿行。",
+  "width": 40,
+  "height": 30,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#F2A87C",
+    "ambient_color": "#5A3832",
+    "fog_color": "#2A1618",
+    "fog_density": 0.3,
+    "water_color": "#A83B18",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeecc1111111ceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeecccc1111111ccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeecccc11111111cccceeeeeeeeeee",
+    "eeeeeeeeeeeeecccc1111111ccccceeeeeeeeeee",
+    "eeeeeeeeeeeeecccc1111111cccceeeeeeeeeeee",
+    "eeeeeeeeeeeeeeecc1111111ceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeee11111eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeebb11111bbeeeeeeeeeeeeeee",
+    "eeeeeeeeeeebbbbbcccccccccbbbbeeeeeeeeeee",
+    "eeeeeeeebbbbbcccccccccccccccbbbbeeeeeeee",
+    "eeeeeeebbbbccccccc11111cccccccbbbbeeeeee",
+    "eeeeeeebbbccccc11111111111cccccbbbeeeeee",
+    "eeeeeeebbbccccc11111111111cccccbbbeeeeee",
+    "eeeeeeeebbccccc11111111111cccccbbbeeeeee",
+    "eeeeeeeebbbccccccc11111cccccccbbeeeeeeee",
+    "eeeeeeeeebbbbcccccccccccccccbbbeeeeeeeee",
+    "eeeeeeeeeeebbbbbcc11111ccbbbbeeeeeeeeeee",
+    "eeeeeeeeeeeeeeebbb11111bbbeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecc11111ccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeccccc111111ccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeeccc1c11111ccccceeeeeeeeeeee",
+    "eeeeeeeeeeeeeccccc11111ccccceeeeeeeeeeee",
+    "eeeeeeeeeeeeeecccc11111cccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecc11111cceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "0000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000",
+    "0000000000000003333333333000000000000000",
+    "0000000000000333333333333330000000000000",
+    "0000000000000333333333333333300000000000",
+    "0000000000000333333333333333300000000000",
+    "0000000000000333333333333333000000000000",
+    "0000000000000003333333333000000000000000",
+    "0000000000000000002222200000000000000000",
+    "0000000000000000222222222000000000000000",
+    "0000000000022222222222222222200000000000",
+    "0000000022222222222222222222222200000000",
+    "0000000222222222222222222222222222000000",
+    "0000000222222222222222222222222222000000",
+    "0000000222222222222222222222222222000000",
+    "0000000022222222222222222222222222000000",
+    "0000000022222222222222222222222200000000",
+    "0000000002222222222222222222222000000000",
+    "0000000000022222222222222222200000000000",
+    "0000000000000002222222222200000000000000",
+    "0000000000000000000111000000000000000000",
+    "0000000000000000001111100000000000000000",
+    "0000000000000000111111111100000000000000",
+    "0000000000000111111111111110000000000000",
+    "0000000000000111111111111111000000000000",
+    "0000000000000111111111111111000000000000",
+    "0000000000000011111111111110000000000000",
+    "0000000000000000111111111000000000000000",
+    "0000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "0000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000",
+    "0000000000000001111111111000000000000000",
+    "0000000000000111111111111110000000000000",
+    "0000000000000111111101111111100000000000",
+    "0000000000000111011111110111100000000000",
+    "0000000000000111111111111111000000000000",
+    "0000000000000001111111111000000000000000",
+    "0000000000000000001111100000000000000000",
+    "0000000000000000111111111000000000000000",
+    "0000000000011111111111111111100000000000",
+    "0000000011111011111111111110111100000000",
+    "0000000111111111111111111111111111000000",
+    "0000000111111111111111111111111111000000",
+    "0000000111110111111111111111011111000000",
+    "0000000011111111111111111111111111000000",
+    "0000000011111111111111111111111100000000",
+    "0000000001111011111111111110111000000000",
+    "0000000000011111111111111111100000000000",
+    "0000000000000001111111111100000000000000",
+    "0000000000000000000111000000000000000000",
+    "0000000000000000001111100000000000000000",
+    "0000000000000000111111111100000000000000",
+    "0000000000000110111111111010000000000000",
+    "0000000000000111111111111111000000000000",
+    "0000000000000111111111111111000000000000",
+    "0000000000000011111111111110000000000000",
+    "0000000000000000111111111000000000000000",
+    "0000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 20.0,
+      "y": 14.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#FB923C",
+      "alpha": 0.85
+    },
+    {
+      "x": 20.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#F59E0B",
+      "alpha": 0.82
+    },
+    {
+      "x": 16.0,
+      "y": 24.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "蒸笼雾狱接引台",
+      "x": 13,
+      "y": 22,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "蒸笼雾狱灵脉主坛",
+      "x": 10,
+      "y": 9,
+      "w": 21,
+      "h": 11,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "蒸笼雾狱秘殿高台",
+      "x": 12,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 20,
+      "y": 20,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 20,
+      "y": 21,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "幽冥渡桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 16,
+      "y": 24,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "沉降下层狱阵"
+    },
+    {
+      "x": 23,
+      "y": 23,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "赤雾毒尊 · 瘴灵君"
+    },
+    {
+      "x": 20,
+      "y": 4,
+      "asset_id": "scene_yaowang_furnace",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "蒸笼雾狱核心圣物"
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 27,
+      "y": 11,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 13,
+      "y": 17,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 27,
+      "y": 17,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 16,
+      "y": 5,
+      "asset_id": "scene_brazier_fire",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "asset_id": "scene_dead_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 24,
+      "y": 5,
+      "asset_id": "scene_brazier_fire",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 28,
+      "y": 14,
+      "asset_id": "scene_dead_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 15,
+      "y": 23,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    },
+    {
+      "x": 25,
+      "y": 23,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 20,
+      "y": 24,
+      "kind": "spawn",
+      "label": "蒸笼雾狱入口",
+      "target_map": ""
+    },
+    {
+      "x": 16,
+      "y": 24,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_hell_04_niejing",
+      "target_x": 20,
+      "target_y": 24
+    },
+    {
+      "x": 20,
+      "y": 14,
+      "kind": "boss",
+      "label": "赤雾毒尊 · 瘴灵君",
+      "target_map": ""
+    },
+    {
+      "x": 23,
+      "y": 23,
+      "kind": "npc",
+      "label": "赤雾毒尊 · 瘴灵君",
+      "target_map": ""
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "kind": "portal",
+      "label": "深入下一层地狱",
+      "target_map": "map_hell_06_tongzhu",
+      "target_x": 20,
+      "target_y": 24
+    }
+  ]
+}

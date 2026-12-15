@@ -3,7 +3,9 @@
 
 mod command_marks;
 mod interactive_pve;
+mod npc_pk_battle;
 mod pet_realm_battle;
+mod pve_mechanics;
 pub(crate) mod rewards;
 mod turn_submit;
 
@@ -24,6 +26,7 @@ use crate::db::{now_unix_ms, Database, DbError};
 use crate::net::session::SessionManager;
 use crate::party::{PartyCombatantSpec, PartyManager};
 use crate::world::WorldManager;
+pub use pve_mechanics::InteractivePveOpts;
 use rewards::build_hero_unit_init;
 
 /// Canonical Wild PVP & Map Conqueror One-Way Privilege decision matrix.
@@ -94,6 +97,15 @@ pub fn evaluate_wild_pvp_party_challenge(
     Ok(())
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct NpcPkBattleMeta {
+    pub char_id: u64,
+    pub npc_id: String,
+    pub event_id: u64,
+    pub reset_day: i64,
+    pub reward_silver: u64,
+}
+
 struct ActiveBattle {
     engine: BattleEngine,
     /// `char_id -> UnitRef` for every human commander in this battle.
@@ -115,6 +127,9 @@ struct ActiveBattle {
     side_deputies: HashMap<BattleSide, HashSet<u64>>,
     /// Public-event-only capture telemetry for fair L01 hourly guardian AI.
     pet_realm_telemetry: game_ai::PetRealmCaptureTelemetry,
+    pve_driver: Option<pve_mechanics::PveAiDriver>,
+    npc_companion_ids: Vec<String>,
+    npc_pk_duel: Option<NpcPkBattleMeta>,
 }
 
 /// Thread-safe live battle coordinator handling wild PVP launches & turn resolution.
@@ -190,19 +205,21 @@ impl PvpBattleManager {
         }
 
         let team_a_specs: Vec<PartyCombatantSpec> = parties
-            .following_combatants_for(attacker_char_id)
+            .following_human_combatants_for(attacker_char_id)
             .unwrap_or_else(|| {
                 vec![PartyCombatantSpec {
                     char_id: attacker_char_id,
+                    npc_id: None,
                     formation_pos: FormationPos::default_for_slot(0),
                     effect: PartyEffectKind::Balanced,
                 }]
             });
         let team_b_specs: Vec<PartyCombatantSpec> = parties
-            .following_combatants_for(target_char_id)
+            .following_human_combatants_for(target_char_id)
             .unwrap_or_else(|| {
                 vec![PartyCombatantSpec {
                     char_id: target_char_id,
+                    npc_id: None,
                     formation_pos: FormationPos::default_for_slot(0),
                     effect: PartyEffectKind::Balanced,
                 }]
@@ -295,6 +312,9 @@ impl PvpBattleManager {
                 side_marks: HashMap::new(),
                 side_deputies: HashMap::new(),
                 pet_realm_telemetry: game_ai::PetRealmCaptureTelemetry::new(),
+                pve_driver: None,
+                npc_companion_ids: vec![],
+                npc_pk_duel: None,
             },
         );
 

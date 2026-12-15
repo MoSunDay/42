@@ -51,7 +51,7 @@ fn build_worst_case_10v10_full_buff_snapshot() -> BattleSnapshot {
                 shield: 1450,
                 alive: true,
                 is_pet,
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
                 statuses,
                 medicines_used: 0,
                 turn_medicines_taken: 0,
@@ -79,6 +79,7 @@ fn build_worst_case_10v10_full_buff_snapshot() -> BattleSnapshot {
         turn: 1,
         turn_deadline_secs: 30,
         units,
+        encounter_summary: None,
     }
 }
 

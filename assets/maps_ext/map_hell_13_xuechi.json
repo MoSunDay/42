@@ -1,0 +1,362 @@
+{
+  "schema_version": 2,
+  "id": "map_hell_13_xuechi",
+  "name": "十三层·血池冥狱",
+  "category": "map",
+  "zone_type": "pvp",
+  "bgm": "bgm_guild_war_battle",
+  "description": "下六绝狱 · 赤河深渊：冥血汇聚成无边赤海，白骨浮桥通往血莲祭坛，煞气冲霄乃下六绝狱首关。",
+  "width": 44,
+  "height": 32,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#F59AB0",
+    "ambient_color": "#4E2B3E",
+    "fog_color": "#26101A",
+    "fog_density": 0.3,
+    "water_color": "#8C1828",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeecc5555555cceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeccc5555555cccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeccccc55555555ccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeccccc5555555ccccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeecccc5555555cccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeecc5555555cceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeee55555eeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc55555cceeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeecccccccccccccccccccceeeeeeeeeeee",
+    "eeeeeeeeeecccccccccccccccccccccccceeeeeeeeee",
+    "eeeeeeeeeccccccccccccccccccccccccccceeeeeeee",
+    "eeeeeeeeeccccccccc555555555cccccccccceeeeeee",
+    "eeeeeeeeccccccccc55555555555cccccccccceeeeee",
+    "eeeeeeeecccccccc5555555555555ccccccccceeeeee",
+    "eeeeeeeeccccccccc55555555555cccccccccceeeeee",
+    "eeeeeeeecccccccccc555555555cccccccccceeeeeee",
+    "eeeeeeeeeccccccccccccccccccccccccccceeeeeeee",
+    "eeeeeeeeeeeccccccccccccccccccccccceeeeeeeeee",
+    "eeeeeeeeeeeeeccccccc55555cccccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc55555cceeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeccc55555ccceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc555555ccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeccc5c55555ccccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeccccc55555ccccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc55555cccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeecc55555cceeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000333333333330000000000000000",
+    "00000000000000003333333333333300000000000000",
+    "00000000000000333333333333333300000000000000",
+    "00000000000000333333333333333330000000000000",
+    "00000000000000033333333333333300000000000000",
+    "00000000000000000333333333330000000000000000",
+    "00000000000000000000222220000000000000000000",
+    "00000000000000002222222222200000000000000000",
+    "00000000000022222222222222222222000000000000",
+    "00000000002222222222222222222222220000000000",
+    "00000000022222222222222222222222222200000000",
+    "00000000022222222222222222222222222220000000",
+    "00000000222222222222222222222222222222000000",
+    "00000000222222222222222222222222222222000000",
+    "00000000222222222222222222222222222222000000",
+    "00000000222222222222222222222222222220000000",
+    "00000000022222222222222222222222222200000000",
+    "00000000000222222222222222222222220000000000",
+    "00000000000002222222222222222220000000000000",
+    "00000000000000002222222222200000000000000000",
+    "00000000000000000000011100000000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000000011111111100000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000001111111111111100000000000000",
+    "00000000000000111111110111111100000000000000",
+    "00000000000000111101111111011110000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000001111111111100000000000000000",
+    "00000000000011111111111111111111000000000000",
+    "00000000001111111111111111111111110000000000",
+    "00000000011111011111111111111101111100000000",
+    "00000000011111111111111111111111111110000000",
+    "00000000111111111111111111111111111111000000",
+    "00000000111111011111111111111101111111000000",
+    "00000000111111111111111111111111111111000000",
+    "00000000111111111111111111111111111110000000",
+    "00000000011111011111111111111101111100000000",
+    "00000000000111111111111111111111110000000000",
+    "00000000000001111111111111111110000000000000",
+    "00000000000000001111111111100000000000000000",
+    "00000000000000000000011100000000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000001011111111101000000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000000011111111100000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 22.0,
+      "y": 15.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#F43F5E",
+      "alpha": 0.85
+    },
+    {
+      "x": 22.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#EF4444",
+      "alpha": 0.82
+    },
+    {
+      "x": 18.0,
+      "y": 26.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "血池冥狱接引台",
+      "x": 15,
+      "y": 24,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "血池冥狱灵脉主坛",
+      "x": 12,
+      "y": 9,
+      "w": 21,
+      "h": 13,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "血池冥狱秘殿高台",
+      "x": 14,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 22,
+      "y": 22,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 23,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "幽冥渡桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "沉降下层狱阵"
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "血莲冥妃 · 殷红袖"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "asset_id": "scene_youming_rift_altar",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "血池冥狱核心圣物"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 30,
+      "y": 12,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 30,
+      "y": 18,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "asset_id": "scene_dead_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 26,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 30,
+      "y": 15,
+      "asset_id": "scene_dead_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 17,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    },
+    {
+      "x": 27,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 22,
+      "y": 26,
+      "kind": "spawn",
+      "label": "血池冥狱入口",
+      "target_map": ""
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_hell_12_chongjiu",
+      "target_x": 21,
+      "target_y": 24
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "kind": "boss",
+      "label": "血莲冥妃 · 殷红袖",
+      "target_map": ""
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "kind": "npc",
+      "label": "血莲冥妃 · 殷红袖",
+      "target_map": ""
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "kind": "portal",
+      "label": "深入下一层地狱",
+      "target_map": "map_hell_14_wangsi",
+      "target_x": 22,
+      "target_y": 26
+    }
+  ]
+}

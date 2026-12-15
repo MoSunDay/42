@@ -14,8 +14,8 @@ fn thirty_four_maps_registered_with_exact_50pct_world_pvp_and_lru_streaming_cach
     assert_eq!(data.maps.maps.iter().filter(|m| m.is_pvp).count(), 5);
 
     // 2. All 25 expansion maps registered across all 8 gameplay categories -> 35 total maps!
-    assert_eq!(data.maps.expansion_maps.len(), 25);
-    assert_eq!(data.total_registered_maps(), 35);
+    assert_eq!(data.maps.expansion_maps.len(), 52);
+    assert_eq!(data.total_registered_maps(), 62);
 
     let count_cat = |cat: MapCategory| {
         data.maps
@@ -32,6 +32,8 @@ fn thirty_four_maps_registered_with_exact_50pct_world_pvp_and_lru_streaming_cach
     assert_eq!(count_cat(MapCategory::GuildWar), 4);
     assert_eq!(count_cat(MapCategory::BossDomain), 2);
     assert_eq!(count_cat(MapCategory::PetRealm), 1);
+    assert_eq!(count_cat(MapCategory::NineHeavens), 9);
+    assert_eq!(count_cat(MapCategory::EighteenHells), 18);
 
     for em in &data.maps.expansion_maps {
         assert_eq!(em.load_tier, MapLoadTier::OnDemandStream);

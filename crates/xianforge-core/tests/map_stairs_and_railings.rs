@@ -56,7 +56,7 @@ fn all_34_production_and_expansion_maps_pass_stair_gated_connectivity_and_detail
             checked += 1;
         }
     }
-    assert_eq!(checked, 35, "expected 10 core + 25 expansion maps");
+    assert_eq!(checked, 62, "expected 10 core + 52 expansion maps (incl. 9 Heavens & 18 Hells)");
 }
 
 #[test]

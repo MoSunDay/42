@@ -14,7 +14,7 @@ fn modular_item_defs_load_all_209_canonical_items_across_10_categories() {
         "expected >= 208 canonical items, got {}",
         data.items.len()
     );
-    assert_eq!(data.items.len(), 223);
+    assert_eq!(data.items.len(), 499);
 
     let mut seen = HashSet::new();
     for item in &data.items.items {
@@ -44,7 +44,7 @@ fn modular_item_defs_load_all_209_canonical_items_across_10_categories() {
 
     // Verify exact per-category expected baselines
     let count_cat = |c: ItemCategory| data.items.by_category(c).len();
-    assert_eq!(count_cat(ItemCategory::Equipment), 36);
+    assert_eq!(count_cat(ItemCategory::Equipment), 312);
     assert_eq!(count_cat(ItemCategory::Artifact), 24);
     assert_eq!(count_cat(ItemCategory::Gem), 60);
     assert_eq!(count_cat(ItemCategory::Enlightenment), 20);

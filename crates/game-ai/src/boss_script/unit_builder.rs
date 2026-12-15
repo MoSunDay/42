@@ -6,7 +6,7 @@ use game_core::{
     ArtifactLoadout, BattleUnitInit, DeterministicRng, SkillBuild,
 };
 use game_data::{ChallengeStar, ClassId, GameData, Grade};
-use shared_proto::{BattleSide, TalentAllocation, UnitRef};
+use shared_proto::{BattleSide, DeathExitPolicy, TalentAllocation, UnitRef};
 use xiantier::{resolve_tier_ai_preset, select_tiered_artifacts, BPS_SCALE};
 
 /// Construct a scripted Boss / minion unit dressed in real `star`-tier gear, gems, burn & pets.
@@ -73,8 +73,10 @@ pub(super) fn boss_unit_with_star(
     .with_build(build)
     .with_artifacts(loadout)
     .with_pet_roster(pets)
-    .with_equipped_appearances(gear.appearances);
+    .with_equipped_appearances(gear.appearances)
+    .with_death_policy(DeathExitPolicy::ExitOnDeath);
     u.initial_rage = preset.initial_rage.max(45);
+    crate::npc_smart::strip_wraith_from_npc_pets(&mut u);
     u
 }
 

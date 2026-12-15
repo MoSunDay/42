@@ -10,7 +10,15 @@
   "height": 34,
   "tile_w": 64,
   "tile_h": 32,
-  "atmosphere": {"sun_color":"#FFF0CE","ambient_color":"#584D5C","fog_color":"#261E30","fog_density":0.25,"water_color":"#1E859C","weather":"petals","particle_density":0.55},
+  "atmosphere": {
+    "sun_color": "#FFF0CE",
+    "ambient_color": "#584D5C",
+    "fog_color": "#261E30",
+    "fog_density": 0.25,
+    "water_color": "#1E859C",
+    "weather": "petals",
+    "particle_density": 0.55
+  },
   "tiles": [
     "77777777777777777777777777777777777777777777",
     "71111111111111111111111111111111111111111117",
@@ -120,72 +128,554 @@
     "00000000000000000000000000000000000000000000"
   ],
   "decals": [
-    {"x":22.00,"y":14.00,"kind":"bagua_plaza","radius":4.60,"yaw_deg":0.0,"color":"#FDE047","alpha":0.86},
-    {"x":22.00,"y":5.50,"kind":"rune_circle","radius":3.20,"yaw_deg":0.0,"color":"#F5C451","alpha":0.82},
-    {"x":15.00,"y":29.00,"kind":"rune_circle","radius":1.80,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.82}
+    {
+      "x": 22.0,
+      "y": 14.0,
+      "kind": "bagua_plaza",
+      "radius": 4.6,
+      "yaw_deg": 0.0,
+      "color": "#FDE047",
+      "alpha": 0.86
+    },
+    {
+      "x": 22.0,
+      "y": 5.5,
+      "kind": "rune_circle",
+      "radius": 3.2,
+      "yaw_deg": 0.0,
+      "color": "#F5C451",
+      "alpha": 0.82
+    },
+    {
+      "x": 15.0,
+      "y": 29.0,
+      "kind": "rune_circle",
+      "radius": 1.8,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.82
+    }
   ],
   "regions": [
-    {"name":"万宝坊南门牌楼","x":14,"y":27,"w":16,"h":5,"kind":"entrance"},
-    {"name":"东西百摊长街","x":6,"y":21,"w":32,"h":7,"kind":"market"},
-    {"name":"万宝金玉拍卖台","x":13,"y":10,"w":18,"h":9,"kind":"plaza"},
-    {"name":"太虚鉴宝琉璃阁","x":14,"y":3,"w":16,"h":6,"kind":"sanctum"}
+    {
+      "name": "万宝坊南门牌楼",
+      "x": 14,
+      "y": 27,
+      "w": 16,
+      "h": 5,
+      "kind": "entrance"
+    },
+    {
+      "name": "东西百摊长街",
+      "x": 6,
+      "y": 21,
+      "w": 32,
+      "h": 7,
+      "kind": "market"
+    },
+    {
+      "name": "万宝金玉拍卖台",
+      "x": 13,
+      "y": 10,
+      "w": 18,
+      "h": 9,
+      "kind": "plaza"
+    },
+    {
+      "name": "太虚鉴宝琉璃阁",
+      "x": 14,
+      "y": 3,
+      "w": 16,
+      "h": 6,
+      "kind": "sanctum"
+    }
   ],
   "props": [
-    {"x":10,"y":19,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"西玉商桥","yaw_deg":90.0,"layer":"ground"},
-    {"x":33,"y":19,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"东玉商桥","yaw_deg":90.0,"layer":"ground"},
-    {"x":22,"y":13,"asset_id":"scene_bazaar_dome","blocks":false,"scale":1.55,"label":"万宝拍卖穹顶"},
-    {"x":22,"y":15,"asset_id":"scene_bazaar_podium","blocks":false,"scale":1.10,"label":"金玉竞价高台"},
-    {"x":22,"y":4,"asset_id":"scene_palace_hall","blocks":true,"scale":1.38,"label":"太虚鉴宝总阁","footprint":[3,2]},
-    {"x":22,"y":27,"asset_id":"scene_city_gate","blocks":false,"scale":1.18,"label":"万宝坊牌楼"},
-    {"x":15,"y":29,"asset_id":"scene_portal","blocks":false,"scale":1.12,"label":"天京仙城传送阵"},
-    {"x":16,"y":6,"asset_id":"scene_treasure_case","blocks":true,"scale":1.08,"label":"太虚鉴宝琉璃柜"},
-    {"x":19,"y":6,"asset_id":"scene_treasure_case","blocks":true,"scale":1.08,"label":"太虚鉴宝琉璃柜"},
-    {"x":25,"y":6,"asset_id":"scene_treasure_case","blocks":true,"scale":1.08,"label":"太虚鉴宝琉璃柜"},
-    {"x":28,"y":6,"asset_id":"scene_treasure_case","blocks":true,"scale":1.08,"label":"太虚鉴宝琉璃柜"},
-    {"x":15,"y":4,"asset_id":"scene_dragon_pillar","blocks":true,"scale":1.15,"label":"金龙玉柱"},
-    {"x":15,"y":11,"asset_id":"scene_lantern_post","blocks":true,"scale":1.06,"label":"万宝宫灯"},
-    {"x":15,"y":17,"asset_id":"scene_lantern_post","blocks":true,"scale":1.06,"label":"万宝宫灯"},
-    {"x":29,"y":4,"asset_id":"scene_dragon_pillar","blocks":true,"scale":1.15,"label":"金龙玉柱"},
-    {"x":29,"y":11,"asset_id":"scene_lantern_post","blocks":true,"scale":1.06,"label":"万宝宫灯"},
-    {"x":29,"y":17,"asset_id":"scene_lantern_post","blocks":true,"scale":1.06,"label":"万宝宫灯"},
-    {"x":8,"y":23,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"仙宝商摊"},
-    {"x":12,"y":23,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"仙宝商摊"},
-    {"x":16,"y":23,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"仙宝商摊"},
-    {"x":28,"y":23,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"仙宝商摊"},
-    {"x":32,"y":23,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"仙宝商摊"},
-    {"x":36,"y":23,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"仙宝商摊"},
-    {"x":8,"y":28,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"丹药法器摊"},
-    {"x":12,"y":28,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"丹药法器摊"},
-    {"x":32,"y":28,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"丹药法器摊"},
-    {"x":36,"y":28,"asset_id":"scene_market_stall","blocks":true,"scale":1.08,"label":"丹药法器摊"},
-    {"x":8,"y":13,"asset_id":"scene_inn_house","blocks":true,"scale":1.22,"label":"商行仙阁","footprint":[2,2]},
-    {"x":36,"y":13,"asset_id":"scene_inn_house","blocks":true,"scale":1.22,"label":"商行仙阁","footprint":[2,2]},
-    {"x":8,"y":6,"asset_id":"scene_inn_house","blocks":true,"scale":1.22,"label":"商行仙阁","footprint":[2,2]},
-    {"x":36,"y":6,"asset_id":"scene_inn_house","blocks":true,"scale":1.22,"label":"商行仙阁","footprint":[2,2]},
-    {"x":8,"y":19,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"玉渠锦莲","layer":"ground"},
-    {"x":14,"y":19,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"玉渠锦莲","layer":"ground"},
-    {"x":29,"y":19,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"玉渠锦莲","layer":"ground"},
-    {"x":35,"y":19,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"玉渠锦莲","layer":"ground"},
-    {"x":3,"y":10,"asset_id":"scene_peach_tree","blocks":true,"scale":1.18,"label":"坊市花树"},
-    {"x":3,"y":18,"asset_id":"scene_willow_tree","blocks":true,"scale":1.18,"label":"坊市花树"},
-    {"x":3,"y":26,"asset_id":"scene_peach_tree","blocks":true,"scale":1.18,"label":"坊市花树"},
-    {"x":40,"y":10,"asset_id":"scene_peach_tree","blocks":true,"scale":1.18,"label":"坊市花树"},
-    {"x":40,"y":18,"asset_id":"scene_willow_tree","blocks":true,"scale":1.18,"label":"坊市花树"},
-    {"x":40,"y":26,"asset_id":"scene_peach_tree","blocks":true,"scale":1.18,"label":"坊市花树"},
-    {"x":22,"y":16,"asset_id":"npc_merchant","blocks":false,"scale":1.06,"label":"万宝拍卖大管事"},
-    {"x":11,"y":25,"asset_id":"npc_merchant","blocks":false,"scale":1.00,"label":"西市交易行掌柜"},
-    {"x":32,"y":25,"asset_id":"npc_elder_taishang","blocks":false,"scale":1.00,"label":"东市灵宝鉴宝师"},
-    {"x":22,"y":19,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":12,"y":14,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":-90.0,"layer":"ground"},
-    {"x":31,"y":14,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":90.0,"layer":"ground"},
-    {"x":22,"y":9,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":21,"y":9,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"}
+    {
+      "x": 10,
+      "y": 19,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "西玉商桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 33,
+      "y": 19,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "东玉商桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "asset_id": "scene_bazaar_dome",
+      "blocks": false,
+      "scale": 1.55,
+      "label": "万宝拍卖穹顶"
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "asset_id": "scene_bazaar_podium",
+      "blocks": false,
+      "scale": 1.1,
+      "label": "金玉竞价高台"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "asset_id": "scene_palace_hall",
+      "blocks": true,
+      "scale": 1.38,
+      "label": "太虚鉴宝总阁",
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "x": 22,
+      "y": 27,
+      "asset_id": "scene_city_gate",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "万宝坊牌楼"
+    },
+    {
+      "x": 15,
+      "y": 29,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "天京仙城传送阵"
+    },
+    {
+      "x": 16,
+      "y": 6,
+      "asset_id": "scene_treasure_case",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "太虚鉴宝琉璃柜"
+    },
+    {
+      "x": 19,
+      "y": 6,
+      "asset_id": "scene_treasure_case",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "太虚鉴宝琉璃柜"
+    },
+    {
+      "x": 25,
+      "y": 6,
+      "asset_id": "scene_treasure_case",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "太虚鉴宝琉璃柜"
+    },
+    {
+      "x": 28,
+      "y": 6,
+      "asset_id": "scene_treasure_case",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "太虚鉴宝琉璃柜"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "asset_id": "scene_dragon_pillar",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "金龙玉柱"
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.06,
+      "label": "万宝宫灯"
+    },
+    {
+      "x": 15,
+      "y": 17,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.06,
+      "label": "万宝宫灯"
+    },
+    {
+      "x": 29,
+      "y": 4,
+      "asset_id": "scene_dragon_pillar",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "金龙玉柱"
+    },
+    {
+      "x": 29,
+      "y": 11,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.06,
+      "label": "万宝宫灯"
+    },
+    {
+      "x": 29,
+      "y": 17,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.06,
+      "label": "万宝宫灯"
+    },
+    {
+      "x": 8,
+      "y": 23,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "仙宝商摊"
+    },
+    {
+      "x": 12,
+      "y": 23,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "仙宝商摊"
+    },
+    {
+      "x": 16,
+      "y": 23,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "仙宝商摊"
+    },
+    {
+      "x": 28,
+      "y": 23,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "仙宝商摊"
+    },
+    {
+      "x": 32,
+      "y": 23,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "仙宝商摊"
+    },
+    {
+      "x": 36,
+      "y": 23,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "仙宝商摊"
+    },
+    {
+      "x": 8,
+      "y": 28,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "丹药法器摊"
+    },
+    {
+      "x": 12,
+      "y": 28,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "丹药法器摊"
+    },
+    {
+      "x": 32,
+      "y": 28,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "丹药法器摊"
+    },
+    {
+      "x": 36,
+      "y": 28,
+      "asset_id": "scene_market_stall",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "丹药法器摊"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "商行仙阁",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 36,
+      "y": 13,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "商行仙阁",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "商行仙阁",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 36,
+      "y": 6,
+      "asset_id": "scene_inn_house",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "商行仙阁",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 8,
+      "y": 19,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉渠锦莲",
+      "layer": "ground"
+    },
+    {
+      "x": 14,
+      "y": 19,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉渠锦莲",
+      "layer": "ground"
+    },
+    {
+      "x": 29,
+      "y": 19,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉渠锦莲",
+      "layer": "ground"
+    },
+    {
+      "x": 35,
+      "y": 19,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉渠锦莲",
+      "layer": "ground"
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "坊市花树"
+    },
+    {
+      "x": 3,
+      "y": 18,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "坊市花树"
+    },
+    {
+      "x": 3,
+      "y": 26,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "坊市花树"
+    },
+    {
+      "x": 40,
+      "y": 10,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "坊市花树"
+    },
+    {
+      "x": 40,
+      "y": 18,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "坊市花树"
+    },
+    {
+      "x": 40,
+      "y": 26,
+      "asset_id": "scene_peach_tree",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "坊市花树"
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "asset_id": "npc_merchant",
+      "blocks": false,
+      "scale": 1.06,
+      "label": "万宝拍卖大管事"
+    },
+    {
+      "x": 11,
+      "y": 25,
+      "asset_id": "npc_merchant",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "西市交易行掌柜"
+    },
+    {
+      "x": 32,
+      "y": 25,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "东市灵宝鉴宝师"
+    },
+    {
+      "x": 22,
+      "y": 19,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": -90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 31,
+      "y": 14,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 9,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 21,
+      "y": 9,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 19,
+      "y": 17,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "奇珍鉴赏行家",
+      "yaw_deg": 15.0
+    }
   ],
   "markers": [
-    {"x":22,"y":29,"kind":"spawn","label":"万宝坊市南牌楼","target_map":""},
-    {"x":15,"y":29,"kind":"portal","label":"返回天京仙城","target_map":"map_changan_city","target_x":23,"target_y":18},
-    {"x":22,"y":16,"kind":"npc","label":"万宝拍卖大管事","target_map":"","npc_role":"auctioneer"},
-    {"x":11,"y":25,"kind":"npc","label":"西市交易行掌柜","target_map":"","npc_role":"market"},
-    {"x":32,"y":25,"kind":"npc","label":"东市灵宝鉴宝师","target_map":"","npc_role":"appraiser"}
+    {
+      "x": 22,
+      "y": 29,
+      "kind": "spawn",
+      "label": "万宝坊市南牌楼",
+      "target_map": ""
+    },
+    {
+      "x": 15,
+      "y": 29,
+      "kind": "portal",
+      "label": "返回天京仙城",
+      "target_map": "map_changan_city",
+      "target_x": 23,
+      "target_y": 18
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "kind": "npc",
+      "label": "万宝拍卖大管事",
+      "target_map": "",
+      "npc_role": "auctioneer"
+    },
+    {
+      "x": 11,
+      "y": 25,
+      "kind": "npc",
+      "label": "西市交易行掌柜",
+      "target_map": "",
+      "npc_role": "market"
+    },
+    {
+      "x": 32,
+      "y": 25,
+      "kind": "npc",
+      "label": "东市灵宝鉴宝师",
+      "target_map": "",
+      "npc_role": "appraiser"
+    },
+    {
+      "x": 19,
+      "y": 17,
+      "kind": "npc",
+      "label": "奇珍鉴赏行家（万宝坊市雅集名士）",
+      "target_map": "",
+      "npc_role": "companion"
+    }
   ]
 }

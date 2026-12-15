@@ -13,6 +13,7 @@ use crate::errors::GameErrorCode;
 use crate::inventory::{InventoryAction, InventoryView};
 use crate::life_skill::{LifeCommand, LifeServerEvent};
 use crate::guide::{GuideClientMsg, GuideServerMsg};
+use crate::npc_bond::{NpcBondClientMsg, NpcBondServerMsg};
 use crate::party::*;
 use crate::types::*;
 
@@ -218,6 +219,9 @@ pub enum ClientMsg {
         channel: ChatChannelKind,
         message: String,
     },
+
+    // XianBond Humanized NPC Bonds, Daily 10-NPC Dialogue, Random PK Events & Party Invite
+    NpcBond(NpcBondClientMsg),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -380,4 +384,7 @@ pub enum ServerMsg {
     GlobalRecruitList {
         recruits: Vec<PartyRecruitCard>,
     },
+
+    // XianBond Humanized NPC Bonds, Random Events & Party Recruitment Events
+    NpcBond(NpcBondServerMsg),
 }

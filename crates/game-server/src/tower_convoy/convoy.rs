@@ -398,3 +398,38 @@ fn settle_convoy_raid_vigor(
     )
 }
 
+impl SpiritConvoyManager {
+    /// Launch a differentiated 灵舟护航 (`spirit_convoy`) 4-turn escort-defense ambush battle
+    /// (TeamA defends `聚灵宝舟·核心` against 4 ExitOnDeath raider NPCs) for an active convoy.
+    #[allow(clippy::too_many_arguments)]
+    pub fn start_convoy_ambush_battle(
+        &self,
+        db: &Database,
+        data: &GameData,
+        world: &WorldManager,
+        sessions: &SessionManager,
+        parties: &crate::party::PartyManager,
+        pvp: &PvpBattleManager,
+        escort_char_id: u64,
+        star: Option<game_data::ChallengeStar>,
+        today: i64,
+    ) -> Result<BattleSnapshot, GameErrorCode> {
+        let (snap, _) = pvp.start_interactive_pve_with_opts(
+            db,
+            data,
+            world,
+            sessions,
+            parties,
+            escort_char_id,
+            "spirit_convoy",
+            star,
+            crate::pvp::InteractivePveOpts {
+                stage_or_floor: Some(1),
+                taixu_blessings: &[],
+                is_convoy_ambush: true,
+            },
+            today,
+        )?;
+        Ok(snap)
+    }
+}

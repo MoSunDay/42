@@ -1,15 +1,14 @@
 //! Real-time BossScriptRuntime combat runner for 九重问道塔试炼 floors.
 
 use game_ai::{
-    build_tower_guardian_encounter_with_star, BossScriptRuntime, CombatProfile, StrategyConfig,
+    build_tower_floor_encounter_with_star, BossScriptRuntime, CombatProfile, StrategyConfig,
     TeamDecisionPlanner,
 };
 use game_core::{
     generate_pet, BattleEngine,
     BattleInitState, BattleUnitInit, DeterministicRng, SkillBuild,
 };
-use game_data::{ChallengeStar, ClassId, DialogueChallengeKind, GameData, Grade};
-use xiantier::{stage_offset_bps, BPS_SCALE};
+use game_data::{ChallengeStar, GameData, Grade};
 use shared_proto::{BattleContext, BattleSide, UnitRef};
 
 use crate::auth::AuthCharService;
@@ -62,36 +61,8 @@ pub(super) fn run_tower_floor_battle(
     }
     player_units.extend(helpers);
 
-    let (enemy_units, boss_script_opt) = if floor.is_multiple_of(5) {
-        let (u, sc) = build_tower_guardian_encounter_with_star(data, floor, star, BattleSide::TeamB, seed);
-        (u, Some(sc))
-    } else {
-        let tier = ((floor.clamp(1, 50).saturating_sub(1) / 5) + 1).clamp(1, 10);
-        let stage_bps = stage_offset_bps(data, DialogueChallengeKind::NineHeavensTower, tier, 10)
-            .unwrap_or(BPS_SCALE);
-        let mut enemies = Vec::new();
-        for (i, cid) in [ClassId::Tianjian, ClassId::Xuanlei, ClassId::Jishi]
-            .into_iter()
-            .enumerate()
-        {
-            let unit_seed = seed ^ ((floor as u64) << 16) ^ ((i as u64 + 1) * 0x9E37_79B9);
-            let u = game_core::assemble_tiered_npc_unit(
-                data,
-                UnitRef { side: BattleSide::TeamB, slot: i as u8 },
-                format!("问道第{floor}层守卫{}", i + 1),
-                cid,
-                &[],
-                &[],
-                &[],
-                star,
-                stage_bps,
-                unit_seed,
-            )
-            .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
-            enemies.push(u);
-        }
-        (enemies, None)
-    };
+    let (enemy_units, boss_script_opt, encounter_rules, encounter_summary) =
+        build_tower_floor_encounter_with_star(data, floor, star, BattleSide::TeamB, seed);
 
     let mut all_units = player_units;
     all_units.extend(enemy_units);
@@ -103,7 +74,9 @@ pub(super) fn run_tower_floor_battle(
         },
         seed,
         all_units,
-    );
+    )
+    .with_encounter_rules(encounter_rules)
+    .with_encounter_summary(encounter_summary);
     let mut engine = BattleEngine::new(init, data)
         .map_err(|e| DbError::rejected(e.error_code(), e.to_string()))?;
     let mut boss_rt = BossScriptRuntime::new();

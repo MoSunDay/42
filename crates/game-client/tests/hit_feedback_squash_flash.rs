@@ -40,7 +40,7 @@ fn mk_unit(side: BattleSide, slot: u8, asset_id: &str, hp: u32, max_hp: u32) -> 
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -113,6 +113,7 @@ fn five_hit_tiers_are_distinct_and_vector_weighted_with_hop_and_dash_stretch() {
             mk_unit(BattleSide::TeamB, 0, "hero_longtaizi", 1000, 1000),
             mk_unit(BattleSide::TeamB, 1, "hero_xuancaie", 1000, 1000),
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     client.submit_command(TurnCommand::Defend, None).ok();

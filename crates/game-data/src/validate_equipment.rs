@@ -177,14 +177,63 @@ pub(crate) fn validate_equipment_and_appearances(
         }
     }
 
-    // 36+ distinct 3D equipment appearances (>= 6 styles per slot across all 6 slots)
+    // 3D equipment appearances: canonical 4-weapon-type lock (剑/枪/珠/折扇) + complete 6-slot sets
     let mut app_ids = HashSet::new();
+    let mut app_names = HashSet::new();
     let mut per_slot: HashMap<EquipSlot, usize> = HashMap::new();
+    let mut per_set_slots: HashMap<&str, HashSet<EquipSlot>> = HashMap::new();
+    let mut weapon_type_counts: HashMap<crate::WeaponType, usize> = HashMap::new();
+
     for app in &data.equipment_appearances.appearances {
         if !app_ids.insert(app.id.as_str()) {
             errors.push(DataValidationError::new(
                 "equipment_appearances.toml",
                 format!("Duplicate appearance id '{}'", app.id),
+            ));
+        }
+        if app.name.trim().is_empty() || !app_names.insert(app.name.as_str()) {
+            errors.push(DataValidationError::new(
+                "equipment_appearances.toml",
+                format!("Blank or duplicate appearance name '{}' on '{}'", app.name, app.id),
+            ));
+        }
+        if app.style_tag.trim().is_empty() {
+            errors.push(DataValidationError::new(
+                "equipment_appearances.toml",
+                format!("Appearance '{}' must declare non-empty style_tag", app.id),
+            ));
+        }
+        if app.slot == EquipSlot::Weapon {
+            match app.weapon_type {
+                Some(wt) => {
+                    if !wt.matches_preset(&app.visual_preset) {
+                        errors.push(DataValidationError::new(
+                            "equipment_appearances.toml",
+                            format!(
+                                "Weapon '{}' has weapon_type {:?} ('{}') incompatible with visual_preset '{}'",
+                                app.id, wt, wt.as_str(), app.visual_preset
+                            ),
+                        ));
+                    }
+                    *weapon_type_counts.entry(wt).or_insert(0) += 1;
+                }
+                None => {
+                    errors.push(DataValidationError::new(
+                        "equipment_appearances.toml",
+                        format!(
+                            "Weapon '{}' must specify canonical weapon_type (sword/spear/orb/fan)",
+                            app.id
+                        ),
+                    ));
+                }
+            }
+        } else if app.weapon_type.is_some() {
+            errors.push(DataValidationError::new(
+                "equipment_appearances.toml",
+                format!(
+                    "Non-weapon appearance '{}' (slot {:?}) must not specify weapon_type",
+                    app.id, app.slot
+                ),
             ));
         }
         if app.required_materials.is_empty() {
@@ -205,15 +254,42 @@ pub(crate) fn validate_equipment_and_appearances(
             }
         }
         *per_slot.entry(app.slot).or_insert(0) += 1;
+        per_set_slots.entry(app.style_tag.as_str()).or_default().insert(app.slot);
     }
+
     for slot in EquipSlot::all() {
         let count = per_slot.get(&slot).copied().unwrap_or(0);
-        if count < 6 {
+        if count < 50 {
             errors.push(DataValidationError::new(
                 "equipment_appearances.toml",
                 format!(
-                    "Slot {:?} must have >= 6 distinct equipment appearances, got {count}",
+                    "Slot {:?} must have >= 50 distinct equipment appearances, got {count}",
                     slot
+                ),
+            ));
+        }
+    }
+    for (style_tag, slots) in &per_set_slots {
+        if slots.len() != 6 {
+            errors.push(DataValidationError::new(
+                "equipment_appearances.toml",
+                format!(
+                    "Equipment set '{}' must cover all 6 slots, got {} slots",
+                    style_tag,
+                    slots.len()
+                ),
+            ));
+        }
+    }
+    for wt in crate::WeaponType::all() {
+        let cnt = weapon_type_counts.get(&wt).copied().unwrap_or(0);
+        if cnt == 0 {
+            errors.push(DataValidationError::new(
+                "equipment_appearances.toml",
+                format!(
+                    "Canonical WeaponType {:?} ({}) must have at least 1 weapon appearance",
+                    wt,
+                    wt.zh_name()
                 ),
             ));
         }

@@ -10,7 +10,24 @@
   "height": 32,
   "tile_w": 64,
   "tile_h": 32,
-  "atmosphere": {"sky_top":"#0E2528","sky_bottom":"#234F4E","fog_color":"#1E4745","fog_density":0.3,"sun_dir":[0.38,0.8,0.45],"sun_color":"#F3FFE0","ambient_color":"#76AD9A","water_color":"#1CA69E","water_foam":"#C2FFF3","water_speed":1.2,"weather":"fireflies","particle_density":0.72},
+  "atmosphere": {
+    "sky_top": "#0E2528",
+    "sky_bottom": "#234F4E",
+    "fog_color": "#1E4745",
+    "fog_density": 0.3,
+    "sun_dir": [
+      0.38,
+      0.8,
+      0.45
+    ],
+    "sun_color": "#F3FFE0",
+    "ambient_color": "#76AD9A",
+    "water_color": "#1CA69E",
+    "water_foam": "#C2FFF3",
+    "water_speed": 1.2,
+    "weather": "fireflies",
+    "particle_density": 0.72
+  },
   "tiles": [
     "77777777777777777777777777777777777777777777",
     "72222222222222222222222222222222222222222227",
@@ -114,85 +131,718 @@
     "00000000000000000000000000000000000000000000"
   ],
   "decals": [
-    {"x":22.00,"y":14.50,"kind":"bagua_plaza","radius":3.80,"yaw_deg":0.0,"color":"#34D399","alpha":0.84},
-    {"x":8.00,"y":10.00,"kind":"petal_carpet","radius":2.50,"yaw_deg":0.0,"color":"#86EFAC","alpha":0.58},
-    {"x":36.00,"y":10.00,"kind":"petal_carpet","radius":2.50,"yaw_deg":0.0,"color":"#FDE047","alpha":0.55},
-    {"x":22.00,"y":29.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#38BDF8","alpha":0.82},
-    {"x":5.00,"y":25.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#F472B6","alpha":0.82},
-    {"x":39.00,"y":25.00,"kind":"rune_circle","radius":1.55,"yaw_deg":0.0,"color":"#2DD4BF","alpha":0.82}
+    {
+      "x": 22.0,
+      "y": 14.5,
+      "kind": "bagua_plaza",
+      "radius": 3.8,
+      "yaw_deg": 0.0,
+      "color": "#34D399",
+      "alpha": 0.84
+    },
+    {
+      "x": 8.0,
+      "y": 10.0,
+      "kind": "petal_carpet",
+      "radius": 2.5,
+      "yaw_deg": 0.0,
+      "color": "#86EFAC",
+      "alpha": 0.58
+    },
+    {
+      "x": 36.0,
+      "y": 10.0,
+      "kind": "petal_carpet",
+      "radius": 2.5,
+      "yaw_deg": 0.0,
+      "color": "#FDE047",
+      "alpha": 0.55
+    },
+    {
+      "x": 22.0,
+      "y": 29.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.82
+    },
+    {
+      "x": 5.0,
+      "y": 25.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#F472B6",
+      "alpha": 0.82
+    },
+    {
+      "x": 39.0,
+      "y": 25.0,
+      "kind": "rune_circle",
+      "radius": 1.55,
+      "yaw_deg": 0.0,
+      "color": "#2DD4BF",
+      "alpha": 0.82
+    }
   ],
   "regions": [
-    {"name":"中央八卦炼丹坛","x":15,"y":10,"w":14,"h":10,"kind":"plaza"},
-    {"name":"药王丹阁","x":16,"y":2,"w":12,"h":7,"kind":"shrine"},
-    {"name":"西岭灵芝药圃","x":2,"y":5,"w":11,"h":11,"kind":"scenic"},
-    {"name":"东岭仙草药圃","x":31,"y":5,"w":11,"h":11,"kind":"scenic"},
-    {"name":"碧水红莲池","x":12,"y":21,"w":20,"h":7,"kind":"scenic"}
+    {
+      "name": "中央八卦炼丹坛",
+      "x": 15,
+      "y": 10,
+      "w": 14,
+      "h": 10,
+      "kind": "plaza"
+    },
+    {
+      "name": "药王丹阁",
+      "x": 16,
+      "y": 2,
+      "w": 12,
+      "h": 7,
+      "kind": "shrine"
+    },
+    {
+      "name": "西岭灵芝药圃",
+      "x": 2,
+      "y": 5,
+      "w": 11,
+      "h": 11,
+      "kind": "scenic"
+    },
+    {
+      "name": "东岭仙草药圃",
+      "x": 31,
+      "y": 5,
+      "w": 11,
+      "h": 11,
+      "kind": "scenic"
+    },
+    {
+      "name": "碧水红莲池",
+      "x": 12,
+      "y": 21,
+      "w": 20,
+      "h": 7,
+      "kind": "scenic"
+    }
   ],
   "props": [
-    {"x":22,"y":24,"asset_id":"scene_stone_bridge","blocks":false,"scale":1.25,"label":"药王渡莲白玉桥","yaw_deg":90.0,"layer":"ground"},
-    {"x":6,"y":20,"asset_id":"scene_wood_bridge","blocks":false,"scale":1.25,"label":"西药圃木桥","layer":"ground"},
-    {"x":38,"y":20,"asset_id":"scene_wood_bridge","blocks":false,"scale":1.25,"label":"东药圃木桥","layer":"ground"},
-    {"x":22,"y":29,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"返回天京仙城","layer":"fx"},
-    {"x":24,"y":29,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":5,"y":25,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往青丘灵林","layer":"fx"},
-    {"x":7,"y":25,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":39,"y":25,"asset_id":"scene_portal","blocks":false,"scale":1.18,"label":"前往墨竹山庄","layer":"fx"},
-    {"x":41,"y":25,"asset_id":"scene_waystone","blocks":true,"scale":0.92,"label":"指路灵碑"},
-    {"x":17,"y":12,"asset_id":"scene_yaowang_furnace","blocks":true,"scale":1.05,"label":"西侧丹炉"},
-    {"x":27,"y":12,"asset_id":"scene_yaowang_furnace","blocks":true,"scale":1.05,"label":"东侧丹炉"},
-    {"x":5,"y":3,"asset_id":"scene_waterfall_cliff","blocks":true,"scale":1.55,"label":"西灵泉飞瀑","footprint":[2,2]},
-    {"x":38,"y":3,"asset_id":"scene_waterfall_cliff","blocks":true,"scale":1.55,"label":"东灵泉飞瀑","footprint":[2,2]},
-    {"x":19,"y":14,"asset_id":"npc_elder_taishang","blocks":false,"scale":1.00,"label":"百草药师","yaw_deg":15.0},
-    {"x":17,"y":24,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"药池仙莲","layer":"ground"},
-    {"x":20,"y":25,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"药池仙莲","layer":"ground"},
-    {"x":24,"y":24,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"药池仙莲","layer":"ground"},
-    {"x":27,"y":24,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"药池仙莲","layer":"ground"},
-    {"x":15,"y":23,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"药池仙莲","layer":"ground"},
-    {"x":29,"y":23,"asset_id":"scene_lotus_pond","blocks":false,"scale":1.05,"label":"药池仙莲","layer":"ground"},
-    {"x":5,"y":8,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":6,"y":12,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":11,"y":6,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":33,"y":6,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":38,"y":8,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":38,"y":13,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":12,"y":27,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":32,"y":27,"asset_id":"scene_pine_ancient","blocks":true,"scale":1.18,"label":"仙谷古松"},
-    {"x":13,"y":21,"asset_id":"scene_willow_tree","blocks":true,"scale":1.15,"label":"池畔垂柳"},
-    {"x":31,"y":21,"asset_id":"scene_willow_tree","blocks":true,"scale":1.15,"label":"池畔垂柳"},
-    {"x":11,"y":25,"asset_id":"scene_willow_tree","blocks":true,"scale":1.15,"label":"池畔垂柳"},
-    {"x":33,"y":25,"asset_id":"scene_willow_tree","blocks":true,"scale":1.15,"label":"池畔垂柳"},
-    {"x":7,"y":9,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":9,"y":11,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":6,"y":10,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":35,"y":9,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":37,"y":11,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":36,"y":8,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":15,"y":6,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":29,"y":6,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":17,"y":28,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":27,"y":28,"asset_id":"scene_flower_bush","blocks":false,"scale":0.95,"label":"灵草花丛","layer":"ground"},
-    {"x":19,"y":18,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"药谷灵灯"},
-    {"x":25,"y":18,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"药谷灵灯"},
-    {"x":19,"y":10,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"药谷灵灯"},
-    {"x":25,"y":10,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"药谷灵灯"},
-    {"x":19,"y":27,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"药谷灵灯"},
-    {"x":25,"y":27,"asset_id":"scene_lantern_post","blocks":true,"scale":0.94,"label":"药谷灵灯"},
-    {"x":12,"y":4,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.20,"label":"青绿药峰"},
-    {"x":31,"y":4,"asset_id":"scene_rock_mountain","blocks":true,"scale":1.20,"label":"青绿药峰"},
-    {"x":22,"y":20,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":14,"y":15,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":-90.0,"layer":"ground"},
-    {"x":29,"y":15,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","yaw_deg":90.0,"layer":"ground"},
-    {"x":12,"y":14,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"},
-    {"x":41,"y":12,"asset_id":"scene_stone_stairs","blocks":false,"scale":1.05,"label":"玉阶","layer":"ground"}
+    {
+      "x": 22,
+      "y": 24,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "药王渡莲白玉桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 6,
+      "y": 20,
+      "asset_id": "scene_wood_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "西药圃木桥",
+      "layer": "ground"
+    },
+    {
+      "x": 38,
+      "y": 20,
+      "asset_id": "scene_wood_bridge",
+      "blocks": false,
+      "scale": 1.25,
+      "label": "东药圃木桥",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 29,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "返回天京仙城",
+      "layer": "fx"
+    },
+    {
+      "x": 24,
+      "y": 29,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 5,
+      "y": 25,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往青丘灵林",
+      "layer": "fx"
+    },
+    {
+      "x": 7,
+      "y": 25,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 39,
+      "y": 25,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "前往墨竹山庄",
+      "layer": "fx"
+    },
+    {
+      "x": 41,
+      "y": 25,
+      "asset_id": "scene_waystone",
+      "blocks": true,
+      "scale": 0.92,
+      "label": "指路灵碑"
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "asset_id": "scene_yaowang_furnace",
+      "blocks": true,
+      "scale": 1.05,
+      "label": "西侧丹炉"
+    },
+    {
+      "x": 27,
+      "y": 12,
+      "asset_id": "scene_yaowang_furnace",
+      "blocks": true,
+      "scale": 1.05,
+      "label": "东侧丹炉"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "asset_id": "scene_waterfall_cliff",
+      "blocks": true,
+      "scale": 1.55,
+      "label": "西灵泉飞瀑",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 38,
+      "y": 3,
+      "asset_id": "scene_waterfall_cliff",
+      "blocks": true,
+      "scale": 1.55,
+      "label": "东灵泉飞瀑",
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 19,
+      "y": 14,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "百草药师",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 17,
+      "y": 24,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "药池仙莲",
+      "layer": "ground"
+    },
+    {
+      "x": 20,
+      "y": 25,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "药池仙莲",
+      "layer": "ground"
+    },
+    {
+      "x": 24,
+      "y": 24,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "药池仙莲",
+      "layer": "ground"
+    },
+    {
+      "x": 27,
+      "y": 24,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "药池仙莲",
+      "layer": "ground"
+    },
+    {
+      "x": 15,
+      "y": 23,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "药池仙莲",
+      "layer": "ground"
+    },
+    {
+      "x": 29,
+      "y": 23,
+      "asset_id": "scene_lotus_pond",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "药池仙莲",
+      "layer": "ground"
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 33,
+      "y": 6,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 38,
+      "y": 8,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 38,
+      "y": 13,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 12,
+      "y": 27,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 32,
+      "y": 27,
+      "asset_id": "scene_pine_ancient",
+      "blocks": true,
+      "scale": 1.18,
+      "label": "仙谷古松"
+    },
+    {
+      "x": 13,
+      "y": 21,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "池畔垂柳"
+    },
+    {
+      "x": 31,
+      "y": 21,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "池畔垂柳"
+    },
+    {
+      "x": 11,
+      "y": 25,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "池畔垂柳"
+    },
+    {
+      "x": 33,
+      "y": 25,
+      "asset_id": "scene_willow_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "池畔垂柳"
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 35,
+      "y": 9,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 37,
+      "y": 11,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 36,
+      "y": 8,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 29,
+      "y": 6,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 17,
+      "y": 28,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 27,
+      "y": 28,
+      "asset_id": "scene_flower_bush",
+      "blocks": false,
+      "scale": 0.95,
+      "label": "灵草花丛",
+      "layer": "ground"
+    },
+    {
+      "x": 19,
+      "y": 18,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "药谷灵灯"
+    },
+    {
+      "x": 25,
+      "y": 18,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "药谷灵灯"
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "药谷灵灯"
+    },
+    {
+      "x": 25,
+      "y": 10,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "药谷灵灯"
+    },
+    {
+      "x": 19,
+      "y": 27,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "药谷灵灯"
+    },
+    {
+      "x": 25,
+      "y": 27,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 0.94,
+      "label": "药谷灵灯"
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.2,
+      "label": "青绿药峰"
+    },
+    {
+      "x": 31,
+      "y": 4,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.2,
+      "label": "青绿药峰"
+    },
+    {
+      "x": 22,
+      "y": 20,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": -90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 29,
+      "y": 15,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 41,
+      "y": 12,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "神农小药童",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "采药剑客",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 37,
+      "y": 27,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "引雷丹女",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 35,
+      "y": 4,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "药雾卦女",
+      "yaw_deg": -15.0
+    }
   ],
   "markers": [
-    {"x":22,"y":28,"kind":"spawn","label":"百草灵谷正门","target_map":""},
-    {"x":19,"y":14,"kind":"npc","label":"百草药师（高品丹药/灵草）","target_map":"","npc_role":"healer"},
-    {"x":25,"y":14,"kind":"boss","label":"二十八宿·药谷守护点","target_map":""},
-    {"x":8,"y":10,"kind":"gather","label":"九叶灵芝采集点","target_map":""},
-    {"x":36,"y":10,"kind":"gather","label":"太清仙露采集点","target_map":""},
-    {"x":22,"y":29,"kind":"portal","label":"返回天京仙城","target_map":"map_changan_city","target_x":35,"target_y":31,"radius":2},
-    {"x":5,"y":25,"kind":"portal","label":"前往青丘灵林","target_map":"map_qingqiu_taolin","target_x":38,"target_y":18,"radius":2},
-    {"x":39,"y":25,"kind":"portal","label":"前往墨竹山庄","target_map":"map_mozhu_manor","target_x":5,"target_y":26,"radius":2}
+    {
+      "x": 22,
+      "y": 28,
+      "kind": "spawn",
+      "label": "百草灵谷正门",
+      "target_map": ""
+    },
+    {
+      "x": 19,
+      "y": 14,
+      "kind": "npc",
+      "label": "百草药师（高品丹药/灵草）",
+      "target_map": "",
+      "npc_role": "healer"
+    },
+    {
+      "x": 25,
+      "y": 14,
+      "kind": "boss",
+      "label": "二十八宿·药谷守护点",
+      "target_map": ""
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "kind": "gather",
+      "label": "九叶灵芝采集点",
+      "target_map": ""
+    },
+    {
+      "x": 36,
+      "y": 10,
+      "kind": "gather",
+      "label": "太清仙露采集点",
+      "target_map": ""
+    },
+    {
+      "x": 22,
+      "y": 29,
+      "kind": "portal",
+      "label": "返回天京仙城",
+      "target_map": "map_changan_city",
+      "target_x": 35,
+      "target_y": 31,
+      "radius": 2
+    },
+    {
+      "x": 5,
+      "y": 25,
+      "kind": "portal",
+      "label": "前往青丘灵林",
+      "target_map": "map_qingqiu_taolin",
+      "target_x": 38,
+      "target_y": 18,
+      "radius": 2
+    },
+    {
+      "x": 39,
+      "y": 25,
+      "kind": "portal",
+      "label": "前往墨竹山庄",
+      "target_map": "map_mozhu_manor",
+      "target_x": 5,
+      "target_y": 26,
+      "radius": 2
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "kind": "npc",
+      "label": "神农小药童（百草谷辨药学徒）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "kind": "npc",
+      "label": "采药剑客（药谷寻幽散修）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 37,
+      "y": 27,
+      "kind": "npc",
+      "label": "引雷丹女（百草谷雷火炼师）",
+      "target_map": "",
+      "npc_role": "companion"
+    },
+    {
+      "x": 35,
+      "y": 4,
+      "kind": "npc",
+      "label": "药雾卦女（百草谷清修符师）",
+      "target_map": "",
+      "npc_role": "companion"
+    }
   ]
 }

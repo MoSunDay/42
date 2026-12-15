@@ -1,0 +1,368 @@
+{
+  "schema_version": 2,
+  "id": "map_hell_17_shimo",
+  "name": "十七层·石磨劫狱",
+  "category": "map",
+  "zone_type": "pvp",
+  "bgm": "bgm_guild_war_battle",
+  "description": "下六绝狱 · 太古混沌碾：太古巨型石磨随因果业风缓缓转动，碾碎宿命尘埃，前方便是终极阿鼻渊。",
+  "width": 46,
+  "height": 34,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#FFB082",
+    "ambient_color": "#4E2B3E",
+    "fog_color": "#1E0E24",
+    "fog_density": 0.3,
+    "water_color": "#8C1828",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeecc5555555cceeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc5555555cccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc55555555cccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc5555555ccccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc5555555ccceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeec5555555ceeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeee55555eeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeecc55555ccccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeecccccccccccccccccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeccccccccccccccccccccccceeeeeeeeeee",
+    "eeeeeeeeeecccccccccccccccccccccccccceeeeeeeeee",
+    "eeeeeeeeecccccccccccc55555cccccccccccceeeeeeee",
+    "eeeeeeeecccccccccc55555555555ccccccccceeeeeeee",
+    "eeeeeeeeccccccccc5555555555555ccccccccceeeeeee",
+    "eeeeeeeeccccccccc5555555555555ccccccccceeeeeee",
+    "eeeeeeeeccccccccc5555555555555ccccccccceeeeeee",
+    "eeeeeeeecccccccccc55555555555ccccccccceeeeeeee",
+    "eeeeeeeeecccccccccccc55555cccccccccccceeeeeeee",
+    "eeeeeeeeeeccccccccccccccccccccccccccceeeeeeeee",
+    "eeeeeeeeeeeeccccccccccccccccccccccceeeeeeeeeee",
+    "eeeeeeeeeeeeeeecccccc55555cccccccceeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeec55555ccccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeecc55555cceeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeecccc555555ccceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeccc5c55555ccccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeccccc55555ccccceeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeccccc55555cccceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeccc55555ccceeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "0000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000",
+    "0000000000000000003333333333300000000000000000",
+    "0000000000000000333333333333333000000000000000",
+    "0000000000000000333333333333333300000000000000",
+    "0000000000000000333333333333333300000000000000",
+    "0000000000000000333333333333330000000000000000",
+    "0000000000000000000333333333000000000000000000",
+    "0000000000000000000002222200000000000000000000",
+    "0000000000000000000222222222222000000000000000",
+    "0000000000000002222222222222222220000000000000",
+    "0000000000002222222222222222222222200000000000",
+    "0000000000222222222222222222222222220000000000",
+    "0000000002222222222222222222222222222200000000",
+    "0000000022222222222222222222222222222200000000",
+    "0000000022222222222222222222222222222220000000",
+    "0000000022222222222222222222222222222220000000",
+    "0000000022222222222222222222222222222220000000",
+    "0000000022222222222222222222222222222200000000",
+    "0000000002222222222222222222222222222200000000",
+    "0000000000222222222222222222222222222000000000",
+    "0000000000002222222222222222222222200000000000",
+    "0000000000000002222222222222222222000000000000",
+    "0000000000000000000022222222222000000000000000",
+    "0000000000000000000000111000000000000000000000",
+    "0000000000000000000001111100000000000000000000",
+    "0000000000000000000111111111000000000000000000",
+    "0000000000000000011111111111110000000000000000",
+    "0000000000000000111111111111111000000000000000",
+    "0000000000000000111111111111111000000000000000",
+    "0000000000000000111111111111110000000000000000",
+    "0000000000000000001111111111100000000000000000",
+    "0000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "0000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000",
+    "0000000000000000001111111111100000000000000000",
+    "0000000000000000111111111111111000000000000000",
+    "0000000000000000111111101111111100000000000000",
+    "0000000000000000111011111110111100000000000000",
+    "0000000000000000111111111111110000000000000000",
+    "0000000000000000000111111111000000000000000000",
+    "0000000000000000000001111100000000000000000000",
+    "0000000000000000000111111111111000000000000000",
+    "0000000000000001111111111111111110000000000000",
+    "0000000000001111111111111111111111100000000000",
+    "0000000000111111111111111111111111110000000000",
+    "0000000001111110111111111111111011111100000000",
+    "0000000011111111111111111111111111111100000000",
+    "0000000011111111111111111111111111111110000000",
+    "0000000011111110111111111111111011111110000000",
+    "0000000011111111111111111111111111111110000000",
+    "0000000011111111111111111111111111111100000000",
+    "0000000001111110111111111111111011111100000000",
+    "0000000000111111111111111111111111111000000000",
+    "0000000000001111111111111111111111100000000000",
+    "0000000000000001111111111111111111000000000000",
+    "0000000000000000000011111111111000000000000000",
+    "0000000000000000000000111000000000000000000000",
+    "0000000000000000000001111100000000000000000000",
+    "0000000000000000000111111111000000000000000000",
+    "0000000000000000010111111111010000000000000000",
+    "0000000000000000111111111111111000000000000000",
+    "0000000000000000111111111111111000000000000000",
+    "0000000000000000111111111111110000000000000000",
+    "0000000000000000001111111111100000000000000000",
+    "0000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 23.0,
+      "y": 16.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#C084FC",
+      "alpha": 0.85
+    },
+    {
+      "x": 23.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#C084FC",
+      "alpha": 0.82
+    },
+    {
+      "x": 19.0,
+      "y": 28.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "石磨劫狱接引台",
+      "x": 16,
+      "y": 26,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "石磨劫狱灵脉主坛",
+      "x": 13,
+      "y": 9,
+      "w": 21,
+      "h": 15,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "石磨劫狱秘殿高台",
+      "x": 15,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 23,
+      "y": 24,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 23,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 23,
+      "y": 25,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "幽冥渡桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 19,
+      "y": 28,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 27,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "沉降下层狱阵"
+    },
+    {
+      "x": 26,
+      "y": 27,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "混沌磨主 · 无相尊"
+    },
+    {
+      "x": 23,
+      "y": 4,
+      "asset_id": "scene_hexagram_wheel",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "石磨劫狱核心圣物"
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "asset_id": "scene_frostfire_pillar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 31,
+      "y": 13,
+      "asset_id": "scene_frostfire_pillar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 15,
+      "y": 19,
+      "asset_id": "scene_frostfire_pillar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 31,
+      "y": 19,
+      "asset_id": "scene_frostfire_pillar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 15,
+      "y": 16,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 27,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 31,
+      "y": 16,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 18,
+      "y": 27,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    },
+    {
+      "x": 28,
+      "y": 27,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 23,
+      "y": 28,
+      "kind": "spawn",
+      "label": "石磨劫狱入口",
+      "target_map": ""
+    },
+    {
+      "x": 19,
+      "y": 28,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_hell_16_huoshan",
+      "target_x": 23,
+      "target_y": 28
+    },
+    {
+      "x": 23,
+      "y": 16,
+      "kind": "boss",
+      "label": "混沌磨主 · 无相尊",
+      "target_map": ""
+    },
+    {
+      "x": 26,
+      "y": 27,
+      "kind": "npc",
+      "label": "混沌磨主 · 无相尊",
+      "target_map": ""
+    },
+    {
+      "x": 27,
+      "y": 4,
+      "kind": "portal",
+      "label": "深入下一层地狱",
+      "target_map": "map_hell_18_daoju",
+      "target_x": 24,
+      "target_y": 30
+    }
+  ]
+}

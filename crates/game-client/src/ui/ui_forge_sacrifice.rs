@@ -13,6 +13,10 @@ use game_core::{
     FORGE_SACRIFICE_YI_THRESHOLD,
 };
 use game_data::{GameData, Grade};
+
+use crate::assets::catalog::AssetCatalog;
+use crate::ui::equip_icon_ui::paint_equipment_icon;
+use crate::ui::item_icon_cache::ItemIconCache;
 use shared_proto::{CharSnapshot, ClientMsg, EquipSnapshot, ForgeSacrificeSnapshot};
 
 use crate::ui::ui_theme::{
@@ -53,6 +57,17 @@ pub fn render_forge_sacrifice_card(
     ui: &mut egui::Ui,
     snap: &CharSnapshot,
     data: &GameData,
+    outbound: &mut Vec<ClientMsg>,
+) {
+    render_forge_sacrifice_card_with_icons(ui, snap, data, None, None, outbound);
+}
+
+pub fn render_forge_sacrifice_card_with_icons(
+    ui: &mut egui::Ui,
+    snap: &CharSnapshot,
+    data: &GameData,
+    catalog: Option<&AssetCatalog>,
+    mut icon_cache: Option<&mut ItemIconCache>,
     outbound: &mut Vec<ClientMsg>,
 ) {
     let pool = &snap.forge_sacrifice;
@@ -162,6 +177,9 @@ pub fn render_forge_sacrifice_card(
                             .map(|s| s.name.as_str())
                             .unwrap_or("装备");
                         ui.horizontal(|ui| {
+                            if !eq.appearance_id.is_empty() {
+                                paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, &eq.appearance_id, eq.grade, eq.burn_active, !eq.tradable, 24.0);
+                            }
                             render_tiangan_seal(ui, eq.grade);
                             ui.colored_label(
                                 grade_color(eq.grade),

@@ -5,7 +5,8 @@ use game_data::{EquipSlot, GameData};
 use shared_proto::{CharSnapshot, ClientMsg, EquipSnapshot};
 
 use crate::assets::catalog::AssetCatalog;
-use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
+use crate::ui::equip_icon_ui::paint_equipment_icon;
+use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::typography::{format_grouped_u64, rich_caption, rich_heading_in, rich_numeric_in};
 use crate::ui::ui_bag::BagInteractionEvent;
 use crate::ui::ui_guofeng_art::{paint_equip_slot_silhouette, paint_stage_pedestal_backdrop};
@@ -93,7 +94,7 @@ fn render_carved_slot_tile(
             ui.vertical_centered(|ui| {
                 if let Some(eq) = worn {
                     let asset_id = if eq.appearance_id.is_empty() { fallback_icon } else { eq.appearance_id.as_str() };
-                    let icon_resp = paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, asset_id, eq.grade, 40.0);
+                    let icon_resp = paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, asset_id, eq.grade, eq.burn_active, !eq.tradable, 40.0);
                     if let Some(def_id) = equip_def_id_for(eq, data) {
                         if let Some(def) = data.items.resolve(&def_id) {
                             let model = build_item_tooltip_model(def, Some(snap), data, Some(eq.grade), Some(!eq.tradable), Some(eq.item_id));

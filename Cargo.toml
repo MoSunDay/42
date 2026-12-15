@@ -16,6 +16,7 @@ members = [
     "crates/xianlife",
     "crates/xiantier",
     "crates/xianguide",
+    "crates/xianbond",
 ]
 
 [workspace.package]
@@ -33,6 +34,7 @@ game-ai = { path = "crates/game-ai" }
 xiantier = { path = "crates/xiantier" }
 xianguide = { path = "crates/xianguide" }
 xianlife = { path = "crates/xianlife" }
+xianbond = { path = "crates/xianbond" }
 
 # Shared external crates (pinned to locally cached versions for fast offline builds)
 serde = { version = "1.0", features = ["derive"] }

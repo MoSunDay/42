@@ -178,11 +178,7 @@ impl PvpBattleManager {
         let team_a_specs: Vec<PartyCombatantSpec> = parties
             .following_combatants_for(leader_char_id)
             .unwrap_or_else(|| {
-                vec![PartyCombatantSpec {
-                    char_id: leader_char_id,
-                    formation_pos: FormationPos::default_for_slot(0),
-                    effect: PartyEffectKind::Balanced,
-                }]
+                vec![PartyCombatantSpec::human(leader_char_id, FormationPos::default_for_slot(0), PartyEffectKind::Balanced)]
             });
         for spec in &team_a_specs {
             if let Some((_, ent)) = world.get_entity(spec.char_id) {
@@ -196,11 +192,15 @@ impl PvpBattleManager {
         let mut participants = HashMap::new();
         let mut units = Vec::new();
         let mut lead_snap = None;
+        let mut npc_companion_ids = Vec::new();
         for (slot, spec) in team_a_specs.iter().enumerate() {
+            if spec.npc_id.is_some() {
+                continue;
+            }
             let snap_char =
                 AuthCharService::build_char_snapshot_at_day(db, data, spec.char_id, today)
                     .map_err(|e| e.error_code())?;
-            if slot == 0 {
+            if lead_snap.is_none() {
                 lead_snap = Some(snap_char.clone());
             }
             let uref = UnitRef {
@@ -211,6 +211,27 @@ impl PvpBattleManager {
                 .with_formation(spec.formation_pos, spec.effect);
             units.push(hero_u);
             participants.insert(spec.char_id, uref);
+        }
+        if let Some(lead_char) = lead_snap.as_ref() {
+            let aligned_star = xianbond::align_npc_rating_to_player(data, lead_char).star;
+            for (slot, spec) in team_a_specs.iter().enumerate() {
+                if let Some(npc_id) = spec.npc_id.as_deref() {
+                    if let Some(npc_spec) = data.npc(npc_id) {
+                        let uref = UnitRef { side: BattleSide::TeamA, slot: slot as u8 };
+                        let npc_u = game_core::assemble_humanized_npc_unit(
+                            data,
+                            npc_spec,
+                            uref,
+                            aligned_star,
+                            Some(spec.formation_pos),
+                            spec.effect,
+                        )
+                        .map_err(|e| e.error_code())?;
+                        units.push(npc_u);
+                        npc_companion_ids.push(npc_spec.id.clone());
+                    }
+                }
+            }
         }
 
         let battle_id = self.next_battle_id.fetch_add(1, Ordering::Relaxed);
@@ -255,6 +276,9 @@ impl PvpBattleManager {
                 side_marks: HashMap::new(),
                 side_deputies: HashMap::new(),
                 pet_realm_telemetry: game_ai::PetRealmCaptureTelemetry::new(),
+                pve_driver: None,
+                npc_companion_ids,
+                npc_pk_duel: None,
             },
         );
 
@@ -269,6 +293,7 @@ impl PvpBattleManager {
             _ => None,
         };
         for spec in &team_a_specs {
+            if spec.npc_id.is_some() { continue; }
             world.update_entity_flags(spec.char_id, None, Some(true), None);
             sessions.set_active_battle_by_char(spec.char_id, Some(snap.clone()));
             if spec.char_id != leader_char_id {

@@ -50,8 +50,9 @@ fn skill_button_views_reflect_live_6pt_talent_upgrades_and_disable_states() {
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         }],
+        encounter_summary: None,
     };
 
     client.apply_server_msg(ServerMsg::BattleStart(make_snap(ClassId::Tianjian, 500, true, vec![])));
@@ -124,7 +125,7 @@ fn pre_aim_3d_rings_and_arc_cutin_banners_and_parabolic_combat_floats_work_end_t
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         },
         BattleUnitSnapshot {
             unit_ref: dead_ally, name: "倒地队友".into(), class_id: Some(ClassId::Jishi),
@@ -136,7 +137,7 @@ fn pre_aim_3d_rings_and_arc_cutin_banners_and_parabolic_combat_floats_work_end_t
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         },
     ];
     for slot in 0..5u8 {
@@ -152,7 +153,7 @@ fn pre_aim_3d_rings_and_arc_cutin_banners_and_parabolic_combat_floats_work_end_t
             party_effect: Default::default(),
             equipped_appearances: Vec::new(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         });
     }
     let snap = BattleSnapshot {
@@ -162,6 +163,7 @@ fn pre_aim_3d_rings_and_arc_cutin_banners_and_parabolic_combat_floats_work_end_t
         turn_deadline_secs: 99,
         seed: 42,
         units,
+        encounter_summary: None,
     };
 
     let mut client = BattleClientState::new(data, catalog.clone(), self_ref, ClassId::Tianjian);

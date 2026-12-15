@@ -1,0 +1,13 @@
+[package]
+name = "xianbond"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "XianBond: pure-functional zero-IO NPC humanization, affinity relationship state machine, daily 10-NPC dialogue quota, random events (incl. PK), and player-aligned TianGan rating engine"
+
+[dependencies]
+game-data = { workspace = true }
+shared-proto = { workspace = true }
+xiantier = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

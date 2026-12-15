@@ -3,9 +3,10 @@
 //! - 论道演武 (`dao_sparring`: Mirror Sect Masters)
 //! - 万灵栖境整点明雷护灵使团 (`pet_realm_hourly_boss`: 4 Guardian Formations, slot 0 reserved for wild Bing+ pet)
 
+use game_core::battle::EncounterRule;
 use game_core::{assemble_tiered_npc_unit, BattleUnitInit};
 use game_data::{ChallengeStar, ClassId, GameData};
-use shared_proto::{BattleSide, TalentAllocation, UnitRef};
+use shared_proto::{BattleSide, DeathExitPolicy, TalentAllocation, UnitRef};
 use xiantier::BPS_SCALE;
 
 type RosterEntry<'a> = (ClassId, &'a str, &'a [(&'a str, u8)], &'a [&'a str], &'a str);
@@ -116,7 +117,7 @@ fn assemble_squad(
                 })
                 .collect();
             let unit_seed = seed ^ ((idx as u64 + 1).wrapping_mul(0xD1B5_4A32_D192_ED03));
-            assemble_tiered_npc_unit(
+            let mut u = assemble_tiered_npc_unit(
                 data,
                 UnitRef {
                     side,
@@ -132,6 +133,63 @@ fn assemble_squad(
                 unit_seed,
             )
             .expect("canonical realm encounter unit must assemble cleanly")
+            .with_death_policy(DeathExitPolicy::ExitOnDeath);
+            crate::npc_smart::strip_wraith_from_npc_pets(&mut u);
+            u
         })
         .collect()
+}
+
+/// Build the differentiated 太虚秘境 (`taixu_labyrinth`) encounter with real fog-blessing injection
+/// and 真身 + 2 太虚幻影 collapse rules (slaying the true body collapses all remaining phantoms!).
+#[allow(clippy::too_many_arguments)]
+pub fn build_taixu_labyrinth_encounter_with_star(
+    data: &GameData,
+    is_boss: bool,
+    star: ChallengeStar,
+    side: BattleSide,
+    player_side: BattleSide,
+    blessings: &[String],
+    seed: u64,
+) -> (Vec<BattleUnitInit>, Vec<EncounterRule>, String) {
+    let mut units = build_taixu_encounter_with_star(data, is_boss, star, side, seed);
+    let mut phantom_slots = Vec::new();
+    for (idx, u) in units.iter_mut().enumerate() {
+        u.death_policy = DeathExitPolicy::ExitOnDeath;
+        match idx {
+            0 => {
+                u.role_tag = Some("真身".into());
+                u.name = if is_boss {
+                    "太虚星主·真身".into()
+                } else {
+                    "秘境灵魅·真身".into()
+                };
+            }
+            1 | 2 => {
+                u.role_tag = Some("幻影".into());
+                u.name = format!("太虚幻影·{}", if idx == 1 { "左魅" } else { "右魅" });
+                u.initial_hp = Some(((u.stats.hp as u64 * 60) / 100).max(1) as u32);
+                phantom_slots.push(u.unit_ref.slot);
+            }
+            _ => {
+                u.role_tag = Some("随从".into());
+            }
+        }
+    }
+    let rules = vec![EncounterRule::TaixuPhantomLink {
+        side,
+        true_body_slot: 0,
+        phantom_slots,
+        player_side,
+        blessings: blessings.to_vec(),
+    }];
+    let blessing_note = if blessings.is_empty() {
+        "无祝福入战".to_string()
+    } else {
+        format!("已激活{}项迷雾祝福", blessings.len())
+    };
+    let summary = format!(
+        "【太虚秘境·斩真破幻】{blessing_note}：斩杀「真身」可令全部「幻影」瞬间坍缩退场；幻影与召唤兽死亡即退场"
+    );
+    (units, rules, summary)
 }

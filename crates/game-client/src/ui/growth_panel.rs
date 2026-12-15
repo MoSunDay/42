@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use game_data::{EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade};
+use game_data::{EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade, WeaponType};
 use shared_proto::{
     ArtifactSlotSnapshot, CharSnapshot, ClientMsg, EquipSnapshot, TalentAllocation,
 };
@@ -118,6 +118,8 @@ pub struct GrowthPanelState {
     pub selected_enlighten_grade: Grade,
     pub selected_artifact_slot: u8,
     pub craft_slot_filter: Option<EquipSlot>,
+    pub craft_weapon_filter: Option<WeaponType>,
+    pub craft_search: String,
     pub potential_modal: Option<PotentialWarningModal>,
     pub burn_modal: Option<BurnWarningModal>,
     pub talent_draft: BTreeMap<String, u8>,
@@ -137,6 +139,8 @@ impl GrowthPanelState {
             selected_enlighten_grade: Grade::Yi,
             selected_artifact_slot: 0,
             craft_slot_filter: None,
+            craft_weapon_filter: None,
+            craft_search: String::new(),
             potential_modal: None,
             burn_modal: None,
             talent_draft: BTreeMap::new(),

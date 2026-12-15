@@ -2,7 +2,7 @@
 
 use game_core::{BattleUnitInit, DeterministicRng};
 use game_data::{ChallengeStar, ClassId, DialogueChallengeKind, GameData};
-use shared_proto::BattleSide;
+use shared_proto::{BattleSide, DeathExitPolicy};
 use xiantier::{stage_offset_bps, BPS_SCALE};
 
 use super::types::{BossActionDirective, BossRule, BossScript, BossTargetPolicy, BossTrigger};
@@ -31,12 +31,12 @@ pub fn build_five_peaks_encounter_with_star(
         .unwrap_or(BPS_SCALE);
     let scale = (stage_bps as f32) / (BPS_SCALE as f32);
 
-    match stage.clamp(1, 5) {
+    let (mut units, script) = match stage.clamp(1, 5) {
         1 => {
             // Stage 1: 东岳泰山 · 玄冰赤焰双煞 (Twin Frost/Flame Revive Puzzle)
             let units = vec![
-                boss_unit_with_star(star, data, side, 0, ClassId::Xuanlei, "东岳·玄冰煞", scale * 1.15, &["art_fanhun_talisman"], &[], &mut rng),
-                boss_unit_with_star(star, data, side, 1, ClassId::Tianjian, "东岳·赤焰煞", scale * 1.15, &["art_fanhun_talisman"], &[], &mut rng),
+                boss_unit_with_star(star, data, side, 0, ClassId::Xuanlei, "东岳·玄冰煞", scale * 1.15, &["art_fanhun_talisman"], &[], &mut rng).with_death_policy(DeathExitPolicy::StayCorpse).with_role_tag("双煞").with_linked_group("five_peaks_twins"),
+                boss_unit_with_star(star, data, side, 1, ClassId::Tianjian, "东岳·赤焰煞", scale * 1.15, &["art_fanhun_talisman"], &[], &mut rng).with_death_policy(DeathExitPolicy::StayCorpse).with_role_tag("双煞").with_linked_group("five_peaks_twins"),
                 boss_unit_with_star(star, data, side, 2, ClassId::Lingxu, "泰山·霜风侍", scale * 0.85, &[], &[], &mut rng),
                 boss_unit_with_star(star, data, side, 3, ClassId::Jishi, "泰山·松灵医", scale * 0.85, &[], &[], &mut rng),
             ];
@@ -291,5 +291,22 @@ pub fn build_five_peaks_encounter_with_star(
             };
             (units, script)
         }
+    };
+    for u in &mut units {
+        if u.role_tag.is_none() {
+            u.role_tag = Some(if u.unit_ref.slot == 0 { "岳尊" } else { "随从" }.into());
+        }
+    }
+    (units, script)
+}
+
+/// Canonical per-stage HUD summary for 五岳诛邪 (`five_peaks_purge`, stages 1..=5).
+pub fn five_peaks_stage_summary(stage: u8) -> String {
+    match stage.clamp(1, 5) {
+        1 => "【五岳第1关·东岳双煞】玄冰煞与赤焰煞共生互拉，须压血同杀；随从与召唤兽死亡即退场".into(),
+        2 => "【五岳第2关·西岳剑阵】奇偶回合切换物防反伤与法盾，错峰物法输出；随从与召唤兽死亡即退场".into(),
+        3 => "【五岳第3关·南岳业火】业火连灼叠加灼烧，须及时净化回血与控场；随从与召唤兽死亡即退场".into(),
+        4 => "【五岳第4关·北岳玄坛】首领周期蓄怒放灭世大招，须削怒/封印打断；随从与召唤兽死亡即退场".into(),
+        _ => "【五岳第5关·中岳魔尊】70%血召卫+40%血狂怒双转阶段，控怒集火破魔；随从与召唤兽死亡即退场".into(),
     }
 }

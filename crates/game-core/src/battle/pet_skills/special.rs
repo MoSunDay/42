@@ -265,7 +265,7 @@ impl BattleEngine {
                 });
                 if res.defeated {
                     events.push(BattleEvent::UnitDefeated { unit: target });
-                    self.on_unit_defeated(target);
+                    self.on_unit_defeated(target, events);
                     self.trigger_nirvana_ember_on_death(Some(actor), target, events);
                 }
             }

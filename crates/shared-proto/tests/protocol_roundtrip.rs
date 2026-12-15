@@ -317,6 +317,7 @@ fn all_core_client_and_server_messages_roundtrip() {
                 turn_deadline_secs: 30,
                 seed: 20261210,
                 units: vec![],
+                encounter_summary: Some("星宿三元同陨".into()),
             },
         },
         ServerMsg::AgentAlert {
@@ -345,6 +346,12 @@ fn all_core_client_and_server_messages_roundtrip() {
                 formation_pos: FormationPos::new(2, 0),
                 effect: PartyEffectKind::Offense,
                 in_battle: false,
+                is_npc: false,
+                npc_id: None,
+                rating_label: String::new(),
+                pet_name: None,
+                pet_archetype_id: None,
+                affinity: 0,
             }],
             pending_applications: vec![PartyApplicationView {
                 char_id: 2,

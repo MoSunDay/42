@@ -362,6 +362,27 @@ impl TaixuLabyrinthManager {
         self.runs.lock().unwrap().get(&char_id).map(|r| r.challenge_star)
     }
 
+    /// Export active fog-collected blessing keys (`crit_plus_15`/`speed_plus_15`/`full_start_rage`/`damage_plus_20`)
+    /// so real-time interactive Taixu battles inject them directly into TeamA opening auras.
+    pub fn active_blessing_keys(&self, char_id: u64) -> Vec<String> {
+        self.runs
+            .lock()
+            .unwrap()
+            .get(&char_id)
+            .map(|r| {
+                r.blessings
+                    .iter()
+                    .map(|b| match b {
+                        TaixuBlessing::CritPlus15 => "crit_plus_15".to_string(),
+                        TaixuBlessing::SpeedPlus15 => "speed_plus_15".to_string(),
+                        TaixuBlessing::FullStartRage => "full_start_rage".to_string(),
+                        TaixuBlessing::DamagePlus20 => "damage_plus_20".to_string(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// Build a star-matched Taixu AmbushElite (3-unit) or FloorBoss (5-unit) encounter via `game-ai`.
     pub fn build_taixu_room_encounter(
         data: &GameData,

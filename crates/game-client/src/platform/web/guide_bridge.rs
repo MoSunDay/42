@@ -8,9 +8,9 @@ use shared_proto::{CharSnapshot, ClientMsg, GuideClientMsg};
 use crate::catalog::AssetCatalog;
 use crate::ui::guide::{
     rotate_guide_anchor_frame, show_guide_coach_modal, show_guide_handbook_modal,
-    show_guide_quiz_drawer, show_guide_spotlight_overlay, show_guide_tracker_card,
-    show_guide_world_beacon, tick_guide_dwell, GuideClientState, GuideUiAction,
-    GuideWorldBeaconCtx,
+    show_active_auto_nav_beacon, show_guide_quiz_drawer, show_guide_spotlight_overlay,
+    show_guide_tracker_card_with_daily, show_guide_world_beacon, tick_guide_dwell,
+    GuideClientState, GuideUiAction, GuideWorldBeaconCtx,
 };
 use crate::ui::ui_skin::UiSkinCache;
 
@@ -20,6 +20,7 @@ use super::WasmBrowserClient;
 pub(super) fn render_wasm_guide_overlays(
     ctx: &egui::Context,
     guide_ui: &mut GuideClientState,
+    npc_talks_today: (u8, u8),
     char_snap: Option<&CharSnapshot>,
     game_data: &GameData,
     catalog: Option<&AssetCatalog>,
@@ -40,12 +41,17 @@ pub(super) fn render_wasm_guide_overlays(
     if show_world_hud && !show_battle_hud {
         if let Some(bctx) = beacon_ctx {
             let _ = show_guide_world_beacon(ctx, guide_ui, game_data, bctx, time_secs);
+            if let Some(ref nav_target) = guide_ui.daily_tracker.active_auto_nav {
+                let _ = show_active_auto_nav_beacon(ctx, nav_target, bctx, time_secs);
+            }
         }
     }
-    show_guide_tracker_card(
+    show_guide_tracker_card_with_daily(
         ctx,
         guide_ui,
         game_data,
+        char_snap,
+        npc_talks_today,
         catalog,
         skin,
         show_battle_hud,
@@ -91,6 +97,15 @@ pub(super) fn apply_guide_ui_actions(
             }
             GuideUiAction::OpenPanel(path) => {
                 dispatch_panel_path(client, &path);
+            }
+            GuideUiAction::AutoNavigate(target) => {
+                super::auto_nav::start_auto_navigate(client, target, outbound);
+            }
+            GuideUiAction::OpenNpcRoster => {
+                client.npc_bond_ui.open_roster(outbound);
+            }
+            GuideUiAction::OpenDailyChecklist => {
+                client.world_hud_ui.daily_checklist_open = true;
             }
         }
     }

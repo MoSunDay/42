@@ -8,10 +8,11 @@ use shared_proto::ClientMsg;
 
 use crate::assets::catalog::AssetCatalog;
 use crate::growth_panel::{GrowthPanelState, GrowthTab};
-use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
+use crate::ui::equip_icon_ui::paint_equipment_icon;
+use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_modal_scroll_header};
 use crate::ui::ui_growth_tabs::{
-    equip_icon_asset, render_artifact_tab, render_enlightenment_tab, render_forge_tab,
+    render_artifact_tab, render_enlightenment_tab, render_forge_tab,
     render_growth_risk_modals, render_talents_tab,
 };
 use crate::ui::ui_skin::{
@@ -175,7 +176,7 @@ fn render_equipment_tab(
     }
     for c in &equipped {
         ui.horizontal(|ui| {
-            paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, equip_icon_asset(c.slot), c.grade, 28.0);
+            paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, &c.appearance_id, c.grade, c.burn_active, !c.tradable, 28.0);
             render_tiangan_seal(ui, c.grade);
             let line = egui::RichText::new(format!(
                 "[{}] {}（{} | {}） 定值 主:{} 副:{} | {}",
@@ -199,7 +200,7 @@ fn render_equipment_tab(
         ui.label("背包装备（打造胚子先鉴定揭示品阶，同品同部位定值属性完全一致）：");
         for c in &bag {
             ui.horizontal(|ui| {
-                paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, equip_icon_asset(c.slot), c.grade, 26.0);
+                paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, &c.appearance_id, c.grade, c.burn_active, !c.tradable, 26.0);
                 render_tiangan_seal(ui, c.grade);
                 if !c.identified {
                     let floor_suffix = c

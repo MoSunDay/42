@@ -42,7 +42,7 @@ fn mk_unit(
         shield: 0,
         alive: hp > 0,
         is_pet: slot >= 5,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         statuses: Vec::new(),
         medicines_used: 0,
         turn_medicines_taken: 0,
@@ -99,6 +99,7 @@ fn build_sync_arena(data: &GameData, catalog: &AssetCatalog) -> (BattleClientSta
             mk_unit(BattleSide::TeamB, 0, "妖将", "hero_longtaizi", Some(ClassId::Xuanlei), 3600),
             mk_unit(BattleSide::TeamB, 1, "护卫妖", "hero_xuancaie", Some(ClassId::Jishi), 3400),
         ],
+        encounter_summary: None,
     };
     let mut client = BattleClientState::new(data.clone(), catalog.clone(), u(BattleSide::TeamA, 0), ClassId::Tianjian);
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
@@ -350,6 +351,7 @@ fn ten_vs_ten_full_vfx_60fps_deterministic_stress_stays_bounded_and_realtime() {
         battle_id: 6399, seed: 6399, turn: 1, turn_deadline_secs: 99,
         context: BattleContext::GuildWar { war_epoch: 1, map_id: "M06".into() },
         units,
+        encounter_summary: None,
     };
     let mut end_snap = snap.clone();
     end_snap.turn = 2;

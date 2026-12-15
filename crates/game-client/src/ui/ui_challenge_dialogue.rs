@@ -55,7 +55,7 @@ pub fn show_challenge_dialogue_modal_with_portraits(
     ctx: &egui::Context,
     state: &mut ChallengeDialogueUiState,
     char_snap: Option<&CharSnapshot>,
-    _data: &GameData,
+    data: &GameData,
     mut assets: Option<(&mut UiSkinCache, &AssetCatalog)>,
     mut icon_cache: Option<&mut ItemIconCache>,
     outbound: &mut Vec<ClientMsg>,
@@ -85,6 +85,23 @@ pub fn show_challenge_dialogue_modal_with_portraits(
             };
             render_dialogue_header(ui, &offer, state.selected_star.base_grade(), npc_tid);
             ui.add_space(6.0);
+            if let Some(act) = data.activity(offer.kind.activity_id()) {
+                if !act.mechanic_title.is_empty() {
+                    crate::ui::ui_theme::guofeng_card_frame(crate::ui::ui_theme::JADE_HI).show(ui, |ui| {
+                        ui.colored_label(
+                            crate::ui::ui_theme::GOLD_HI,
+                            egui::RichText::new(format!("玩法专属机制 · 【{}】", act.mechanic_title))
+                                .strong()
+                                .size(12.0),
+                        );
+                        ui.colored_label(
+                            crate::ui::ui_theme::TEXT_PRIMARY,
+                            egui::RichText::new(&act.mechanic_summary).size(11.0),
+                        );
+                    });
+                    ui.add_space(6.0);
+                }
+            }
 
             ui.columns(2, |cols| {
                 let prev_star = state.selected_star;

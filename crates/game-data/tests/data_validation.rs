@@ -87,9 +87,14 @@ fn embedded_game_data_loads_and_passes_all_redlines() {
     assert!(data.equipment.burn_rules.withers_after_world_guild_war);
     assert!(data.equipment.craft_rules.craft_and_identify_only);
     assert_eq!(data.equipment.crafting_materials.len(), 10);
-    assert_eq!(data.equipment_appearances.appearances.len(), 36);
+    assert!(data.equipment_appearances.appearances.len() >= 300, "expected >= 50 sets (300 pieces), got {}", data.equipment_appearances.appearances.len());
+    assert_eq!(data.equipment_appearances.appearances.len(), 312);
+    assert_eq!(data.equipment_sets().len(), 52);
+    for wt in game_data::WeaponType::all() {
+        assert_eq!(data.weapons_by_type(wt).len(), 13, "expected 13 {:?} weapons", wt);
+    }
     for slot in game_data::EquipSlot::all() {
-        assert_eq!(data.appearances_for_slot(slot).len(), 6);
+        assert_eq!(data.appearances_for_slot(slot).len(), 52);
         let spec = data.equip_slot_spec(slot).unwrap();
         let vals: Vec<u32> = Grade::all().into_iter().map(|g| spec.fixed_primary(g)).collect();
         assert!(vals.windows(2).all(|w| w[0] < w[1]), "fixed primary stats must strictly increase 戊..甲");
@@ -274,4 +279,49 @@ fn rejects_party_formation_free_stat_or_pet_or_overlap_violations() {
     assert!(errs.iter().any(|e| e.table == "party_formation.toml" && e.message.contains("applies_to_pets")));
     assert!(errs.iter().any(|e| e.table == "party_formation.toml" && e.message.contains("overlapping")));
     assert!(errs.iter().any(|e| e.table == "party_formation.toml" && e.message.contains("out-of-bounds")));
+}
+
+#[test]
+fn weapon_type_redline_rejects_non_four_type_and_missing_weapon_types() {
+    let mut data = GameData::load_embedded().expect("embedded");
+    let w = data
+        .equipment_appearances
+        .appearances
+        .iter_mut()
+        .find(|a| a.slot == game_data::EquipSlot::Weapon)
+        .expect("weapon appearance");
+    w.visual_preset = "staff".into();
+    let errs = validate_game_data(&data).expect_err("must reject staff visual_preset on weapon");
+    assert!(
+        errs.iter().any(|e| e.table == "equipment_appearances.toml" && e.message.contains("incompatible")),
+        "expected incompatible weapon_type error, got {errs:?}"
+    );
+
+    let mut data2 = GameData::load_embedded().expect("embedded");
+    let w2 = data2
+        .equipment_appearances
+        .appearances
+        .iter_mut()
+        .find(|a| a.slot == game_data::EquipSlot::Weapon)
+        .expect("weapon appearance");
+    w2.weapon_type = None;
+    let errs2 = validate_game_data(&data2).expect_err("must reject missing weapon_type");
+    assert!(
+        errs2.iter().any(|e| e.table == "equipment_appearances.toml" && e.message.contains("weapon_type")),
+        "expected missing weapon_type error, got {errs2:?}"
+    );
+
+    let mut data3 = GameData::load_embedded().expect("embedded");
+    let armor = data3
+        .equipment_appearances
+        .appearances
+        .iter_mut()
+        .find(|a| a.slot == game_data::EquipSlot::Armor)
+        .expect("armor appearance");
+    armor.weapon_type = Some(game_data::WeaponType::Sword);
+    let errs3 = validate_game_data(&data3).expect_err("must reject weapon_type on armor");
+    assert!(
+        errs3.iter().any(|e| e.table == "equipment_appearances.toml" && e.message.contains("Non-weapon")),
+        "expected non-weapon error, got {errs3:?}"
+    );
 }

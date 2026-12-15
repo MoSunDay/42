@@ -26,10 +26,11 @@ pub use crate::builders::actors::appearance_custom::{
 };
 pub use crate::builders::compile_procedural_blueprint;
 pub use crate::builders::paperdoll::{
-    builtin_appearances, builtin_style_set, compose_character_with_equipment,
+    build_equipment_icon_by_id, build_equipment_icon_model,
+    builtin_appearances, builtin_style_set, builtin_style_sets, compose_character_with_equipment,
     find_builtin_appearance, paperdoll_cache_key, resolve_builtin_appearance, tier_visual_profile,
-    BuiltinAppearanceDef, HeroBodyMetrics, PaperDollPieceSpec, PaperDollSlot, PaperDollTier,
-    TierVisualProfile,
+    BuiltinAppearanceDef, BuiltinStyleSetMeta, HeroBodyMetrics, PaperDollPieceSpec, PaperDollSlot,
+    PaperDollTier, PaperDollWeaponType, TierVisualProfile,
 };
 pub use crate::core::anim_events::{
     anim_event_to_value, anim_events_to_value, clip_duration_secs, default_events_for_clip,

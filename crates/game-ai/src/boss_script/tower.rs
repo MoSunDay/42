@@ -1,8 +1,9 @@
 //! 九重问道塔 (Nine Heavens Tower — 10 Milestone Guardians: Floors 5..=50) powered by `crates/xiantier`.
 
-use game_core::{BattleUnitInit, DeterministicRng};
+use game_core::battle::EncounterRule;
+use game_core::{assemble_tiered_npc_unit, BattleUnitInit, DeterministicRng};
 use game_data::{ChallengeStar, ClassId, DialogueChallengeKind, GameData};
-use shared_proto::BattleSide;
+use shared_proto::{BattleSide, DeathExitPolicy, UnitRef};
 use xiantier::{stage_offset_bps, BPS_SCALE};
 
 use super::types::{BossActionDirective, BossRule, BossScript, BossTargetPolicy, BossTrigger};
@@ -319,4 +320,90 @@ pub fn build_tower_guardian_encounter_with_star(
         rules,
     };
     (units, script)
+}
+
+/// Rotate one of 4 floor trial affixes (`疾风`/`坚壁`/`破法`/`连斩`) deterministically by floor number.
+pub const fn tower_floor_affix(floor: u8) -> &'static str {
+    const AFFIXES: [&str; 4] = ["疾风", "坚壁", "破法", "连斩"];
+    AFFIXES[(floor as usize) % AFFIXES.len()]
+}
+
+/// Unified 九重问道塔 encounter builder for ANY floor `1..=50`:
+/// - Milestone floors (`5, 10, ..., 50`): Guardian `BossScript` + floor affix + `TowerSwordIntentRamp` (turn 6+)
+/// - Regular floors: 3 ExitOnDeath tower guards + rotating floor affix + brisk `TowerSwordIntentRamp` (turn 4+)
+pub fn build_tower_floor_encounter_with_star(
+    data: &GameData,
+    floor: u8,
+    star: ChallengeStar,
+    side: BattleSide,
+    seed: u64,
+) -> (Vec<BattleUnitInit>, Option<BossScript>, Vec<EncounterRule>, String) {
+    let clamped = floor.clamp(1, 50);
+    let affix = tower_floor_affix(clamped);
+
+    if clamped.is_multiple_of(5) {
+        let (mut units, script) = build_tower_guardian_encounter_with_star(data, clamped, star, side, seed);
+        for (idx, u) in units.iter_mut().enumerate() {
+            if idx == 0 {
+                u.role_tag = Some("镇塔尊".into());
+            } else {
+                u.role_tag = Some("塔卫".into());
+            }
+            if clamped == 25 && idx <= 1 {
+                u.death_policy = DeathExitPolicy::StayCorpse;
+                u.role_tag = Some("双童".into());
+            }
+        }
+        let rules = vec![EncounterRule::TowerSwordIntentRamp {
+            side,
+            floor: clamped,
+            ramp_start_turn: 6,
+            atk_pct_per_turn: 12,
+            floor_affix: affix.into(),
+        }];
+        let summary = format!(
+            "【问道第{clamped}层·{}】里程碑镇塔考官 + 「{affix}」层缀（第6回合起叠层问道剑意）；塔卫与召唤兽死亡即退场",
+            script.title
+        );
+        return (units, Some(script), rules, summary);
+    }
+
+    let tier = ((clamped.saturating_sub(1) / 5) + 1).clamp(1, 10);
+    let stage_bps = stage_offset_bps(data, DialogueChallengeKind::NineHeavensTower, tier, 10)
+        .unwrap_or(BPS_SCALE);
+    let mut enemies = Vec::with_capacity(3);
+    for (i, cid) in [ClassId::Tianjian, ClassId::Xuanlei, ClassId::Jishi]
+        .into_iter()
+        .enumerate()
+    {
+        let unit_seed = seed ^ ((clamped as u64) << 16) ^ ((i as u64 + 1) * 0x9E37_79B9);
+        let mut u = assemble_tiered_npc_unit(
+            data,
+            UnitRef { side, slot: i as u8 },
+            format!("问道{clamped}层·{affix}卫{}", i + 1),
+            cid,
+            &[],
+            &[],
+            &[],
+            star,
+            stage_bps,
+            unit_seed,
+        )
+        .expect("canonical tower floor guard must assemble")
+        .with_death_policy(DeathExitPolicy::ExitOnDeath)
+        .with_role_tag("塔卫");
+        crate::npc_smart::strip_wraith_from_npc_pets(&mut u);
+        enemies.push(u);
+    }
+    let rules = vec![EncounterRule::TowerSwordIntentRamp {
+        side,
+        floor: clamped,
+        ramp_start_turn: 4,
+        atk_pct_per_turn: 15,
+        floor_affix: affix.into(),
+    }];
+    let summary = format!(
+        "【问道第{clamped}层·{affix}试炼】限时破塔：第4回合起塔卫每回合叠层「问道剑意」攻速暴涨；塔卫与召唤兽死亡即退场"
+    );
+    (enemies, None, rules, summary)
 }

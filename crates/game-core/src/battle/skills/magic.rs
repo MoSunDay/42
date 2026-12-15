@@ -177,7 +177,7 @@ impl BattleEngine {
         let target_anti_crit = pet_is_anti_crit(tu);
         let target_fortitude_magic = pet_fortitude_magic_halve(tu);
         let target_is_wraith = is_undying_wraith(tu);
-        let target_party_taken_mult = tu.party_damage_taken_mult();
+        let target_party_taken_mult = tu.party_damage_taken_mult() * crate::battle::status::magic_dmg_taken_mult(&tu.statuses);
 
         if target_magic_immune {
             events.push(BattleEvent::DamageDealt {
@@ -396,8 +396,8 @@ impl BattleEngine {
             self.apply_pet_on_hit_control_passives(actor, target, dealt_hp, events);
         }
         if target_defeated {
-            self.on_unit_defeated(target);
             self.trigger_nirvana_ember_on_death(Some(actor), target, events);
+            self.on_unit_defeated(target, events);
         }
     }
 }

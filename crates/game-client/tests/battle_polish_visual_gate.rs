@@ -45,7 +45,7 @@ fn make_test_battle() -> (AssetCatalog, BattleClientState) {
                 asset_id: "hero_longtaizi".into(),
                 appearance: None,
                 equipped_appearances: vec![],
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
                 hp: 4500, max_hp: 4500, mp: 1800, max_mp: 1800,
                 rage: 80, max_rage: 150, shield: 0, alive: true,
                 summons_used: 0, medicines_used: 0, turn_medicines_taken: 0,
@@ -61,7 +61,7 @@ fn make_test_battle() -> (AssetCatalog, BattleClientState) {
                 asset_id: "hero_lingxugong".into(),
                 appearance: None,
                 equipped_appearances: vec![],
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
                 hp: 4200, max_hp: 4200, mp: 1500, max_mp: 1500,
                 rage: 30, max_rage: 150, shield: 0, alive: true,
                 summons_used: 0, medicines_used: 0, turn_medicines_taken: 0,
@@ -70,6 +70,7 @@ fn make_test_battle() -> (AssetCatalog, BattleClientState) {
                 party_effect: Default::default(),
             },
         ],
+        encounter_summary: None,
     }));
     (catalog, battle)
 }

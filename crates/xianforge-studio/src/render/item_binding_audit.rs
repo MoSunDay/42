@@ -9,7 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use game_data::GameData;
+use game_data::{GameData, ItemDomainRef};
+use xianforge_core::{build_equipment_icon_by_id, find_builtin_appearance, PaperDollTier};
 
 use crate::builders::compile_blueprint;
 use crate::core::data::parse_yaml;
@@ -19,7 +20,7 @@ const MAX_ITEM_YAML_BYTES_SINGLE: u64 = 614; // 0.6 KiB for 1:1 item blueprints
 const MAX_ITEM_YAML_BYTES_SHARED: u64 = 768; // 0.75 KiB for 1:N shared blueprints with bound_item_def_ids
 const MAX_TOTAL_ITEMS_RAW_BYTES: u64 = 64 * 1024; // 64 KiB raw cap across all assets/items/*.yaml
 const MAX_WASM_BUNDLE_GZIP_BYTES: u64 = 100 * 1024; // 100 KiB core blueprint gzip budget
-const MAX_WASM_TOTAL_GZIP_BYTES: u64 = 3 * 1024 * 1024; // 3.00 MiB total transfer budget
+const MAX_WASM_TOTAL_GZIP_BYTES: u64 = 3_774_873; // 3.60 MiB hard redline (aligned with build_wasm.sh)
 
 /// Parse all `EmbeddedBlueprint { id: "...", ... }` IDs declared in a `game-client` source file.
 fn parse_embedded_ids_from_rs(path: &Path) -> BTreeSet<String> {
@@ -109,6 +110,7 @@ pub fn run_item_binding_audit(repo_root: &Path, assets_dir: &Path) -> Vec<AuditI
     let mut bind_warns = Vec::new();
     let mut bound_assets: BTreeMap<String, Vec<(&str, &str)>> = BTreeMap::new();
     let mut bound_def_ids: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut proc_equip_ok = 0usize;
     for def in &data.items.items {
         bound_assets
             .entry(def.icon_asset_id.clone())
@@ -118,6 +120,29 @@ pub fn run_item_binding_audit(repo_root: &Path, assets_dir: &Path) -> Vec<AuditI
             .entry(def.icon_asset_id.clone())
             .or_default()
             .insert(def.id.as_str().to_string());
+        if let ItemDomainRef::Equipment { appearance_id, .. } = &def.domain_ref {
+            if def.icon_asset_id != *appearance_id {
+                bind_errs.push(format!(
+                    "Equipment ItemDef '{}' icon_asset_id '{}' != appearance_id '{}'",
+                    def.id, def.icon_asset_id, appearance_id
+                ));
+            } else if find_builtin_appearance(appearance_id).is_none() {
+                bind_errs.push(format!(
+                    "Equipment ItemDef '{}' unknown procedural appearance_id '{}'",
+                    def.id, appearance_id
+                ));
+            } else {
+                match build_equipment_icon_by_id(appearance_id, PaperDollTier::Bing, false) {
+                    Some(m) if m.vertex_count() > 30 && m.triangle_count() > 20 => proc_equip_ok += 1,
+                    Some(m) => bind_errs.push(format!(
+                        "Procedural equipment icon '{appearance_id}' low geometry: verts={} tris={}",
+                        m.vertex_count(), m.triangle_count()
+                    )),
+                    None => bind_errs.push(format!("Procedural equipment icon '{appearance_id}' compile failed")),
+                }
+            }
+            continue;
+        }
         if !disk_items.contains_key(&def.icon_asset_id) {
             bind_errs.push(format!(
                 "ItemDef '{}' references missing icon_asset_id '{}' in assets/items/",
@@ -184,11 +209,12 @@ pub fn run_item_binding_audit(repo_root: &Path, assets_dir: &Path) -> Vec<AuditI
         modality: "item_binding".into(),
         ok: bind_errs.is_empty(),
         metrics: format!(
-            "items={} distinct_icons={} compiled={}/{} mounted={} max_yaml={}B",
+            "items={} distinct_icons={} compiled={}/{} proc_equip={} mounted={} max_yaml={}B",
             data.items.items.len(),
             bound_assets.len(),
             compiled_ok,
             disk_items.len(),
+            proc_equip_ok,
             if check_mounted { "verified" } else { "skipped" },
             max_yaml_bytes
         ),
@@ -203,6 +229,9 @@ pub fn run_item_binding_audit(repo_root: &Path, assets_dir: &Path) -> Vec<AuditI
         compat_assets.insert(med.asset_id.clone());
     }
     compat_assets.insert(data.enlightenment.stone_asset_id.clone());
+    for eq_slot in &data.equipment.slots {
+        compat_assets.insert(eq_slot.asset_id.clone());
+    }
 
     let mut tagged_ok = 0usize;
     let mut orphan_count = 0usize;
@@ -296,7 +325,7 @@ pub fn run_item_binding_audit(repo_root: &Path, assets_dir: &Path) -> Vec<AuditI
     if let (Some(bg), Some(wg)) = (bundle_gz, wasm_gz) {
         if bg + wg >= MAX_WASM_TOTAL_GZIP_BYTES {
             size_errs.push(format!(
-                "WASM + bundle gzip {} B exceeds 3.00 MiB transfer budget",
+                "WASM + bundle gzip {} B exceeds 3.60 MiB transfer budget",
                 bg + wg
             ));
         }

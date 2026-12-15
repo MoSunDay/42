@@ -121,6 +121,16 @@ pub fn validate_item_catalog(
 
         match &item.domain_ref {
             ItemDomainRef::Equipment { appearance_id, slot } => {
+                if item.icon_asset_id != *appearance_id {
+                    err(
+                        errors,
+                        TABLE,
+                        format!(
+                            "Equipment item '{id}' must bind icon_asset_id 1:1 to its appearance_id '{appearance_id}' (got '{}')",
+                            item.icon_asset_id
+                        ),
+                    );
+                }
                 match app_slots.get(appearance_id.as_str()) {
                     None => err(errors, TABLE, format!("Item '{id}' references unknown appearance_id '{appearance_id}'")),
                     Some(exp) if exp != slot => err(errors, TABLE, format!("Item '{id}' slot {:?} mismatches appearance '{appearance_id}' slot {:?}", slot, exp)),

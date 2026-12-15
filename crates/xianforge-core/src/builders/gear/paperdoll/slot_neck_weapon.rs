@@ -15,23 +15,26 @@ use crate::core::primitives::{
 
 use super::{HeroBodyMetrics, PaperDollPieceSpec};
 
-/// Map an appearance `visual_preset` string to a `weapons.rs` weapon type key.
+/// Map any player equipment weapon `visual_preset` strictly to the 4 canonical
+/// weapon archetypes: `sword` (剑) / `spear` (枪) / `orb` (珠) / `fan` (折扇).
 pub fn preset_to_weapon_type(preset: &str) -> &'static str {
-    match preset {
-        "greatsword" | "saber" => "saber",
-        "staff" | "gourd_staff" => "staff",
-        "spear" => "spear",
-        "fan" => "fan",
-        "whisk" => "whisk",
-        "bow" => "bow",
-        "hammer" => "hammer",
-        "chakram" => "chakram",
-        _ => "sword",
+    let low = preset.trim().to_ascii_lowercase();
+    if low == "spear" || low.starts_with("spear_") {
+        "spear"
+    } else if low == "orb" || low.starts_with("orb_") {
+        "orb"
+    } else if low == "fan" || low.starts_with("fan_") {
+        "fan"
+    } else {
+        "sword"
     }
 }
 
 /// Build all 6 distinct Necklace silhouettes (`neck_ribbon`, `neck_mirror`, `neck_beads`, `neck_collar`, `neck_pendant`, `neck_shawl`).
 pub fn build_necklace_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<MeshPart> {
+    if let Some(extra) = super::slot_extras::try_build_extra_necklace(spec, m) {
+        return extra;
+    }
     let mut parts = Vec::new();
     let tw = m.torso_width;
     let c_pri = hex_to_rgb(&spec.primary_color);
@@ -143,7 +146,7 @@ pub fn build_necklace_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> V
     parts
 }
 
-/// Build all 6 distinct Weapon silhouettes (`sword`, `greatsword`, `staff`, `spear`, `fan`, `gourd_staff`) bound to `weapon_r`.
+/// Build canonical 4-archetype (剑/枪/珠/折扇 × 16 variants) weapon 3D geometry bound to `weapon_r`.
 pub fn build_equipped_weapon_parts(
     spec: &PaperDollPieceSpec,
     base_palette: &BTreeMap<String, String>,
@@ -151,42 +154,31 @@ pub fn build_equipped_weapon_parts(
     let wtype = preset_to_weapon_type(&spec.visual_preset);
     let mut cfg = BTreeMap::new();
     cfg.insert("type".to_string(), Value::Str(wtype.to_string()));
+    cfg.insert("variant".to_string(), Value::Str(spec.visual_preset.clone()));
     cfg.insert("blade_color".to_string(), Value::Str(spec.primary_color.clone()));
     cfg.insert("guard_color".to_string(), Value::Str(spec.accent_color.clone()));
     cfg.insert("glow_color".to_string(), Value::Str(spec.secondary_color.clone()));
+    cfg.insert("leaf_color".to_string(), Value::Str(spec.secondary_color.clone()));
+    cfg.insert("tassel_color".to_string(), Value::Str(spec.accent_color.clone()));
     let scale = match spec.visual_preset.as_str() {
-        "greatsword" => 1.24,
-        "gourd_staff" => 1.06,
+        "sword_heavy" => 1.16,
+        "spear_halberd" => 1.06,
+        "orb_celestial" => 1.08,
         _ => 1.04,
     };
     cfg.insert("scale".to_string(), Value::Float(scale));
-    cfg.insert("glow".to_string(), Value::Float(0.28));
+    cfg.insert("glow".to_string(), Value::Float(0.32));
     let tier_int = (spec.grade.tier_index().saturating_sub(1)).clamp(1, 4) as i64;
     cfg.insert("tier".to_string(), Value::Int(tier_int));
     cfg.insert("ignited".to_string(), Value::Bool(spec.burn_active));
 
     let mut pal = base_palette.clone();
     pal.insert("metal".into(), spec.primary_color.clone());
+    pal.insert("secondary".into(), spec.secondary_color.clone());
     pal.insert("accent".into(), spec.accent_color.clone());
     pal.insert("weapon_glow".into(), spec.secondary_color.clone());
     pal.insert("ribbon".into(), spec.accent_color.clone());
 
     let cfg_vec: Vec<(String, Value)> = cfg.into_iter().collect();
-    let mut parts = build_weapon_parts(&Value::Map(cfg_vec), &pal, "weapon_r", "eq_wpn");
-
-    // Bespoke 3D additions for `gourd_staff` (sculpted jade alchemy gourd!) & `staff` (floating thunder ring!)
-    let c_pri = hex_to_rgb(&spec.primary_color);
-    let c_acc = hex_to_rgb(&spec.accent_color);
-    if spec.visual_preset == "gourd_staff" {
-        let gourd_prof = [(0.006, 0.0), (0.046, 0.03), (0.043, 0.070), (0.022, 0.100), (0.034, 0.132), (0.012, 0.158)];
-        let (v, f) = make_lathe(&gourd_prof, 16, 1.0, true, true, [0.066, 0.48, 0.0], (0.0, TAU));
-        parts.push(make_mesh_part("eq_wpn_jade_gourd", "weapon_r", v, f, c_pri, MaterialSpec::jade("eq_gourd_jade", 0.24), 0.16, Some(c_acc), false));
-        let (v, f) = make_torus(0.034, 0.007, 14, 6, [0.095, 0.575, 0.0], false);
-        parts.push(make_mesh_part("eq_wpn_gourd_cord", "weapon_r", v, f, c_acc, MaterialSpec::gold("eq_gourd_gold"), 0.0, None, false));
-    } else if spec.visual_preset == "staff" {
-        let (v, f) = make_torus(0.115, 0.012, 24, 8, [0.0, 0.72, 0.0], true);
-        parts.push(make_mesh_part("eq_wpn_thunder_halo", "weapon_r", v, f, c_acc, MaterialSpec::glow("eq_staff_ring", 0.75, 1.0, false), 0.0, None, false));
-    }
-
-    parts
+    build_weapon_parts(&Value::Map(cfg_vec), &pal, "weapon_r", "eq_wpn")
 }

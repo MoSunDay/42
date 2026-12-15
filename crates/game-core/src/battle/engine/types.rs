@@ -5,6 +5,7 @@ use shared_proto::{
     BattleContext, BattleEvent, BattleSide, BattleSnapshot, TurnCommand, UnitRef,
 };
 
+use crate::battle::encounter_rules::EncounterRule;
 use crate::battle::unit::BattleUnitInit;
 
 pub const DEFAULT_MAX_TURNS: u16 = 50;
@@ -46,6 +47,10 @@ pub struct BattleInitState {
     pub turn_deadline_secs: u16,
     pub max_turns: u16,
     pub units: Vec<BattleUnitInit>,
+    #[serde(default)]
+    pub encounter_rules: Vec<EncounterRule>,
+    #[serde(default)]
+    pub encounter_summary: Option<String>,
 }
 
 impl BattleInitState {
@@ -57,7 +62,19 @@ impl BattleInitState {
             turn_deadline_secs: 99,
             max_turns: DEFAULT_MAX_TURNS,
             units,
+            encounter_rules: Vec::new(),
+            encounter_summary: None,
         }
+    }
+
+    pub fn with_encounter_rules(mut self, rules: Vec<EncounterRule>) -> Self {
+        self.encounter_rules = rules;
+        self
+    }
+
+    pub fn with_encounter_summary(mut self, summary: impl Into<String>) -> Self {
+        self.encounter_summary = Some(summary.into());
+        self
     }
 }
 

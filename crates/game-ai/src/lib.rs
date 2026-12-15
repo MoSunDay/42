@@ -25,11 +25,15 @@ pub mod weights;
 
 pub use blackboard::{ActionIntent, TeamBlackboard};
 pub use boss_script::{
-    build_dao_sparring_squad_with_star, build_five_peaks_encounter,
-    build_five_peaks_encounter_with_star, build_pet_realm_guardian_squad_with_star,
-    build_taixu_encounter_with_star, build_tower_guardian_encounter,
-    build_tower_guardian_encounter_with_star, BossActionDirective, BossRule, BossScript,
-    BossScriptRuntime, BossTargetPolicy, BossTrigger, TOWER_GUARDIAN_FLOORS,
+    build_convoy_escort_core_unit, build_convoy_raider_encounter_with_star,
+    build_dao_sparring_encounter_with_star, build_dao_sparring_squad_with_star,
+    build_five_peaks_encounter, build_five_peaks_encounter_with_star,
+    build_pet_realm_guardian_squad_with_star, build_taixu_encounter_with_star,
+    build_taixu_labyrinth_encounter_with_star, build_tower_floor_encounter_with_star,
+    build_tower_guardian_encounter, build_tower_guardian_encounter_with_star,
+    decide_convoy_raider_turn, five_peaks_stage_summary, pick_sparring_trial_kind,
+    tower_floor_affix, BossActionDirective, BossRule, BossScript, BossScriptRuntime,
+    BossTargetPolicy, BossTrigger, TOWER_GUARDIAN_FLOORS,
 };
 pub use budget::{ArtifactBudgetPolicy, CombatProfile, NpcAiTier};
 pub use canary::{
@@ -44,8 +48,9 @@ pub use item_selector::{
 };
 pub use lethal::{LethalEstimate, LethalEstimator};
 pub use npc_smart::{
-    build_hexagram_sovereign_squad, build_hexagram_sovereign_squad_with_star,
-    build_star_mansion_squad, build_star_mansion_squad_with_star, decide_hexagram_sovereign_turn,
+    build_hexagram_encounter_with_star, build_hexagram_sovereign_squad,
+    build_hexagram_sovereign_squad_with_star, build_star_mansion_encounter_with_star,
+    build_star_mansion_squad, build_star_mansion_squad_with_star, strip_wraith_from_npc_pets, decide_hexagram_sovereign_turn,
     decide_hexagram_sovereign_turn_with_star, decide_star_mansion_turn,
     decide_star_mansion_turn_with_star, HexagramEncounterKind, PlayerTelemetryTracker,
     StarMansionFormation,

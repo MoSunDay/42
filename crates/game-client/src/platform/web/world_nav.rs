@@ -210,6 +210,25 @@ impl WasmBrowserClient {
             // 2. Pick NPC or Portal on the active MapData
             if let Some(ref map) = self.active_map {
                 let mut best_npc: Option<(f32, String, String, f32, f32)> = None;
+                for npc in self.game_data.npcs_on_map(&self.active_map_id) {
+                    let (wx, wz) = tile_to_world(npc.pos_x as f32, npc.pos_y as f32);
+                    let wy = map.sample_surface_height(npc.pos_x as f32, npc.pos_y as f32);
+                    if let Some([pu, pv]) = self
+                        .camera
+                        .project_to_norm(Vec3::new(wx, wy + 0.9, wz), w, h)
+                    {
+                        let d = ((pu - norm_x).powi(2) + (pv - norm_y).powi(2)).sqrt();
+                        if d < 0.048 && best_npc.as_ref().is_none_or(|b| d < b.0) {
+                            best_npc = Some((
+                                d,
+                                npc.name.clone(),
+                                npc.fixed_appearance.fallback_asset_id.clone(),
+                                wx,
+                                wz,
+                            ));
+                        }
+                    }
+                }
                 for prop in &map.props {
                     if !prop.asset_id.starts_with("npc_") && !prop.label.contains("炼灵古炉") {
                         continue;

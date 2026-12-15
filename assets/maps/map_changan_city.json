@@ -1123,6 +1123,78 @@
       "scale": 1.05,
       "label": "太极殿玉阶",
       "layer": "ground"
+    },
+    {
+      "x": 23,
+      "y": 14,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "论道执事",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 31,
+      "y": 14,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "五岳接引真君",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 29,
+      "y": 19,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "钦天观星使",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 16,
+      "y": 19,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "凌霄试塔客",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 18,
+      "y": 30,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "太虚探秘术士",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 37,
+      "y": 27,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "灵舟总镖头",
+      "yaw_deg": -15.0
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "卦象游方先生",
+      "yaw_deg": 15.0
+    },
+    {
+      "x": 38,
+      "y": 8,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "听雨评书女侠",
+      "yaw_deg": -15.0
     }
   ],
   "markers": [
@@ -1230,6 +1302,54 @@
       "label": "五岳问道·接引真君",
       "target_map": "",
       "npc_role": "five_peaks_guide"
+    },
+    {
+      "x": 29,
+      "y": 19,
+      "kind": "npc",
+      "label": "钦天观星使（二十八宿星象司主）",
+      "target_map": "",
+      "npc_role": "daily_guide"
+    },
+    {
+      "x": 16,
+      "y": 19,
+      "kind": "npc",
+      "label": "凌霄试塔客（九重问道塔引路剑修）",
+      "target_map": "",
+      "npc_role": "daily_guide"
+    },
+    {
+      "x": 18,
+      "y": 30,
+      "kind": "npc",
+      "label": "太虚探秘术士（太虚秘境寻路奇士）",
+      "target_map": "",
+      "npc_role": "daily_guide"
+    },
+    {
+      "x": 37,
+      "y": 27,
+      "kind": "npc",
+      "label": "灵舟总镖头（九州灵舟护航督统）",
+      "target_map": "",
+      "npc_role": "daily_guide"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "kind": "npc",
+      "label": "卦象游方先生（六十四卦易理奇人）",
+      "target_map": "",
+      "npc_role": "daily_guide"
+    },
+    {
+      "x": 38,
+      "y": 8,
+      "kind": "npc",
+      "label": "听雨评书女侠（天京茶楼百晓侠女）",
+      "target_map": "",
+      "npc_role": "companion"
     }
   ]
 }

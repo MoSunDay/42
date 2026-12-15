@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use game_data::{GameData, Grade};
+use game_data::{GameData, Grade, WeaponType};
 use shared_proto::{
     CharSnapshot, ClientMsg, GuildCommand, GuildInfoView, GuildRank, GuildWarMapStanding,
     GuildWarStage, MarketItemPayload, MarketListingView, ServerMsg, WarSettlementReport,
@@ -76,6 +76,7 @@ pub struct MarketBagItemCard {
     pub frame_atlas_key: &'static str,
     pub badge_atlas_key: &'static str,
     pub blocked_reason: Option<String>,
+    pub appearance_id: Option<String>,
 }
 
 /// Formatted A+ Market listing row ready for Native `egui` or WASM DOM rendering.
@@ -145,6 +146,7 @@ pub struct SocialPanelState {
     // Bing+ Free Trade Market & 3D Try-On
     pub market_grade_filter: MarketGradeFilter,
     pub market_style_filter: Option<String>,
+    pub market_weapon_filter: Option<WeaponType>,
     pub market_keyword: String,
     pub market_listings: Vec<MarketListingView>,
     pub list_price_draft: u64,
@@ -176,6 +178,7 @@ impl SocialPanelState {
             codex_drop_search: String::new(),
             market_grade_filter: MarketGradeFilter::AllAPlus,
             market_style_filter: None,
+            market_weapon_filter: None,
             market_keyword: String::new(),
             market_listings: Vec::new(),
             list_price_draft: 5000,
@@ -586,15 +589,16 @@ impl SocialPanelState {
                         let app = self.data.equipment_appearance(&eq.appearance_id);
                         let style = app.map(|a| a.style_tag.clone());
                         if let Some(ref want) = self.market_style_filter {
-                            if style.as_deref() != Some(want.as_str()) {
-                                return None;
-                            }
+                            if style.as_deref() != Some(want.as_str()) { return None; }
+                        }
+                        if let Some(wf) = self.market_weapon_filter {
+                            if app.and_then(|a| a.weapon_type) != Some(wf) { return None; }
                         }
                         let disp = app.map(|a| a.name.as_str()).unwrap_or(eq.name.as_str());
                         ("装备", format!("{disp} ({})", eq.grade.zh_title()), Some(eq.appearance_id.clone()), style)
                     }
                     other => {
-                        if self.market_style_filter.is_some() {
+                        if self.market_style_filter.is_some() || self.market_weapon_filter.is_some() {
                             return None;
                         }
                         let (c, t) = match other {
@@ -669,6 +673,7 @@ impl SocialPanelState {
                     "ui:badge_bound_cb.png"
                 },
                 blocked_reason,
+                appearance_id: Some(eq.appearance_id.clone()),
             });
         }
 
@@ -697,7 +702,7 @@ impl SocialPanelState {
                 } else {
                     "ui:badge_bound_cb.png"
                 },
-                blocked_reason,
+                blocked_reason, appearance_id: None,
             });
         }
 
@@ -723,7 +728,7 @@ impl SocialPanelState {
                 } else {
                     "ui:badge_bound_cb.png"
                 },
-                blocked_reason,
+                blocked_reason, appearance_id: None,
             });
         }
 

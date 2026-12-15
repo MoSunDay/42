@@ -39,7 +39,7 @@ fn mk_unit(side: BattleSide, slot: u8, asset_id: &str, class_id: ClassId, hp: u3
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -147,6 +147,7 @@ fn non_attack_rituals_deduplicate_status_vfx_and_sync_climax_within_one_frame() 
             mk_unit(BattleSide::TeamA, 2, "hero_xuancaie", ClassId::Jishi, 0), // dead ally for revive!
             mk_unit(BattleSide::TeamB, 0, "hero_longtaizi", ClassId::Xuanlei, 1000),
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
 
@@ -246,6 +247,7 @@ fn action_skipped_covers_all_engine_reasons_with_chinese_feedback_and_micro_fx()
         turn_deadline_secs: 99,
         seed: 43,
         units: vec![mk_unit(BattleSide::TeamA, 0, "hero_jianxiake", ClassId::Tianjian, 1000)],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     let events = vec![

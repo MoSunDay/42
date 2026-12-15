@@ -11,7 +11,8 @@ use xianforge_core::MapData;
 
 use crate::assets::catalog::AssetCatalog;
 use crate::ui::daily_checklist::{
-    render_daily_checklist_entry, show_daily_checklist_window, DailyChecklistFilter,
+    render_daily_checklist_entry, show_daily_checklist_window_ex, DailyChecklistFilter,
+    DailyUiAction,
 };
 use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::ui_char_stats::{class_short_badge, show_char_stats_window, show_hotkey_help_window};
@@ -21,13 +22,12 @@ use crate::ui::ui_portrait_frame::{paint_guofeng_portrait_frame, PortraitFrameSh
 use crate::ui::typography::{rich_heading, rich_numeric};
 use crate::ui::ui_skin::{paint_inline_emblem, show_skinned_panel, skinned_button, UiSkinCache};
 use crate::ui::ui_theme::{
-    grade_color, render_stat_bar, BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
+    grade_color, render_stat_bar, BG_CARD, EMBER_HI,
     GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use crate::ui::ui_pet_capture_state::PetCaptureModalState;
-use crate::ui::ui_pet_realm_hud::{
-    paint_pet_realm_minimap_beacons, render_pet_realm_top_hud, PetRealmHudState,
-};
+use crate::ui::ui_pet_realm_hud::{render_pet_realm_top_hud, PetRealmHudState};
+use crate::ui::world_map::minimap_painter::paint_xianxia_minimap;
 use crate::ui::ui_world_map_modal::render_world_map_modal;
 
 #[derive(Debug, Clone)]
@@ -43,6 +43,8 @@ pub enum WorldHudAction {
     ToggleSocial,
     OpenSectHall,
     LogoutToLogin,
+    OpenNpcRoster,
+    DailyAction(DailyUiAction),
 }
 
 #[derive(Debug, Clone, Default)]
@@ -52,6 +54,9 @@ pub struct WorldHudUiState {
     pub stats_open: bool,
     pub daily_checklist_open: bool,
     pub daily_checklist_filter: DailyChecklistFilter,
+    pub daily_selected_id: Option<String>,
+    pub daily_tracked_id: Option<String>,
+    pub npc_talks_today: (u8, u8),
     pub world_map_open: bool,
     pub hotkey_help_open: bool,
     pub settings: SystemSettingsState,
@@ -189,17 +194,25 @@ pub fn show_world_rust_hud_full(
         show_char_stats_window(ctx, &mut state.stats_open, wctx, catalog, skin, icon_cache, actions);
     }
     if state.daily_checklist_open {
-        show_daily_checklist_window(
+        let mut daily_actions = Vec::new();
+        show_daily_checklist_window_ex(
             ctx,
             &mut state.daily_checklist_open,
             &mut state.daily_checklist_filter,
+            &mut state.daily_selected_id,
+            state.daily_tracked_id.as_deref(),
+            state.npc_talks_today,
             wctx.game_data,
             wctx.char_snap,
             wctx.active_map_id,
             catalog,
             skin,
             outbound,
+            &mut daily_actions,
         );
+        for da in daily_actions {
+            actions.push(WorldHudAction::DailyAction(da));
+        }
     }
     if state.settings.open {
         show_system_settings_window(ctx, &mut state.settings, &mut state.hotkey_help_open, catalog, skin, false, actions);
@@ -406,7 +419,7 @@ fn render_top_right_minimap_pod(
 
                     let (rect, resp) = ui.allocate_exact_size(egui::vec2(196.0, 106.0), egui::Sense::click());
                     let anim_secs = ctx.input(|i| i.time);
-                    paint_interactive_minimap(ui.painter(), rect, wctx, &state.pet_realm, anim_secs);
+                    paint_xianxia_minimap(ui.ctx(), ui.painter(), rect, wctx, &state.pet_realm, anim_secs);
                     if resp.clicked() {
                         if let (Some(pos), Some(map)) = (resp.interact_pointer_pos(), wctx.active_map) {
                             let nx = ((pos.x - rect.min.x) / rect.width().max(1.0)).clamp(0.0, 1.0);
@@ -445,69 +458,3 @@ fn render_top_right_minimap_pod(
         });
     resp.response.rect
 }
-
-fn paint_interactive_minimap(
-    p: &egui::Painter,
-    rect: egui::Rect,
-    wctx: &WorldHudContext<'_>,
-    pet_realm: &PetRealmHudState,
-    anim_secs: f64,
-) {
-    p.rect_filled(rect, 5.0, BG_INSET);
-    let Some(map) = wctx.active_map else {
-        p.rect_stroke(rect, 5.0, egui::Stroke::new(1.0, BORDER_SUBTLE), egui::StrokeKind::Inside);
-        return;
-    };
-    let (mw, mh) = (map.width.max(1) as f32, map.height.max(1) as f32);
-    let (cols, rows) = (32usize, 20usize);
-    let (cw, ch) = (rect.width() / cols as f32, rect.height() / rows as f32);
-    for ry in 0..rows {
-        let my = (((ry as f32 + 0.5) / rows as f32 * mh) as usize).min(map.height - 1);
-        for rx in 0..cols {
-            let mx = (((rx as f32 + 0.5) / cols as f32 * mw) as usize).min(map.width - 1);
-            let shade = ((mx.wrapping_mul(7) ^ my.wrapping_mul(13)) & 7) as u8;
-            let col = if map.is_walkable(mx, my) {
-                egui::Color32::from_rgb(38 + shade, 64 + shade, 68 + shade)
-            } else {
-                egui::Color32::from_rgb(18 + (shade >> 1), 30 + (shade >> 1), 40 + (shade >> 1))
-            };
-            let cell = egui::Rect::from_min_size(
-                egui::pos2(rect.min.x + rx as f32 * cw, rect.min.y + ry as f32 * ch),
-                egui::vec2(cw + 0.5, ch + 0.5),
-            );
-            p.rect_filled(cell, 0.0, col);
-        }
-    }
-    let to_pt = |gx: f32, gy: f32| {
-        egui::pos2(
-            rect.min.x + (gx / mw).clamp(0.0, 1.0) * rect.width(),
-            rect.min.y + (gy / mh).clamp(0.0, 1.0) * rect.height(),
-        )
-    };
-    for prop in map.props.iter().filter(|pr| pr.asset_id.starts_with("npc_")) {
-        p.circle_filled(to_pt(prop.x as f32, prop.y as f32), 2.3, GOLD_HI);
-    }
-    for mk in map.markers.iter().filter(|m| m.kind == "portal") {
-        p.circle_filled(to_pt(mk.x as f32, mk.y as f32), 3.0, SAFE_HI);
-    }
-    for &(px, py) in wctx.peer_tiles {
-        p.circle_filled(to_pt(px, py), 2.4, JADE_HI);
-    }
-    if wctx.active_map_id == wctx.game_data.pet_realm.map_id {
-        paint_pet_realm_minimap_beacons(p, rect, mw, mh, pet_realm, anim_secs);
-    }
-    let self_pt = to_pt(wctx.player_tile.0, wctx.player_tile.1);
-    if let Some((dx, dy)) = wctx.walk_dest_tile {
-        let dst_pt = to_pt(dx as f32, dy as f32);
-        p.line_segment([self_pt, dst_pt], egui::Stroke::new(1.2, GOLD_HI.linear_multiply(0.75)));
-        p.circle_stroke(dst_pt, 3.2, egui::Stroke::new(1.2, GOLD_HI));
-    }
-    p.circle_filled(self_pt, 3.6, EMBER_HI);
-    p.circle_stroke(self_pt, 4.2, egui::Stroke::new(1.2, GOLD_HI));
-    let cp = egui::pos2(rect.max.x - 12.0, rect.min.y + 11.0);
-    p.circle_filled(cp, 7.5, egui::Color32::from_rgba_unmultiplied(12, 20, 32, 190));
-    p.circle_stroke(cp, 7.5, egui::Stroke::new(0.8, BORDER_GOLD.linear_multiply(0.75)));
-    p.text(cp, egui::Align2::CENTER_CENTER, "北", egui::FontId::proportional(8.5), GOLD_HI);
-    p.rect_stroke(rect, 5.0, egui::Stroke::new(1.0, BORDER_GOLD.linear_multiply(0.65)), egui::StrokeKind::Inside);
-}
-

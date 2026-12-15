@@ -1,0 +1,302 @@
+# 人界 · 九州山河舆图（M01–M10 青绿山海总志 + 灵脉航线 + 飞升/入冥跨界口）
+
+[[nodes]]
+id = "M01"
+name = "天京仙城"
+short_name = "天京仙城"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = false
+recommended_star = 1
+realm_title = "凡尘仙枢 · 九州帝都"
+guardian = "天京城主 · 陆长风"
+lore = "九脉汇聚之地，金阙凌空，坊市昼夜不息，四大门派接引使与飞升云舟皆驻于此。"
+landmark = "imperial_city"
+pos = [0.47, 0.48]
+label_anchor = "below"
+accent_hex = "#F5D07A"
+featured_drops = []
+sub_map_ids = ["S01", "S02", "S03", "S04", "G01", "G02", "G03", "L01", "B01", "W01", "W02", "W03", "P01"]
+
+[[nodes]]
+id = "M02"
+name = "青丘灵林"
+short_name = "青丘灵林"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = false
+recommended_star = 1
+realm_title = "东境灵木 · 桃源幻雾"
+guardian = "青丘花主 · 苏晚晴"
+lore = "十里古桃常开不败，灵狐踏露穿花，藏有通往太虚幻雾灵林的古老树门。"
+landmark = "peach_forest"
+pos = [0.69, 0.37]
+label_anchor = "below"
+accent_hex = "#F4A4B8"
+featured_drops = ["art_hanyu_pendant", "enlighten_jifeng", "med_cleanse_seal_c"]
+sub_map_ids = ["T03"]
+
+[[nodes]]
+id = "M03"
+name = "百草灵谷"
+short_name = "百草灵谷"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = false
+recommended_star = 2
+realm_title = "东南药谷 · 济世丹源"
+guardian = "药王长老 · 孙玄机"
+lore = "千峰环抱幽谷，青铜丹炉长烟袅袅，百草承露凝成延寿圣药与长生宝玉。"
+landmark = "herb_valley"
+pos = [0.65, 0.72]
+label_anchor = "below"
+accent_hex = "#5EEAD4"
+featured_drops = ["gem_changsheng", "art_zhenyue_seal", "med_heal_a", "med_mp_a"]
+sub_map_ids = ["S04"]
+
+[[nodes]]
+id = "M04"
+name = "墨竹山庄"
+short_name = "墨竹山庄"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = false
+recommended_star = 2
+realm_title = "西南清雅 · 墨韵剑庐"
+guardian = "竹林隐士 · 谢清辞"
+lore = "万顷墨竹迎风作涛，水墨廊桥隐于烟雨，常有剑修在此听雨悟道、锤炼玄铁。"
+landmark = "bamboo_manor"
+pos = [0.27, 0.71]
+label_anchor = "below"
+accent_hex = "#6EE7B7"
+featured_drops = ["gem_xuantie", "art_cangqiong_drum", "art_xuanjia_shield"]
+sub_map_ids = ["S01", "D02"]
+
+[[nodes]]
+id = "M05"
+name = "沧澜水府"
+short_name = "沧澜水府"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = false
+recommended_star = 3
+realm_title = "东海龙宫 · 碧波仙府"
+guardian = "沧澜龙女 · 敖碧瑶"
+lore = "东海沧波万里，珊瑚玉阙浮沉潮汐之间，盛产碧玉灵石与甘霖宝盏。"
+landmark = "sea_palace"
+pos = [0.86, 0.56]
+label_anchor = "below"
+accent_hex = "#38BDF8"
+featured_drops = ["gem_biyu", "art_ganlin_chalice", "enlighten_qinglian"]
+sub_map_ids = ["T01"]
+
+[[nodes]]
+id = "M06"
+name = "苍莽剑冢"
+short_name = "苍莽剑冢"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = true
+recommended_star = 4
+realm_title = "北境古墟 · 万剑争鸣"
+guardian = "残剑守冢人 · 独孤寒"
+lore = "上古剑尊陨落之所，万柄断剑斜插苍岩，罡风过处剑鸣震谷，仙盟必争赤域。"
+landmark = "sword_peak"
+pos = [0.44, 0.18]
+label_anchor = "below"
+accent_hex = "#F87171"
+featured_drops = ["gem_chiyang", "art_pojun_sword", "art_guanri_cone", "enlighten_yanyang"]
+sub_map_ids = ["S02", "P02", "T02"]
+
+[[nodes]]
+id = "M07"
+name = "雷泽古墟"
+short_name = "雷泽古墟"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = true
+recommended_star = 4
+realm_title = "东北劫泽 · 紫霄惊雷"
+guardian = "雷部巡使 · 闻太冲"
+lore = "终年紫雷垂落古碑，引雷石柱星罗棋布，蕴藏玄灵精魄与两仪离火奇宝。"
+landmark = "thunder_spire"
+pos = [0.78, 0.21]
+label_anchor = "below"
+accent_hex = "#C084FC"
+featured_drops = ["gem_xuanling", "art_liangyi_mirror", "art_lihuo_lamp", "enlighten_youming"]
+sub_map_ids = ["S03", "D01"]
+
+[[nodes]]
+id = "M08"
+name = "昆仑冰原"
+short_name = "昆仑冰原"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = true
+recommended_star = 5
+realm_title = "西北万山祖 · 接天雪巅"
+guardian = "昆仑雪尊 · 冰羽真人"
+lore = "九州群山之祖，玄冰祭坛直通九霄云海，相传自昆仑绝顶可望南天云阙。"
+landmark = "snow_peak"
+pos = [0.15, 0.20]
+label_anchor = "below"
+accent_hex = "#93C5FD"
+featured_drops = ["gem_liufeng", "art_xuanshuang_seal", "art_fuyao_flag"]
+sub_map_ids = ["P03", "D04"]
+
+[[nodes]]
+id = "M09"
+name = "赤焰火山"
+short_name = "赤焰火山"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = true
+recommended_star = 5
+realm_title = "西境火脉 · 熔岩炼狱"
+guardian = "炎阳熔主 · 赤松子"
+lore = "地火万年奔涌不息，赤曜黑岩环列火口，乃淬炼神兵与夺取赤霄法幡之险地。"
+landmark = "volcano_caldera"
+pos = [0.15, 0.49]
+label_anchor = "below"
+accent_hex = "#FB923C"
+featured_drops = ["gem_chiyang", "art_chixiao_banner", "art_suiyue_hammer"]
+sub_map_ids = ["D03", "D05"]
+
+[[nodes]]
+id = "M10"
+name = "幽冥裂谷"
+short_name = "幽冥裂谷"
+plane = "mortal_kyushu"
+layer = 0
+stratum = "kyushu_core"
+is_pvp = true
+recommended_star = 6
+realm_title = "南境极渊 · 阴阳交界"
+guardian = "幽冥引渡使 · 墨无常"
+lore = "大地崩裂千丈，阴气自九幽倒灌凡尘，裂谷深处鬼门隐现，直通十八层地狱。"
+landmark = "nether_rift"
+pos = [0.45, 0.86]
+label_anchor = "above"
+accent_hex = "#A78BFA"
+featured_drops = ["taixu_spirit_anchor_jade", "art_fanhun_talisman", "art_suohun_bell", "enlighten_youming"]
+sub_map_ids = ["P04", "B02"]
+
+# --- 九州山河灵脉航线（15 条水陆灵脉） ---
+[[routes]]
+plane = "mortal_kyushu"
+from = "M01"
+to = "M02"
+curve_bias = -0.10
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M01"
+to = "M03"
+curve_bias = 0.12
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M01"
+to = "M04"
+curve_bias = -0.11
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M01"
+to = "M06"
+curve_bias = 0.08
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M01"
+to = "M09"
+curve_bias = -0.08
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M02"
+to = "M05"
+curve_bias = 0.12
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M02"
+to = "M07"
+curve_bias = -0.09
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M03"
+to = "M05"
+curve_bias = 0.11
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M03"
+to = "M10"
+curve_bias = 0.10
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M04"
+to = "M09"
+curve_bias = -0.12
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M04"
+to = "M10"
+curve_bias = -0.08
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M06"
+to = "M08"
+curve_bias = -0.10
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M06"
+to = "M07"
+curve_bias = 0.09
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M08"
+to = "M09"
+curve_bias = -0.10
+
+[[routes]]
+plane = "mortal_kyushu"
+from = "M01"
+to = "M10"
+curve_bias = 0.06
+is_secret = true
+
+# --- 跨界飞升 / 入冥锚点 ---
+[[portals]]
+source_plane = "mortal_kyushu"
+source_map_id = "M08"
+target_plane = "nine_heavens"
+target_map_id = "H01"
+pos = [0.32, 0.31]
+label = "登仙云阶 · 往九重天"
+hint = "自昆仑雪巅与天京灵脉交汇处凌云飞升，直抵一重南天云阙天"
+
+[[portals]]
+source_plane = "mortal_kyushu"
+source_map_id = "M10"
+target_plane = "eighteen_hells"
+target_map_id = "N01"
+pos = [0.62, 0.87]
+label = "鬼门古道 · 入十八层地狱"
+hint = "由幽冥裂谷阴司古门沉降黄泉，直入一层拔舌幽狱·鬼门关"

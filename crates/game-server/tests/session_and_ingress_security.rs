@@ -76,6 +76,7 @@ async fn rotating_session_token_prevents_replay_and_preserves_battle_reconnect()
         turn_deadline_secs: 30,
         seed: 42,
         units: vec![],
+        encounter_summary: None,
     };
     gw.state.sessions.set_active_battle(1, Some(battle.clone()));
     drop(c1);

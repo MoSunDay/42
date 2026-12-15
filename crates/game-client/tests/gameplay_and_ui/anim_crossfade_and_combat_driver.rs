@@ -34,7 +34,7 @@ fn mk_unit(side: BattleSide, slot: u8, asset_id: &str, hp: u32, max_hp: u32) -> 
         party_effect: Default::default(),
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -136,6 +136,7 @@ fn battle_client_auto_drives_all_modern_combat_states_with_crossfade() {
             mk_unit(BattleSide::TeamB, 0, "hero_lingxugong", 1000, 1000),
             sealed_enemy,
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
 

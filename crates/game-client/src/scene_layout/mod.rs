@@ -1,10 +1,12 @@
 //! Platform-neutral (Native + WASM) 2.5D Turn-Based World Map Layout, Pathfinding & Arena Floor.
 
 mod map_draws;
+pub mod npc_draws;
 mod pathfinding;
 pub mod pet_realm_spawns;
 
 pub use map_draws::{append_battle_arena_draws, append_real_map_draws};
+pub use npc_draws::append_humanized_npc_draws;
 pub use pet_realm_spawns::{
     append_pet_realm_hourly_spawn_draws, hourly_grade_halo_tint, hourly_spawn_world_pos,
     is_spawn_visible_in_scene, pick_pet_realm_spawn_screen, PickedPetRealmSpawn,

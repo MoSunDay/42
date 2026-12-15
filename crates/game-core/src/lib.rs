@@ -12,6 +12,7 @@ pub mod gems;
 pub mod items;
 pub mod medicines;
 pub mod npc_equipment;
+pub mod npc_bond_assembly;
 pub mod npc_tier_assembly;
 pub mod pet_burn;
 pub mod pet_fusion;
@@ -29,7 +30,7 @@ pub use battle::{
     build_pet_battle_unit, build_wild_pet_unit_init, compute_capture_rate_bps,
     resolve_effective_captures, CaptureToolConsumption, CapturedBattlePet, compute_seal_hit_chance, owner_for_pet, pet_slot_for_owner,
     replay_and_verify, sha256, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
-    BattleInitState, BattlePetEntry, BattlePhase, BattleRecorder, BattleReplay, BattleSummary,
+    BattleInitState, EncounterRule, EncounterRuntimeState, BattlePetEntry, BattlePhase, BattleRecorder, BattleReplay, BattleSummary,
     BattleTurnCommands, BattleUnit, BattleUnitInit, InMemoryReplayStore, ReplayHighlightMeta,
     ReplayStore, SkillBuild, StatusEffect, TurnResolutionResult, MAX_REPLAY_BYTES,
     SEAL_HIT_MAX_PCT, SEAL_HIT_MIN_PCT,
@@ -80,6 +81,10 @@ pub use items::{
 };
 pub use npc_equipment::{
     apply_npc_equipment_bonus, generate_npc_random_equipment, NpcRandomLoadout, NPC_EQUIP_SLOTS,
+};
+pub use npc_bond_assembly::{
+    assemble_humanized_npc_fixed_pet, assemble_humanized_npc_unit, fixed_equipped_appearances,
+    fixed_hero_appearance, preferred_artifacts_for_sect,
 };
 pub use npc_tier_assembly::{
     assemble_tiered_npc_artifacts, assemble_tiered_npc_pet, assemble_tiered_npc_stats,

@@ -1,0 +1,356 @@
+{
+  "schema_version": 2,
+  "id": "map_hell_09_youguo",
+  "name": "九层·油锅沸狱",
+  "category": "map",
+  "zone_type": "pvp",
+  "bgm": "bgm_guild_war_battle",
+  "description": "中六炼狱 · 青铜冥灶：幽蓝冥油在巨型青铜鼎中翻涌成浪，栈道悬于火浪之上，凶险异常。",
+  "width": 42,
+  "height": 30,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#F6B18A",
+    "ambient_color": "#54343C",
+    "fog_color": "#27141C",
+    "fog_density": 0.3,
+    "water_color": "#9E2A1C",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee5ccccccc55eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeee5555ccccccc5555eeeeeeeeeeeee",
+    "eeeeeeeeeeeee55555cccccccc5555eeeeeeeeeeee",
+    "eeeeeeeeeeeeee5555ccccccc5555eeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee555ccccccc555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee55ccccccc55eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeccccceeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee111ccccc111eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeee111155555555511111eeeeeeeeeee",
+    "eeeeeeeeee11155555555555555555111eeeeeeeee",
+    "eeeeeeee11155555555ccccc55555555111eeeeeee",
+    "eeeeeee111555555ccccccccccc55555511eeeeeee",
+    "eeeeeee111555555ccccccccccc55555511eeeeeee",
+    "eeeeeee111555555ccccccccccc55555511eeeeeee",
+    "eeeeeeee11155555555ccccc55555555111eeeeeee",
+    "eeeeeeeeee111555555555555555551111eeeeeeee",
+    "eeeeeeeeeeee1111155ccccc55111111eeeeeeeeee",
+    "eeeeeeeeeeeeeeee111ccccc11eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee55ccccc55eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee5555cccccc555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeee555c5ccccc55555eeeeeeeeeeeee",
+    "eeeeeeeeeeeeee55555ccccc55555eeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee5555ccccc55555eeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee555ccccc555eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000",
+    "000000000000000003333333333000000000000000",
+    "000000000000003333333333333330000000000000",
+    "000000000000033333333333333333000000000000",
+    "000000000000003333333333333330000000000000",
+    "000000000000000333333333333300000000000000",
+    "000000000000000033333333333000000000000000",
+    "000000000000000000022222000000000000000000",
+    "000000000000000022222222222000000000000000",
+    "000000000000022222222222222222200000000000",
+    "000000000022222222222222222222222000000000",
+    "000000002222222222222222222222222220000000",
+    "000000022222222222222222222222222220000000",
+    "000000022222222222222222222222222220000000",
+    "000000022222222222222222222222222220000000",
+    "000000002222222222222222222222222220000000",
+    "000000000022222222222222222222222200000000",
+    "000000000000222222222222222222220000000000",
+    "000000000000000022222222220000000000000000",
+    "000000000000000000001110000000000000000000",
+    "000000000000000000011111000000000000000000",
+    "000000000000000001111111110000000000000000",
+    "000000000000000111111111111100000000000000",
+    "000000000000001111111111111110000000000000",
+    "000000000000001111111111111110000000000000",
+    "000000000000000111111111111110000000000000",
+    "000000000000000011111111111000000000000000",
+    "000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000",
+    "000000000000000001111111111000000000000000",
+    "000000000000001111111111111110000000000000",
+    "000000000000011111111011111111000000000000",
+    "000000000000001110111111101110000000000000",
+    "000000000000000111111111111100000000000000",
+    "000000000000000011111111111000000000000000",
+    "000000000000000000011111000000000000000000",
+    "000000000000000011111111111000000000000000",
+    "000000000000011111111111111111100000000000",
+    "000000000011110111111111111101111000000000",
+    "000000001111111111111111111111111110000000",
+    "000000011111111111111111111111111110000000",
+    "000000011111101111111111111110111110000000",
+    "000000011111111111111111111111111110000000",
+    "000000001111111111111111111111111110000000",
+    "000000000011110111111111111101111100000000",
+    "000000000000111111111111111111110000000000",
+    "000000000000000011111111110000000000000000",
+    "000000000000000000001110000000000000000000",
+    "000000000000000000011111000000000000000000",
+    "000000000000000001111111110000000000000000",
+    "000000000000000101111111110100000000000000",
+    "000000000000001111111111111110000000000000",
+    "000000000000001111111111111110000000000000",
+    "000000000000000111111111111110000000000000",
+    "000000000000000011111111111000000000000000",
+    "000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 21.0,
+      "y": 14.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#F87171",
+      "alpha": 0.85
+    },
+    {
+      "x": 21.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#F97316",
+      "alpha": 0.82
+    },
+    {
+      "x": 17.0,
+      "y": 24.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "油锅沸狱接引台",
+      "x": 14,
+      "y": 22,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "油锅沸狱灵脉主坛",
+      "x": 11,
+      "y": 9,
+      "w": 21,
+      "h": 11,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "油锅沸狱秘殿高台",
+      "x": 13,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 21,
+      "y": 20,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 21,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 21,
+      "y": 21,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "幽冥渡桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 17,
+      "y": 24,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 25,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "沉降下层狱阵"
+    },
+    {
+      "x": 24,
+      "y": 23,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "冥灶炎君 · 焦炎王"
+    },
+    {
+      "x": 21,
+      "y": 4,
+      "asset_id": "scene_huoshan_lava_altar",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "油锅沸狱核心圣物"
+    },
+    {
+      "x": 14,
+      "y": 11,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 28,
+      "y": 11,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 14,
+      "y": 17,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 28,
+      "y": 17,
+      "asset_id": "scene_volcanic_vent",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "asset_id": "scene_brazier_fire",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 25,
+      "y": 5,
+      "asset_id": "scene_brazier_fire",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 29,
+      "y": 14,
+      "asset_id": "scene_rock_mountain",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 16,
+      "y": 23,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    },
+    {
+      "x": 26,
+      "y": 23,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 21,
+      "y": 24,
+      "kind": "spawn",
+      "label": "油锅沸狱入口",
+      "target_map": ""
+    },
+    {
+      "x": 17,
+      "y": 24,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_hell_08_bingshan",
+      "target_x": 21,
+      "target_y": 24
+    },
+    {
+      "x": 21,
+      "y": 14,
+      "kind": "boss",
+      "label": "冥灶炎君 · 焦炎王",
+      "target_map": ""
+    },
+    {
+      "x": 24,
+      "y": 23,
+      "kind": "npc",
+      "label": "冥灶炎君 · 焦炎王",
+      "target_map": ""
+    },
+    {
+      "x": 25,
+      "y": 4,
+      "kind": "portal",
+      "label": "深入下一层地狱",
+      "target_map": "map_hell_10_niukeng",
+      "target_x": 21,
+      "target_y": 24
+    }
+  ]
+}

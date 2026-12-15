@@ -5,28 +5,19 @@
 //! 10-Slot Artifact Same-Template Recharge (procedural icons), 6-Point Talent Routes,
 //! and Lv6->7 Potential / Burn (+10%) Risk Confirmation Modals. Zero `?` tofu glyphs!
 
-use game_data::{EnlightenmentSchool, EquipSlot, Grade};
+use game_data::{EnlightenmentSchool, EquipSlot, Grade, WeaponType};
 use shared_proto::ClientMsg;
 
 use crate::assets::catalog::AssetCatalog;
 use crate::growth_panel::GrowthPanelState;
+use crate::ui::equip_icon_ui::paint_equipment_icon;
 use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
-use crate::ui::ui_forge_sacrifice::render_forge_sacrifice_card;
+use crate::ui::ui_forge_sacrifice::render_forge_sacrifice_card_with_icons;
 use crate::ui::ui_skin::{
     paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
 };
 use crate::ui::ui_theme::{GOLD_HI, JADE_HI, PVP_HI, TEXT_PRIMARY, TEXT_SECONDARY};
 
-pub(crate) fn equip_icon_asset(slot: EquipSlot) -> &'static str {
-    match slot {
-        EquipSlot::Weapon => "item_qingfeng_sword",
-        EquipSlot::Armor => "equip_tianxuan_armor",
-        EquipSlot::Helmet => "equip_xuanjia_helmet",
-        EquipSlot::Belt => "equip_liujin_belt",
-        EquipSlot::Boots => "equip_liuyun_boots",
-        EquipSlot::Necklace => "equip_lingzhu_necklace",
-    }
-}
 
 pub(crate) fn render_forge_tab(
     ui: &mut egui::Ui,
@@ -42,15 +33,18 @@ pub(crate) fn render_forge_tab(
     ));
     ui.add_space(4.0);
     if let Some(ch) = state.char_snap.as_ref() {
-        render_forge_sacrifice_card(ui, ch, &state.data, outbound);
+        render_forge_sacrifice_card_with_icons(ui, ch, &state.data, catalog, icon_cache.as_deref_mut(), outbound);
         ui.add_space(4.0);
     }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
         let all_sel = state.craft_slot_filter.is_none();
         let bg = if all_sel { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
-        if skinned_button(ui, skin, catalog, bg, None, None, "全部36款", egui::vec2(76.0, 24.0), if all_sel { GOLD_HI } else { TEXT_PRIMARY }, 11.0, true).clicked() {
+        let total_cnt = state.data.equipment_appearances.appearances.len();
+        let all_lbl = format!("全部{total_cnt}款");
+        if skinned_button(ui, skin, catalog, bg, None, None, &all_lbl, egui::vec2(86.0, 24.0), if all_sel { GOLD_HI } else { TEXT_PRIMARY }, 11.0, true).clicked() {
             state.craft_slot_filter = None;
+            state.craft_weapon_filter = None;
         }
         for (sl, lbl) in [
             (EquipSlot::Armor, "铠甲"),
@@ -75,18 +69,46 @@ pub(crate) fn render_forge_tab(
         }
     });
     ui.separator();
-    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("武器类型：");
+        if ui.selectable_label(state.craft_weapon_filter.is_none(), "全系").clicked() {
+            state.craft_weapon_filter = None;
+        }
+        for wt in WeaponType::all() {
+            if ui.selectable_label(state.craft_weapon_filter == Some(wt), wt.zh_name()).clicked() {
+                state.craft_weapon_filter = Some(wt);
+                state.craft_slot_filter = Some(EquipSlot::Weapon);
+            }
+        }
+        ui.separator();
+        ui.label("检索：");
+        ui.add(egui::TextEdit::singleline(&mut state.craft_search).desired_width(140.0).hint_text("套装/装备名"));
+    });
+    let kw = state.craft_search.trim().to_ascii_lowercase();
+    egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
         for rec in state.craft_recipe_views(state.craft_slot_filter) {
+            if let Some(wf) = state.craft_weapon_filter {
+                if rec.weapon_type != Some(wf) {
+                    continue;
+                }
+            }
+            if !kw.is_empty()
+                && !rec.name.to_ascii_lowercase().contains(&kw)
+                && !rec.set_name.to_ascii_lowercase().contains(&kw)
+                && !rec.style_tag.to_ascii_lowercase().contains(&kw)
+            {
+                continue;
+            }
             let req_str: String = rec
                 .ingredients
                 .iter()
                 .map(|i| format!("{} {}/{}", i.material_name, i.owned, i.required))
                 .collect::<Vec<_>>()
                 .join(" · ");
+            let wt_tag = rec.weapon_type.map(|w| format!("·{}", w.zh_name())).unwrap_or_default();
             ui.horizontal(|ui| {
-                let aid = equip_icon_asset(rec.slot);
-                paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, aid, Grade::Bing, 26.0);
-                ui.label(format!("[{}] {}（{}）| {} | {}银", rec.slot_name, rec.name, rec.style_tag, req_str, rec.craft_cost_silver));
+                paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, &rec.appearance_id, Grade::Bing, false, false, 28.0);
+                ui.label(format!("[{}{wt_tag}] {}（{}）| {} | {}银", rec.slot_name, rec.name, rec.set_name, req_str, rec.craft_cost_silver));
                 if skinned_button(
                     ui, skin, catalog, "ui_btn_cta_gold_9slice", Some("ui_btn_cta_gold_hover_9slice"),
                     None, "打造胚子", egui::vec2(76.0, 24.0), GOLD_HI, 11.0, rec.can_craft,

@@ -19,8 +19,8 @@ use super::poses::{lerp3, put_rot, put_target_rot, HumanoidStance};
 pub use special_moves::build_martial_attack_clips;
 
 /// Full list of all 10 distinct weapon attack archetypes supported by `build_attack_clip`.
-pub const ALL_WEAPON_ATTACK_ARCHETYPES: [&str; 10] = [
-    "sword", "saber", "spear", "staff", "hammer", "fan", "whisk", "bow", "chakram", "unarmed",
+pub const ALL_WEAPON_ATTACK_ARCHETYPES: [&str; 11] = [
+    "sword", "saber", "spear", "orb", "staff", "hammer", "fan", "whisk", "bow", "chakram", "unarmed",
 ];
 
 /// Full list of all 7 specialized physical combat move clips built alongside `"attack"`.
@@ -312,6 +312,7 @@ pub fn build_attack_clip(wtype: &str, stance: &HumanoidStance, has_long_skirt: b
         "spear" => weapon_styles_a::spear_anchors(stance),
         "staff" => weapon_styles_a::staff_anchors(stance),
         "hammer" => weapon_styles_a::hammer_anchors(stance),
+        "orb" => weapon_styles_b::orb_anchors(stance),
         "fan" => weapon_styles_b::fan_anchors(stance),
         "whisk" => weapon_styles_b::whisk_anchors(stance),
         "bow" => weapon_styles_b::bow_anchors(stance),

@@ -20,6 +20,8 @@ pub mod migrate_v12;
 pub mod migrate_v13;
 pub mod migrate_v14;
 pub mod migrate_v15;
+pub mod migrate_v16;
+pub mod npc_bonds;
 pub mod turso_driver;
 pub mod turso_values;
 pub mod tx;
@@ -456,6 +458,7 @@ fn run_migrations(conn: &TursoConn) -> Result<(), DbError> {
     migrate_v13::apply_migration_v13(conn)?;
     migrate_v14::apply_migration_v14(conn)?;
     migrate_v15::apply_migration_v15(conn)?;
+    migrate_v16::apply_migration_v16(conn)?;
     uid_alloc::ensure_uid_sequences_and_seed(conn)?;
     Ok(())
 }

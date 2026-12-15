@@ -594,6 +594,10 @@ pub struct ActivitySpec {
     #[serde(default)]
     pub bonus_loot_table_ids: Vec<String>,
     pub description: String,
+    #[serde(default)]
+    pub mechanic_title: String,
+    #[serde(default)]
+    pub mechanic_summary: String,
 }
 
 // ============================================================================

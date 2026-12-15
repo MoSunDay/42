@@ -3,7 +3,7 @@ name: 鎏金潜能玉带
 category: item
 item_category: equipment
 item_sub_category: belt
-bound_item_def_ids: [eq_belt_qingyun_sash, eq_belt_xuantie_girdle, eq_belt_zixiao_cord, eq_belt_chiyan_waist, eq_belt_mozhu_jade, eq_belt_bingxue_ribbon]
+bound_item_def_ids: []
 description: 仙盟斩道六大装备槽之一（腰带 · 潜能引燃灼焰红金框）
 palette:
   primary: "#8F2D28"

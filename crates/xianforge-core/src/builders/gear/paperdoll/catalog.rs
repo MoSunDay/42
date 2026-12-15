@@ -1,14 +1,74 @@
-//! Built-in 36-style Guofeng 3D Equipment Appearance Catalog (6 Slots × 6 Unique Styles),
-//! 1:1 synchronized with `crates/game-data/data/equipment_appearances.toml`.
+//! Single-Source-of-Truth Guofeng 3D Equipment Appearance Catalog.
+//!
+//! Directly embeds and parses `crates/game-data/data/equipment_appearances.toml` via zero-dependency
+//! pure-Rust slicing (`&'static str` views into the embedded TOML, cached in `OnceLock`),
+//! guaranteeing 100% zero-drift parity across 52+ equipment sets (312+ pieces) and canonical
+//! four-archetype weapons (剑/枪/珠/折扇).
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 use super::{PaperDollPieceSpec, PaperDollSlot, PaperDollTier};
+
+const EMBEDDED_APPEARANCES_TOML: &str =
+    include_str!("../../../../../game-data/data/equipment_appearances.toml");
+
+/// Canonical four-archetype player weapon classification in `xianforge-core`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum PaperDollWeaponType {
+    Sword,
+    Spear,
+    Orb,
+    Fan,
+}
+
+impl PaperDollWeaponType {
+    pub const fn all() -> [Self; 4] {
+        [Self::Sword, Self::Spear, Self::Orb, Self::Fan]
+    }
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Sword => "sword",
+            Self::Spear => "spear",
+            Self::Orb => "orb",
+            Self::Fan => "fan",
+        }
+    }
+
+    pub const fn zh_name(self) -> &'static str {
+        match self {
+            Self::Sword => "剑",
+            Self::Spear => "枪",
+            Self::Orb => "珠",
+            Self::Fan => "折扇",
+        }
+    }
+
+    pub fn from_str_flex(s: &str) -> Option<Self> {
+        let low = s.trim().to_ascii_lowercase();
+        if low == "sword" || low.starts_with("sword_") || low == "剑" {
+            Some(Self::Sword)
+        } else if low == "spear" || low.starts_with("spear_") || low == "枪" {
+            Some(Self::Spear)
+        } else if low == "orb" || low.starts_with("orb_") || low == "珠" {
+            Some(Self::Orb)
+        } else if low == "fan" || low.starts_with("fan_") || low == "折扇" {
+            Some(Self::Fan)
+        } else {
+            None
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BuiltinAppearanceDef {
     pub id: &'static str,
     pub slot: PaperDollSlot,
     pub name: &'static str,
+    pub set_name: &'static str,
     pub style_tag: &'static str,
+    pub weapon_type: Option<PaperDollWeaponType>,
     pub visual_preset: &'static str,
     pub primary_color: &'static str,
     pub secondary_color: &'static str,
@@ -30,57 +90,200 @@ impl BuiltinAppearanceDef {
     }
 }
 
-pub const BUILTIN_APPEARANCES: &[BuiltinAppearanceDef] = &[
-    // 1. Armor (6 styles)
-    BuiltinAppearanceDef { id: "app_armor_qingyun_robe", slot: PaperDollSlot::Armor, name: "青云流霜道袍", style_tag: "qingyun", visual_preset: "robe_flowing", primary_color: "#2E6A88", secondary_color: "#EDF5FA", accent_color: "#E0B962" },
-    BuiltinAppearanceDef { id: "app_armor_xuantie_plate", slot: PaperDollSlot::Armor, name: "玄铁霸王重甲", style_tag: "xuantie", visual_preset: "armor_heavy", primary_color: "#2C3340", secondary_color: "#6E7A8E", accent_color: "#D9A441" },
-    BuiltinAppearanceDef { id: "app_armor_zixiao_vestment", slot: PaperDollSlot::Armor, name: "紫霄星纹法衣", style_tag: "zixiao", visual_preset: "vestment_wide_sleeve", primary_color: "#4B2E78", secondary_color: "#E6DCF8", accent_color: "#89D4FF" },
-    BuiltinAppearanceDef { id: "app_armor_chiyan_raiment", slot: PaperDollSlot::Armor, name: "赤焰朱雀战袍", style_tag: "chiyan", visual_preset: "warrior_flame", primary_color: "#9E2424", secondary_color: "#2A1E24", accent_color: "#F4B942" },
-    BuiltinAppearanceDef { id: "app_armor_mozhu_tunic", slot: PaperDollSlot::Armor, name: "墨竹寒林劲装", style_tag: "mozhu", visual_preset: "tunic_martial", primary_color: "#1F4F48", secondary_color: "#DCECE6", accent_color: "#96D6A8" },
-    BuiltinAppearanceDef { id: "app_armor_bingxue_gown", slot: PaperDollSlot::Armor, name: "昆仑素雪仙裳", style_tag: "bingxue", visual_preset: "gown_celestial", primary_color: "#DCECF8", secondary_color: "#7EC2E6", accent_color: "#F7E29C" },
-    // 2. Helmet (6 styles)
-    BuiltinAppearanceDef { id: "app_helmet_qingyun_crown", slot: PaperDollSlot::Helmet, name: "青云白玉道冠", style_tag: "qingyun", visual_preset: "crown_jade", primary_color: "#F0F5F9", secondary_color: "#387898", accent_color: "#E2BE68" },
-    BuiltinAppearanceDef { id: "app_helmet_xuantie_helm", slot: PaperDollSlot::Helmet, name: "玄铁虎纹战盔", style_tag: "xuantie", visual_preset: "helm_warlord", primary_color: "#323A4A", secondary_color: "#8A96AA", accent_color: "#E5AE44" },
-    BuiltinAppearanceDef { id: "app_helmet_zixiao_diadem", slot: PaperDollSlot::Helmet, name: "紫霄雷纹发冠", style_tag: "zixiao", visual_preset: "diadem_thunder", primary_color: "#54328A", secondary_color: "#D8C6FA", accent_color: "#7FD4FF" },
-    BuiltinAppearanceDef { id: "app_helmet_chiyan_headband", slot: PaperDollSlot::Helmet, name: "赤焰朱羽抹额", style_tag: "chiyan", visual_preset: "headband_phoenix", primary_color: "#B22828", secondary_color: "#3A1E22", accent_color: "#F6C24A" },
-    BuiltinAppearanceDef { id: "app_helmet_mozhu_hat", slot: PaperDollSlot::Helmet, name: "墨竹游侠斗笠", style_tag: "mozhu", visual_preset: "hat_bamboo", primary_color: "#2C5E50", secondary_color: "#C8B88A", accent_color: "#86D4A0" },
-    BuiltinAppearanceDef { id: "app_helmet_bingxue_hairpin", slot: PaperDollSlot::Helmet, name: "昆仑冰晶步摇冠", style_tag: "bingxue", visual_preset: "hairpin_frost", primary_color: "#E4F2FC", secondary_color: "#8CD0F2", accent_color: "#F8E6A2" },
-    // 3. Weapon (6 styles)
-    BuiltinAppearanceDef { id: "app_weapon_qingfeng_sword", slot: PaperDollSlot::Weapon, name: "青锋流霜剑", style_tag: "qingyun", visual_preset: "sword", primary_color: "#D8ECFA", secondary_color: "#2F6C8C", accent_color: "#E4BC60" },
-    BuiltinAppearanceDef { id: "app_weapon_pojun_greatsword", slot: PaperDollSlot::Weapon, name: "破军玄铁重剑", style_tag: "xuantie", visual_preset: "greatsword", primary_color: "#3A4252", secondary_color: "#9AA6BA", accent_color: "#E4A838" },
-    BuiltinAppearanceDef { id: "app_weapon_xuanlei_staff", slot: PaperDollSlot::Weapon, name: "紫霄引雷法杖", style_tag: "zixiao", visual_preset: "staff", primary_color: "#5A3892", secondary_color: "#E0D4FA", accent_color: "#7AD8FF" },
-    BuiltinAppearanceDef { id: "app_weapon_chiyan_spear", slot: PaperDollSlot::Weapon, name: "赤焰龙胆长枪", style_tag: "chiyan", visual_preset: "spear", primary_color: "#B82A24", secondary_color: "#382428", accent_color: "#F8C446" },
-    BuiltinAppearanceDef { id: "app_weapon_mozhu_fan", slot: PaperDollSlot::Weapon, name: "墨竹清风折扇", style_tag: "mozhu", visual_preset: "fan", primary_color: "#245C4E", secondary_color: "#F2F4EC", accent_color: "#D8B458" },
-    BuiltinAppearanceDef { id: "app_weapon_jishi_gourd", slot: PaperDollSlot::Weapon, name: "悬壶碧玉灵杖", style_tag: "bingxue", visual_preset: "gourd_staff", primary_color: "#4EA892", secondary_color: "#E6F6F2", accent_color: "#F2D272" },
-    // 4. Belt (6 styles)
-    BuiltinAppearanceDef { id: "app_belt_qingyun_sash", slot: PaperDollSlot::Belt, name: "青云流苏玉带", style_tag: "qingyun", visual_preset: "belt_sash", primary_color: "#2C6886", secondary_color: "#F0F6FA", accent_color: "#E4BE64" },
-    BuiltinAppearanceDef { id: "app_belt_xuantie_girdle", slot: PaperDollSlot::Belt, name: "玄铁兽首战带", style_tag: "xuantie", visual_preset: "belt_plate", primary_color: "#2E3644", secondary_color: "#7C889C", accent_color: "#DFAA42" },
-    BuiltinAppearanceDef { id: "app_belt_zixiao_cord", slot: PaperDollSlot::Belt, name: "紫霄雷纹宫绦", style_tag: "zixiao", visual_preset: "belt_cord", primary_color: "#54328A", secondary_color: "#DCD0F8", accent_color: "#7DD4FF" },
-    BuiltinAppearanceDef { id: "app_belt_chiyan_waist", slot: PaperDollSlot::Belt, name: "赤焰金鳞腰封", style_tag: "chiyan", visual_preset: "belt_flame", primary_color: "#A42424", secondary_color: "#321C22", accent_color: "#F6BE44" },
-    BuiltinAppearanceDef { id: "app_belt_mozhu_jade", slot: PaperDollSlot::Belt, name: "墨竹翠玉革带", style_tag: "mozhu", visual_preset: "belt_leather", primary_color: "#225248", secondary_color: "#40342C", accent_color: "#8ED8A4" },
-    BuiltinAppearanceDef { id: "app_belt_bingxue_ribbon", slot: PaperDollSlot::Belt, name: "昆仑冰蚕仙带", style_tag: "bingxue", visual_preset: "belt_ribbon", primary_color: "#D8ECF8", secondary_color: "#7BC0E4", accent_color: "#F8E49E" },
-    // 5. Boots (6 styles)
-    BuiltinAppearanceDef { id: "app_boots_qingyun_cloud", slot: PaperDollSlot::Boots, name: "青云踏雪云履", style_tag: "qingyun", visual_preset: "boots_cloud", primary_color: "#E8F2F8", secondary_color: "#2E6A88", accent_color: "#E2BC64" },
-    BuiltinAppearanceDef { id: "app_boots_xuantie_greaves", slot: PaperDollSlot::Boots, name: "玄铁重甲战靴", style_tag: "xuantie", visual_preset: "boots_plate", primary_color: "#2C3442", secondary_color: "#748096", accent_color: "#DEA63E" },
-    BuiltinAppearanceDef { id: "app_boots_zixiao_step", slot: PaperDollSlot::Boots, name: "紫霄御雷法履", style_tag: "zixiao", visual_preset: "boots_thunder", primary_color: "#4C2E7C", secondary_color: "#DCD0F8", accent_color: "#82D6FF" },
-    BuiltinAppearanceDef { id: "app_boots_chiyan_stride", slot: PaperDollSlot::Boots, name: "赤焰追风战靴", style_tag: "chiyan", visual_preset: "boots_flame", primary_color: "#9E2424", secondary_color: "#2E1C22", accent_color: "#F4BC44" },
-    BuiltinAppearanceDef { id: "app_boots_mozhu_swift", slot: PaperDollSlot::Boots, name: "墨竹疾行侠靴", style_tag: "mozhu", visual_preset: "boots_swift", primary_color: "#1F4E44", secondary_color: "#38302A", accent_color: "#8AD6A2" },
-    BuiltinAppearanceDef { id: "app_boots_bingxue_silk", slot: PaperDollSlot::Boots, name: "昆仑霜纹绣履", style_tag: "bingxue", visual_preset: "boots_silk", primary_color: "#DCECF8", secondary_color: "#7AC2E6", accent_color: "#F8E49E" },
-    // 6. Necklace (6 styles)
-    BuiltinAppearanceDef { id: "app_neck_qingyun_ribbon", slot: PaperDollSlot::Necklace, name: "青云灵气披帛", style_tag: "qingyun", visual_preset: "neck_ribbon", primary_color: "#7CD2E2", secondary_color: "#EDF8FC", accent_color: "#E8C66E" },
-    BuiltinAppearanceDef { id: "app_neck_xuantie_mirror", slot: PaperDollSlot::Necklace, name: "玄铁护心宝镜", style_tag: "xuantie", visual_preset: "neck_mirror", primary_color: "#3A4254", secondary_color: "#D8E4F0", accent_color: "#E4AE42" },
-    BuiltinAppearanceDef { id: "app_neck_zixiao_beads", slot: PaperDollSlot::Necklace, name: "紫霄雷珠念串", style_tag: "zixiao", visual_preset: "neck_beads", primary_color: "#6A42B2", secondary_color: "#E2D4FA", accent_color: "#84DCFF" },
-    BuiltinAppearanceDef { id: "app_neck_chiyan_collar", slot: PaperDollSlot::Necklace, name: "赤焰金凤项环", style_tag: "chiyan", visual_preset: "neck_collar", primary_color: "#B62A26", secondary_color: "#F4BE46", accent_color: "#FF8844" },
-    BuiltinAppearanceDef { id: "app_neck_mozhu_pendant", slot: PaperDollSlot::Necklace, name: "墨竹翠心玉坠", style_tag: "mozhu", visual_preset: "neck_pendant", primary_color: "#2A6B5A", secondary_color: "#96E2B0", accent_color: "#E4C268" },
-    BuiltinAppearanceDef { id: "app_neck_bingxue_shawl", slot: PaperDollSlot::Necklace, name: "昆仑冰晶仙绫", style_tag: "bingxue", visual_preset: "neck_shawl", primary_color: "#D6EEFC", secondary_color: "#88D2F6", accent_color: "#FFF0B8" },
-];
+/// Aggregated metadata for one complete equipment set (`style_tag`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BuiltinStyleSetMeta {
+    pub style_tag: &'static str,
+    pub set_name: &'static str,
+    pub weapon_type: PaperDollWeaponType,
+    pub weapon_id: &'static str,
+    pub primary_color: &'static str,
+    pub accent_color: &'static str,
+}
+
+struct ParsedCatalog {
+    defs: Vec<BuiltinAppearanceDef>,
+    by_id: HashMap<&'static str, usize>,
+    sets: Vec<BuiltinStyleSetMeta>,
+}
+
+fn parse_quoted_str(raw: &'static str) -> &'static str {
+    let trimmed = raw.trim();
+    if let Some(rest) = trimmed.strip_prefix('"') {
+        if let Some(end) = rest.find('"') {
+            return &rest[..end];
+        }
+    }
+    trimmed.trim_matches('"')
+}
+
+fn parse_embedded_appearances() -> ParsedCatalog {
+    let mut defs: Vec<BuiltinAppearanceDef> = Vec::new();
+    let mut cur_id: &'static str = "";
+    let mut cur_slot: Option<PaperDollSlot> = None;
+    let mut cur_name: &'static str = "";
+    let mut cur_set_name: &'static str = "";
+    let mut cur_style: &'static str = "";
+    let mut cur_wtype: Option<PaperDollWeaponType> = None;
+    let mut cur_preset: &'static str = "";
+    let mut cur_pri: &'static str = "#2E6A88";
+    let mut cur_sec: &'static str = "#EDF5FA";
+    let mut cur_acc: &'static str = "#E0B962";
+
+    let flush = |defs: &mut Vec<BuiltinAppearanceDef>,
+                 id: &mut &'static str,
+                 slot: &mut Option<PaperDollSlot>,
+                 name: &mut &'static str,
+                 set_name: &mut &'static str,
+                 style: &mut &'static str,
+                 wtype: &mut Option<PaperDollWeaponType>,
+                 preset: &mut &'static str,
+                 pri: &mut &'static str,
+                 sec: &mut &'static str,
+                 acc: &mut &'static str| {
+        if let (false, Some(sl)) = (id.is_empty(), *slot) {
+            let inferred_wt = if sl == PaperDollSlot::Weapon {
+                wtype.or_else(|| PaperDollWeaponType::from_str_flex(preset))
+            } else {
+                None
+            };
+            defs.push(BuiltinAppearanceDef {
+                id: *id,
+                slot: sl,
+                name: *name,
+                set_name: if set_name.is_empty() { *style } else { *set_name },
+                style_tag: *style,
+                weapon_type: inferred_wt,
+                visual_preset: *preset,
+                primary_color: *pri,
+                secondary_color: *sec,
+                accent_color: *acc,
+            });
+        }
+        *id = "";
+        *slot = None;
+        *name = "";
+        *set_name = "";
+        *style = "";
+        *wtype = None;
+        *preset = "";
+        *pri = "#2E6A88";
+        *sec = "#EDF5FA";
+        *acc = "#E0B962";
+    };
+
+    for raw_line in EMBEDDED_APPEARANCES_TOML.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if line == "[[appearances]]" {
+            flush(
+                &mut defs,
+                &mut cur_id,
+                &mut cur_slot,
+                &mut cur_name,
+                &mut cur_set_name,
+                &mut cur_style,
+                &mut cur_wtype,
+                &mut cur_preset,
+                &mut cur_pri,
+                &mut cur_sec,
+                &mut cur_acc,
+            );
+            continue;
+        }
+        if let Some((k, v)) = line.split_once('=') {
+            let key = k.trim();
+            let val = parse_quoted_str(v);
+            match key {
+                "id" => cur_id = val,
+                "slot" => cur_slot = PaperDollSlot::from_str_flex(val),
+                "name" => cur_name = val,
+                "set_name" => cur_set_name = val,
+                "style_tag" => cur_style = val,
+                "weapon_type" => cur_wtype = PaperDollWeaponType::from_str_flex(val),
+                "visual_preset" => cur_preset = val,
+                "primary_color" => cur_pri = val,
+                "secondary_color" => cur_sec = val,
+                "accent_color" => cur_acc = val,
+                _ => {}
+            }
+        }
+    }
+    flush(
+        &mut defs,
+        &mut cur_id,
+        &mut cur_slot,
+        &mut cur_name,
+        &mut cur_set_name,
+        &mut cur_style,
+        &mut cur_wtype,
+        &mut cur_preset,
+        &mut cur_pri,
+        &mut cur_sec,
+        &mut cur_acc,
+    );
+
+    let mut by_id = HashMap::with_capacity(defs.len());
+    let mut set_order: Vec<&'static str> = Vec::new();
+    let mut set_idx: HashMap<&'static str, usize> = HashMap::new();
+    let mut sets: Vec<BuiltinStyleSetMeta> = Vec::new();
+
+    for (i, d) in defs.iter().enumerate() {
+        by_id.insert(d.id, i);
+        let sidx = match set_idx.get(d.style_tag).copied() {
+            Some(idx) => idx,
+            None => {
+                let idx = sets.len();
+                set_idx.insert(d.style_tag, idx);
+                set_order.push(d.style_tag);
+                sets.push(BuiltinStyleSetMeta {
+                    style_tag: d.style_tag,
+                    set_name: d.set_name,
+                    weapon_type: d.weapon_type.unwrap_or(PaperDollWeaponType::Sword),
+                    weapon_id: "",
+                    primary_color: d.primary_color,
+                    accent_color: d.accent_color,
+                });
+                idx
+            }
+        };
+        if d.slot == PaperDollSlot::Armor {
+            sets[sidx].primary_color = d.primary_color;
+            sets[sidx].accent_color = d.accent_color;
+            if !d.set_name.is_empty() {
+                sets[sidx].set_name = d.set_name;
+            }
+        }
+        if d.slot == PaperDollSlot::Weapon {
+            sets[sidx].weapon_id = d.id;
+            if let Some(wt) = d.weapon_type {
+                sets[sidx].weapon_type = wt;
+            }
+        }
+    }
+    let _ = set_order;
+
+    ParsedCatalog { defs, by_id, sets }
+}
+
+fn catalog_cache() -> &'static ParsedCatalog {
+    static CACHE: OnceLock<ParsedCatalog> = OnceLock::new();
+    CACHE.get_or_init(parse_embedded_appearances)
+}
 
 pub fn builtin_appearances() -> &'static [BuiltinAppearanceDef] {
-    BUILTIN_APPEARANCES
+    &catalog_cache().defs
+}
+
+pub fn builtin_style_sets() -> &'static [BuiltinStyleSetMeta] {
+    &catalog_cache().sets
 }
 
 pub fn find_builtin_appearance(id: &str) -> Option<BuiltinAppearanceDef> {
-    BUILTIN_APPEARANCES.iter().copied().find(|a| a.id == id)
+    let c = catalog_cache();
+    c.by_id.get(id).map(|&idx| c.defs[idx])
 }
 
 pub fn resolve_builtin_appearance(
@@ -91,14 +294,13 @@ pub fn resolve_builtin_appearance(
     find_builtin_appearance(id).map(|d| d.to_piece(grade, burn_active))
 }
 
-/// Convenience helper returning a complete 6-slot matching Guofeng style set
-/// (`"qingyun" | "xuantie" | "zixiao" | "chiyan" | "mozhu" | "bingxue"`).
+/// Convenience helper returning all 6 slots of any matching Guofeng equipment set by `style_tag`.
 pub fn builtin_style_set(
     style_tag: &str,
     grade: PaperDollTier,
     burn_active: bool,
 ) -> Vec<PaperDollPieceSpec> {
-    BUILTIN_APPEARANCES
+    builtin_appearances()
         .iter()
         .filter(|a| a.style_tag == style_tag)
         .map(|a| a.to_piece(grade, burn_active))

@@ -58,6 +58,9 @@ impl BattleClientState {
                 equipped_appearances: Vec::new(),
                 appearance: None,
                 pet_meta: None,
+                death_policy: shared_proto::DeathExitPolicy::StayCorpse,
+                linked_group: None,
+                role_tag: None,
             },
             BattleUnitSnapshot {
                 unit_ref: UnitRef {
@@ -85,6 +88,9 @@ impl BattleClientState {
                 equipped_appearances: Vec::new(),
                 appearance: None,
                 pet_meta: None,
+                death_policy: shared_proto::DeathExitPolicy::StayCorpse,
+                linked_group: None,
+                role_tag: None,
             },
         ];
         for slot in 2..5u8 {
@@ -118,6 +124,9 @@ impl BattleClientState {
                 equipped_appearances: Vec::new(),
                 appearance: None,
                 pet_meta: None,
+                death_policy: shared_proto::DeathExitPolicy::StayCorpse,
+                linked_group: None,
+                role_tag: None,
             });
         }
         for slot in 0..5u8 {
@@ -151,6 +160,9 @@ impl BattleClientState {
                 equipped_appearances: Vec::new(),
                 appearance: None,
                 pet_meta: None,
+                death_policy: shared_proto::DeathExitPolicy::StayCorpse,
+                linked_group: None,
+                role_tag: None,
             });
         }
 
@@ -164,6 +176,7 @@ impl BattleClientState {
             turn_deadline_secs: 99,
             seed: 42,
             units,
+                    encounter_summary: None,
         };
 
         let mut events = vec![BattleEvent::SkillCast {

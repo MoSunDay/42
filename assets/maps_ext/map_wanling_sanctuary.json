@@ -504,6 +504,15 @@
       "scale": 1.2,
       "label": "秘径古松",
       "layer": "structure"
+    },
+    {
+      "x": 26,
+      "y": 19,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.0,
+      "label": "百兽驯灵行者",
+      "yaw_deg": 15.0
     }
   ],
   "markers": [
@@ -571,6 +580,14 @@
       "kind": "pet_realm_spawn",
       "label": "幽篁秘径·灵石阵眼",
       "target_map": ""
+    },
+    {
+      "x": 26,
+      "y": 19,
+      "kind": "npc",
+      "label": "百兽驯灵行者（万灵栖境巡渊驯兽师）",
+      "target_map": "",
+      "npc_role": "companion"
     }
   ]
 }

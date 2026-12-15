@@ -1,11 +1,11 @@
 //! 二十八宿 (Star Mansions — Four Symbols Elite Squads) powered by `crates/xiantier` (`1★ 戊-` .. `7★ 甲+`).
 
-use game_core::battle::BattleEngine;
+use game_core::battle::{BattleEngine, EncounterRule};
 use game_core::{assemble_tiered_npc_unit, BattleUnitInit};
 use game_data::{ChallengeStar, ClassId, GameData};
 use serde::{Deserialize, Serialize};
-use shared_proto::{BattleSide, TalentAllocation, UnitRef};
-use xiantier::{aggressiveness_factor, resolve_tier_ai_preset, BPS_SCALE};
+use shared_proto::{BattleSide, DeathExitPolicy, TalentAllocation, TurnCommand, UnitRef};
+use xiantier::{aggressiveness_factor, resolve_tier_ai_preset};
 
 use crate::budget::CombatProfile;
 use crate::class_ai::StrategyConfig;
@@ -216,7 +216,8 @@ pub fn build_star_mansion_squad(
     build_star_mansion_squad_with_star(data, formation, ChallengeStar::Star4Bing, side, seed)
 }
 
-/// Spawn a complete themed 5-hero + 5-pet 二十八宿 squad strictly dressed & pet-matched to `star` (`1★ 戊-` .. `7★ 甲+`).
+/// Spawn a complete themed 5-unit 二十八宿 squad (`1 主怪 + 2 护法` StayCorpse triad + `2 随从` ExitOnDeath)
+/// strictly dressed & pet-matched to `star` (`1★ 戊-` .. `7★ 甲+`).
 pub fn build_star_mansion_squad_with_star(
     data: &GameData,
     formation: StarMansionFormation,
@@ -236,22 +237,82 @@ pub fn build_star_mansion_squad_with_star(
                     rank: *r,
                 })
                 .collect();
+            let (role_tag, death_policy, linked_group, role_bps, display_name) = match slot {
+                0 => (
+                    "主怪",
+                    DeathExitPolicy::StayCorpse,
+                    Some("star_triad"),
+                    10_800u32,
+                    format!("{name}·主"),
+                ),
+                1 => (
+                    "护法",
+                    DeathExitPolicy::StayCorpse,
+                    Some("star_triad"),
+                    10_000u32,
+                    format!("{name}·左护法"),
+                ),
+                2 => (
+                    "护法",
+                    DeathExitPolicy::StayCorpse,
+                    Some("star_triad"),
+                    10_000u32,
+                    format!("{name}·右护法"),
+                ),
+                _ => (
+                    "随从",
+                    DeathExitPolicy::ExitOnDeath,
+                    None,
+                    9_200u32,
+                    name.to_string(),
+                ),
+            };
             let unit_seed = seed ^ 0x2828_1901 ^ ((slot as u64 + 1).wrapping_mul(0xA24B_AED4));
-            assemble_tiered_npc_unit(
+            let mut unit = assemble_tiered_npc_unit(
                 data,
                 UnitRef { side, slot: slot as u8 },
-                name,
+                &display_name,
                 cid,
                 &allocs,
                 arts,
                 &[(20_000 + slot as u64, pet_id)],
                 star,
-                BPS_SCALE,
+                role_bps,
                 unit_seed,
             )
             .expect("canonical Star Mansion unit must assemble cleanly")
+            .with_death_policy(death_policy)
+            .with_role_tag(role_tag);
+            if let Some(grp) = linked_group {
+                unit = unit.with_linked_group(grp);
+            }
+            super::strip_wraith_from_npc_pets(&mut unit);
+            unit
         })
         .collect()
+}
+
+/// Build the full 二十八宿 (Star Mansion) encounter with its canonical Triad Simultaneous-Death rule
+/// (`1 主怪 + 2 护法` mutual end-of-turn revive; all minions & summons exit on death).
+pub fn build_star_mansion_encounter_with_star(
+    data: &GameData,
+    formation: StarMansionFormation,
+    star: ChallengeStar,
+    side: BattleSide,
+    seed: u64,
+) -> (Vec<BattleUnitInit>, Vec<EncounterRule>, String) {
+    let units = build_star_mansion_squad_with_star(data, formation, star, side, seed);
+    let rules = vec![EncounterRule::StarMansionTriadRevive {
+        side,
+        boss_slot: 0,
+        guardian_slots: [1, 2],
+        revive_hp_pct: 50,
+    }];
+    let summary = format!(
+        "【{}】三元同陨：主怪与2名护法须同回合同时死亡（回合末护法拉主/主拉死护法），其余随从与所有召唤兽死亡即退场",
+        formation.title()
+    );
+    (units, rules, summary)
 }
 
 /// Decide one turn for 二十八宿 using default `4★ 丙` intensity.
@@ -278,5 +339,51 @@ pub fn decide_star_mansion_turn_with_star(
         let scaled = (cfg.aggressiveness * factor).clamp(0.65, 1.50);
         cfg = cfg.with_aggressiveness(scaled);
     }
-    TeamDecisionPlanner::decide_team_turn_with_strategy(engine, data, side, &cfg)
+    let mut plan = TeamDecisionPlanner::decide_team_turn_with_strategy(engine, data, side, &cfg);
+    let boss_ref = UnitRef { side, slot: 0 };
+    let boss_low_hp = engine
+        .unit(boss_ref)
+        .is_some_and(|u| u.alive && !u.departed && u.hp.saturating_mul(100) <= u.stats.hp.max(1).saturating_mul(45));
+    let mut guardian_protected_boss = false;
+
+    for (actor, action) in &mut plan.decisions {
+        // Triad revival happens automatically at end of round: redirect manual revives on triad slots
+        let targets_triad_revive = match &action.command {
+            TurnCommand::UseSkill { skill_id, target } if skill_id == "jishi_revive" => {
+                target.side == side && target.slot <= 2
+            }
+            TurnCommand::UseMedicine { target, .. } => {
+                target.side == side
+                    && target.slot <= 2
+                    && engine.unit(*target).is_some_and(|u| !u.alive)
+            }
+            _ => false,
+        };
+        if targets_triad_revive {
+            if let Some(enemy) = engine
+                .alive_units_on_side(game_core::battle::opposite_side(side))
+                .into_iter()
+                .next()
+            {
+                action.command = TurnCommand::BasicAttack { target: enemy };
+                action.reason = "star_triad_auto_revive_save_turn";
+            } else {
+                action.command = TurnCommand::Defend;
+            }
+        }
+        // When main boss is critical, one non-healer guardian shields/protects the boss
+        if boss_low_hp
+            && !guardian_protected_boss
+            && !actor.slot.eq(&0)
+            && (actor.slot == 1 || actor.slot == 2)
+            && engine
+                .unit(*actor)
+                .is_some_and(|u| u.alive && u.class_id != Some(ClassId::Jishi))
+        {
+            action.command = TurnCommand::Protect { ally: boss_ref };
+            action.reason = "star_guardian_protect_boss";
+            guardian_protected_boss = true;
+        }
+    }
+    plan
 }

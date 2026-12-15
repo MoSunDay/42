@@ -22,6 +22,7 @@ use crate::net::session::{OutboundCommand, TokenBucket};
 
 use super::anticheat_hooks::PreDispatchVerdict;
 use super::shield::{now_unix_ms, run_server_v2_handshake, ShieldV2State};
+use super::handlers_npc_bond;
 use super::{
     handlers_activities_a, handlers_activities_b, handlers_artifacts_pets, handlers_auth, handlers_challenge_tier, handlers_chat,
     handlers_pet_realm,
@@ -497,6 +498,9 @@ async fn dispatch_business_msg(
         }
         ClientMsg::Guide(_) => {
             handlers_guide::handle(msg, state, *active_session_id, out_tx).await;
+        }
+        ClientMsg::NpcBond(_) => {
+            handlers_npc_bond::handle(msg, state, *active_session_id, out_tx).await;
         }
         ClientMsg::MarketQuery { .. }
         | ClientMsg::MarketQueryFiltered { .. }

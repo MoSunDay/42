@@ -38,7 +38,7 @@ fn mk_unit(
         shield: 0,
         alive: true,
         is_pet: slot >= 5,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         statuses: Vec::new(),
         medicines_used: 0,
         turn_medicines_taken: 0,
@@ -71,6 +71,7 @@ fn setup_battle() -> (BattleClientState, BattleSnapshot) {
             mk_unit(BattleSide::TeamA, 5, "灵狐", "pet_linghu", None),
             mk_unit(BattleSide::TeamB, 0, "妖将", "boss_star_mansion", Some(ClassId::Xuanlei)),
         ],
+        encounter_summary: None,
     };
     state.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     (state, snap)

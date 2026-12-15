@@ -182,6 +182,9 @@ fn pet_realm_client_and_server_messages_roundtrip_over_binary_and_json() {
             burn_active: false,
             wild_capture: Some(meta.clone()),
         }),
+        role_tag: None,
+        linked_group: None,
+        death_policy: shared_proto::DeathExitPolicy::ExitOnDeath,
     };
     assert_eq!(snap.wild_capture_meta(), Some(&meta));
     assert!(PROTOCOL_SCHEMA_SOURCES.contains(&"src/pet_realm.rs"));

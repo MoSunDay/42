@@ -50,6 +50,24 @@ pub struct PartyMemberView {
     pub formation_pos: FormationPos,
     pub effect: PartyEffectKind,
     pub in_battle: bool,
+    /// `true` when this party slot is occupied by a recruited humanized NPC companion.
+    #[serde(default)]
+    pub is_npc: bool,
+    /// Canonical `npc_*` identifier from `game-data` when `is_npc == true`.
+    #[serde(default)]
+    pub npc_id: Option<String>,
+    /// Concrete TianGan rating label aligned to the player (e.g. `"丙"`, `"乙"`, `"甲+"`).
+    #[serde(default)]
+    pub rating_label: String,
+    /// Fixed summon spirit-beast name when `is_npc == true`.
+    #[serde(default)]
+    pub pet_name: Option<String>,
+    /// Fixed summon spirit-beast archetype ID when `is_npc == true`.
+    #[serde(default)]
+    pub pet_archetype_id: Option<String>,
+    /// Current friendship affinity with the party leader (`0..=1000`).
+    #[serde(default)]
+    pub affinity: u16,
 }
 
 /// Outgoing invitation delivered to an invited player via `ServerMsg::PartyInviteReceived`.

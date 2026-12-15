@@ -289,3 +289,77 @@ fn paint_bagua_beacon(
         TEXT_PRIMARY,
     );
 }
+
+
+/// Paint the 2.5D jade A* light-chain + rotating Eight-Trigram ground beacon for ANY active
+/// daily guide or NPC auto-navigation target on the current map.
+pub fn show_active_auto_nav_beacon(
+    ctx: &egui::Context,
+    target: &super::AutoNavigateTarget,
+    bctx: &GuideWorldBeaconCtx<'_>,
+    time_secs: f32,
+) -> usize {
+    if bctx.active_map_id != target.map_id {
+        return 0;
+    }
+    let world_pos = tile_to_world(target.tile_x as f32, target.tile_y as f32);
+    let fade = arrival_beacon_alpha(bctx.player_world, world_pos);
+    if fade <= 0.02 {
+        return 0;
+    }
+    let screen = ctx.content_rect();
+    let painter = ctx.layer_painter(egui::LayerId::new(
+        egui::Order::Middle,
+        egui::Id::new("xm_auto_nav_world_beacon_layer"),
+    ));
+    let project = |wx: f32, wz: f32, y_lift: f32| -> Option<egui::Pos2> {
+        let wy = bctx
+            .active_map
+            .map(|m| m.sample_surface_height(wx, wz))
+            .unwrap_or(0.0);
+        let [u, v] = bctx.camera.project_to_norm(
+            Vec3::new(wx, wy + y_lift, wz),
+            bctx.viewport_w.max(1),
+            bctx.viewport_h.max(1),
+        )?;
+        if !(-0.1..=1.1).contains(&u) || !(-0.1..=1.1).contains(&v) {
+            return None;
+        }
+        Some(egui::pos2(
+            screen.left() + u * screen.width(),
+            screen.top() + v * screen.height(),
+        ))
+    };
+
+    let chain = sample_guide_beacon_chain(bctx.player_world, world_pos, bctx.active_map, 20);
+    let mut painted = 0usize;
+    let mut prev: Option<egui::Pos2> = None;
+    for (idx, &(wx, wz)) in chain.iter().enumerate() {
+        let Some(p) = project(wx, wz, 0.14) else {
+            prev = None;
+            continue;
+        };
+        let wave = 0.5 + 0.5 * (time_secs * 5.2 - idx as f32 * 0.55).sin();
+        let alpha = ((95.0 + 135.0 * wave) * fade) as u8;
+        if let Some(prev_p) = prev {
+            painter.line_segment(
+                [prev_p, p],
+                egui::Stroke::new(
+                    2.0,
+                    egui::Color32::from_rgba_unmultiplied(JADE_HI.r(), JADE_HI.g(), JADE_HI.b(), alpha / 2),
+                ),
+            );
+        }
+        painter.circle_filled(
+            p,
+            2.4 + 0.9 * wave,
+            egui::Color32::from_rgba_unmultiplied(GOLD_HI.r(), GOLD_HI.g(), GOLD_HI.b(), alpha),
+        );
+        prev = Some(p);
+        painted += 1;
+    }
+    if let Some(dest) = project(world_pos.0, world_pos.1, 0.08) {
+        paint_bagua_beacon(&painter, dest, &target.npc_label, time_secs, fade);
+    }
+    painted
+}

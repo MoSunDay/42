@@ -986,6 +986,7 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "wgpu",
+ "xianbond",
  "xianforge-core",
  "xianguide",
  "xianlife",
@@ -1035,6 +1036,7 @@ dependencies = [
  "xian-shield-server",
  "xian-shield-wire",
  "xianarena",
+ "xianbond",
  "xianforge-core",
  "xianguide",
  "xianlife",
@@ -4215,6 +4217,17 @@ dependencies = [
  "shared-proto",
  "thiserror",
  "toml",
+]
+
+[[package]]
+name = "xianbond"
+version = "0.1.0"
+dependencies = [
+ "game-data",
+ "serde",
+ "shared-proto",
+ "thiserror",
+ "xiantier",
 ]
 
 [[package]]

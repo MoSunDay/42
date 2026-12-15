@@ -1,34 +1,34 @@
 {
-  "repo_unique_chars": 2057,
-  "body_font_glyphs": 4177,
+  "repo_unique_chars": 2485,
+  "body_font_glyphs": 4222,
   "missing_count": 0,
   "coverage_pct": 100.0,
   "missing_chars": [],
   "ui_emoji_violations": 0,
-  "extra_multi_font_gzip_bytes": 140056,
+  "extra_multi_font_gzip_bytes": 155547,
   "extra_gzip_budget_bytes": 327680,
   "built": {
     "xianmeng_body.otf": {
-      "glyphs": 4175,
-      "raw_bytes": 860300,
-      "gzip_bytes": 741141
+      "glyphs": 4222,
+      "raw_bytes": 871884,
+      "gzip_bytes": 751659
     },
     "xianmeng_display.otf": {
-      "glyphs": 407,
-      "raw_bytes": 103724,
-      "gzip_bytes": 86668
+      "glyphs": 459,
+      "raw_bytes": 119216,
+      "gzip_bytes": 99804
     },
     "xianmeng_kai.ttf": {
-      "glyphs": 226,
-      "raw_bytes": 74752,
-      "gzip_bytes": 48230
+      "glyphs": 234,
+      "raw_bytes": 78432,
+      "gzip_bytes": 50585
     },
     "xianmeng_num.ttf": {
       "glyphs": 86,
       "raw_bytes": 7196,
       "gzip_bytes": 5158
     },
-    "extra_multi_font_gzip_bytes": 140056,
+    "extra_multi_font_gzip_bytes": 155547,
     "extra_gzip_budget_bytes": 327680
   }
 }

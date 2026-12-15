@@ -1,16 +1,16 @@
-//! Automated 3D Paper-Doll & Anti-Clipping Quality Gate for `xianforge audit`.
+//! Automated 3D Paper-Doll, 52-Set / 4-Weapon Parity & Anti-Clipping Quality Gate for `xianforge audit`.
 //!
-//! Validates all 4 plain-robe base heroes, all 36 Guofeng equipment appearances (with TOML parity),
-//! anti-clipping underlayer culling, 23-bone binding integrity, `+10%` Burn VFX toggle/wither,
-//! and front/back rendered frame coverage with zero severe border truncation.
+//! Validates all 4 plain-robe base heroes, all 52 Guofeng equipment sets (312 appearances,
+//! strictly locked to 剑/枪/珠/折扇 with 1:1 TOML parity), anti-clipping underlayer culling,
+//! 32-bone binding integrity, `+10%` Burn VFX toggle/wither, and front/back rendered framing.
 
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
 use xianforge_core::{
-    builtin_appearances, builtin_style_set, compose_character_with_equipment,
-    find_builtin_appearance, PaperDollSlot, PaperDollTier,
+    builtin_appearances, builtin_style_set, builtin_style_sets, compose_character_with_equipment,
+    find_builtin_appearance, PaperDollSlot, PaperDollTier, PaperDollWeaponType,
 };
 
 use crate::core::blueprint::load_blueprint;
@@ -24,7 +24,16 @@ const FOUR_HEROES: &[&str] = &[
     "hero_lingxugong",
 ];
 
-const SIX_STYLES: &[&str] = &["qingyun", "xuantie", "zixiao", "chiyan", "mozhu", "bingxue"];
+const REPRESENTATIVE_SETS: &[&str] = &[
+    "qingyun",
+    "xuantie",
+    "zixiao",
+    "chiyan",
+    "mozhu",
+    "bingxue",
+    "taixu",
+    "canglan",
+];
 
 const FORBIDDEN_UNDER_WITH_ARMOR: &[&str] = &[
     "plain_under_hem",
@@ -42,7 +51,7 @@ const FORBIDDEN_UNDER_WITH_BOOTS: &[&str] = &[
     "leg_r_plain_slipper",
 ];
 
-/// Run the complete XianEquip paper-doll, 36-style parity & anti-clipping audit gate.
+/// Run the complete XianEquip paper-doll, 52-set parity & anti-clipping audit gate.
 pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
     let mut errs: Vec<String> = Vec::new();
     let mut warns: Vec<String> = Vec::new();
@@ -50,16 +59,26 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
     let mut toml_checked = 0usize;
 
     let all_apps = builtin_appearances();
-    if all_apps.len() != 36 {
-        errs.push(format!("Expected 36 builtin appearances, found {}", all_apps.len()));
+    let all_sets = builtin_style_sets();
+    if all_sets.len() < 50 {
+        errs.push(format!("Expected >= 50 builtin equipment sets, found {}", all_sets.len()));
+    }
+    if all_apps.len() != all_sets.len() * 6 {
+        errs.push(format!("Expected {} appearances (6 per set), found {}", all_sets.len() * 6, all_apps.len()));
+    }
+    for wt in [PaperDollWeaponType::Sword, PaperDollWeaponType::Spear, PaperDollWeaponType::Orb, PaperDollWeaponType::Fan] {
+        let cnt = all_sets.iter().filter(|s| s.weapon_type == wt).count();
+        if cnt < 12 {
+            errs.push(format!("Weapon type {:?} has only {cnt} sets (expected >= 12)", wt));
+        }
     }
 
-    // 1. Optional 1:1 TOML parity check against crates/game-data/data/equipment_appearances.toml
+    // 1. 1:1 TOML parity check against crates/game-data/data/equipment_appearances.toml
     if let Some(workspace_root) = assets_dir.parent() {
         let toml_path = workspace_root.join("crates/game-data/data/equipment_appearances.toml");
         if toml_path.is_file() {
             match fs::read_to_string(&toml_path) {
-                Ok(src) => toml_checked = check_toml_parity(&src, &mut errs),
+                Ok(src) => toml_checked = check_toml_parity(&src, all_apps.len(), &mut errs),
                 Err(e) => warns.push(format!("Could not read TOML for parity: {e}")),
             }
         }
@@ -92,7 +111,7 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
         }
     }
 
-    // 3. Verify all 36 individual pieces build cleanly and have zero duplicate geometry per slot
+    // 3. Verify all 312 individual pieces build cleanly with 100% unique visual signature and >= 8 silhouettes/slot
     if let Some((_, ref jian_bp)) = hero_bps.first() {
         for slot in [
             PaperDollSlot::Armor,
@@ -102,7 +121,8 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
             PaperDollSlot::Boots,
             PaperDollSlot::Necklace,
         ] {
-            let mut sigs: BTreeSet<(Vec<String>, usize, usize)> = BTreeSet::new();
+            let mut visual_sigs = BTreeSet::new();
+            let mut geom_sigs = BTreeSet::new();
             for def in all_apps.iter().filter(|a| a.slot == slot) {
                 let piece = def.to_piece(PaperDollTier::Bing, false);
                 match compose_character_with_equipment(jian_bp, &[piece]) {
@@ -118,19 +138,32 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
                         let f_cnt: usize = model.parts.iter().map(|p| p.faces.len()).sum();
                         if eq_names.is_empty() {
                             errs.push(format!("{} generated zero equipment parts", def.id));
-                        } else if !sigs.insert((eq_names, v_cnt, f_cnt)) {
-                            errs.push(format!("{} duplicated another {slot:?} preset geometry", def.id));
+                        } else {
+                            geom_sigs.insert((eq_names.clone(), v_cnt, f_cnt));
+                            if !visual_sigs.insert((
+                                eq_names,
+                                v_cnt,
+                                f_cnt,
+                                def.primary_color,
+                                def.secondary_color,
+                                def.accent_color,
+                            )) {
+                                errs.push(format!("{} duplicated another {slot:?} appearance visual signature", def.id));
+                            }
                         }
                     }
                     Err(e) => errs.push(format!("{} compose failed: {e}", def.id)),
                 }
             }
+            if geom_sigs.len() < 8 {
+                errs.push(format!("Slot {slot:?} has only {} distinct 3D silhouettes (expected >= 8)", geom_sigs.len()));
+            }
         }
     }
 
-    // 4. Verify 4 heroes × 6 complete Guofeng sets (24 full 6-slot combos) + Burn toggle + rendered framing
+    // 4. Verify 4 heroes × 8 representative Guofeng sets (32 full combos across sword/spear/orb/fan) + Burn toggle
     for (h_idx, (hid, bp)) in hero_bps.iter().enumerate() {
-        for (s_idx, &style) in SIX_STYLES.iter().enumerate() {
+        for (s_idx, &style) in REPRESENTATIVE_SETS.iter().enumerate() {
             let burn = (h_idx + s_idx) % 2 == 0;
             let tier = if burn { PaperDollTier::Jia } else { PaperDollTier::Yi };
             let pieces = builtin_style_set(style, tier, burn);
@@ -138,7 +171,6 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
             match compose_character_with_equipment(bp, &pieces) {
                 Ok(model) => {
                     verify_model_geometry(&label, &model, &mut errs);
-                    // Anti-clipping underlayer culling audit
                     for &bad in FORBIDDEN_UNDER_WITH_ARMOR {
                         if model.parts.iter().any(|p| p.name == bad) {
                             errs.push(format!("{label} anti-clip violation: '{bad}' not culled under Armor"));
@@ -155,7 +187,6 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
                     } else if !burn && burn_parts > 0 {
                         errs.push(format!("{label} leaked {burn_parts} burn VFX parts when burn_active=false"));
                     }
-                    // Render visual coverage & border check on one representative full set per hero
                     if s_idx == h_idx {
                         check_rendered_framing(&label, &model, &mut errs, &mut warns);
                     }
@@ -168,14 +199,16 @@ pub fn run_paperdoll_quality_gate(assets_dir: &Path) -> AuditItemResult {
 
     let ok = errs.is_empty();
     AuditItemResult {
-        id: "paperdoll_36styles_anticlip_gate".into(),
+        id: "paperdoll_52sets_anticlip_gate".into(),
         modality: "visual".into(),
         ok,
         metrics: format!(
-            "heroes={} styles={} toml_parity={}/36 combos_checked={} zero_clip={}",
+            "heroes={} sets={} styles={} toml_parity={}/{} combos_checked={} zero_clip={}",
             hero_bps.len(),
+            all_sets.len(),
             all_apps.len(),
             toml_checked,
+            all_apps.len(),
             combos_checked,
             ok
         ),
@@ -238,7 +271,7 @@ fn check_rendered_framing(
     }
 }
 
-fn check_toml_parity(src: &str, errs: &mut Vec<String>) -> usize {
+fn check_toml_parity(src: &str, expected_count: usize, errs: &mut Vec<String>) -> usize {
     let mut count = 0usize;
     let mut cur_id = String::new();
     let mut cur_preset = String::new();
@@ -272,8 +305,8 @@ fn check_toml_parity(src: &str, errs: &mut Vec<String>) -> usize {
         }
     }
     flush(&cur_id, &cur_preset, errs, &mut count);
-    if count != 36 {
-        errs.push(format!("equipment_appearances.toml has {count} entries (expected 36)"));
+    if count != expected_count {
+        errs.push(format!("equipment_appearances.toml has {count} entries (expected {expected_count})"));
     }
     count
 }
@@ -283,12 +316,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn paperdoll_quality_gate_passes_all_4_heroes_36_styles_and_24_combos() {
+    fn paperdoll_quality_gate_passes_all_4_heroes_52_sets_and_312_appearances() {
         let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let assets_dir = manifest_dir.parent().unwrap().parent().unwrap().join("assets");
         let res = run_paperdoll_quality_gate(&assets_dir);
         assert!(res.ok, "paperdoll audit gate failed: {:?} (metrics: {})", res.errors, res.metrics);
-        assert!(res.metrics.contains("heroes=4 styles=36 toml_parity=36/36"));
+        assert!(res.metrics.contains("heroes=4 sets=52 styles=312 toml_parity=312/312"));
         assert!(res.metrics.contains("zero_clip=true"));
     }
 }

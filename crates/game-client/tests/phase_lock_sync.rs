@@ -36,7 +36,7 @@ fn make_unit(uref: UnitRef, name: &str, class_id: ClassId, asset: &str, hp: u32)
         party_effect: PartyEffectKind::Balanced,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -68,6 +68,7 @@ fn melee_triple_slash_aligns_hit_frame_and_vfx_impact_within_one_frame() {
             make_unit(hero_a, "天剑少侠", ClassId::Tianjian, "hero_jianxiake", 2600),
             make_unit(hero_b, "敌方剑尊", ClassId::Tianjian, "hero_jianxiake", 3600),
         ],
+        encounter_summary: None,
     };
     let mut client = BattleClientState::new(data, catalog, hero_a, ClassId::Tianjian);
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
@@ -148,6 +149,7 @@ fn aoe_magic_combo_wave2_and_artifact_timing_and_blessed_revive_all_sync() {
             make_unit(b0, "敌甲", ClassId::Tianjian, "hero_jianxiake", 2500),
             make_unit(b1, "敌乙", ClassId::Jishi, "hero_xuancaie", 2500),
         ],
+        encounter_summary: None,
     };
     let mut client = BattleClientState::new(data, catalog, a0, ClassId::Xuanlei);
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));

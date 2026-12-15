@@ -354,7 +354,7 @@ fn build_summon_pet(stance: &HumanoidStance, has_long_skirt: bool) -> AnimationC
 pub fn build_default_cast_clip(wtype: &str, stance: &HumanoidStance, has_long_skirt: bool) -> AnimationClip {
     let mut clip = match wtype {
         "fan" | "whisk" => build_cast_seal(stance, has_long_skirt),
-        "staff" => build_cast_heal(stance, has_long_skirt),
+        "orb" | "staff" => build_cast_heal(stance, has_long_skirt),
         _ => build_cast_buff(stance, has_long_skirt),
     };
     clip.name = "cast".into();

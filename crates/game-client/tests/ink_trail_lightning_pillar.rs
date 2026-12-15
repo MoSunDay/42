@@ -134,7 +134,7 @@ fn weapon_ribbon_trail_tracks_real_skeleton_and_renders_feibai_ink_ribbon() {
         party_effect: PartyEffectKind::Balanced,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     };
     let snap = BattleSnapshot {
         battle_id: 2301,
@@ -143,6 +143,7 @@ fn weapon_ribbon_trail_tracks_real_skeleton_and_renders_feibai_ink_ribbon() {
         turn_deadline_secs: 99,
         seed: 23,
         units: vec![make_u(hero_ref, "青霜剑客"), make_u(foe_ref, "魔剑影")],
+        encounter_summary: None,
     };
     let mut battle = BattleClientState::new(data, catalog, hero_ref, ClassId::Tianjian);
     battle.apply_server_msg(ServerMsg::BattleStart(snap.clone()));

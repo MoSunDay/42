@@ -43,6 +43,17 @@ impl ItemIconCache {
         self.portraits.len()
     }
 
+    pub(crate) fn get_texture_id(&self, key: &str) -> Option<egui::TextureId> {
+        self.textures.get(key).map(|h| h.id())
+    }
+
+    pub(crate) fn insert_texture(&mut self, ctx: &egui::Context, key: String, image: egui::ColorImage) -> egui::TextureId {
+        let handle = ctx.load_texture(key.clone(), image, egui::TextureOptions::LINEAR);
+        let tid = handle.id();
+        self.textures.insert(key, handle);
+        tid
+    }
+
     pub fn clear(&mut self) {
         self.textures.clear();
         self.portraits.clear();
@@ -293,7 +304,7 @@ pub fn paint_item_icon(
         }
         _ => None,
     };
-    paint_icon_rect(ui, rect, tex_id, grade, display_px);
+    paint_icon_texture_rect(ui, rect, tex_id, grade, display_px);
     resp
 }
 
@@ -312,11 +323,11 @@ pub fn paint_asset_icon(
         (Some(c), Some(cat)) => c.ensure_asset_icon(ui.ctx(), cat, asset_id, grade, (display_px * 2.0) as u32),
         _ => None,
     };
-    paint_icon_rect(ui, rect, tex_id, grade, display_px);
+    paint_icon_texture_rect(ui, rect, tex_id, grade, display_px);
     resp
 }
 
-fn paint_icon_rect(
+pub(crate) fn paint_icon_texture_rect(
     ui: &mut egui::Ui,
     rect: egui::Rect,
     tex_id: Option<egui::TextureId>,

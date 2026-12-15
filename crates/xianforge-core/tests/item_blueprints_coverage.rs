@@ -81,15 +81,22 @@ fn all_81_item_yaml_blueprints_compile_and_cover_all_210_items_with_zero_orphans
             let Some(icon_id) = extract_quoted_field(line, "icon_asset_id") else { continue };
             let Some(cat) = extract_quoted_field(line, "category") else { continue };
             total_items += 1;
-            assert!(
-                compiled_ids.contains(&icon_id),
-                "ItemDef '{item_id}' references missing blueprint icon_asset_id '{icon_id}'"
-            );
+            if cat == "equipment" {
+                assert!(
+                    xianforge_core::find_builtin_appearance(&icon_id).is_some(),
+                    "Equipment ItemDef '{item_id}' references unknown procedural appearance icon '{icon_id}'"
+                );
+            } else {
+                assert!(
+                    compiled_ids.contains(&icon_id),
+                    "ItemDef '{item_id}' references missing blueprint icon_asset_id '{icon_id}'"
+                );
+            }
             used_icons.insert(icon_id.clone());
             by_cat_icons.entry(cat).or_default().insert(icon_id);
         }
     }
-    assert_eq!(total_items, 222, "expected 222 canonical ItemDefs");
+    assert_eq!(total_items, 499, "expected 499 canonical ItemDefs (incl. 312 equipment pieces)");
 
     // Include legacy base icon references still kept in medicines.toml & enlightenment.toml
     for legacy_icon in [
@@ -98,6 +105,12 @@ fn all_81_item_yaml_blueprints_compile_and_cover_all_210_items_with_zero_orphans
         "item_med_cleanse_seal",
         "item_med_cleanse_debuff",
         "item_enlightenment_stone",
+        "item_qingfeng_sword",
+        "equip_xuanjia_helmet",
+        "equip_tianxuan_armor",
+        "equip_lingzhu_necklace",
+        "equip_liujin_belt",
+        "equip_liuyun_boots",
     ] {
         assert!(compiled_ids.contains(legacy_icon), "missing legacy icon '{legacy_icon}'");
         used_icons.insert(legacy_icon.to_string());
@@ -118,4 +131,5 @@ fn all_81_item_yaml_blueprints_compile_and_cover_all_210_items_with_zero_orphans
     assert_eq!(by_cat_icons["pet_book"].len(), 4, "pet book families must use 4 distinct family icons");
     assert_eq!(by_cat_icons["container"].len(), 5, "all 5 containers must have distinct icons");
     assert_eq!(by_cat_icons["currency"].len(), 3, "all 3 currencies must have distinct icons");
+    assert_eq!(by_cat_icons["equipment"].len(), 312, "all 312 equipment items must bind 1:1 to unique appearance icons");
 }

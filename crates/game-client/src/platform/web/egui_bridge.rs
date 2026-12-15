@@ -131,6 +131,10 @@ impl WasmBrowserClient {
         let life_ui = &mut self.life_ui;
         let life_wb_sel = &mut self.life_wb_sel;
         let guide_ui = &mut self.guide_ui;
+        let npc_bond_ui = &mut self.npc_bond_ui;
+        let npc_talks_today = npc_bond_ui.talks_today_pair();
+        let mut npc_modal_actions = Vec::new();
+        let mut npc_roster_actions = Vec::new();
         let challenge_dialogue_ui = &mut self.challenge_dialogue_ui;
         let mut guide_actions = Vec::new();
         let (camera, ppp, mut pet_actions) = (self.camera, self.egui_host.pixels_per_point().max(0.5), super::pet_realm_bridge::PetRealmBridgeActions::default());
@@ -182,6 +186,8 @@ impl WasmBrowserClient {
                             has_party_invite: party_panel.pending_invite.is_some(),
                         };
                         world_hud_ui.pet_realm.now_ms = js_sys::Date::now() as u64;
+                        world_hud_ui.npc_talks_today = npc_talks_today;
+                        world_hud_ui.daily_tracked_id = guide_ui.daily_tracker.pinned_activity_id.clone();
                         show_world_rust_hud_full(
                             ui.ctx(),
                             world_hud_ui,
@@ -216,13 +222,34 @@ impl WasmBrowserClient {
                     }
                 }
                 super::life_bridge::render_wasm_life_overlays(
-                    ui.ctx(), life_ui, life_wb_sel, char_snap, game_data, show_world_hud, show_battle_hud,
+                    ui.ctx(), life_ui, life_wb_sel, char_snap, game_data, Some(catalog), Some(&mut item_ui.icon_cache), show_world_hud, show_battle_hud,
                     0.016, (js_sys::Date::now()) as i64, &mut outbound,
                 );
                 super::guide_bridge::render_wasm_guide_overlays(
-                    ui.ctx(), guide_ui, char_snap, game_data, Some(catalog), &mut auth_ui.skin,
+                    ui.ctx(), guide_ui, npc_talks_today, char_snap, game_data, Some(catalog), &mut auth_ui.skin,
                     show_world_hud, show_battle_hud, Some(&guide_beacon_ctx), 0.016, time_sec, &mut outbound, &mut guide_actions,
                 );
+                if show_world_hud {
+                    crate::ui::npc_bond::show_npc_bond_modal(
+                        ui.ctx(),
+                        npc_bond_ui,
+                        game_data,
+                        active_map_id,
+                        Some(catalog),
+                        &mut auth_ui.skin,
+                        &mut outbound,
+                        &mut npc_modal_actions,
+                    );
+                    crate::ui::npc_bond::show_npc_roster_window(
+                        ui.ctx(),
+                        npc_bond_ui,
+                        game_data,
+                        Some(catalog),
+                        &mut auth_ui.skin,
+                        &mut outbound,
+                        &mut npc_roster_actions,
+                    );
+                }
                 super::challenge_bridge::render_wasm_challenge_overlays(
                     ui.ctx(), challenge_dialogue_ui, char_snap, game_data, catalog, &mut auth_ui.skin, Some(&mut item_ui.icon_cache), battle_st, show_battle_hud, 0.016, &mut outbound,
                 );
@@ -297,6 +324,8 @@ impl WasmBrowserClient {
         self.rust_social_panel_open = social_open;
         self.sync_system_settings_to_battle();
         super::guide_bridge::apply_guide_ui_actions(self, guide_actions, &mut outbound);
+        super::npc_bond_bridge::apply_npc_modal_actions(self, npc_modal_actions, &mut outbound);
+        super::npc_bond_bridge::apply_npc_roster_actions(self, npc_roster_actions, &mut outbound);
         super::pet_realm_bridge::apply_pet_realm_actions(self, pet_actions);
         if self.battle_rail_ui.exit_battle_requested {
             self.battle_rail_ui.exit_battle_requested = false;
@@ -309,7 +338,8 @@ impl WasmBrowserClient {
                     outbound.push(ClientMsg::EnterMap { map_id: target_map_id });
                 }
                 super::transport::PendingWorldInteraction::Npc { label, .. } => {
-                    if self.self_char_cache.as_ref().is_some_and(|c| !c.sect_chosen)
+                    if super::auto_nav::try_handle_npc_arrival(self, &label, &mut outbound) {
+                    } else if self.self_char_cache.as_ref().is_some_and(|c| !c.sect_chosen)
                         && (label.contains("仙师") || label.contains("掌门") || label.contains("接引"))
                         && !label.contains("五岳")
                         && !label.contains("演武")
@@ -415,6 +445,12 @@ impl WasmBrowserClient {
                 }
                 WorldHudAction::OpenSectHall => {
                     self.open_rust_sect_hall(true);
+                }
+                WorldHudAction::OpenNpcRoster => {
+                    self.npc_bond_ui.open_roster(&mut outbound);
+                }
+                WorldHudAction::DailyAction(da) => {
+                    super::npc_bond_bridge::apply_daily_ui_actions(self, vec![da], &mut outbound);
                 }
                 WorldHudAction::LogoutToLogin => {
                     logout_triggered = true;

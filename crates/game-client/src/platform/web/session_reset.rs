@@ -84,6 +84,8 @@ impl WasmBrowserClient {
         self.life_ui = crate::ui::life_state::LifeClientState::default();
         self.life_wb_sel = crate::ui::life_workbench::LifeWorkbenchSelection::default();
         self.guide_ui = crate::ui::guide::GuideClientState::new();
+        self.npc_bond_ui = crate::ui::npc_bond::NpcBondUiState::new();
+        self.pending_cross_map_nav = None;
         self.challenge_dialogue_ui =
             crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState::default();
     }

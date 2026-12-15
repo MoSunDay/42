@@ -120,7 +120,7 @@ fn game_feel_camera_rig_hitstop_hit_flash_and_12_new_combat_sfx_verify_end_to_en
                 party_effect: Default::default(),
                 equipped_appearances: Vec::new(),
                 appearance: None,
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
             },
             BattleUnitSnapshot {
                 unit_ref: enemy_ref, name: "靶子".into(), class_id: Some(ClassId::Xuanlei),
@@ -132,9 +132,10 @@ fn game_feel_camera_rig_hitstop_hit_flash_and_12_new_combat_sfx_verify_end_to_en
                 party_effect: Default::default(),
                 equipped_appearances: Vec::new(),
                 appearance: None,
-                pet_meta: None,
+                pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
             },
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
     client.apply_server_msg(ServerMsg::TurnResolution {

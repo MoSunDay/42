@@ -10,6 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use game_data::{GameData, Grade, ItemCategory, ItemDef, ItemDomainRef, TradePolicy};
+use xianforge_core::find_builtin_appearance;
 
 use crate::core::data::{parse_yaml, Value};
 
@@ -93,6 +94,9 @@ fn compat_legacy_assets(data: &GameData) -> BTreeSet<String> {
         s.insert(m.asset_id.clone());
     }
     s.insert(data.enlightenment.stone_asset_id.clone());
+    for slot in &data.equipment.slots {
+        s.insert(slot.asset_id.clone());
+    }
     s
 }
 
@@ -111,7 +115,7 @@ pub fn check_item_bindings(assets_dir: &Path) -> Result<ItemCheckReport, String>
     for def in &data.items.items {
         expected_by_icon.entry(def.icon_asset_id.clone()).or_default().insert(def.id.as_str().to_string());
         pairs_by_icon.entry(def.icon_asset_id.clone()).or_default().push((def.category.code(), def.sub_category.code()));
-        if disk.contains_key(&def.icon_asset_id) {
+        if disk.contains_key(&def.icon_asset_id) || find_builtin_appearance(&def.icon_asset_id).is_some() {
             covered_items += 1;
         } else {
             missing_blueprints.push(format!("{} -> {}", def.id, def.icon_asset_id));
@@ -198,7 +202,7 @@ pub fn build_item_workshop_catalog(assets_dir: &Path, dist_dir: &Path) -> Result
         let cat_bp_count = disk.values().filter(|b| b.item_category == code).count();
         let cat_warn_count = cat_items
             .iter()
-            .filter(|d| !disk.contains_key(&d.icon_asset_id) || out_of_sync_set.contains(d.icon_asset_id.as_str()))
+            .filter(|d| (!disk.contains_key(&d.icon_asset_id) && find_builtin_appearance(&d.icon_asset_id).is_none()) || out_of_sync_set.contains(d.icon_asset_id.as_str()))
             .count();
 
         let mut subs_seq = Vec::new();
@@ -227,7 +231,8 @@ pub fn build_item_workshop_catalog(assets_dir: &Path, dist_dir: &Path) -> Result
     let mut items_seq = Vec::with_capacity(data.items.items.len());
     for def in &data.items.items {
         let bp_opt = disk.get(&def.icon_asset_id);
-        let built = dist_dir.join(&def.icon_asset_id).join("atlas.json").is_file();
+        let is_proc_eq = find_builtin_appearance(&def.icon_asset_id).is_some();
+        let built = is_proc_eq || dist_dir.join(&def.icon_asset_id).join("atlas.json").is_file();
         let sibling_cnt = catalog_by_icon.get(&def.icon_asset_id).map(|v| v.len()).unwrap_or(0);
         let gem_lv = match def.domain_ref {
             ItemDomainRef::Gem { level, .. } => Some(level),
@@ -246,8 +251,9 @@ pub fn build_item_workshop_catalog(assets_dir: &Path, dist_dir: &Path) -> Result
         m.insert("max_stack", Value::Int(def.max_stack as i64));
         m.insert("gem_level", gem_lv.map(|l| Value::Int(l as i64)).unwrap_or(Value::Null));
         m.insert("icon_asset_id", Value::Str(def.icon_asset_id.clone()));
-        m.insert("blueprint_exists", Value::Bool(bp_opt.is_some()));
-        m.insert("blueprint_synced", Value::Bool(bp_opt.is_some() && !out_of_sync_set.contains(def.icon_asset_id.as_str())));
+        m.insert("blueprint_exists", Value::Bool(bp_opt.is_some() || is_proc_eq));
+        m.insert("blueprint_synced", Value::Bool(is_proc_eq || (bp_opt.is_some() && !out_of_sync_set.contains(def.icon_asset_id.as_str()))));
+        m.insert("procedural_equipment", Value::Bool(is_proc_eq));
         m.insert("blueprint_built", Value::Bool(built));
         m.insert("shared_binding_count", Value::Int(sibling_cnt as i64));
         m.insert("description", Value::Str(def.description.clone()));

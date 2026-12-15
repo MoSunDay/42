@@ -23,6 +23,7 @@ const SCHEMA_SOURCES: &[&str] = &[
     "src/inventory.rs",
     "src/life_skill.rs",
     "src/messages.rs",
+    "src/npc_bond.rs",
     "src/party.rs",
     "src/pet_realm.rs",
     "src/types.rs",

@@ -1,7 +1,11 @@
 //! EquipForge workbench tab (`打造装备·神匠`): 36 appearances across 6 slots,
 //! live base vs rank-bonus five-tier probability table, material stock check & Yi/Jia inscription notice.
 
-use game_data::{EquipSlot, GameData};
+use game_data::{EquipSlot, GameData, Grade, WeaponType};
+
+use crate::assets::catalog::AssetCatalog;
+use crate::ui::equip_icon_ui::paint_equipment_icon;
+use crate::ui::item_icon_cache::ItemIconCache;
 use shared_proto::{CharSnapshot, ClientMsg, LifeCommand, WireLifeSkillKind};
 use xianlife::craft::equip_forge::{
     collect_equip_forge_materials, preview_equip_forge_weights,
@@ -10,7 +14,7 @@ use xianlife::craft::equip_forge::{
 use xianlife::spec::{find_recipe, LifeSkillSpec};
 
 use crate::ui::life_state::LifeClientState;
-use crate::ui::ui_forge_sacrifice::render_forge_sacrifice_card;
+use crate::ui::ui_forge_sacrifice::render_forge_sacrifice_card_with_icons;
 use crate::ui::life_workbench::{
     bag_item_count, render_unmatched_profession_cta, LifeWorkbenchSelection,
 };
@@ -28,6 +32,7 @@ const ALL_SLOTS: [(EquipSlot, &str); 6] = [
     (EquipSlot::Boots, "战靴"),
 ];
 
+#[allow(clippy::too_many_arguments)]
 pub fn render_equip_forge_tab(
     ui: &mut egui::Ui,
     state: &mut LifeClientState,
@@ -35,12 +40,14 @@ pub fn render_equip_forge_tab(
     snap: &CharSnapshot,
     data: &GameData,
     spec: &LifeSkillSpec,
+    catalog: Option<&AssetCatalog>,
+    mut icon_cache: Option<&mut ItemIconCache>,
     outbound: &mut Vec<ClientMsg>,
 ) {
     let can_act =
         render_unmatched_profession_cta(ui, state, WireLifeSkillKind::EquipForge, outbound);
 
-    render_forge_sacrifice_card(ui, snap, data, outbound);
+    render_forge_sacrifice_card_with_icons(ui, snap, data, catalog, icon_cache.as_deref_mut(), outbound);
     ui.add_space(4.0);
 
     ui.horizontal(|ui| {
@@ -72,21 +79,59 @@ pub fn render_equip_forge_tab(
 
     ui.add_space(4.0);
     ui.columns(2, |cols| {
-        // Left: 6 styles for selected slot
+        // Left: searchable 52-set styles with 4-weapon-type filter & real 3D equipment icons
         guofeng_card_frame(BORDER_GOLD.linear_multiply(0.7)).show(&mut cols[0], |ui| {
-            ui.colored_label(GOLD_HI, "可选 3D 外观样式（同品阶基础属性 100% 定值无等级差）");
-            for app in &appearances {
-                let selected = sel.equip_appearance_id == app.id;
-                if ui
-                    .selectable_label(selected, format!("{} [{}]", app.name, app.style_tag))
-                    .clicked()
-                {
-                    sel.equip_appearance_id = app.id.clone();
+            ui.colored_label(GOLD_HI, format!("可选 3D 外观样式（共 {} 款 · 同品定值无等级差）", appearances.len()));
+            ui.horizontal_wrapped(|ui| {
+                if sel.equip_slot == EquipSlot::Weapon {
+                    if ui.selectable_label(sel.equip_weapon_filter.is_none(), "全系").clicked() {
+                        sel.equip_weapon_filter = None;
+                    }
+                    for wt in WeaponType::all() {
+                        if ui.selectable_label(sel.equip_weapon_filter == Some(wt), wt.zh_name()).clicked() {
+                            sel.equip_weapon_filter = Some(wt);
+                        }
+                    }
                 }
-            }
+                ui.add(egui::TextEdit::singleline(&mut sel.equip_search).desired_width(130.0).hint_text("搜索套装/装备名"));
+            });
+            let kw = sel.equip_search.trim().to_ascii_lowercase();
+            egui::ScrollArea::vertical().id_salt("life_forge_apps").max_height(210.0).show(ui, |ui| {
+                for app in &appearances {
+                    if sel.equip_slot == EquipSlot::Weapon {
+                        if let Some(wf) = sel.equip_weapon_filter {
+                            if app.weapon_type != Some(wf) {
+                                continue;
+                            }
+                        }
+                    }
+                    if !kw.is_empty()
+                        && !app.name.to_ascii_lowercase().contains(&kw)
+                        && !app.set_name.to_ascii_lowercase().contains(&kw)
+                        && !app.style_tag.to_ascii_lowercase().contains(&kw)
+                    {
+                        continue;
+                    }
+                    let selected = sel.equip_appearance_id == app.id;
+                    let sname = if app.set_name.is_empty() { app.style_tag.as_str() } else { app.set_name.as_str() };
+                    let wtag = app.weapon_type.map(|w| format!("·{}", w.zh_name())).unwrap_or_default();
+                    ui.horizontal(|ui| {
+                        paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, &app.id, Grade::Bing, false, false, 24.0);
+                        if ui.selectable_label(selected, format!("{} [{}{wtag}]", app.name, sname)).clicked() {
+                            sel.equip_appearance_id = app.id.clone();
+                        }
+                    });
+                }
+            });
             if let Some(cur) = appearances.iter().find(|a| a.id == sel.equip_appearance_id) {
                 ui.separator();
-                ui.colored_label(TEXT_SECONDARY, &cur.description);
+                ui.horizontal(|ui| {
+                    paint_equipment_icon(ui, icon_cache.as_deref_mut(), catalog, &cur.id, Grade::Yi, false, false, 52.0);
+                    ui.vertical(|ui| {
+                        ui.colored_label(GOLD_HI, &cur.name);
+                        ui.colored_label(TEXT_SECONDARY, &cur.description);
+                    });
+                });
                 ui.colored_label(
                     JADE_HI,
                     "出乙/甲品自动镌刻大师落款铭文，丙/乙/甲可自由上架坊市交易！",

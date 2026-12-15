@@ -1,16 +1,16 @@
 //! REST API handlers for XianForge Studio's "素衣底模 + 6 部位自由混搭试衣台" (Paper-Doll Dressing Room).
 //!
 //! Endpoints:
-//! - `GET  /api/paperdoll/catalog` — 4 plain-robe heroes, 6 slots, 36 Guofeng appearances, 6 full sets, 5 tiers
+//! - `GET  /api/paperdoll/catalog` — 4 plain-robe heroes, 6 slots, 312 Guofeng appearances, 52 full sets (sword/spear/orb/fan), 5 tiers
 //! - `POST /api/paperdoll/compose` — live 6-slot mix-and-match composition returning WebGL2 3D IR + stats
 //! - `POST /api/paperdoll/render`  — high-quality 2x SSAA Guofeng deferred PNG snapshot of any combination
 
 use std::sync::{Arc, Mutex};
 
 use xianforge_core::{
-    builtin_appearances, compose_character_with_equipment, paperdoll_cache_key,
+    builtin_appearances, builtin_style_sets, compose_character_with_equipment, paperdoll_cache_key,
     resolve_builtin_appearance, tier_visual_profile, PaperDollPieceSpec, PaperDollSlot,
-    PaperDollTier,
+    PaperDollTier, PaperDollWeaponType,
 };
 
 use crate::core::blueprint::load_blueprint;
@@ -25,15 +25,6 @@ const STUDIO_HEROES: &[(&str, &str)] = &[
     ("hero_xuancaie", "济世谷 · 玄彩娥"),
     ("hero_longtaizi", "玄雷殿 · 龙太子"),
     ("hero_lingxugong", "灵虚宫 · 灵虚公"),
-];
-
-const STUDIO_STYLES: &[(&str, &str)] = &[
-    ("qingyun", "青云仙门"),
-    ("xuantie", "玄铁重甲"),
-    ("zixiao", "紫霄雷法"),
-    ("chiyan", "赤焰战神"),
-    ("mozhu", "墨竹游侠"),
-    ("bingxue", "昆仑冰雪"),
 ];
 
 const STUDIO_SLOTS: &[(&str, &str)] = &[
@@ -99,15 +90,34 @@ pub(super) fn api_paperdoll_catalog() -> (u16, &'static str, Vec<u8>) {
             m
         })
         .collect();
-    let styles: Vec<Value> = STUDIO_STYLES
+    let styles: Vec<Value> = builtin_style_sets()
         .iter()
-        .map(|(id, name)| {
+        .map(|s| {
             let mut m = Value::empty_map();
-            m.insert("id", Value::Str((*id).to_string()));
-            m.insert("name", Value::Str((*name).to_string()));
+            m.insert("id", Value::Str(s.style_tag.to_string()));
+            m.insert("name", Value::Str(s.set_name.to_string()));
+            m.insert("weapon_type", Value::Str(s.weapon_type.as_str().to_string()));
+            m.insert("weapon_zh", Value::Str(s.weapon_type.zh_name().to_string()));
+            m.insert("primary_color", Value::Str(s.primary_color.to_string()));
+            m.insert("weapon_id", Value::Str(s.weapon_id.to_string()));
+            m.insert("accent_color", Value::Str(s.accent_color.to_string()));
             m
         })
         .collect();
+    let weapon_types: Vec<Value> = [
+        PaperDollWeaponType::Sword,
+        PaperDollWeaponType::Spear,
+        PaperDollWeaponType::Orb,
+        PaperDollWeaponType::Fan,
+    ]
+    .iter()
+    .map(|wt| {
+        let mut m = Value::empty_map();
+        m.insert("id", Value::Str(wt.as_str().to_string()));
+        m.insert("name", Value::Str(wt.zh_name().to_string()));
+        m
+    })
+    .collect();
     let tiers: Vec<Value> = [
         PaperDollTier::Wu,
         PaperDollTier::Ding,
@@ -134,6 +144,11 @@ pub(super) fn api_paperdoll_catalog() -> (u16, &'static str, Vec<u8>) {
             m.insert("slot", Value::Str(a.slot.as_str().to_string()));
             m.insert("name", Value::Str(a.name.to_string()));
             m.insert("style_tag", Value::Str(a.style_tag.to_string()));
+            m.insert("set_name", Value::Str(a.set_name.to_string()));
+            if let Some(wt) = a.weapon_type {
+                m.insert("weapon_type", Value::Str(wt.as_str().to_string()));
+                m.insert("weapon_zh", Value::Str(wt.zh_name().to_string()));
+            }
             m.insert("visual_preset", Value::Str(a.visual_preset.to_string()));
             m.insert("primary_color", Value::Str(a.primary_color.to_string()));
             m.insert("secondary_color", Value::Str(a.secondary_color.to_string()));
@@ -147,6 +162,7 @@ pub(super) fn api_paperdoll_catalog() -> (u16, &'static str, Vec<u8>) {
     out.insert("heroes", Value::Seq(heroes));
     out.insert("slots", Value::Seq(slots));
     out.insert("styles", Value::Seq(styles));
+    out.insert("weapon_types", Value::Seq(weapon_types));
     out.insert("tiers", Value::Seq(tiers));
     out.insert("appearances", Value::Seq(appearances));
     json_ok(out)

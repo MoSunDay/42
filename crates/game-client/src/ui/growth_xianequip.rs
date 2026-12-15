@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use game_core::{
     is_equipment_snapshot_sacrifice_eligible, sacrifice_value_for_grade,
 };
-use game_data::{EquipSlot, Grade};
+use game_data::{EquipSlot, Grade, WeaponType};
 use shared_proto::{ClientMsg, EquipSnapshot, ForgeSacrificeSnapshot};
 
 use super::growth_panel::GrowthPanelState;
@@ -55,6 +55,8 @@ pub struct CraftRecipeView {
     pub slot_name: String,
     pub name: String,
     pub style_tag: String,
+    pub set_name: String,
+    pub weapon_type: Option<WeaponType>,
     pub description: String,
     pub craft_cost_silver: u64,
     pub ingredients: Vec<RecipeIngredientView>,
@@ -170,6 +172,8 @@ impl GrowthPanelState {
                     slot_name,
                     name: a.name.clone(),
                     style_tag: a.style_tag.clone(),
+                    set_name: if a.set_name.is_empty() { a.style_tag.clone() } else { a.set_name.clone() },
+                    weapon_type: a.weapon_type,
                     description: a.description.clone(),
                     craft_cost_silver: craft_cost,
                     ingredients,

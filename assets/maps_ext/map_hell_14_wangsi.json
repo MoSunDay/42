@@ -1,0 +1,362 @@
+{
+  "schema_version": 2,
+  "id": "map_hell_14_wangsi",
+  "name": "十四层·枉死古城",
+  "category": "map",
+  "zone_type": "safe",
+  "bgm": "bgm_mozhu_manor",
+  "description": "下六绝狱 · 招魂古墟：残垣古楼笼罩青灯孤烟，招魂古幡轻摇，为深渊远征队最后的休整据点。",
+  "width": 44,
+  "height": 32,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#FFB082",
+    "ambient_color": "#5C2E26",
+    "fog_color": "#26101A",
+    "fog_density": 0.3,
+    "water_color": "#8C1828",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee5555555555eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeee55555555555555555eeeeeeeeeeeee",
+    "eeeeeeeeeeeeee55555555555555555eeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee55555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeee55555eeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc55555ceeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeccccccc5555555ccccccceeeeeeeeeee",
+    "eeeeeeeeeeccccc555555555555555ccccceeeeeeeee",
+    "eeeeeeeeecccc5555555555555555555cccceeeeeeee",
+    "eeeeeeeeccc55555555555555555555555ccceeeeeee",
+    "eeeeeeeeccc55555555555555555555555ccceeeeeee",
+    "eeeeeeecccc55555555555555555555555ccceeeeeee",
+    "eeeeeeeeccc55555555555555555555555ccceeeeeee",
+    "eeeeeeeeecc55555555555555555555555ccceeeeeee",
+    "eeeeeeeeeeccc5555555555555555555cccceeeeeeee",
+    "eeeeeeeeeeeeccc555555555555555cccceeeeeeeeee",
+    "eeeeeeeeeeeeecccccc5555555ccccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccc55555ccceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee55555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee55555555555555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee5555555555555eeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeee555555555eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000333333333300000000000000000",
+    "00000000000000033333333333333300000000000000",
+    "00000000000000333333333333333330000000000000",
+    "00000000000000333333333333333330000000000000",
+    "00000000000000033333333333333300000000000000",
+    "00000000000000000333333333330000000000000000",
+    "00000000000000000000222220000000000000000000",
+    "00000000000000002222222222000000000000000000",
+    "00000000000022222222222222222222200000000000",
+    "00000000002222222222222222222222222000000000",
+    "00000000022222222222222222222222222200000000",
+    "00000000222222222222222222222222222220000000",
+    "00000000222222222222222222222222222220000000",
+    "00000002222222222222222222222222222220000000",
+    "00000000222222222222222222222222222220000000",
+    "00000000022222222222222222222222222220000000",
+    "00000000002222222222222222222222222200000000",
+    "00000000000022222222222222222222220000000000",
+    "00000000000002222222222222222220000000000000",
+    "00000000000000002222222222220000000000000000",
+    "00000000000000000000011100000000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000001111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000000011111111100000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000111111111100000000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000111111110111111110000000000000",
+    "00000000000000111101111111011110000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000001111111111000000000000000000",
+    "00000000000011111111111111111111100000000000",
+    "00000000001111111111111111111111111000000000",
+    "00000000011111011111111111111101111100000000",
+    "00000000111111111111111111111111111110000000",
+    "00000000111111111111111111111111111110000000",
+    "00000001111111011111111111111101111110000000",
+    "00000000111111111111111111111111111110000000",
+    "00000000011111111111111111111111111110000000",
+    "00000000001111011111111111111101111100000000",
+    "00000000000011111111111111111111110000000000",
+    "00000000000001111111111111111110000000000000",
+    "00000000000000001111111111110000000000000000",
+    "00000000000000000000011100000000000000000000",
+    "00000000000000000000111110000000000000000000",
+    "00000000000000000111111111110000000000000000",
+    "00000000000000001011111111101100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000011111111111111100000000000000",
+    "00000000000000001111111111111000000000000000",
+    "00000000000000000011111111100000000000000000",
+    "00000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 22.0,
+      "y": 15.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#C084FC",
+      "alpha": 0.85
+    },
+    {
+      "x": 22.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#34D399",
+      "alpha": 0.82
+    },
+    {
+      "x": 18.0,
+      "y": 26.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "枉死古城接引台",
+      "x": 15,
+      "y": 24,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "枉死古城灵脉主坛",
+      "x": 12,
+      "y": 9,
+      "w": 21,
+      "h": 13,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "枉死古城秘殿高台",
+      "x": 14,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 22,
+      "y": 22,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 22,
+      "y": 23,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "幽冥渡桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "沉降下层狱阵"
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "枉死城守 · 钟馗影"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "asset_id": "scene_citadel_gatehouse",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "枉死古城核心圣物"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 30,
+      "y": 12,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 30,
+      "y": 18,
+      "asset_id": "scene_city_wall",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "asset_id": "scene_dead_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 26,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 30,
+      "y": 15,
+      "asset_id": "scene_dead_tree",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 17,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    },
+    {
+      "x": 27,
+      "y": 25,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 22,
+      "y": 26,
+      "kind": "spawn",
+      "label": "枉死古城入口",
+      "target_map": ""
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_hell_13_xuechi",
+      "target_x": 22,
+      "target_y": 26
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "kind": "boss",
+      "label": "枉死城守 · 钟馗影",
+      "target_map": ""
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "kind": "npc",
+      "label": "枉死城守 · 钟馗影",
+      "target_map": ""
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "kind": "portal",
+      "label": "深入下一层地狱",
+      "target_map": "map_hell_15_zhexing",
+      "target_x": 22,
+      "target_y": 26
+    }
+  ]
+}

@@ -298,11 +298,7 @@ pub(super) async fn handle(
                 .parties
                 .following_combatants_for(cid)
                 .unwrap_or_else(|| {
-                    vec![crate::party::PartyCombatantSpec {
-                        char_id: cid,
-                        formation_pos: game_data::FormationPos::default_for_slot(0),
-                        effect: game_data::PartyEffectKind::Balanced,
-                    }]
+                    vec![crate::party::PartyCombatantSpec::human(cid, game_data::FormationPos::default_for_slot(0), game_data::PartyEffectKind::Balanced)]
                 });
             let real_member_ids: Vec<u64> = party_specs.iter().map(|s| s.char_id).collect();
             match state.five_peaks.run_full_dungeon_with_party(

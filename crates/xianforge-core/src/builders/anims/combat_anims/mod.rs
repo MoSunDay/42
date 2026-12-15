@@ -38,6 +38,13 @@ pub fn build_guard_clip(wtype: &str, stance: &HumanoidStance, has_long_skirt: bo
             [68.0, 26.0, -34.0],
         ),
         // 掩扇风壁
+        "orb" => (
+            [-36.0, 18.0, 14.0],
+            [-68.0, -20.0, -24.0],
+            [-36.0, 14.0, -14.0],
+            [-78.0, 16.0, 26.0],
+            [24.0, 8.0, -8.0],
+        ),
         "fan" => (
             [-34.0, 16.0, 16.0],
             [-64.0, -18.0, -26.0],
@@ -272,7 +279,7 @@ pub fn build_dash_clip(wtype: &str, stance: &HumanoidStance, has_long_skirt: boo
                 put_target_rot(&mut m, "forearm_r", [-52.0, 8.0, 6.0], stance.forearm_r_rot, 1.0);
                 put_target_rot(&mut m, "weapon_r", [96.0, -16.0, 12.0], stance.weapon_rot, 1.0);
             }
-            "fan" | "whisk" => {
+            "orb" | "fan" | "whisk" => {
                 put_target_rot(&mut m, "arm_r", [24.0 + 6.0 * s, -12.0, -34.0], stance.arm_r_rot, 1.0);
                 put_target_rot(&mut m, "forearm_r", [-34.0, 10.0, 8.0], stance.forearm_r_rot, 1.0);
                 put_target_rot(&mut m, "weapon_r", [92.0, -26.0, 18.0], stance.weapon_rot, 1.0);

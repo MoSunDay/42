@@ -3,7 +3,7 @@
 //! bottom command rail or world chat box, reusing `ui_skin.rs` & `ui_theme.rs` tokens.
 
 use game_data::{CompletionPredicate, GameData, GuideStepSpec};
-use shared_proto::{ClientMsg, GuideClientMsg, GuideProgressSnapshot, WireGuideMode};
+use shared_proto::{CharSnapshot, ClientMsg, GuideClientMsg, GuideProgressSnapshot, WireGuideMode};
 
 use crate::catalog::AssetCatalog;
 use crate::ui::ui_skin::{paint_inline_emblem, show_skinned_panel, skinned_button, UiSkinCache};
@@ -12,8 +12,9 @@ use crate::ui::ui_theme::{
 };
 
 use super::{
-    active_step_spec, build_ack_tip_msg, chapter_progress_counts, resolve_quick_jump_action,
-    GuideClientState, GuideUiAction,
+    active_step_spec, build_ack_tip_msg, chapter_progress_counts, resolve_newbie_step_auto_nav_target,
+    resolve_quick_jump_action, show_right_daily_guide_card, GuideClientState, GuideUiAction,
+    RightGuideTab,
 };
 
 /// Render the non-blocking "青莲引路" tracker card (or compact pill / legacy optional banner).
@@ -108,6 +109,10 @@ pub fn show_guide_tracker_card(
                                 state.handbook_open = true;
                                 actions.push(GuideUiAction::OpenHandbook);
                             }
+                            if ui.small_button("日常").clicked() {
+                                state.daily_tracker.active_tab = RightGuideTab::DailyGuide;
+                                state.daily_tracker.user_chose_tab = true;
+                            }
                         });
                     });
 
@@ -129,18 +134,48 @@ pub fn show_guide_tracker_card(
                     );
                     ui.add_space(4.0);
 
-                    // Current step title + clear single-step objective
-                    ui.label(
-                        egui::RichText::new(&step.title)
-                            .size(13.0)
-                            .strong()
-                            .color(TEXT_PRIMARY),
-                    );
-                    ui.label(
-                        egui::RichText::new(&step.objective_zh)
-                            .size(11.5)
-                            .color(TEXT_SECONDARY),
-                    );
+                    // Current step title + clickable objective block (click to auto-navigate!)
+                    let step_nav_target = resolve_newbie_step_auto_nav_target(game_data, &step.id);
+                    let obj_resp = egui::Frame::NONE
+                        .inner_margin(egui::Margin::symmetric(4, 3))
+                        .corner_radius(4.0)
+                        .show(ui, |ui| {
+                            ui.label(
+                                egui::RichText::new(&step.title)
+                                    .size(13.0)
+                                    .strong()
+                                    .color(TEXT_PRIMARY),
+                            );
+                            ui.label(
+                                egui::RichText::new(&step.objective_zh)
+                                    .size(11.5)
+                                    .color(TEXT_SECONDARY),
+                            );
+                            if let Some(ref nt) = step_nav_target {
+                                ui.label(
+                                    egui::RichText::new(format!("▶ {}（点击自动导航）", nt.npc_label))
+                                        .size(10.0)
+                                        .strong()
+                                        .color(JADE_HI),
+                                );
+                            }
+                        })
+                    ;
+                    let obj_resp = ui
+                        .interact(
+                            obj_resp.response.rect,
+                            ui.id().with("newbie_step_nav_card").with(&step.id),
+                            egui::Sense::click(),
+                        )
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if obj_resp.clicked() {
+                        if let Some(nt) = step_nav_target {
+                            state.daily_tracker.active_auto_nav = Some(nt.clone());
+                            actions.push(GuideUiAction::AutoNavigate(nt));
+                        } else if let Some(act) = resolve_quick_jump_action(step) {
+                            actions.push(act);
+                        }
+                    }
 
                     // Inline expandable principle preview ("原理锦囊") tracking `hint_opened`
                     ui.add_space(4.0);
@@ -263,6 +298,9 @@ fn quick_jump_label_zh(action: &GuideUiAction) -> &'static str {
         GuideUiAction::OpenPanel(_) => "前往目标面板",
         GuideUiAction::OpenHandbook => "打开引路手册",
         GuideUiAction::OpenCoachModal => "查看教练复盘",
+        GuideUiAction::AutoNavigate(_) => "自动导航前往",
+        GuideUiAction::OpenNpcRoster => "打开道友名录",
+        GuideUiAction::OpenDailyChecklist => "查看每日日常",
     }
 }
 
@@ -375,4 +413,55 @@ fn render_optional_legacy_banner(
                 },
             );
         });
+}
+
+
+/// Unified Right-Side Character Guide (`右边人物指引`) hosting BOTH Newbie Guide (`青莲引路`)
+/// and always-available Daily Activity Guides (`日常指引`) with click-to-auto-navigate.
+#[allow(clippy::too_many_arguments)]
+pub fn show_guide_tracker_card_with_daily(
+    ctx: &egui::Context,
+    state: &mut GuideClientState,
+    game_data: &GameData,
+    char_snap: Option<&CharSnapshot>,
+    npc_talks_today: (u8, u8),
+    catalog: Option<&AssetCatalog>,
+    skin: &mut UiSkinCache,
+    in_battle: bool,
+    outbound: &mut Vec<ClientMsg>,
+    actions: &mut Vec<GuideUiAction>,
+) {
+    let has_active_newbie = state
+        .snapshot
+        .as_ref()
+        .is_some_and(|s| s.mode == WireGuideMode::Active && active_step_spec(game_data, s).is_some());
+
+    if !state.daily_tracker.user_chose_tab {
+        state.daily_tracker.active_tab = if has_active_newbie {
+            RightGuideTab::NewbieGuide
+        } else {
+            RightGuideTab::DailyGuide
+        };
+    }
+
+    if !in_battle {
+        if let Some(cs) = char_snap {
+            if !has_active_newbie || state.daily_tracker.active_tab == RightGuideTab::DailyGuide {
+                show_right_daily_guide_card(
+                    ctx,
+                    &mut state.daily_tracker,
+                    game_data,
+                    cs,
+                    npc_talks_today,
+                    has_active_newbie,
+                    catalog,
+                    skin,
+                    actions,
+                );
+                return;
+            }
+        }
+    }
+
+    show_guide_tracker_card(ctx, state, game_data, catalog, skin, in_battle, outbound, actions);
 }

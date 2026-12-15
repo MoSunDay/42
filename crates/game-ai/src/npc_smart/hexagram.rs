@@ -1,11 +1,11 @@
 //! 六十四卦 (Hexagram Sovereign Squads & Star-Aware AI Planner) powered by `crates/xiantier`.
 
-use game_core::battle::{unit_key, BattleEngine};
+use game_core::battle::{unit_key, BattleEngine, EncounterRule};
 use game_core::{assemble_tiered_npc_unit, BattleUnitInit};
 use game_data::{ChallengeStar, ClassId, GameData};
 use serde::{Deserialize, Serialize};
-use shared_proto::{BattleSide, TalentAllocation, UnitRef};
-use xiantier::{aggressiveness_factor, resolve_tier_ai_preset, BPS_SCALE};
+use shared_proto::{BattleSide, DeathExitPolicy, TalentAllocation, UnitRef};
+use xiantier::{aggressiveness_factor, resolve_tier_ai_preset};
 
 use crate::blackboard::{ActionIntent, TeamBlackboard};
 use crate::budget::{ArtifactBudgetPolicy, CombatProfile};
@@ -101,7 +101,8 @@ pub fn build_hexagram_sovereign_squad(
     build_hexagram_sovereign_squad_with_star(data, kind, ChallengeStar::Star7JiaPlus, side, seed)
 }
 
-/// Build a full 5-hero + 5-pet 六十四卦 squad strictly dressed, artifact-capped & pet-matched to `star`.
+/// Build a full 5-unit 六十四卦 Sovereign squad (`卦主 + 阳阵眼 + 阴阵眼 + 2 卦卫`, all ExitOnDeath)
+/// strictly dressed, artifact-capped & pet-matched to `star`.
 pub fn build_hexagram_sovereign_squad_with_star(
     data: &GameData,
     kind: HexagramEncounterKind,
@@ -121,22 +122,56 @@ pub fn build_hexagram_sovereign_squad_with_star(
                     rank: *r,
                 })
                 .collect();
+            let (role_tag, role_bps, display_name) = match slot {
+                0 => ("卦主", 10_800u32, format!("{name}·卦主")),
+                1 => ("阳阵眼", 9_400u32, format!("{name}·阳阵眼")),
+                2 => ("阴阵眼", 9_400u32, format!("{name}·阴阵眼")),
+                _ => ("卦卫", 9_600u32, name.to_string()),
+            };
             let unit_seed = seed ^ 0x6464_1902 ^ ((slot as u64 + 1).wrapping_mul(0xB35C_BF09));
-            assemble_tiered_npc_unit(
+            let mut unit = assemble_tiered_npc_unit(
                 data,
                 UnitRef { side, slot: slot as u8 },
-                name,
+                &display_name,
                 cid,
                 &allocs,
                 &SOVEREIGN_10_ARTIFACTS,
                 &[(60_000 + slot as u64, pet_id)],
                 star,
-                BPS_SCALE,
+                role_bps,
                 unit_seed,
             )
             .expect("canonical Hexagram Sovereign unit must assemble cleanly")
+            .with_death_policy(DeathExitPolicy::ExitOnDeath)
+            .with_role_tag(role_tag);
+            super::strip_wraith_from_npc_pets(&mut unit);
+            unit
         })
         .collect()
+}
+
+/// Build the complete 六十四卦 encounter with Yin-Yang Polarity Cycle & Node Shatter Exposure rules.
+pub fn build_hexagram_encounter_with_star(
+    data: &GameData,
+    kind: HexagramEncounterKind,
+    star: ChallengeStar,
+    side: BattleSide,
+    seed: u64,
+) -> (Vec<BattleUnitInit>, Vec<EncounterRule>, String) {
+    let units = build_hexagram_sovereign_squad_with_star(data, kind, star, side, seed);
+    let rules = vec![EncounterRule::HexagramPolarityCycle {
+        side,
+        sovereign_slot: 0,
+        yang_node_slot: 1,
+        yin_node_slot: 2,
+        vulnerability_pct: 35,
+        recast_interval: 3,
+    }];
+    let summary = format!(
+        "【{}】阴阳极性：奇阳物免/偶阴法免，击破对应阵眼立即破盾并令卦主破卦虚弱(+35%承伤)；每3回合重铸阵眼",
+        kind.title()
+    );
+    (units, rules, summary)
 }
 
 /// Sovereign decision engine using full peak `7★ 甲+` counter-play intensity.
@@ -213,11 +248,21 @@ pub fn decide_hexagram_sovereign_turn_with_star(
         .collect();
     high_rage_opponents.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| unit_key(a.1).cmp(&unit_key(b.1))));
 
-    let threatened_ally = tracker
-        .predicted_player_focus_on_me
-        .and_then(|u| features.unit(u))
-        .filter(|u| u.alive && !u.is_pet && u.hp_pct < 0.88)
-        .map(|u| u.unit_ref);
+    let active_node_ref = UnitRef {
+        side,
+        slot: if engine.turn() % 2 == 1 { 1 } else { 2 },
+    };
+    let threatened_ally = features
+        .unit(active_node_ref)
+        .filter(|u| u.alive && !u.is_pet && u.hp_pct < 0.55)
+        .map(|u| u.unit_ref)
+        .or_else(|| {
+            tracker
+                .predicted_player_focus_on_me
+                .and_then(|u| features.unit(u))
+                .filter(|u| u.alive && !u.is_pet && u.hp_pct < 0.88)
+                .map(|u| u.unit_ref)
+        });
 
     for actor in features.ally_decision_order() {
         let mut best = TeamDecisionPlanner::decide_single_unit_with_strategy(

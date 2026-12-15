@@ -70,6 +70,9 @@ fn make_unit(
         } else {
             None
         },
+        role_tag: None,
+        linked_group: None,
+        death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -140,6 +143,7 @@ fn build_10v10_snapshot(rows_a: [u8; 5], rows_b: [u8; 5]) -> BattleSnapshot {
         units,
         turn_deadline_secs: 99,
         seed: 42001,
+        encounter_summary: None,
     }
 }
 

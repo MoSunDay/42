@@ -3,7 +3,7 @@ name: 紫金宝箱
 category: item
 item_category: container
 item_sub_category: loot_chest
-bound_item_def_ids: [box_guild_war_spoils]
+bound_item_def_ids: [box_guild_war_spoils, box_newbie_starter_gift]
 description: 秘境奖励紫金宝箱 — 玄紫檀木箱身、鎏金包边与灵光锁扣
 tags:
 - item

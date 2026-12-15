@@ -13,6 +13,7 @@ game-ai.workspace = true
 xiantier.workspace = true
 xianlife.workspace = true
 xianguide.workspace = true
+xianbond.workspace = true
 xianarena = { path = "../xianarena" }
 xianforge-core.workspace = true
 tokio.workspace = true

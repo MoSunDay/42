@@ -44,7 +44,7 @@ pub(super) fn consume_unit_reactions(
             {
                 Some(ReactionKind::BlessedRevive)
             }
-            BattleEvent::UnitDefeated { unit } if *unit == subject => Some(ReactionKind::Defeated),
+            BattleEvent::UnitDefeated { unit } | BattleEvent::UnitExitedField { unit, .. } if *unit == subject => Some(ReactionKind::Defeated),
             BattleEvent::StatusApplied { actor, target, .. }
                 if actor_opt == Some(*actor) && *target == subject =>
             {

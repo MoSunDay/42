@@ -1,0 +1,374 @@
+{
+  "schema_version": 2,
+  "id": "map_hell_18_daoju",
+  "name": "十八层·刀锯绝狱",
+  "category": "map",
+  "zone_type": "pvp",
+  "bgm": "bgm_guild_war_battle",
+  "description": "下六绝狱 · 阿鼻轮回终渊：十八层地狱最深极处，六道轮回古盘悬于阿鼻黑渊，破此终劫可得太虚定灵至宝。",
+  "width": 48,
+  "height": 36,
+  "tile_w": 64,
+  "tile_h": 32,
+  "atmosphere": {
+    "sun_color": "#F59AB0",
+    "ambient_color": "#4E2B3E",
+    "fog_color": "#1E0E24",
+    "fog_density": 0.3,
+    "water_color": "#8C1828",
+    "weather": "wisps",
+    "particle_density": 0.82
+  },
+  "tiles": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeee55555555555eeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee5555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeee5555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeee555555555eeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeee55555eeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeccc55555ccccceeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeecccccccccccccccccccceeeeeeeeeeeee",
+    "eeeeeeeeeeeeeccccc5555555555555ccccceeeeeeeeeeee",
+    "eeeeeeeeeeecccc5555555555555555555ccceeeeeeeeeee",
+    "eeeeeeeeeecccc555555555555555555555ccceeeeeeeeee",
+    "eeeeeeeeeeccc55555555555555555555555ccceeeeeeeee",
+    "eeeeeeeeeccc5555555555555555555555555ccceeeeeeee",
+    "eeeeeeeecccc5555555555555555555555555ccceeeeeeee",
+    "eeeeeeeeccc555555555555555555555555555ccceeeeeee",
+    "eeeeeeeecccc5555555555555555555555555cccceeeeeee",
+    "eeeeeeeecccc5555555555555555555555555cccceeeeeee",
+    "eeeeeeeeccccc55555555555555555555555cccceeeeeeee",
+    "eeeeeeeeeccccc555555555555555555555cccceeeeeeeee",
+    "eeeeeeeeeeccccc5555555555555555555cccceeeeeeeeee",
+    "eeeeeeeeeeeeeccccc5555555555555ccccceeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeecccccc55555ccccccceeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeecc55555cccceeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeefffeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeefffffeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeee5555555555eeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeee5555555555555eeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeee555555555555555eeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeee5555555555eeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "elevation": [
+    "000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000",
+    "000000000000000000033333333333000000000000000000",
+    "000000000000000003333333333333330000000000000000",
+    "000000000000000033333333333333330000000000000000",
+    "000000000000000033333333333333330000000000000000",
+    "000000000000000003333333333333330000000000000000",
+    "000000000000000000003333333330000000000000000000",
+    "000000000000000000000022222000000000000000000000",
+    "000000000000000000022222222222220000000000000000",
+    "000000000000000222222222222222222220000000000000",
+    "000000000000022222222222222222222222000000000000",
+    "000000000002222222222222222222222222200000000000",
+    "000000000022222222222222222222222222220000000000",
+    "000000000022222222222222222222222222222000000000",
+    "000000000222222222222222222222222222222200000000",
+    "000000002222222222222222222222222222222200000000",
+    "000000002222222222222222222222222222222220000000",
+    "000000002222222222222222222222222222222220000000",
+    "000000002222222222222222222222222222222220000000",
+    "000000002222222222222222222222222222222200000000",
+    "000000000222222222222222222222222222222000000000",
+    "000000000022222222222222222222222222220000000000",
+    "000000000000022222222222222222222222000000000000",
+    "000000000000000022222222222222222200000000000000",
+    "000000000000000000002222222222200000000000000000",
+    "000000000000000000000001110000000000000000000000",
+    "000000000000000000000011111000000000000000000000",
+    "000000000000000000011111111110000000000000000000",
+    "000000000000000000111111111111100000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000000011111111110000000000000000000",
+    "000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000"
+  ],
+  "walkable": [
+    "000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000",
+    "000000000000000000011111111111000000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000011111111011111110000000000000000",
+    "000000000000000011110111111101110000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000000001111111110000000000000000000",
+    "000000000000000000000011111000000000000000000000",
+    "000000000000000000011111111111110000000000000000",
+    "000000000000000111111111111111111110000000000000",
+    "000000000000011111111111111111111111000000000000",
+    "000000000001111111111111111111111111100000000000",
+    "000000000011111101111111111111110111110000000000",
+    "000000000011111111111111111111111111111000000000",
+    "000000000111111111111111111111111111111100000000",
+    "000000001111111111111111111111111111111100000000",
+    "000000001111111101111111111111110111111110000000",
+    "000000001111111111111111111111111111111110000000",
+    "000000001111111111111111111111111111111110000000",
+    "000000001111111111111111111111111111111100000000",
+    "000000000111111101111111111111110111111000000000",
+    "000000000011111111111111111111111111110000000000",
+    "000000000000011111111111111111111111000000000000",
+    "000000000000000011111111111111111100000000000000",
+    "000000000000000000001111111111100000000000000000",
+    "000000000000000000000001110000000000000000000000",
+    "000000000000000000000011111000000000000000000000",
+    "000000000000000000011111111110000000000000000000",
+    "000000000000000000101111111110100000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000001111111111111110000000000000000",
+    "000000000000000000011111111110000000000000000000",
+    "000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000"
+  ],
+  "decals": [
+    {
+      "x": 24.0,
+      "y": 17.0,
+      "kind": "bagua_plaza",
+      "radius": 4.8,
+      "yaw_deg": 0.0,
+      "color": "#F43F5E",
+      "alpha": 0.85
+    },
+    {
+      "x": 24.0,
+      "y": 5.0,
+      "kind": "rune_circle",
+      "radius": 2.8,
+      "yaw_deg": 0.0,
+      "color": "#F43F5E",
+      "alpha": 0.82
+    },
+    {
+      "x": 20.0,
+      "y": 30.0,
+      "kind": "rune_circle",
+      "radius": 1.6,
+      "yaw_deg": 0.0,
+      "color": "#38BDF8",
+      "alpha": 0.8
+    }
+  ],
+  "regions": [
+    {
+      "name": "刀锯·阿鼻接引台",
+      "x": 17,
+      "y": 28,
+      "w": 15,
+      "h": 6,
+      "kind": "entrance"
+    },
+    {
+      "name": "刀锯·阿鼻灵脉主坛",
+      "x": 14,
+      "y": 9,
+      "w": 21,
+      "h": 17,
+      "kind": "boss_arena"
+    },
+    {
+      "name": "刀锯·阿鼻秘殿高台",
+      "x": 16,
+      "y": 2,
+      "w": 17,
+      "h": 6,
+      "kind": "sanctum"
+    }
+  ],
+  "props": [
+    {
+      "x": 24,
+      "y": 26,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "登台石阶",
+      "layer": "ground"
+    },
+    {
+      "x": 24,
+      "y": 8,
+      "asset_id": "scene_stone_stairs",
+      "blocks": false,
+      "scale": 1.05,
+      "label": "圣坛玉阶",
+      "layer": "ground"
+    },
+    {
+      "x": 24,
+      "y": 27,
+      "asset_id": "scene_stone_bridge",
+      "blocks": false,
+      "scale": 1.18,
+      "label": "幽冥渡桥",
+      "yaw_deg": 90.0,
+      "layer": "ground"
+    },
+    {
+      "x": 20,
+      "y": 30,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.08,
+      "label": "返程灵阵"
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "asset_id": "scene_portal",
+      "blocks": false,
+      "scale": 1.12,
+      "label": "沉降下层狱阵"
+    },
+    {
+      "x": 27,
+      "y": 29,
+      "asset_id": "npc_elder_taishang",
+      "blocks": false,
+      "scale": 1.02,
+      "label": "十殿终主 · 冥渊阎罗"
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "asset_id": "scene_hexagram_wheel",
+      "blocks": true,
+      "scale": 1.42,
+      "label": "刀锯·阿鼻核心圣物"
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "asset_id": "scene_youming_rift_altar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "乾位镇柱"
+    },
+    {
+      "x": 32,
+      "y": 13,
+      "asset_id": "scene_youming_rift_altar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坤位镇柱"
+    },
+    {
+      "x": 16,
+      "y": 21,
+      "asset_id": "scene_youming_rift_altar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "离位镇柱"
+    },
+    {
+      "x": 32,
+      "y": 21,
+      "asset_id": "scene_youming_rift_altar",
+      "blocks": true,
+      "scale": 1.22,
+      "label": "坎位镇柱"
+    },
+    {
+      "x": 20,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 16,
+      "y": 17,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 28,
+      "y": 5,
+      "asset_id": "scene_vermilion_brazier",
+      "blocks": true,
+      "scale": 1.08,
+      "label": "镇坛火鼎"
+    },
+    {
+      "x": 32,
+      "y": 17,
+      "asset_id": "scene_crystal_cluster",
+      "blocks": true,
+      "scale": 1.15,
+      "label": "灵域风物"
+    },
+    {
+      "x": 19,
+      "y": 29,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    },
+    {
+      "x": 29,
+      "y": 29,
+      "asset_id": "scene_lantern_post",
+      "blocks": true,
+      "scale": 1.02,
+      "label": "引魂幽灯"
+    }
+  ],
+  "markers": [
+    {
+      "x": 24,
+      "y": 30,
+      "kind": "spawn",
+      "label": "刀锯·阿鼻入口",
+      "target_map": ""
+    },
+    {
+      "x": 20,
+      "y": 30,
+      "kind": "portal",
+      "label": "返回上界/前域",
+      "target_map": "map_hell_17_shimo",
+      "target_x": 23,
+      "target_y": 28
+    },
+    {
+      "x": 24,
+      "y": 17,
+      "kind": "boss",
+      "label": "十殿终主 · 冥渊阎罗",
+      "target_map": ""
+    },
+    {
+      "x": 27,
+      "y": 29,
+      "kind": "npc",
+      "label": "十殿终主 · 冥渊阎罗",
+      "target_map": ""
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "kind": "portal",
+      "label": "深入下一层地狱",
+      "target_map": "map_youming_pvp",
+      "target_x": 5,
+      "target_y": 17
+    }
+  ]
+}

@@ -28,9 +28,9 @@ pub fn build_armor_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<
     let mat_metal = MaterialSpec::metal("eq_armor_metal");
 
     let preset = spec.visual_preset.as_str();
-    let is_long_robe = matches!(preset, "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial");
-    let is_heavy = preset == "armor_heavy";
-    let is_martial = preset == "tunic_martial";
+    let is_long_robe = matches!(preset, "robe_flowing" | "vestment_wide_sleeve" | "gown_celestial" | "robe_lotus");
+    let is_heavy = matches!(preset, "armor_heavy" | "armor_imperial");
+    let is_martial = matches!(preset, "tunic_martial" | "coat_shadow");
     let is_wide_sleeve = is_long_robe;
 
     // 1. Torso Outer Jacket / Cuirass (radius +12mm outside plain_underrobe_torso -> zero clipping!)
@@ -205,5 +205,6 @@ pub fn build_armor_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<
     }
 
     append_armor_style_flourishes(&mut parts, spec, m);
+    super::slot_extras::append_extra_armor_flourishes(&mut parts, spec, m);
     parts
 }

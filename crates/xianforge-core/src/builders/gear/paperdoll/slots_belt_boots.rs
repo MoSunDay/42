@@ -45,6 +45,9 @@ pub fn build_belt_parts(
     parts.push(make_mesh_part("eq_belt_band", "pelvis", v, f, c_pri, band_mat, 0.14, None, false));
     let z_buck = 0.088 * pad;
 
+    if super::slot_extras::append_extra_belt_parts(&mut parts, spec, tw, pad, z_buck) {
+        return parts;
+    }
     match preset {
         "belt_plate" => {
             // Protruding armored beast-head relief buckle + twin side iron hip plates
@@ -124,9 +127,9 @@ pub fn build_boots_parts(spec: &PaperDollPieceSpec, _m: &HeroBodyMetrics) -> Vec
     let c_acc = hex_to_rgb(&spec.accent_color);
 
     let preset = spec.visual_preset.as_str();
-    let mat_boot = if matches!(preset, "boots_plate" | "boots_flame") {
+    let mat_boot = if matches!(preset, "boots_plate" | "boots_flame" | "boots_imperial") {
         MaterialSpec::metal("eq_boot_metal")
-    } else if matches!(preset, "boots_silk" | "boots_cloud") {
+    } else if matches!(preset, "boots_silk" | "boots_cloud" | "boots_lotus") {
         MaterialSpec::silk("eq_boot_silk")
     } else {
         MaterialSpec::cloth("eq_boot_cloth")
@@ -151,6 +154,9 @@ pub fn build_boots_parts(spec: &PaperDollPieceSpec, _m: &HeroBodyMetrics) -> Vec
         let (v, f) = make_sphere(0.045, 0.037, 0.084, 10, 14, [0.0, -0.256, 0.028]);
         parts.push(make_mesh_part(format!("eq_boots_foot_{leg_tag}"), shin_b, v, f, c_sec, mat_boot.clone(), 0.18, None, false));
 
+        if super::slot_extras::append_extra_boots_parts(&mut parts, spec, leg_tag, shin_b) {
+            continue;
+        }
         match preset {
             "boots_plate" => {
                 // Sculpted iron kneecap guard + reinforced metal toe-plate

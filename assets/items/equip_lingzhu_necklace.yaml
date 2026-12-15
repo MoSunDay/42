@@ -3,7 +3,7 @@ name: 紫府灵珠链
 category: item
 item_category: equipment
 item_sub_category: necklace
-bound_item_def_ids: [eq_neck_qingyun_ribbon, eq_neck_xuantie_mirror, eq_neck_zixiao_beads, eq_neck_chiyan_collar, eq_neck_mozhu_pendant, eq_neck_bingxue_shawl]
+bound_item_def_ids: []
 description: 仙盟斩道六大装备槽之一（项链 · A品可交易绛紫框）
 palette:
   primary: "#7B44B8"

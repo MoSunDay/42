@@ -266,12 +266,13 @@ fn world_aoi_and_battle_scenes_emit_live_paperdoll_draw_requests() {
             formation_pos: FormationPos::default(),
             party_effect: PartyEffectKind::default(),
             appearance: None,
-            pet_meta: None,
+            pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
             equipped_appearances: vec![
                 app_entry(EquipSlot::Armor, "app_armor_zixiao_vestment", Grade::Jia, true),
                 app_entry(EquipSlot::Weapon, "app_weapon_xuanlei_staff", Grade::Jia, true),
             ],
-        }],
+        encounter_summary: None,
+    }],
     });
     let (_, battle_draws) = battle.build_25d_battle_draws(0.25);
     assert!(battle_draws.iter().any(|d| {

@@ -99,11 +99,11 @@ pub fn is_any_sealed(statuses: &[StatusEffect]) -> bool {
 }
 
 pub fn is_phys_immune(statuses: &[StatusEffect]) -> bool {
-    has_status(statuses, "phys_immune")
+    has_status(statuses, "phys_immune") || has_status(statuses, "hexagram_yang_ward")
 }
 
 pub fn is_magic_immune(statuses: &[StatusEffect]) -> bool {
-    has_status(statuses, "magic_immune")
+    has_status(statuses, "magic_immune") || has_status(statuses, "hexagram_yin_ward")
 }
 
 pub fn magic_crit_bonus_pct(statuses: &[StatusEffect]) -> f32 {
@@ -161,7 +161,10 @@ pub fn speed_modifier_pct(statuses: &[StatusEffect]) -> f32 {
     let mut mod_pct = 0.0f32;
     for s in statuses {
         match s.key.as_str() {
-            "ally_spd_up" | "ally_all_spd_up" => mod_pct += s.value as f32,
+            "ally_spd_up" | "ally_all_spd_up" | "tower_swift_affix" | "taixu_spd_up" => {
+                mod_pct += s.value as f32;
+            }
+            "tower_sword_intent" => mod_pct += (s.value as f32) * 0.5,
             "enemy_spd_down" | "spd_down" => mod_pct -= s.value as f32,
             _ => {}
         }
@@ -174,7 +177,8 @@ pub fn patk_modifier_pct(statuses: &[StatusEffect]) -> f32 {
     let mut mod_pct = 0.0f32;
     for s in statuses {
         match s.key.as_str() {
-            "patk_pdef_up" | "ally_patk_up" => mod_pct += s.value as f32,
+            "patk_pdef_up" | "ally_patk_up" | "tower_sword_intent" | "taixu_dmg_up"
+            | "sparring_enlightened" => mod_pct += s.value as f32,
             "enemy_all_patk_down" | "enemy_dmg_down" | "patk_down" | "dmg_down" => {
                 mod_pct -= s.value as f32;
             }
@@ -205,7 +209,8 @@ pub fn matk_modifier_pct(statuses: &[StatusEffect]) -> f32 {
     let mut mod_pct = 0.0f32;
     for s in statuses {
         match s.key.as_str() {
-            "matk_mdef_up" | "matk_crit_up" => mod_pct += s.value as f32,
+            "matk_mdef_up" | "matk_crit_up" | "tower_sword_intent" | "taixu_dmg_up"
+            | "sparring_enlightened" => mod_pct += s.value as f32,
             "enemy_dmg_down" | "matk_down" | "dmg_down" => mod_pct -= s.value as f32,
             _ => {}
         }
@@ -275,4 +280,44 @@ pub fn tick_end_of_turn_statuses(statuses: &mut Vec<StatusEffect>) -> Vec<String
         }
     });
     expired
+}
+
+/// Extra physical crit chance bonus from encounter blessings (`taixu_crit_up`).
+pub fn phys_crit_bonus_pct(statuses: &[StatusEffect]) -> f32 {
+    statuses
+        .iter()
+        .filter(|s| s.key == "taixu_crit_up" && s.remaining_turns > 0)
+        .map(|s| s.value as f32)
+        .fold(0.0f32, |a, b| a + b)
+        .clamp(0.0, 50.0)
+}
+
+/// Multiplicative incoming physical damage vulnerability from encounter rules (e.g. 破卦虚弱 / 阴卦物易伤).
+pub fn phys_dmg_taken_mult(statuses: &[StatusEffect]) -> f32 {
+    let mut bonus = 0.0f32;
+    for s in statuses {
+        if s.remaining_turns == 0 {
+            continue;
+        }
+        match s.key.as_str() {
+            "hexagram_exposed" | "hexagram_yin_phys_vuln" => bonus += s.value as f32,
+            _ => {}
+        }
+    }
+    (1.0 + bonus / 100.0).clamp(1.0, 2.0)
+}
+
+/// Multiplicative incoming magic damage vulnerability from encounter rules (e.g. 破卦虚弱 / 阳卦法易伤).
+pub fn magic_dmg_taken_mult(statuses: &[StatusEffect]) -> f32 {
+    let mut bonus = 0.0f32;
+    for s in statuses {
+        if s.remaining_turns == 0 {
+            continue;
+        }
+        match s.key.as_str() {
+            "hexagram_exposed" | "hexagram_yang_magic_vuln" => bonus += s.value as f32,
+            _ => {}
+        }
+    }
+    (1.0 + bonus / 100.0).clamp(1.0, 2.0)
 }

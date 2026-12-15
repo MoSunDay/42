@@ -1,0 +1,2089 @@
+{
+  "schema_version": 1,
+  "sets": [
+    {
+      "style_tag": "qingyun",
+      "set_name": "青云流霜套",
+      "faction": "经典仙门",
+      "weapon_type": "sword",
+      "colors": [
+        "#2E6A88",
+        "#EDF5FA",
+        "#E0B962"
+      ],
+      "mats": [
+        "mat_baicao_cloud_silk",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "crown_jade",
+        "weapon": "sword_frost",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "青云流霜道袍",
+        "helmet": "青云白玉道冠",
+        "weapon": "青锋流霜剑",
+        "belt": "青云玉带流苏",
+        "boots": "青云踏云仙履",
+        "necklace": "青云灵气披帛"
+      },
+      "theme": "青白交襟云纹仙门制式，清逸流霜",
+      "custom_ids": {
+        "armor": "app_armor_qingyun_robe",
+        "helmet": "app_helmet_qingyun_crown",
+        "weapon": "app_weapon_qingfeng_sword",
+        "belt": "app_belt_qingyun_sash",
+        "boots": "app_boots_qingyun_cloud",
+        "necklace": "app_neck_qingyun_ribbon"
+      },
+      "custom_mats": {
+        "armor": [
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 3
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 2
+          }
+        ],
+        "helmet": [
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 2
+          },
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 1
+          }
+        ],
+        "weapon": [
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 3
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 2
+          }
+        ],
+        "belt": [
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 2
+          },
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 1
+          }
+        ],
+        "boots": [
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 2
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 1
+          }
+        ],
+        "necklace": [
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 2
+          },
+          {
+            "material_id": "mat_taixu_prime_essence",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "style_tag": "xuantie",
+      "set_name": "玄铁霸王套",
+      "faction": "经典仙门",
+      "weapon_type": "sword",
+      "colors": [
+        "#2C3340",
+        "#748096",
+        "#DEA63E"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_youming_abyss_iron"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "helm_warlord",
+        "weapon": "sword_heavy",
+        "belt": "belt_plate",
+        "boots": "boots_plate",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "玄铁霸王重甲",
+        "helmet": "玄铁虎纹战盔",
+        "weapon": "破军玄铁剑",
+        "belt": "玄铁兽首腰封",
+        "boots": "玄铁重甲战靴",
+        "necklace": "玄铁护心宝镜"
+      },
+      "theme": "玄黑叠片鳞甲配鎏金虎首，厚重沉雄",
+      "custom_ids": {
+        "armor": "app_armor_xuantie_plate",
+        "helmet": "app_helmet_xuantie_helm",
+        "weapon": "app_weapon_pojun_greatsword",
+        "belt": "app_belt_xuantie_girdle",
+        "boots": "app_boots_xuantie_greaves",
+        "necklace": "app_neck_xuantie_mirror"
+      },
+      "custom_mats": {
+        "armor": [
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 3
+          },
+          {
+            "material_id": "mat_youming_abyss_iron",
+            "count": 2
+          }
+        ],
+        "helmet": [
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 2
+          },
+          {
+            "material_id": "mat_youming_abyss_iron",
+            "count": 1
+          }
+        ],
+        "weapon": [
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 3
+          },
+          {
+            "material_id": "mat_youming_abyss_iron",
+            "count": 3
+          }
+        ],
+        "belt": [
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 2
+          },
+          {
+            "material_id": "mat_youming_abyss_iron",
+            "count": 1
+          }
+        ],
+        "boots": [
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 2
+          },
+          {
+            "material_id": "mat_youming_abyss_iron",
+            "count": 1
+          }
+        ],
+        "necklace": [
+          {
+            "material_id": "mat_youming_abyss_iron",
+            "count": 2
+          },
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "style_tag": "zixiao",
+      "set_name": "紫霄御雷套",
+      "faction": "经典仙门",
+      "weapon_type": "orb",
+      "colors": [
+        "#4B2E78",
+        "#E6DCF8",
+        "#82D6FF"
+      ],
+      "mats": [
+        "mat_leize_thunder_amber",
+        "mat_canglan_coral_iron"
+      ],
+      "presets": {
+        "armor": "vestment_wide_sleeve",
+        "helmet": "diadem_thunder",
+        "weapon": "orb_thunder",
+        "belt": "belt_cord",
+        "boots": "boots_thunder",
+        "necklace": "neck_beads"
+      },
+      "names": {
+        "armor": "紫霄星纹法衣",
+        "helmet": "紫霄雷纹发冠",
+        "weapon": "紫霄引雷灵珠",
+        "belt": "紫霄雷印灵绳",
+        "boots": "紫霄御雷法履",
+        "necklace": "紫霄雷珠念串"
+      },
+      "theme": "紫靛星斗电纹法装，掌御天雷灵珠",
+      "custom_ids": {
+        "armor": "app_armor_zixiao_vestment",
+        "helmet": "app_helmet_zixiao_diadem",
+        "weapon": "app_weapon_xuanlei_staff",
+        "belt": "app_belt_zixiao_cord",
+        "boots": "app_boots_zixiao_step",
+        "necklace": "app_neck_zixiao_beads"
+      },
+      "custom_mats": {
+        "armor": [
+          {
+            "material_id": "mat_leize_thunder_amber",
+            "count": 3
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 2
+          }
+        ],
+        "helmet": [
+          {
+            "material_id": "mat_leize_thunder_amber",
+            "count": 2
+          },
+          {
+            "material_id": "mat_canglan_coral_iron",
+            "count": 1
+          }
+        ],
+        "weapon": [
+          {
+            "material_id": "mat_leize_thunder_amber",
+            "count": 3
+          },
+          {
+            "material_id": "mat_taixu_prime_essence",
+            "count": 1
+          }
+        ],
+        "belt": [
+          {
+            "material_id": "mat_leize_thunder_amber",
+            "count": 2
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 1
+          }
+        ],
+        "boots": [
+          {
+            "material_id": "mat_leize_thunder_amber",
+            "count": 2
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 1
+          }
+        ],
+        "necklace": [
+          {
+            "material_id": "mat_leize_thunder_amber",
+            "count": 2
+          },
+          {
+            "material_id": "mat_canglan_coral_iron",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "style_tag": "chiyan",
+      "set_name": "赤焰朱雀套",
+      "faction": "经典仙门",
+      "weapon_type": "spear",
+      "colors": [
+        "#9E2424",
+        "#2E1C22",
+        "#F4B942"
+      ],
+      "mats": [
+        "mat_huoshan_crimson_gold",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "warrior_flame",
+        "helmet": "headband_phoenix",
+        "weapon": "spear_dragon",
+        "belt": "belt_flame",
+        "boots": "boots_flame",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "赤焰朱雀战袍",
+        "helmet": "赤焰朱羽抹额",
+        "weapon": "赤焰龙胆长枪",
+        "belt": "赤焰金甲腰封",
+        "boots": "赤焰追风战靴",
+        "necklace": "赤焰金凤项环"
+      },
+      "theme": "赤霞金焰朱羽紧身战袍，烈火焚天",
+      "custom_ids": {
+        "armor": "app_armor_chiyan_raiment",
+        "helmet": "app_helmet_chiyan_headband",
+        "weapon": "app_weapon_chiyan_spear",
+        "belt": "app_belt_chiyan_waist",
+        "boots": "app_boots_chiyan_stride",
+        "necklace": "app_neck_chiyan_collar"
+      },
+      "custom_mats": {
+        "armor": [
+          {
+            "material_id": "mat_huoshan_crimson_gold",
+            "count": 3
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 2
+          }
+        ],
+        "helmet": [
+          {
+            "material_id": "mat_huoshan_crimson_gold",
+            "count": 2
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 1
+          }
+        ],
+        "weapon": [
+          {
+            "material_id": "mat_huoshan_crimson_gold",
+            "count": 3
+          },
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 2
+          }
+        ],
+        "belt": [
+          {
+            "material_id": "mat_huoshan_crimson_gold",
+            "count": 2
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 1
+          }
+        ],
+        "boots": [
+          {
+            "material_id": "mat_huoshan_crimson_gold",
+            "count": 2
+          },
+          {
+            "material_id": "mat_jianzhong_star_steel",
+            "count": 1
+          }
+        ],
+        "necklace": [
+          {
+            "material_id": "mat_huoshan_crimson_gold",
+            "count": 2
+          },
+          {
+            "material_id": "mat_taixu_prime_essence",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "style_tag": "mozhu",
+      "set_name": "墨竹寒林套",
+      "faction": "经典仙门",
+      "weapon_type": "fan",
+      "colors": [
+        "#1F4F48",
+        "#DCECE6",
+        "#96D6A8"
+      ],
+      "mats": [
+        "mat_mozhu_ink_jade",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "tunic_martial",
+        "helmet": "hat_bamboo",
+        "weapon": "fan_bamboo",
+        "belt": "belt_leather",
+        "boots": "boots_swift",
+        "necklace": "neck_pendant"
+      },
+      "names": {
+        "armor": "墨竹寒林劲装",
+        "helmet": "墨竹游侠斗笠",
+        "weapon": "墨竹清风折扇",
+        "belt": "墨竹青玉革带",
+        "boots": "墨竹疾行侠靴",
+        "necklace": "墨竹翠心玉坠"
+      },
+      "theme": "黛绿窄袖竹影劲装，潇洒游侠风度",
+      "custom_ids": {
+        "armor": "app_armor_mozhu_tunic",
+        "helmet": "app_helmet_mozhu_hat",
+        "weapon": "app_weapon_mozhu_fan",
+        "belt": "app_belt_mozhu_jade",
+        "boots": "app_boots_mozhu_swift",
+        "necklace": "app_neck_mozhu_pendant"
+      },
+      "custom_mats": {
+        "armor": [
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 3
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 2
+          }
+        ],
+        "helmet": [
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 2
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 1
+          }
+        ],
+        "weapon": [
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 3
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 2
+          }
+        ],
+        "belt": [
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 2
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 1
+          }
+        ],
+        "boots": [
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 2
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 1
+          }
+        ],
+        "necklace": [
+          {
+            "material_id": "mat_mozhu_ink_jade",
+            "count": 2
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "style_tag": "bingxue",
+      "set_name": "昆仑素雪套",
+      "faction": "经典仙门",
+      "weapon_type": "orb",
+      "colors": [
+        "#DCECF8",
+        "#7EC2E6",
+        "#F7E29C"
+      ],
+      "mats": [
+        "mat_kunlun_frost_marrow",
+        "mat_canglan_coral_iron"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "hairpin_frost",
+        "weapon": "orb_jade",
+        "belt": "belt_ribbon",
+        "boots": "boots_silk",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "昆仑素雪仙裳",
+        "helmet": "昆仑冰晶步摇冠",
+        "weapon": "昆仑悬壶灵珠",
+        "belt": "昆仑冰晶飘带",
+        "boots": "昆仑霜纹绣履",
+        "necklace": "昆仑冰晶仙绫"
+      },
+      "theme": "素白冰绡霜玉星屑仙裳，清冷出尘",
+      "custom_ids": {
+        "armor": "app_armor_bingxue_gown",
+        "helmet": "app_helmet_bingxue_hairpin",
+        "weapon": "app_weapon_jishi_gourd",
+        "belt": "app_belt_bingxue_ribbon",
+        "boots": "app_boots_bingxue_silk",
+        "necklace": "app_neck_bingxue_shawl"
+      },
+      "custom_mats": {
+        "armor": [
+          {
+            "material_id": "mat_kunlun_frost_marrow",
+            "count": 3
+          },
+          {
+            "material_id": "mat_canglan_coral_iron",
+            "count": 2
+          }
+        ],
+        "helmet": [
+          {
+            "material_id": "mat_kunlun_frost_marrow",
+            "count": 2
+          },
+          {
+            "material_id": "mat_canglan_coral_iron",
+            "count": 1
+          }
+        ],
+        "weapon": [
+          {
+            "material_id": "mat_kunlun_frost_marrow",
+            "count": 2
+          },
+          {
+            "material_id": "mat_qingqiu_spirit_wood",
+            "count": 3
+          }
+        ],
+        "belt": [
+          {
+            "material_id": "mat_kunlun_frost_marrow",
+            "count": 2
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 1
+          }
+        ],
+        "boots": [
+          {
+            "material_id": "mat_kunlun_frost_marrow",
+            "count": 2
+          },
+          {
+            "material_id": "mat_baicao_cloud_silk",
+            "count": 1
+          }
+        ],
+        "necklace": [
+          {
+            "material_id": "mat_kunlun_frost_marrow",
+            "count": 2
+          },
+          {
+            "material_id": "mat_taixu_prime_essence",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "style_tag": "qinglong",
+      "set_name": "东海青龙套",
+      "faction": "四象圣灵",
+      "weapon_type": "spear",
+      "colors": [
+        "#146B66",
+        "#B8F2E6",
+        "#F0C858"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "helm_warlord",
+        "weapon": "spear_dragon",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "青龙鳞云帝铠",
+        "helmet": "青龙角羽战盔",
+        "weapon": "青龙破浪长枪",
+        "belt": "青龙盘云玉带",
+        "boots": "青龙踏涛战靴",
+        "necklace": "青龙出海神环"
+      },
+      "theme": "碧海苍青龙鳞鎏金，东海圣龙镇波之姿"
+    },
+    {
+      "style_tag": "baihu",
+      "set_name": "西岳白虎套",
+      "faction": "四象圣灵",
+      "weapon_type": "sword",
+      "colors": [
+        "#E6ECF2",
+        "#475569",
+        "#F5B841"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_kunlun_frost_marrow"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "crown_jade",
+        "weapon": "sword_heavy",
+        "belt": "belt_plate",
+        "boots": "boots_plate",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "白虎庚金战甲",
+        "helmet": "白虎霜牙战冠",
+        "weapon": "白虎裂岳重剑",
+        "belt": "白虎镇煞腰甲",
+        "boots": "白虎疾影铁靴",
+        "necklace": "白虎庚金护镜"
+      },
+      "theme": "霜银黑纹庚金虎甲，西岳杀伐锐气"
+    },
+    {
+      "style_tag": "xuanwu",
+      "set_name": "北冥玄武套",
+      "faction": "四象圣灵",
+      "weapon_type": "orb",
+      "colors": [
+        "#1D3557",
+        "#64A6BD",
+        "#C9A24B"
+      ],
+      "mats": [
+        "mat_youming_abyss_iron",
+        "mat_canglan_coral_iron"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "hood_shadow",
+        "weapon": "orb_celestial",
+        "belt": "belt_plate",
+        "boots": "boots_plate",
+        "necklace": "neck_talisman"
+      },
+      "names": {
+        "armor": "玄武镇海龟甲",
+        "helmet": "玄武沧溟玄帽",
+        "weapon": "玄武北冥镇水珠",
+        "belt": "玄武磐石带",
+        "boots": "玄武沉渊重履",
+        "necklace": "玄武龟甲镇魂符"
+      },
+      "theme": "深溟靛蓝龟纹重甲，稳如沧海磐石"
+    },
+    {
+      "style_tag": "qilin",
+      "set_name": "瑞祥麒麟套",
+      "faction": "四象圣灵",
+      "weapon_type": "fan",
+      "colors": [
+        "#C48B28",
+        "#FFF3D1",
+        "#2EC4B6"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "crown_imperial",
+        "weapon": "fan_feather",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "麒麟瑞锦金袍",
+        "helmet": "麒麟祥云帝冠",
+        "weapon": "麒麟祥瑞羽折扇",
+        "belt": "麒麟献瑞金带",
+        "boots": "麒麟步云鎏靴",
+        "necklace": "麒麟碧玉璎珞"
+      },
+      "theme": "琥珀流金碧玉瑞锦，祥兽降世气度"
+    },
+    {
+      "style_tag": "fenghuang",
+      "set_name": "九天丹凰套",
+      "faction": "四象圣灵",
+      "weapon_type": "fan",
+      "colors": [
+        "#C83E37",
+        "#FFE2A8",
+        "#FF8C42"
+      ],
+      "mats": [
+        "mat_huoshan_crimson_gold",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "headband_phoenix",
+        "weapon": "fan_feather",
+        "belt": "belt_ribbon",
+        "boots": "boots_flame",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "丹凰涅槃仙霓裳",
+        "helmet": "丹凰翎羽凤冠",
+        "weapon": "丹凰炽羽鎏折扇",
+        "belt": "丹凰栖梧仙带",
+        "boots": "丹凰踏火绣履",
+        "necklace": "丹凰赤霞仙绫"
+      },
+      "theme": "朱丹赤金凤羽霓裳，九天涅槃华彩"
+    },
+    {
+      "style_tag": "kunpeng",
+      "set_name": "扶摇鲲鹏套",
+      "faction": "四象圣灵",
+      "weapon_type": "spear",
+      "colors": [
+        "#1E4E79",
+        "#A8DADC",
+        "#FFD166"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_kunlun_frost_marrow"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "circlet_star",
+        "weapon": "spear_halberd",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "鲲鹏扶摇沧海袍",
+        "helmet": "鲲鹏垂天星额",
+        "weapon": "鲲鹏击水画戟枪",
+        "belt": "鲲鹏御风玉带",
+        "boots": "鲲鹏凌波云靴",
+        "necklace": "鲲鹏垂云披帛"
+      },
+      "theme": "海天蔚蓝配金羽云纹，扶摇九万里"
+    },
+    {
+      "style_tag": "baize",
+      "set_name": "圣灵白泽套",
+      "faction": "四象圣灵",
+      "weapon_type": "orb",
+      "colors": [
+        "#F1F5F0",
+        "#9AD1B8",
+        "#D9A84E"
+      ],
+      "mats": [
+        "mat_baicao_cloud_silk",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "robe_lotus",
+        "helmet": "crown_lotus",
+        "weapon": "orb_jade",
+        "belt": "belt_lotus",
+        "boots": "boots_lotus",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "白泽通灵素玉袍",
+        "helmet": "白泽祥角莲冠",
+        "weapon": "白泽万象灵珠",
+        "belt": "白泽灵芝玉带",
+        "boots": "白泽踏瑞莲履",
+        "necklace": "白泽圣光玉环"
+      },
+      "theme": "月白青玉温润圣兽纹，洞悉万物灵性"
+    },
+    {
+      "style_tag": "yinglong",
+      "set_name": "凌霄应龙套",
+      "faction": "四象圣灵",
+      "weapon_type": "sword",
+      "colors": [
+        "#3B5BA5",
+        "#E8F1FF",
+        "#F2C14E"
+      ],
+      "mats": [
+        "mat_leize_thunder_amber",
+        "mat_jianzhong_star_steel"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "diadem_thunder",
+        "weapon": "sword_celestial",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "应龙行雨翼铠",
+        "helmet": "应龙御空金冠",
+        "weapon": "应龙斩云灵剑",
+        "belt": "应龙翻海玉带",
+        "boots": "应龙登霄战靴",
+        "necklace": "应龙行云光环"
+      },
+      "theme": "霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气"
+    },
+    {
+      "style_tag": "taixu",
+      "set_name": "太虚幻境套",
+      "faction": "九州秘境",
+      "weapon_type": "orb",
+      "colors": [
+        "#3A2D6B",
+        "#C5B8F6",
+        "#64E8DE"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_leize_thunder_amber"
+      ],
+      "presets": {
+        "armor": "vestment_wide_sleeve",
+        "helmet": "circlet_star",
+        "weapon": "orb_celestial",
+        "belt": "belt_cord",
+        "boots": "boots_thunder",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "太虚星渊法袍",
+        "helmet": "太虚幻月额冠",
+        "weapon": "太虚归元天珠",
+        "belt": "太虚流光法绳",
+        "boots": "太虚步虚云履",
+        "necklace": "太虚星仪仙环"
+      },
+      "theme": "星渊紫蓝与青荧灵光，太虚幻境妙法"
+    },
+    {
+      "style_tag": "canglan",
+      "set_name": "沧澜海府套",
+      "faction": "九州秘境",
+      "weapon_type": "spear",
+      "colors": [
+        "#0F5C78",
+        "#9AE6F0",
+        "#F0B67F"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "hairpin_frost",
+        "weapon": "spear_jade",
+        "belt": "belt_ribbon",
+        "boots": "boots_silk",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "沧澜鲛绡海袍",
+        "helmet": "沧澜珊瑚珠冠",
+        "weapon": "沧澜珊瑚灵枪",
+        "belt": "沧澜珍珠仙带",
+        "boots": "沧澜踏浪绣靴",
+        "necklace": "沧澜海贝珠环"
+      },
+      "theme": "深海碧蓝点缀珊瑚暖金，海府鲛绡清辉"
+    },
+    {
+      "style_tag": "qingqiu",
+      "set_name": "青丘狐影套",
+      "faction": "九州秘境",
+      "weapon_type": "fan",
+      "colors": [
+        "#D96B8A",
+        "#FFF0F5",
+        "#F3C669"
+      ],
+      "mats": [
+        "mat_qingqiu_spirit_wood",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "hairpin_frost",
+        "weapon": "fan_celestial",
+        "belt": "belt_ribbon",
+        "boots": "boots_silk",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "青丘九尾霓裳",
+        "helmet": "青丘灵狐步摇",
+        "weapon": "青丘魅影星折扇",
+        "belt": "青丘胭脂蝶带",
+        "boots": "青丘轻步绣履",
+        "necklace": "青丘狐火仙绫"
+      },
+      "theme": "桃绯雪白配金丝狐纹，青丘灵魅绝尘"
+    },
+    {
+      "style_tag": "baicao",
+      "set_name": "百草灵谷套",
+      "faction": "九州秘境",
+      "weapon_type": "fan",
+      "colors": [
+        "#3D7A52",
+        "#E6F7DF",
+        "#E9C46A"
+      ],
+      "mats": [
+        "mat_baicao_cloud_silk",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "robe_lotus",
+        "helmet": "crown_lotus",
+        "weapon": "fan_bamboo",
+        "belt": "belt_lotus",
+        "boots": "boots_lotus",
+        "necklace": "neck_pendant"
+      },
+      "names": {
+        "armor": "百草回春药衣",
+        "helmet": "百草青芽莲冠",
+        "weapon": "百草生香竹折扇",
+        "belt": "百草药囊玉带",
+        "boots": "百草采露青履",
+        "necklace": "百草灵叶玉坠"
+      },
+      "theme": "翠绿嫩芽配杏黄药纹，百草灵谷仁心"
+    },
+    {
+      "style_tag": "jianzhong",
+      "set_name": "剑冢残星套",
+      "faction": "九州秘境",
+      "weapon_type": "sword",
+      "colors": [
+        "#3B4254",
+        "#CBD5E1",
+        "#7DD3FC"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_youming_abyss_iron"
+      ],
+      "presets": {
+        "armor": "coat_shadow",
+        "helmet": "crown_jade",
+        "weapon": "sword_ancient",
+        "belt": "belt_plate",
+        "boots": "boots_swift",
+        "necklace": "neck_talisman"
+      },
+      "names": {
+        "armor": "剑冢星陨玄氅",
+        "helmet": "剑冢寒铁束冠",
+        "weapon": "剑冢残星古剑",
+        "belt": "剑冢铸剑铁带",
+        "boots": "剑冢踏锋疾靴",
+        "necklace": "剑冢镇剑玄符"
+      },
+      "theme": "陨铁苍灰映寒星剑芒，万剑埋骨沧桑"
+    },
+    {
+      "style_tag": "leize",
+      "set_name": "雷泽天罚套",
+      "faction": "九州秘境",
+      "weapon_type": "spear",
+      "colors": [
+        "#3E2A6E",
+        "#A78BFA",
+        "#38BDF8"
+      ],
+      "mats": [
+        "mat_leize_thunder_amber",
+        "mat_jianzhong_star_steel"
+      ],
+      "presets": {
+        "armor": "warrior_flame",
+        "helmet": "diadem_thunder",
+        "weapon": "spear_thunder",
+        "belt": "belt_cord",
+        "boots": "boots_thunder",
+        "necklace": "neck_beads"
+      },
+      "names": {
+        "armor": "雷泽奔雷战袍",
+        "helmet": "雷泽紫电战冠",
+        "weapon": "雷泽天罚雷枪",
+        "belt": "雷泽掣电灵带",
+        "boots": "雷泽惊蛰战靴",
+        "necklace": "雷泽琥珀雷串"
+      },
+      "theme": "雷霆深紫配天青电弧，九霄天罚凛威"
+    },
+    {
+      "style_tag": "huoshan",
+      "set_name": "炎狱焚天套",
+      "faction": "九州秘境",
+      "weapon_type": "sword",
+      "colors": [
+        "#7F1D1D",
+        "#F97316",
+        "#FDE047"
+      ],
+      "mats": [
+        "mat_huoshan_crimson_gold",
+        "mat_youming_abyss_iron"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "helm_warlord",
+        "weapon": "sword_heavy",
+        "belt": "belt_flame",
+        "boots": "boots_flame",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "炎狱熔岩重甲",
+        "helmet": "炎狱业火战盔",
+        "weapon": "炎狱焚天烈剑",
+        "belt": "炎狱赤金腰封",
+        "boots": "炎狱踏火铁靴",
+        "necklace": "炎狱熔火项环"
+      },
+      "theme": "黑曜熔岩缀炽金火纹，火山炎狱霸气"
+    },
+    {
+      "style_tag": "youming",
+      "set_name": "幽冥黄泉套",
+      "faction": "九州秘境",
+      "weapon_type": "orb",
+      "colors": [
+        "#23263A",
+        "#5EEAD4",
+        "#A78BFA"
+      ],
+      "mats": [
+        "mat_youming_abyss_iron",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "coat_shadow",
+        "helmet": "hood_shadow",
+        "weapon": "orb_thunder",
+        "belt": "belt_cord",
+        "boots": "boots_swift",
+        "necklace": "neck_talisman"
+      },
+      "names": {
+        "armor": "幽冥鬼影长氅",
+        "helmet": "幽冥渡魂兜帽",
+        "weapon": "幽冥彼岸摄魂珠",
+        "belt": "幽冥锁魂玄绳",
+        "boots": "幽冥无声行靴",
+        "necklace": "幽冥判官符牌"
+      },
+      "theme": "玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀"
+    },
+    {
+      "style_tag": "beidou",
+      "set_name": "北斗七星套",
+      "faction": "星宿天象",
+      "weapon_type": "sword",
+      "colors": [
+        "#1E3A8A",
+        "#DBEAFE",
+        "#FACC15"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_leize_thunder_amber"
+      ],
+      "presets": {
+        "armor": "vestment_wide_sleeve",
+        "helmet": "circlet_star",
+        "weapon": "sword_celestial",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "北斗天枢星袍",
+        "helmet": "北斗摇光星额",
+        "weapon": "北斗七星灵剑",
+        "belt": "北斗玉衡玉带",
+        "boots": "北斗步罡仙履",
+        "necklace": "北斗周天星环"
+      },
+      "theme": "深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹"
+    },
+    {
+      "style_tag": "ziwei",
+      "set_name": "紫微帝星套",
+      "faction": "星宿天象",
+      "weapon_type": "orb",
+      "colors": [
+        "#581C87",
+        "#F5D0FE",
+        "#FBBF24"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_leize_thunder_amber"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "crown_imperial",
+        "weapon": "orb_celestial",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "紫微中宫帝袍",
+        "helmet": "紫微九旒帝冠",
+        "weapon": "紫微帝垣混天珠",
+        "belt": "紫微星敕玉带",
+        "boots": "紫微御极金靴",
+        "necklace": "紫微紫金项圈"
+      },
+      "theme": "帝王绛紫配九霄赤金，中宫紫微威仪"
+    },
+    {
+      "style_tag": "taiyang",
+      "set_name": "扶桑金乌套",
+      "faction": "星宿天象",
+      "weapon_type": "spear",
+      "colors": [
+        "#D97706",
+        "#FEF3C7",
+        "#EF4444"
+      ],
+      "mats": [
+        "mat_huoshan_crimson_gold",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "warrior_flame",
+        "helmet": "headband_phoenix",
+        "weapon": "spear_dragon",
+        "belt": "belt_flame",
+        "boots": "boots_flame",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "金乌耀日战袍",
+        "helmet": "金乌扶桑日抹",
+        "weapon": "金乌贯日长枪",
+        "belt": "金乌流阳腰封",
+        "boots": "金乌逐日战靴",
+        "necklace": "金乌大日神环"
+      },
+      "theme": "赤阳鎏金映日轮圣辉，扶桑神鸟炽烈"
+    },
+    {
+      "style_tag": "taiyin",
+      "set_name": "广寒月华套",
+      "faction": "星宿天象",
+      "weapon_type": "fan",
+      "colors": [
+        "#CBD5E1",
+        "#E0F2FE",
+        "#C084FC"
+      ],
+      "mats": [
+        "mat_kunlun_frost_marrow",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "circlet_star",
+        "weapon": "fan_celestial",
+        "belt": "belt_ribbon",
+        "boots": "boots_silk",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "广寒清辉月裳",
+        "helmet": "广寒新月银冠",
+        "weapon": "广寒流月星折扇",
+        "belt": "广寒素影仙带",
+        "boots": "广寒桂影绣履",
+        "necklace": "广寒月华仙绫"
+      },
+      "theme": "银月素白泛淡紫清光，广寒桂宫雅洁"
+    },
+    {
+      "style_tag": "qiankun",
+      "set_name": "乾坤八卦套",
+      "faction": "星宿天象",
+      "weapon_type": "orb",
+      "colors": [
+        "#1F2937",
+        "#F9FAFB",
+        "#D4AF37"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_mozhu_ink_jade"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "crown_jade",
+        "weapon": "orb_celestial",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "乾坤两仪道袍",
+        "helmet": "乾坤太极玉冠",
+        "weapon": "乾坤八卦灵珠",
+        "belt": "乾坤阴阳玉带",
+        "boots": "乾坤步卦云履",
+        "necklace": "乾坤太极宝镜"
+      },
+      "theme": "玄黑素白太极两仪配古金，大道至简"
+    },
+    {
+      "style_tag": "xinghe",
+      "set_name": "银汉星河套",
+      "faction": "星宿天象",
+      "weapon_type": "fan",
+      "colors": [
+        "#1E2952",
+        "#93C5FD",
+        "#F472B6"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "vestment_wide_sleeve",
+        "helmet": "hairpin_frost",
+        "weapon": "fan_celestial",
+        "belt": "belt_ribbon",
+        "boots": "boots_silk",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "星河织梦广袖衣",
+        "helmet": "星河银汉珠冠",
+        "weapon": "星河鹊桥云折扇",
+        "belt": "星河银丝飘带",
+        "boots": "星河踏星绣靴",
+        "necklace": "星河天汉披帛"
+      },
+      "theme": "天河深蓝点缀星蓝与霞粉，浪漫浩瀚"
+    },
+    {
+      "style_tag": "chaoxia",
+      "set_name": "丹霞拂晓套",
+      "faction": "星宿天象",
+      "weapon_type": "sword",
+      "colors": [
+        "#E05A47",
+        "#FDE2C8",
+        "#7B61FF"
+      ],
+      "mats": [
+        "mat_huoshan_crimson_gold",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "crown_lotus",
+        "weapon": "sword_frost",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "丹霞拂晓云袍",
+        "helmet": "丹霞朝露玉冠",
+        "weapon": "丹霞映日灵剑",
+        "belt": "丹霞云锦玉带",
+        "boots": "丹霞迎风仙履",
+        "necklace": "丹霞晨岚披帛"
+      },
+      "theme": "朝霞珊瑚橘配晓雾紫，破晓清朗生机"
+    },
+    {
+      "style_tag": "cangqiong",
+      "set_name": "苍穹御风套",
+      "faction": "星宿天象",
+      "weapon_type": "spear",
+      "colors": [
+        "#2B7A9E",
+        "#E0F7FA",
+        "#F59E0B"
+      ],
+      "mats": [
+        "mat_kunlun_frost_marrow",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "tunic_martial",
+        "helmet": "circlet_star",
+        "weapon": "spear_jade",
+        "belt": "belt_leather",
+        "boots": "boots_swift",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "苍穹御风劲装",
+        "helmet": "苍穹凌风额饰",
+        "weapon": "苍穹破风长枪",
+        "belt": "苍穹乘风革带",
+        "boots": "苍穹疾风侠靴",
+        "necklace": "苍穹流风披帛"
+      },
+      "theme": "澄空青蓝配金鹰劲装，御风破空轻灵"
+    },
+    {
+      "style_tag": "qingci",
+      "set_name": "汝窑青瓷套",
+      "faction": "国风器物",
+      "weapon_type": "fan",
+      "colors": [
+        "#7EA8BE",
+        "#F2F7F5",
+        "#C9A66B"
+      ],
+      "mats": [
+        "mat_kunlun_frost_marrow",
+        "mat_mozhu_ink_jade"
+      ],
+      "presets": {
+        "armor": "robe_lotus",
+        "helmet": "crown_jade",
+        "weapon": "fan_bamboo",
+        "belt": "belt_lotus",
+        "boots": "boots_lotus",
+        "necklace": "neck_pendant"
+      },
+      "names": {
+        "armor": "汝窑天青素袍",
+        "helmet": "汝窑冰裂玉冠",
+        "weapon": "汝窑天青雅折扇",
+        "belt": "汝窑釉玉香带",
+        "boots": "汝窑素瓷云履",
+        "necklace": "汝窑青瓷玉坠"
+      },
+      "theme": "雨过天青瓷釉配淡金开片，宋韵风雅"
+    },
+    {
+      "style_tag": "danqing",
+      "set_name": "泼墨丹青套",
+      "faction": "国风器物",
+      "weapon_type": "fan",
+      "colors": [
+        "#2B2D42",
+        "#F4EFE6",
+        "#D94E4E"
+      ],
+      "mats": [
+        "mat_mozhu_ink_jade",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "hat_bamboo",
+        "weapon": "fan_bamboo",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_pendant"
+      },
+      "names": {
+        "armor": "丹青山水宣袍",
+        "helmet": "丹青隐士竹笠",
+        "weapon": "丹青千里水墨折扇",
+        "belt": "丹青朱印布带",
+        "boots": "丹青墨染布履",
+        "necklace": "丹青印章玉坠"
+      },
+      "theme": "宣纸素白泼墨点朱砂印，文人画意盎然"
+    },
+    {
+      "style_tag": "liuli",
+      "set_name": "药师琉璃套",
+      "faction": "国风器物",
+      "weapon_type": "orb",
+      "colors": [
+        "#0284C7",
+        "#BAE6FD",
+        "#F59E0B"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "vestment_wide_sleeve",
+        "helmet": "crown_lotus",
+        "weapon": "orb_lotus",
+        "belt": "belt_lotus",
+        "boots": "boots_lotus",
+        "necklace": "neck_beads"
+      },
+      "names": {
+        "armor": "琉璃净光法衣",
+        "helmet": "琉璃宝相莲冠",
+        "weapon": "琉璃净世宝珠",
+        "belt": "琉璃璎珞香带",
+        "boots": "琉璃步莲法履",
+        "necklace": "琉璃佛珠念串"
+      },
+      "theme": "澄澈琉璃湛蓝配佛光暖金，清净庄严"
+    },
+    {
+      "style_tag": "feicui",
+      "set_name": "琅琊翡翠套",
+      "faction": "国风器物",
+      "weapon_type": "orb",
+      "colors": [
+        "#0D9488",
+        "#CCFBF1",
+        "#EAB308"
+      ],
+      "mats": [
+        "mat_mozhu_ink_jade",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "hairpin_frost",
+        "weapon": "orb_jade",
+        "belt": "belt_lotus",
+        "boots": "boots_silk",
+        "necklace": "neck_pendant"
+      },
+      "names": {
+        "armor": "琅琊翠玉仙裳",
+        "helmet": "琅琊翡翠玉簪冠",
+        "weapon": "琅琊翠灵宝珠",
+        "belt": "琅琊玉佩丝带",
+        "boots": "琅琊翠纹绣履",
+        "necklace": "琅琊帝王绿玉扣"
+      },
+      "theme": "莹润帝王翡翠配赤金镶丝，贵气清雅"
+    },
+    {
+      "style_tag": "longquan",
+      "set_name": "龙泉古剑套",
+      "faction": "国风器物",
+      "weapon_type": "sword",
+      "colors": [
+        "#2A4D46",
+        "#D4C9A8",
+        "#C88A3B"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_mozhu_ink_jade"
+      ],
+      "presets": {
+        "armor": "tunic_martial",
+        "helmet": "crown_jade",
+        "weapon": "sword_ancient",
+        "belt": "belt_leather",
+        "boots": "boots_swift",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "龙泉铸剑侠衣",
+        "helmet": "龙泉青铜束冠",
+        "weapon": "龙泉七星古剑",
+        "belt": "龙泉铜扣革带",
+        "boots": "龙泉剑客劲靴",
+        "necklace": "龙泉青铜剑镜"
+      },
+      "theme": "古青铜绿配麻金剑鞘色，名剑出炉古韵"
+    },
+    {
+      "style_tag": "bawang",
+      "set_name": "霸王破阵套",
+      "faction": "国风器物",
+      "weapon_type": "spear",
+      "colors": [
+        "#4A151B",
+        "#262626",
+        "#E5B245"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_huoshan_crimson_gold"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "helm_warlord",
+        "weapon": "spear_halberd",
+        "belt": "belt_plate",
+        "boots": "boots_plate",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "霸王乌金吞兽铠",
+        "helmet": "霸王红缨战盔",
+        "weapon": "霸王破阵画戟枪",
+        "belt": "霸王虎头铁带",
+        "boots": "霸王铁蹄战靴",
+        "necklace": "霸王镇军护心镜"
+      },
+      "theme": "绛黑乌金战甲配猩红战缨，力拔山兮气盖世"
+    },
+    {
+      "style_tag": "taohua",
+      "set_name": "十里桃花套",
+      "faction": "四季花木",
+      "weapon_type": "fan",
+      "colors": [
+        "#F48FB1",
+        "#FFF5F7",
+        "#81C784"
+      ],
+      "mats": [
+        "mat_qingqiu_spirit_wood",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "crown_lotus",
+        "weapon": "fan_feather",
+        "belt": "belt_ribbon",
+        "boots": "boots_lotus",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "十里桃夭仙裙",
+        "helmet": "十里桃花芳冠",
+        "weapon": "十里落英香折扇",
+        "belt": "十里芳菲蝶带",
+        "boots": "十里踏花绣履",
+        "necklace": "十里桃霞仙绫"
+      },
+      "theme": "灼灼春桃粉配嫩柳青，十里芳华明媚"
+    },
+    {
+      "style_tag": "qinglian",
+      "set_name": "净世青莲套",
+      "faction": "四季花木",
+      "weapon_type": "orb",
+      "colors": [
+        "#2A9D8F",
+        "#ECFDF5",
+        "#E9C46A"
+      ],
+      "mats": [
+        "mat_baicao_cloud_silk",
+        "mat_mozhu_ink_jade"
+      ],
+      "presets": {
+        "armor": "robe_lotus",
+        "helmet": "crown_lotus",
+        "weapon": "orb_lotus",
+        "belt": "belt_lotus",
+        "boots": "boots_lotus",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "青莲净尘仙袍",
+        "helmet": "青莲化生玉冠",
+        "weapon": "青莲净世灵珠",
+        "belt": "青莲荷露玉带",
+        "boots": "青莲步水莲履",
+        "necklace": "青莲禅光背环"
+      },
+      "theme": "荷叶青碧映雪白莲蕊，出淤泥而不染"
+    },
+    {
+      "style_tag": "qiufeng",
+      "set_name": "枫林落霞套",
+      "faction": "四季花木",
+      "weapon_type": "sword",
+      "colors": [
+        "#B83A2D",
+        "#F9D5A7",
+        "#7C2D12"
+      ],
+      "mats": [
+        "mat_qingqiu_spirit_wood",
+        "mat_huoshan_crimson_gold"
+      ],
+      "presets": {
+        "armor": "tunic_martial",
+        "helmet": "hat_bamboo",
+        "weapon": "sword_frost",
+        "belt": "belt_leather",
+        "boots": "boots_swift",
+        "necklace": "neck_pendant"
+      },
+      "names": {
+        "armor": "枫林霜叶侠衣",
+        "helmet": "枫林秋韵斗笠",
+        "weapon": "枫林落霞轻剑",
+        "belt": "枫林红叶革带",
+        "boots": "枫林踏秋侠靴",
+        "necklace": "枫林红枫琥珀坠"
+      },
+      "theme": "霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意"
+    },
+    {
+      "style_tag": "hanmei",
+      "set_name": "傲雪寒梅套",
+      "faction": "四季花木",
+      "weapon_type": "fan",
+      "colors": [
+        "#E2E8F0",
+        "#BE185D",
+        "#475569"
+      ],
+      "mats": [
+        "mat_kunlun_frost_marrow",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "hairpin_frost",
+        "weapon": "fan_bamboo",
+        "belt": "belt_ribbon",
+        "boots": "boots_silk",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "寒梅映雪鹤氅",
+        "helmet": "寒梅疏影梅簪冠",
+        "weapon": "寒梅暗香玉折扇",
+        "belt": "寒梅红蕊素带",
+        "boots": "寒梅踏雪素履",
+        "necklace": "寒梅傲霜冰绫"
+      },
+      "theme": "皑皑霜雪点几点红梅，暗香浮动傲骨"
+    },
+    {
+      "style_tag": "lanruo",
+      "set_name": "幽谷素兰套",
+      "faction": "四季花木",
+      "weapon_type": "fan",
+      "colors": [
+        "#6D597A",
+        "#F3EDF7",
+        "#B5D99C"
+      ],
+      "mats": [
+        "mat_baicao_cloud_silk",
+        "mat_qingqiu_spirit_wood"
+      ],
+      "presets": {
+        "armor": "robe_lotus",
+        "helmet": "circlet_star",
+        "weapon": "fan_celestial",
+        "belt": "belt_lotus",
+        "boots": "boots_lotus",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "幽兰空谷仙衣",
+        "helmet": "幽兰清雅额饰",
+        "weapon": "幽兰清芳仙折扇",
+        "belt": "幽兰香囊丝带",
+        "boots": "幽兰寻芳云履",
+        "necklace": "幽兰紫韵披帛"
+      },
+      "theme": "淡藕荷紫配兰叶浅绿，空谷幽兰清芳"
+    },
+    {
+      "style_tag": "songhe",
+      "set_name": "苍松仙鹤套",
+      "faction": "四季花木",
+      "weapon_type": "spear",
+      "colors": [
+        "#1E463A",
+        "#F8FAFC",
+        "#DC2626"
+      ],
+      "mats": [
+        "mat_qingqiu_spirit_wood",
+        "mat_mozhu_ink_jade"
+      ],
+      "presets": {
+        "armor": "robe_flowing",
+        "helmet": "crown_jade",
+        "weapon": "spear_jade",
+        "belt": "belt_sash",
+        "boots": "boots_cloud",
+        "necklace": "neck_ribbon"
+      },
+      "names": {
+        "armor": "松鹤延年羽衣",
+        "helmet": "松鹤丹顶道冠",
+        "weapon": "松鹤青枝灵枪",
+        "belt": "松鹤松纹玉带",
+        "boots": "松鹤凌云仙靴",
+        "necklace": "松鹤羽翼披帛"
+      },
+      "theme": "苍松墨绿配仙鹤素羽朱顶，清奇高古"
+    },
+    {
+      "style_tag": "xuanyuan",
+      "set_name": "轩辕圣道套",
+      "faction": "仙魔神武",
+      "weapon_type": "sword",
+      "colors": [
+        "#B47B1E",
+        "#FEF9C3",
+        "#2563EB"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_jianzhong_star_steel"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "crown_imperial",
+        "weapon": "sword_celestial",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "轩辕圣皇金铠",
+        "helmet": "轩辕人文帝冠",
+        "weapon": "轩辕人皇圣剑",
+        "belt": "轩辕九州玉带",
+        "boots": "轩辕御宇金靴",
+        "necklace": "轩辕圣道光环"
+      },
+      "theme": "人皇赤金镶青冥圣光，万民仰望正道威仪"
+    },
+    {
+      "style_tag": "chiyou",
+      "set_name": "九黎战魂套",
+      "faction": "仙魔神武",
+      "weapon_type": "spear",
+      "colors": [
+        "#4C1D95",
+        "#991B1B",
+        "#F59E0B"
+      ],
+      "mats": [
+        "mat_youming_abyss_iron",
+        "mat_huoshan_crimson_gold"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "helm_warlord",
+        "weapon": "spear_halberd",
+        "belt": "belt_flame",
+        "boots": "boots_plate",
+        "necklace": "neck_talisman"
+      },
+      "names": {
+        "armor": "九黎魔神战甲",
+        "helmet": "九黎铜角战盔",
+        "weapon": "九黎裂空魔戟枪",
+        "belt": "九黎巫纹腰封",
+        "boots": "九黎撼地重靴",
+        "necklace": "九黎兵主战符"
+      },
+      "theme": "玄紫配魔赤铜金，兵主九黎蛮荒煞气"
+    },
+    {
+      "style_tag": "shura",
+      "set_name": "修罗血煞套",
+      "faction": "仙魔神武",
+      "weapon_type": "spear",
+      "colors": [
+        "#881337",
+        "#18181B",
+        "#FB7185"
+      ],
+      "mats": [
+        "mat_youming_abyss_iron",
+        "mat_huoshan_crimson_gold"
+      ],
+      "presets": {
+        "armor": "coat_shadow",
+        "helmet": "headband_phoenix",
+        "weapon": "spear_thunder",
+        "belt": "belt_flame",
+        "boots": "boots_flame",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "修罗血狱魔袍",
+        "helmet": "修罗猩红抹额",
+        "weapon": "修罗饮血煞枪",
+        "belt": "修罗骨纹腰封",
+        "boots": "修罗踏血战靴",
+        "necklace": "修罗赤血项环"
+      },
+      "theme": "血狱暗绯配玄黑炽红，修罗战场嗜血狂澜"
+    },
+    {
+      "style_tag": "hunyuan",
+      "set_name": "混元无极套",
+      "faction": "仙魔神武",
+      "weapon_type": "orb",
+      "colors": [
+        "#5B4B8A",
+        "#F6E8B1",
+        "#52B788"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_mozhu_ink_jade"
+      ],
+      "presets": {
+        "armor": "vestment_wide_sleeve",
+        "helmet": "crown_imperial",
+        "weapon": "orb_celestial",
+        "belt": "belt_imperial",
+        "boots": "boots_cloud",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "混元大道法袍",
+        "helmet": "混元无极圣冠",
+        "weapon": "混元太初宝珠",
+        "belt": "混元五行玉带",
+        "boots": "混元踏道仙履",
+        "necklace": "混元无极神环"
+      },
+      "theme": "鸿蒙紫配玄黄玉翠，五行混元归一大道"
+    },
+    {
+      "style_tag": "zhenyue",
+      "set_name": "镇岳神将套",
+      "faction": "仙魔神武",
+      "weapon_type": "spear",
+      "colors": [
+        "#5C4033",
+        "#D6C5B3",
+        "#EAB308"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_canglan_coral_iron"
+      ],
+      "presets": {
+        "armor": "armor_heavy",
+        "helmet": "helm_warlord",
+        "weapon": "spear_dragon",
+        "belt": "belt_plate",
+        "boots": "boots_imperial",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "镇岳金刚山文铠",
+        "helmet": "镇岳五岳将盔",
+        "weapon": "镇岳撼山长枪",
+        "belt": "镇岳玄铜腰甲",
+        "boots": "镇岳定山铁靴",
+        "necklace": "镇岳金刚宝镜"
+      },
+      "theme": "古铜岩棕配鎏金山文甲，不动如五岳"
+    },
+    {
+      "style_tag": "zhuxian",
+      "set_name": "诛仙剑阵套",
+      "faction": "仙魔神武",
+      "weapon_type": "sword",
+      "colors": [
+        "#1E1B4B",
+        "#DC2626",
+        "#38BDF8"
+      ],
+      "mats": [
+        "mat_jianzhong_star_steel",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "coat_shadow",
+        "helmet": "diadem_thunder",
+        "weapon": "sword_celestial",
+        "belt": "belt_plate",
+        "boots": "boots_thunder",
+        "necklace": "neck_talisman"
+      },
+      "names": {
+        "armor": "诛仙四剑玄袍",
+        "helmet": "诛仙剑意法冠",
+        "weapon": "诛仙戮神灵剑",
+        "belt": "诛仙剑阵腰封",
+        "boots": "诛仙御剑战靴",
+        "necklace": "诛仙阵图玄符"
+      },
+      "theme": "墨夜玄蓝裂血红电青剑光，四剑阵图威慑"
+    },
+    {
+      "style_tag": "penglai",
+      "set_name": "蓬莱碧海套",
+      "faction": "蓬莱飞升",
+      "weapon_type": "fan",
+      "colors": [
+        "#0EA5A4",
+        "#E0FFFC",
+        "#FCD34D"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_taixu_prime_essence"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "crown_lotus",
+        "weapon": "fan_iron",
+        "belt": "belt_ribbon",
+        "boots": "boots_cloud",
+        "necklace": "neck_shawl"
+      },
+      "names": {
+        "armor": "蓬莱仙岛霞裳",
+        "helmet": "蓬莱碧螺仙冠",
+        "weapon": "蓬莱瀛洲铁折扇",
+        "belt": "蓬莱海霞飘带",
+        "boots": "蓬莱踏浪云履",
+        "necklace": "蓬莱碧海仙绫"
+      },
+      "theme": "碧海青翠映仙霞金浪，东海蓬莱仙山韵味"
+    },
+    {
+      "style_tag": "yaochi",
+      "set_name": "瑶池金母套",
+      "faction": "蓬莱飞升",
+      "weapon_type": "orb",
+      "colors": [
+        "#CA8A04",
+        "#FFFBEB",
+        "#EC4899"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_baicao_cloud_silk"
+      ],
+      "presets": {
+        "armor": "gown_celestial",
+        "helmet": "hairpin_frost",
+        "weapon": "orb_lotus",
+        "belt": "belt_imperial",
+        "boots": "boots_lotus",
+        "necklace": "neck_collar"
+      },
+      "names": {
+        "armor": "瑶池蟠桃仙袍",
+        "helmet": "瑶池金母凤钗冠",
+        "weapon": "瑶池琼浆莲宝珠",
+        "belt": "瑶池金霞玉带",
+        "boots": "瑶池踏霞绣履",
+        "necklace": "瑶池琼瑶项圈"
+      },
+      "theme": "御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴"
+    },
+    {
+      "style_tag": "tianhe",
+      "set_name": "天河水师套",
+      "faction": "蓬莱飞升",
+      "weapon_type": "spear",
+      "colors": [
+        "#1D4ED8",
+        "#E0E7FF",
+        "#38BDF8"
+      ],
+      "mats": [
+        "mat_canglan_coral_iron",
+        "mat_kunlun_frost_marrow"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "helm_warlord",
+        "weapon": "spear_thunder",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_mirror"
+      },
+      "names": {
+        "armor": "天河银甲水师铠",
+        "helmet": "天河镇海银盔",
+        "weapon": "天河破浪雷枪",
+        "belt": "天河统帅银带",
+        "boots": "天河踏银河战靴",
+        "necklace": "天河照水银镜"
+      },
+      "theme": "星河蔚蓝锻天银战甲，天庭水师统帅风采"
+    },
+    {
+      "style_tag": "wudao",
+      "set_name": "斩道飞升套",
+      "faction": "蓬莱飞升",
+      "weapon_type": "sword",
+      "colors": [
+        "#F8FAFC",
+        "#D97706",
+        "#38BDF8"
+      ],
+      "mats": [
+        "mat_taixu_prime_essence",
+        "mat_jianzhong_star_steel"
+      ],
+      "presets": {
+        "armor": "armor_imperial",
+        "helmet": "crown_imperial",
+        "weapon": "sword_celestial",
+        "belt": "belt_imperial",
+        "boots": "boots_imperial",
+        "necklace": "neck_halo"
+      },
+      "names": {
+        "armor": "斩道凌霄飞升袍",
+        "helmet": "斩道通天帝冠",
+        "weapon": "斩道破虚仙剑",
+        "belt": "斩道乾坤金带",
+        "boots": "斩道登仙云靴",
+        "necklace": "斩道飞升神光环"
+      },
+      "theme": "至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升"
+    }
+  ]
+}

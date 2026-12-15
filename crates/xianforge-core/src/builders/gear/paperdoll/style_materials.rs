@@ -8,19 +8,24 @@ use crate::core::primitives::{make_crystal, make_ribbon, make_sphere, make_torus
 
 use super::{HeroBodyMetrics, PaperDollPieceSpec, PaperDollSlot, PaperDollTier};
 
-/// Infer canonical Guofeng style tag from an equipment `appearance_id`.
+/// Infer Guofeng material family from any of the 52+ equipment sets (via catalog `style_tag` or ID).
 pub fn infer_style_tag(appearance_id: &str) -> &'static str {
-    let id = appearance_id.to_ascii_lowercase();
-    if id.contains("xuantie") {
+    let raw = super::find_builtin_appearance(appearance_id)
+        .map(|d| d.style_tag)
+        .unwrap_or(appearance_id);
+    let s = raw.to_ascii_lowercase();
+    if s.contains("xuantie") || s.contains("jianzhong") || s.contains("bawang") || s.contains("zhenyue") || s.contains("chiyou") || s.contains("longquan") {
         "xuantie"
-    } else if id.contains("zixiao") {
-        "zixiao"
-    } else if id.contains("chiyan") {
+    } else if s.contains("chiyan") || s.contains("huoshan") || s.contains("fenghuang") || s.contains("taiyang") || s.contains("shura") || s.contains("chaoxia") || s.contains("qiufeng") {
         "chiyan"
-    } else if id.contains("mozhu") {
-        "mozhu"
-    } else if id.contains("bingxue") {
+    } else if s.contains("zixiao") || s.contains("leize") || s.contains("ziwei") || s.contains("xinghe") || s.contains("beidou") || s.contains("taixu") || s.contains("youming") || s.contains("zhuxian") {
+        "zixiao"
+    } else if s.contains("bingxue") || s.contains("taiyin") || s.contains("hanmei") || s.contains("xuanwu") || s.contains("tianhe") || s.contains("baihu") || s.contains("cangqiong") || s.contains("baize") {
         "bingxue"
+    } else if s.contains("mozhu") || s.contains("baicao") || s.contains("feicui") || s.contains("songhe") || s.contains("qinglian") || s.contains("lanruo") || s.contains("danqing") || s.contains("qingci") {
+        "mozhu"
+    } else if s.contains("xuanyuan") || s.contains("qilin") || s.contains("yaochi") || s.contains("hunyuan") || s.contains("qiankun") || s.contains("wudao") {
+        "imperial"
     } else {
         "qingyun"
     }
@@ -45,6 +50,8 @@ pub fn resolve_gear_texture_slot(
                 (5, [2.4, 2.4]) // 拉丝鎏金 (brushed_gilt_gold)
             } else if style_tag == "chiyan" && matches!(grade, PaperDollTier::Yi | PaperDollTier::Jia) {
                 (11, [2.2, 2.2]) // 焦黑火山玄武流金
+            } else if style_tag == "imperial" {
+                (5, [2.0, 2.0])
             } else if style_tag == "xuantie" {
                 if is_low_tier { (16, [2.6, 2.6]) } else { (6, [2.2, 2.2]) } // 玄铁/青铜古纹
             } else if is_low_tier {
@@ -55,7 +62,7 @@ pub fn resolve_gear_texture_slot(
         }
         ShaderType::Jade => match style_tag {
             "bingxue" => (12, [2.0, 2.0]), // 玄冰晶岩
-            "zixiao" => (15, [2.2, 2.2]),  // 灵纹发光玉
+            "zixiao" | "imperial" => (15, [2.2, 2.2]),  // 灵纹发光玉
             _ => {
                 if matches!(grade, PaperDollTier::Jia) {
                     (15, [2.2, 2.2]) // 甲品灵纹玉

@@ -76,6 +76,8 @@ pub(super) struct GameSessionTab {
     pub life_ui: crate::ui::life_state::LifeClientState,
     pub life_wb_sel: crate::ui::life_workbench::LifeWorkbenchSelection,
     pub guide_ui: crate::ui::guide::GuideClientState,
+    pub npc_bond_ui: crate::ui::npc_bond::NpcBondUiState,
+    pub pending_cross_map_nav: Option<crate::ui::guide::AutoNavigateTarget>,
     pub challenge_dialogue_ui: crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState,
     pub alert: TabAlertKind,
     pub unread_count: u16,
@@ -201,6 +203,8 @@ impl GameSessionTab {
             life_ui: crate::ui::life_state::LifeClientState::default(),
             life_wb_sel: crate::ui::life_workbench::LifeWorkbenchSelection::default(),
             guide_ui: crate::ui::guide::GuideClientState::new(),
+            npc_bond_ui: crate::ui::npc_bond::NpcBondUiState::new(),
+            pending_cross_map_nav: None,
             challenge_dialogue_ui:
                 crate::ui::ui_challenge_dialogue::ChallengeDialogueUiState::default(),
             alert: TabAlertKind::None,

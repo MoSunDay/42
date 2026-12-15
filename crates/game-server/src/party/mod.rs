@@ -7,6 +7,9 @@
 mod formation_ops;
 mod lifecycle;
 mod membership;
+mod npc_companion;
+
+pub use npc_companion::{is_npc_party_char_id, synthetic_npc_char_id, NPC_PARTY_CHAR_ID_BASE};
 
 pub use lifecycle::PartyMutationResult;
 
@@ -27,6 +30,7 @@ use crate::world::WorldManager;
 #[derive(Debug, Clone)]
 pub(super) struct PartySlot {
     pub char_id: u64,
+    pub npc_id: Option<String>,
     pub status: PartyMemberStatus,
     pub formation_pos: FormationPos,
     pub effect: PartyEffectKind,
@@ -59,19 +63,20 @@ impl PartyRecord {
     pub(super) fn following_char_ids(&self) -> Vec<u64> {
         self.slots
             .iter()
-            .filter(|s| s.char_id != self.leader_char_id && s.status == PartyMemberStatus::Following)
+            .filter(|s| s.npc_id.is_none() && s.char_id != self.leader_char_id && s.status == PartyMemberStatus::Following)
             .map(|s| s.char_id)
             .collect()
     }
 
     pub(super) fn all_char_ids(&self) -> Vec<u64> {
-        self.slots.iter().map(|s| s.char_id).collect()
+        self.slots.iter().filter(|s| s.npc_id.is_none()).map(|s| s.char_id).collect()
     }
 
     pub(super) fn flag_updates(&self) -> Vec<(u64, Option<u64>, bool, Option<u8>)> {
         let mut follow_rank = 1u8;
         self.slots
             .iter()
+            .filter(|s| s.npc_id.is_none())
             .map(|s| {
                 if s.char_id == self.leader_char_id {
                     (s.char_id, Some(self.party_id), true, Some(0))
@@ -88,7 +93,7 @@ impl PartyRecord {
 
     pub(super) fn any_active_member_in_battle(&self, world: &WorldManager) -> bool {
         self.slots.iter().any(|s| {
-            matches!(s.status, PartyMemberStatus::Leader | PartyMemberStatus::Following)
+            s.npc_id.is_none() && matches!(s.status, PartyMemberStatus::Leader | PartyMemberStatus::Following)
                 && world
                     .get_entity(s.char_id)
                     .is_some_and(|(_, ent)| ent.in_battle)
@@ -118,11 +123,18 @@ pub enum ReturnToPartyOutcome {
 }
 
 /// One active battle-ready party member with their custom formation coordinate and 5-effect choice.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartyCombatantSpec {
     pub char_id: u64,
+    pub npc_id: Option<String>,
     pub formation_pos: FormationPos,
     pub effect: PartyEffectKind,
+}
+
+impl PartyCombatantSpec {
+    pub fn human(char_id: u64, formation_pos: FormationPos, effect: PartyEffectKind) -> Self {
+        Self { char_id, npc_id: None, formation_pos, effect }
+    }
 }
 
 /// Thread-safe authoritative 5-member party coordinator.
@@ -203,6 +215,7 @@ impl PartyManager {
             })
             .map(|s| PartyCombatantSpec {
                 char_id: s.char_id,
+                npc_id: s.npc_id.clone(),
                 formation_pos: s.formation_pos,
                 effect: s.effect,
             })
@@ -218,6 +231,11 @@ impl PartyManager {
     }
 
     /// Return current world `EntitySummary` party badge fields for `char_id`.
+    pub fn following_human_combatants_for(&self, char_id: u64) -> Option<Vec<PartyCombatantSpec>> {
+        self.following_combatants_for(char_id)
+            .map(|list| list.into_iter().filter(|s| s.npc_id.is_none()).collect())
+    }
+
     pub fn entity_party_fields(&self, char_id: u64) -> (Option<u64>, bool, Option<u8>) {
         let st = self.inner.lock().unwrap();
         let Some(&pid) = st.char_to_party.get(&char_id) else {
@@ -267,8 +285,50 @@ impl PartyManager {
             st.parties.get(&party_id)?.clone()
         };
         let in_battle = record.any_active_member_in_battle(world);
+        let leader_day = crate::daily::server_reset_day_from_unix_ms(crate::db::now_unix_ms());
+        let leader_snap = crate::auth::AuthCharService::build_char_snapshot_at_day(
+            db, data, record.leader_char_id, leader_day,
+        ).ok();
+        let leader_aligned_label = leader_snap
+            .as_ref()
+            .map(|cs| xianbond::align_npc_rating_to_player(data, cs).rating_label)
+            .unwrap_or_else(|| "戊".to_string());
+        let leader_loc = world
+            .get_entity(record.leader_char_id)
+            .map(|(m, e)| (m, e.pos_x, e.pos_y))
+            .unwrap_or_else(|| ("M01".into(), 23, 18));
+
         let mut members = Vec::with_capacity(record.slots.len());
         for (idx, slot) in record.slots.iter().enumerate() {
+            if let Some(npc_id) = slot.npc_id.as_deref() {
+                if let Some(npc) = data.npc(npc_id) {
+                    let bond = db.get_npc_bond(record.leader_char_id, npc_id).unwrap_or_default();
+                    let hero_app = xianbond::npc_hero_appearance(&npc.fixed_appearance);
+                    members.push(PartyMemberView {
+                        char_id: slot.char_id,
+                        slot_idx: idx as u8,
+                        name: npc.name.clone(),
+                        class_id: npc.class_id,
+                        hero_asset_id: shared_proto::base_hero_asset_for_gender(hero_app.gender).to_string(),
+                        guild_id: None,
+                        guild_name: Some(npc.title.clone()),
+                        map_id: leader_loc.0.clone(),
+                        pos_x: leader_loc.1,
+                        pos_y: leader_loc.2,
+                        status: slot.status,
+                        formation_pos: slot.formation_pos,
+                        effect: slot.effect,
+                        in_battle,
+                        is_npc: true,
+                        npc_id: Some(npc.id.clone()),
+                        rating_label: leader_aligned_label.clone(),
+                        pet_name: Some(npc.fixed_pet.pet_name.clone()),
+                        pet_archetype_id: Some(npc.fixed_pet.archetype_id.clone()),
+                        affinity: bond.affinity,
+                    });
+                }
+                continue;
+            }
             let (map_id, ent) = match world.get_entity(slot.char_id) {
                 Some((mid, e)) => (mid, e),
                 None => {
@@ -299,6 +359,12 @@ impl PartyManager {
                 formation_pos: slot.formation_pos,
                 effect: slot.effect,
                 in_battle: ent.in_battle,
+                is_npc: false,
+                npc_id: None,
+                rating_label: String::new(),
+                pet_name: None,
+                pet_archetype_id: None,
+                affinity: 0,
             });
         }
         Some(PartySnapshot {

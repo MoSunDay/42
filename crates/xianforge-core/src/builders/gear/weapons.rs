@@ -7,10 +7,14 @@ use crate::core::ir::{make_mesh_part, MaterialSpec, MeshPart};
 use crate::core::math3d::{Mat4, Vec3};
 use crate::core::palette::{adjust_rgb, hex_to_rgb, mix_rgb};
 use crate::core::primitives::{
-    make_box, make_crystal, make_cylinder, make_diamond_blade, make_extruded_polygon, make_lathe,
-    make_ribbon, make_slash_arc, make_sphere, make_torus, make_tube, xform_verts,
+    make_box, make_crystal, make_cylinder, make_extruded_polygon, make_lathe,
+    make_slash_arc, make_sphere, make_torus, make_tube,
 };
 
+use super::weapon_variants::{
+    build_fan_variant, build_orb_variant, build_spear_variant, build_sword_variant,
+    WeaponStyleColors,
+};
 use super::weapon_tiers::{
     append_weapon_tier_parts, is_weapon_ignited, parse_weapon_tier, tier_glow_boost,
     tier_scale_boost,
@@ -45,70 +49,23 @@ pub fn build_weapon_parts(
 
     let mut parts = Vec::new();
 
+    let variant = weapon_cfg.get_str("variant", &wtype).to_lowercase();
+    let style_colors = WeaponStyleColors {
+        blade: c_blade,
+        guard: c_guard,
+        grip: c_grip,
+        glow: c_glow,
+        ribbon: c_rib,
+        leaf: hex_to_rgb(&weapon_cfg.get_str("leaf_color", get_pal("secondary", "#FBF2F5"))),
+        tassel: hex_to_rgb(&weapon_cfg.get_str("tassel_color", "#C4363A")),
+        glow_strength: glow_s,
+    };
+
     match wtype.as_str() {
-        "sword" => {
-            let (v, f) = make_cylinder(0.018, 0.020, 0.16, 10, 1.0, -0.11, true, true);
-            parts.push(make_mesh_part(format!("{prefix}_grip"), bone, v, f, c_grip, mat_grip.clone(), 0.0, None, false));
-            let (v, f) = make_sphere(0.026, 0.028, 0.026, 8, 10, [0.0, -0.12, 0.0]);
-            parts.push(make_mesh_part(format!("{prefix}_pommel"), bone, v, f, c_guard, mat_gold.clone(), 0.0, None, false));
-            let (v, f) = make_ribbon(&[Vec3::new(0.0, -0.14, 0.0), Vec3::new(-0.02, -0.22, -0.02), Vec3::new(0.01, -0.30, -0.04)], &[0.014, 0.020, 0.007], 0.006, 4);
-            parts.push(make_mesh_part(format!("{prefix}_tassel"), bone, v, f, c_rib, MaterialSpec::silk("wpn_tassel"), 0.0, None, false));
-            let guard_poly = [(-0.105, 0.01), (-0.042, -0.014), (0.042, -0.014), (0.105, 0.01), (0.060, 0.044), (0.0, 0.062), (-0.060, 0.044)];
-            let (v, f) = make_extruded_polygon(&guard_poly, 0.030, 0.0);
-            let v = xform_verts(v, [0.0, 0.052, 0.0], [0.0; 3], [1.0; 3]);
-            parts.push(make_mesh_part(format!("{prefix}_guard"), bone, v, f, c_guard, mat_gold.clone(), 0.0, None, true));
-            let (v, f) = make_sphere(0.021, 0.024, 0.022, 8, 10, [0.0, 0.064, 0.0]);
-            parts.push(make_mesh_part(format!("{prefix}_gem"), bone, v, f, c_glow, mat_glow.clone(), 0.0, None, false));
-            let (v, f) = make_diamond_blade(0.66, 0.072, 0.056, 0.020, 0.070);
-            parts.push(make_mesh_part(format!("{prefix}_blade"), bone, v, f, mix_rgb(c_blade, c_glow, 0.14), mat_metal.clone(), 0.0, Some(mix_rgb(c_blade, Vec3::ONE, 0.35)), true));
-            if glow_s > 0.1 {
-                let (v, f) = make_diamond_blade(0.50, 0.022, 0.014, 0.024, 0.105);
-                parts.push(make_mesh_part(format!("{prefix}_rune"), bone, v, f, c_glow, mat_glow.clone(), 0.0, None, true));
-            }
-        }
-        "spear" => {
-            let (v, f) = make_cylinder(0.018, 0.020, 1.15, 10, 1.0, -0.44, true, true);
-            parts.push(make_mesh_part(format!("{prefix}_shaft"), bone, v, f, c_grip, mat_grip.clone(), 0.0, None, false));
-            let (v, f) = make_cylinder(0.024, 0.010, 0.08, 10, 1.0, -0.50, true, true);
-            parts.push(make_mesh_part(format!("{prefix}_butt"), bone, v, f, c_guard, mat_gold.clone(), 0.0, None, false));
-            let (v, f) = make_cylinder(0.028, 0.032, 0.06, 12, 1.0, 0.68, true, true);
-            parts.push(make_mesh_part(format!("{prefix}_collar"), bone, v, f, c_guard, mat_gold.clone(), 0.0, None, false));
-            let (v, f) = make_lathe(&[(0.050, 0.55), (0.044, 0.62), (0.024, 0.69)], 12, 1.0, true, true, [0.0; 3], (0.0, std::f32::consts::TAU));
-            let tc = hex_to_rgb(&weapon_cfg.get_str("tassel_color", "#C4363A"));
-            parts.push(make_mesh_part(format!("{prefix}_tassel"), bone, v, f, tc, MaterialSpec::cloth("spear_tassel"), 0.22, None, false));
-            let (v, f) = make_diamond_blade(0.34, 0.088, 0.056, 0.022, 0.74);
-            parts.push(make_mesh_part(format!("{prefix}_head"), bone, v, f, mix_rgb(c_blade, c_glow, 0.2), mat_metal.clone(), 0.0, Some(mix_rgb(c_glow, Vec3::ONE, 0.42)), true));
-        }
-        "fan" => {
-            let (r_in, r_out, span, segs) = (0.045f32, 0.32f32, 122.0f32.to_radians(), 10usize);
-            let mut poly = Vec::new();
-            for i in 0..=segs {
-                let a = -span * 0.5 + span * (i as f32 / segs as f32);
-                poly.push((r_out * a.sin(), r_out * a.cos()));
-            }
-            for i in (0..=segs).rev() {
-                let a = -span * 0.5 + span * (i as f32 / segs as f32);
-                poly.push((r_in * a.sin(), r_in * a.cos()));
-            }
-            let (v, f) = make_extruded_polygon(&poly, 0.011, 0.0);
-            let v = xform_verts(v, [0.0, 0.04, 0.0], [0.0; 3], [1.0; 3]);
-            let leaf_c = hex_to_rgb(&weapon_cfg.get_str("leaf_color", get_pal("secondary", "#FBF2F5")));
-            parts.push(make_mesh_part(format!("{prefix}_leaf"), bone, v, f, leaf_c, MaterialSpec::silk("fan_leaf"), 0.0, Some(c_glow), false));
-            let mut rim_pts = Vec::new();
-            for i in 0..=8 {
-                let a = -span * 0.5 + span * (i as f32 / 8.0);
-                rim_pts.push(Vec3::new(r_out * a.sin(), 0.04 + r_out * a.cos(), 0.0));
-            }
-            let (v, f) = make_tube(&rim_pts, &[0.010], 6, 2, 1.0, true);
-            parts.push(make_mesh_part(format!("{prefix}_rim"), bone, v, f, c_guard, mat_gold.clone(), 0.0, None, false));
-            for side in [-1.0f32, 1.0] {
-                let a = side * span * 0.5;
-                let (v, f) = make_tube(&[Vec3::ZERO, Vec3::new(r_out * a.sin(), 0.04 + r_out * a.cos(), 0.0)], &[0.011], 6, 2, 1.0, true);
-                parts.push(make_mesh_part(format!("{prefix}_rib_{side}"), bone, v, f, c_guard, mat_gold.clone(), 0.0, None, false));
-            }
-            let (v, f) = make_ribbon(&[Vec3::ZERO, Vec3::new(0.02, -0.09, -0.02), Vec3::new(0.0, -0.18, -0.03)], &[0.014, 0.020, 0.008], 0.006, 3);
-            parts.push(make_mesh_part(format!("{prefix}_tassel"), bone, v, f, c_rib, MaterialSpec::silk("fan_tassel"), 0.0, None, false));
-        }
+        "sword" => parts.extend(build_sword_variant(&variant, style_colors, bone, prefix)),
+        "spear" => parts.extend(build_spear_variant(&variant, style_colors, bone, prefix)),
+        "orb" => parts.extend(build_orb_variant(&variant, style_colors, bone, prefix)),
+        "fan" => parts.extend(build_fan_variant(&variant, style_colors, bone, prefix)),
         "staff" => {
             let (v, f) = make_cylinder(0.018, 0.022, 0.94, 10, 1.0, -0.34, true, true);
             parts.push(make_mesh_part(format!("{prefix}_shaft"), bone, v, f, c_grip, mat_grip.clone(), 0.0, None, false));

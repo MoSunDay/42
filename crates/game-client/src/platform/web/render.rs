@@ -8,6 +8,7 @@ use xianforge_core::core::math3d::Vec3;
 use crate::render_core::{Camera25D, SceneDrawRequest};
 use crate::screen_fx::ScreenPostFxFrame;
 use crate::scene_layout::{
+    append_humanized_npc_draws,
     append_battle_arena_draws, append_pet_realm_hourly_spawn_draws, append_real_map_draws,
     map_clear_rgba, map_theme,
 };
@@ -121,6 +122,24 @@ impl WasmBrowserClient {
                     time_sec,
                     self.scene_state.has_territory_lord,
                 );
+                // Replace generic static npc_* statues with full humanized 3D paper-dolls + fixed pets!
+                if !self.game_data.npcs_on_map(&self.scene_state.map_id).is_empty() {
+                    draws.retain(|d| !d.asset_id.starts_with("npc_"));
+                    let aligned_grade = self.npc_bond_ui.player_aligned_star.base_grade();
+                    let burn_active = self.npc_bond_ui.player_aligned_star == game_data::ChallengeStar::Star7JiaPlus;
+                    append_humanized_npc_draws(
+                        &mut draws,
+                        &self.catalog,
+                        &self.game_data,
+                        map,
+                        &self.scene_state.map_id,
+                        &self.camera,
+                        aspect,
+                        time_sec,
+                        aligned_grade,
+                        burn_active,
+                    );
+                }
                 if self.scene_state.map_id == self.game_data.pet_realm.map_id {
                     append_pet_realm_hourly_spawn_draws(
                         &mut draws,

@@ -79,6 +79,7 @@ fn weapon_bounds(wtype: &str) -> WeaponBounds {
     match wtype {
         "spear" => WeaponBounds { focal_y: 0.72, focal_z: 0.0, y_lo: 0.18, y_hi: 0.96, helix_r: 0.068, corona_r: 0.105 },
         "staff" => WeaponBounds { focal_y: 0.72, focal_z: 0.0, y_lo: 0.14, y_hi: 0.80, helix_r: 0.082, corona_r: 0.145 },
+        "orb" => WeaponBounds { focal_y: 0.22, focal_z: 0.0, y_lo: 0.05, y_hi: 0.39, helix_r: 0.165, corona_r: 0.215 },
         "fan" => WeaponBounds { focal_y: 0.22, focal_z: 0.0, y_lo: 0.06, y_hi: 0.35, helix_r: 0.145, corona_r: 0.190 },
         "whisk" => WeaponBounds { focal_y: 0.30, focal_z: 0.02, y_lo: 0.04, y_hi: 0.45, helix_r: 0.072, corona_r: 0.105 },
         "hammer" => WeaponBounds { focal_y: 0.40, focal_z: 0.0, y_lo: 0.06, y_hi: 0.48, helix_r: 0.115, corona_r: 0.160 },

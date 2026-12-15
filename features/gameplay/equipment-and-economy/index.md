@@ -15,6 +15,7 @@ Commit: (working-tree, 基于 9df7b24a17ca965f0f06dbe3c25ed3456ca6df25)
 
 1. **天干五阶与「不直接掉落成品装备」红线（`equipment.toml` / `economy_model.toml`）**：
    - 全服装备、法器、灵兽与材料统一分为 `戊 < 丁 < 丙 < 乙 < 甲` 五阶；
+   - **四系武器固化与 52 套国风装备（312 件）**：`WeaponType` 严格锁定为 **剑（`sword`）/ 枪（`spear`）/ 珠（`orb`）/ 折扇（`fan`）** 四系（各 13 套，共 52 套 × 6 部位 = 312 件），由 `equipment_sets_manifest.json` + `scripts/sync_equipment_catalog.py` 作为唯一真相源（SSOT）同步生成 `equipment_appearances.toml` 与 `items/equipment_items.toml`；所有装备物品 1:1 绑定 `icon_asset_id == appearance_id`，由 `xianforge_core::build_equipment_icon_by_id` 与 3D 纸娃娃共用几何/材质/品阶/燃烧流光实时渲染，客户端包裹/穿戴/养成/锻造/祭炼/交易行/Tooltip 全面消除 `item_spirit_crystal` 占位回退，历史 6 套 `appearance_id` 与配方完整兼容。
    - 活动与副本不直接掉落成品装备，统一产出锻造材料/灵尘/胚子后打造鉴定（分解灵尘：戊 `5` / 丁 `10` / 丙 `28`；打造消耗 `100` 灵尘 + `15,000` 银两，品阶权重 `戊 20 / 丁 35 / 丙 30 / 乙 13 / 甲 2`）；穿戴即同步 3D 素衣纸娃娃外观。
 2. **六类宝石与安全/潜能分层（`gems.toml`）**：
    - 6 种属性宝石（`赤阳石` 物攻、`玄灵珠` 法攻、`玄铁晶` 物防、`碧玉髓` 法防、`流风石` 速度、`长生琥珀` 气血）按槽位约束镶嵌，**2 合 1 指数合成（`synth_ratio = 2`）**；

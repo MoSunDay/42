@@ -166,7 +166,7 @@ impl BattleEngine {
             });
             if res.defeated {
                 events.push(BattleEvent::UnitDefeated { unit: attacker });
-                self.on_unit_defeated(attacker);
+                self.on_unit_defeated(attacker, events);
             }
         }
         if let Some(a) = self.units.get_mut(&unit_key(attacker)) {
@@ -205,7 +205,7 @@ impl BattleEngine {
                     });
                     if res.defeated {
                         events.push(BattleEvent::UnitDefeated { unit: k });
-                        self.on_unit_defeated(k);
+                        self.on_unit_defeated(k, events);
                     }
                 }
             }

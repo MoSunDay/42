@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use game_ai::{
-    build_hexagram_sovereign_squad_with_star, build_star_mansion_squad_with_star, decide_hexagram_sovereign_turn,
+    build_hexagram_encounter_with_star, build_star_mansion_encounter_with_star, decide_hexagram_sovereign_turn,
     decide_star_mansion_turn, CombatProfile, HexagramEncounterKind, PlayerTelemetryTracker,
     StarMansionFormation, StrategyConfig, TeamDecisionPlanner,
 };
@@ -273,12 +273,12 @@ impl WorldChallengeManager {
         battle_id: u64,
         seed: u64,
     ) -> Result<BattleEngine, DbError> {
-        let npc_units = match spawn.kind {
+        let (npc_units, rules, summary) = match spawn.kind {
             WorldSpawnKind::StarMansion(form) => {
-                build_star_mansion_squad_with_star(data, form, star, BattleSide::TeamB, seed)
+                build_star_mansion_encounter_with_star(data, form, star, BattleSide::TeamB, seed)
             }
             WorldSpawnKind::HexagramTrial(hk) => {
-                build_hexagram_sovereign_squad_with_star(data, hk, star, BattleSide::TeamB, seed)
+                build_hexagram_encounter_with_star(data, hk, star, BattleSide::TeamB, seed)
             }
         };
         let mut all_units = player_units;
@@ -291,7 +291,9 @@ impl WorldChallengeManager {
             },
             seed,
             all_units,
-        );
+        )
+        .with_encounter_rules(rules)
+        .with_encounter_summary(summary);
         BattleEngine::new(init, data).map_err(|e| DbError::rejected(e.error_code(), e.to_string()))
     }
 

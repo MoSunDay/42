@@ -275,7 +275,7 @@ impl BattleEngine {
             }
             if res.defeated {
                 events.push(BattleEvent::UnitDefeated { unit: attacker });
-                self.on_unit_defeated(attacker);
+                self.on_unit_defeated(attacker, events);
             }
         }
     }

@@ -53,6 +53,7 @@ impl PartyManager {
             auto_approve,
             slots: vec![PartySlot {
                 char_id: leader_char_id,
+            npc_id: None,
                 status: PartyMemberStatus::Leader,
                 formation_pos: leader_slot_cfg.pos,
                 effect: leader_slot_cfg.effect,
@@ -318,6 +319,7 @@ impl PartyManager {
         };
         party.slots.push(PartySlot {
             char_id,
+            npc_id: None,
             status,
             formation_pos,
             effect,

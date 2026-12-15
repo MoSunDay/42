@@ -50,7 +50,7 @@ fn mk_unit(side: BattleSide, slot: u8, name: &str, asset: &str, cls: Option<Clas
         shield: 300,
         alive: hp > 0,
         is_pet: slot >= 5,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         statuses: Vec::new(),
         medicines_used: 0,
         turn_medicines_taken: 0,
@@ -153,6 +153,7 @@ fn build_10v10_snapshot(turn: u16) -> BattleSnapshot {
         turn_deadline_secs: 99,
         context: BattleContext::GuildWar { war_epoch: 1, map_id: "M06".into() },
         units,
+        encounter_summary: None,
     }
 }
 

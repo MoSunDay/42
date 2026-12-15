@@ -3,8 +3,8 @@
   "protocol_version_v2": 2,
   "frame_v2_header_len": 50,
   "max_frame_payload_bytes": 524288,
-  "schema_fingerprint": "e8c29e2fa74b4f09baeb993cb65ffab7ce4d6cc84e113b34fdfedfbb50ce992b",
-  "schema_short_id": "e8c29e2fa74b4f09",
+  "schema_fingerprint": "6e24c84535ffeda85cc959a71f168ef6eed207fd956dcedb81d2880f68880106",
+  "schema_short_id": "6e24c84535ffeda8",
   "v1_vectors": [
     {"name": "c2s_ping", "seq": 1, "frame_hex": "0000000a00010000000100fd001700109b010000"},
     {"name": "c2s_move_to", "seq": 2, "frame_hex": "000000030001000000020a1812"},

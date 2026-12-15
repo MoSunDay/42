@@ -287,6 +287,8 @@ impl BattleEngine {
                 tu.wraith_revive_turns = 0;
                 tu.pet_blessed_revive_available = false;
                 tu.captured_by = Some(actor);
+                tu.departed = true;
+                tu.statuses.clear();
                 if let Some(ref mut cm) = tu.wild_capture_meta {
                     cm.capturable = false;
                 }
@@ -299,6 +301,10 @@ impl BattleEngine {
                 escrowed_until_victory: escrowed,
                 tool_item_def_id: validated_tool,
                 rate_bps,
+            });
+            events.push(BattleEvent::UnitExitedField {
+                unit: target,
+                reason: shared_proto::UnitExitReason::Captured,
             });
         }
     }

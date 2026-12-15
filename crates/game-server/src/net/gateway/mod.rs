@@ -17,6 +17,7 @@ mod handlers_guild;
 mod handlers_inventory;
 mod handlers_life;
 mod handlers_market;
+mod handlers_npc_bond;
 mod handlers_party;
 mod handlers_pet_realm;
 mod handlers_world_battle;
@@ -47,6 +48,7 @@ use crate::guild::GuildManager;
 use crate::guild_war::GuildWarManager;
 use crate::market::{P2pTradeManager, StallManager};
 use crate::net::session::SessionManager;
+use crate::npc_bond::NpcBondManager;
 use crate::party::PartyManager;
 use crate::pet_realm::PetRealmManager;
 use crate::pvp::PvpBattleManager;
@@ -141,6 +143,7 @@ pub struct GatewayState {
     pub guild_war: GuildWarManager,
     pub war_auctions: WarAuctionManager,
     pub parties: PartyManager,
+    pub npc_bond: NpcBondManager,
     pub world_chat: crate::world_chat::WorldChatAndRecruitService,
     pub pet_realm: PetRealmManager,
     pub pvp: PvpBattleManager,
@@ -197,6 +200,7 @@ impl GatewayState {
             guild_war: GuildWarManager::new(),
             war_auctions: WarAuctionManager::new(),
             parties: PartyManager::new(),
+            npc_bond: NpcBondManager::new(),
             world_chat: crate::world_chat::WorldChatAndRecruitService::new(),
             pet_realm: PetRealmManager::new(),
             pvp: PvpBattleManager::new(),

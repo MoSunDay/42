@@ -39,7 +39,7 @@ fn make_unit(uref: UnitRef, name: &str, class_id: Option<ClassId>, asset: &str, 
         party_effect: PartyEffectKind::Balanced,
         equipped_appearances: Vec::new(),
         appearance: None,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
 
@@ -96,6 +96,7 @@ fn pet_v2_skills_classify_melee_callout_chinese_and_show_3d_pre_aim() {
             make_unit(enemy_b0, "敌甲", Some(ClassId::Tianjian), "hero_jianxiake", 2600),
             make_unit(enemy_b1, "敌乙", Some(ClassId::Xuanlei), "hero_longtaizi", 2600),
         ],
+        encounter_summary: None,
     };
     let mut client = BattleClientState::new(data, catalog, hero_a, ClassId::Tianjian);
     client.apply_server_msg(ServerMsg::BattleStart(snap.clone()));
@@ -146,6 +147,7 @@ fn damage_floating_text_propagates_distinct_element_themes() {
             make_unit(a0, "玄雷法尊", Some(ClassId::Xuanlei), "hero_longtaizi", 2400),
             make_unit(b0, "木桩", Some(ClassId::Tianjian), "hero_jianxiake", 5000),
         ],
+        encounter_summary: None,
     };
 
     for (skill_id, expected_theme) in [

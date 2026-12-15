@@ -208,6 +208,8 @@ pub fn run_pet_v2_10v10_balance_sim(data: &GameData, battles: usize, seed: u64) 
                     seed: seed ^ (i as u64 + 17),
                     turn_deadline_secs: 30,
                     max_turns: 20,
+                encounter_rules: Vec::new(),
+                encounter_summary: None,
                     units,
                 },
                 data,

@@ -209,7 +209,7 @@ impl BattleEngine {
         let target_thorns = pet_thorns_params(tu);
         let target_riposte = pet_riposte_params(tu);
         let target_is_wraith = is_undying_wraith(tu);
-        let target_party_taken_mult = tu.party_damage_taken_mult();
+        let target_party_taken_mult = tu.party_damage_taken_mult() * crate::battle::status::phys_dmg_taken_mult(&tu.statuses);
 
         if dodge_chance > 0.0 && self.rng.gen_pct() < dodge_chance {
             events.push(BattleEvent::UnitDodged { actor, target });
@@ -233,7 +233,12 @@ impl BattleEngine {
         }
 
         let eff_pdef = pdef * (1.0 - ignore_def_pct / 100.0).max(0.0);
-        let is_crit = !target_anti_crit && self.rng.gen_pct() < crit_pct as f32;
+        let bonus_crit = self
+            .units
+            .get(&unit_key(actor))
+            .map(|a| crate::battle::status::phys_crit_bonus_pct(&a.statuses))
+            .unwrap_or(0.0);
+        let is_crit = !target_anti_crit && self.rng.gen_pct() < (crit_pct as f32 + bonus_crit);
         let variance = 0.96 + self.rng.gen_f32() * 0.08;
         let base_raw = (patk * 1.15 - eff_pdef * 0.55).max(patk * 0.22).max(1.0);
         let crit_mult = if is_crit { 1.50 } else { 1.00 };
@@ -294,7 +299,7 @@ impl BattleEngine {
                 });
                 if res.defeated {
                     events.push(BattleEvent::UnitDefeated { unit: prot_ref });
-                    self.on_unit_defeated(prot_ref);
+                    self.on_unit_defeated(prot_ref, events);
                     self.trigger_nirvana_ember_on_death(Some(actor), prot_ref, events);
                 }
                 self.on_jade_aegis_shield_hit(actor, prot_ref, res.shield_absorbed, events);
@@ -356,8 +361,8 @@ impl BattleEngine {
         }
 
         if target_defeated {
-            self.on_unit_defeated(target);
             self.trigger_nirvana_ember_on_death(Some(actor), target, events);
+            self.on_unit_defeated(target, events);
         }
 
         if dealt_hp > 0 && target_alive_after {
@@ -420,7 +425,7 @@ impl BattleEngine {
                         }
                         if res.defeated {
                             events.push(BattleEvent::UnitDefeated { unit: actor });
-                            self.on_unit_defeated(actor);
+                            self.on_unit_defeated(actor, events);
                         }
                     }
                 }
@@ -477,7 +482,7 @@ impl BattleEngine {
                         }
                         if res.defeated {
                             events.push(BattleEvent::UnitDefeated { unit: actor });
-                            self.on_unit_defeated(actor);
+                            self.on_unit_defeated(actor, events);
                         }
                     }
                 }

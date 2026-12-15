@@ -154,7 +154,7 @@ fn forge_sacrifice_ui_helpers_and_both_forge_tabs_render_cleanly() {
     };
     let mut out = ctx.run_ui(raw, |ui| {
         egui::CentralPanel::default().show(ui, |ui| {
-            render_equip_forge_tab(ui, &mut life_state, &mut sel, &snap, &data, spec, &mut outbound);
+            render_equip_forge_tab(ui, &mut life_state, &mut sel, &snap, &data, spec, None, None, &mut outbound);
         });
     });
     assert!(out.shapes.len() > 10, "XianLife EquipForge tab with sacrifice panel must emit shapes");

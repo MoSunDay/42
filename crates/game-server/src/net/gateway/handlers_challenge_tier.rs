@@ -70,7 +70,7 @@ pub(super) async fn handle(
             };
 
             if interactive {
-                launch_interactive_challenge(state, cid, kind, resolved_star, today, out_tx).await;
+                launch_interactive_challenge(state, cid, kind, resolved_star, floor, today, out_tx).await;
             } else {
                 launch_activity_challenge(state, acc_id, cid, kind, resolved_star, &map_id, spawn_id, floor, today, out_tx).await;
             }
@@ -78,16 +78,39 @@ pub(super) async fn handle(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn launch_interactive_challenge(
     state: &Arc<GatewayState>,
     cid: u64,
     kind: DialogueChallengeKind,
     resolved_star: ChallengeStar,
+    floor: Option<u8>,
     today: i64,
     out_tx: &mpsc::Sender<OutboundCommand>,
 ) {
     let encounter_key = encounter_key_for_kind(kind);
-    match state.pvp.start_interactive_pve_with_star(
+    let stage_or_floor = match kind {
+        DialogueChallengeKind::FivePeaksPurge => state
+            .five_peaks
+            .get_active_instance_for_leader(cid)
+            .map(|inst| inst.current_stage)
+            .or(floor)
+            .or(Some(1)),
+        DialogueChallengeKind::NineHeavensTower => Some(floor.unwrap_or_else(|| {
+            state
+                .tower
+                .highest_floor(&state.db, cid)
+                .saturating_add(1)
+                .clamp(1, 50)
+        })),
+        _ => floor,
+    };
+    let taixu_blessings = if kind == DialogueChallengeKind::TaixuLabyrinth {
+        state.taixu.active_blessing_keys(cid)
+    } else {
+        Vec::new()
+    };
+    match state.pvp.start_interactive_pve_with_opts(
         &state.db,
         &state.data,
         &state.world,
@@ -96,6 +119,11 @@ async fn launch_interactive_challenge(
         cid,
         encounter_key,
         Some(resolved_star),
+        crate::pvp::InteractivePveOpts {
+            stage_or_floor,
+            taixu_blessings: &taixu_blessings,
+            is_convoy_ambush: false,
+        },
         today,
     ) {
         Ok((battle_snap, tier_ev)) => {

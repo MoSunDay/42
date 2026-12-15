@@ -43,7 +43,7 @@ fn make_unit_snap(side: BattleSide, slot: u8, name: &str, class_id: Option<Class
         shield: 0,
         alive: true,
         is_pet: slot >= 5,
-        pet_meta: None,
+        pet_meta: None, role_tag: None, linked_group: None, death_policy: shared_proto::DeathExitPolicy::StayCorpse,
         statuses: Vec::new(),
         medicines_used: 0,
         turn_medicines_taken: 0,
@@ -72,6 +72,7 @@ fn setup_client_battle() -> BattleClientState {
             make_unit_snap(BattleSide::TeamB, 0, "妖将", Some(ClassId::Xuanlei), "hero_xuanlei"),
             make_unit_snap(BattleSide::TeamB, 5, "灵狐", None, "pet_jiuwei_fox"),
         ],
+        encounter_summary: None,
     };
     client.apply_server_msg(ServerMsg::BattleStart(snap));
     client

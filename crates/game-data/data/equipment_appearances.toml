@@ -1,441 +1,4117 @@
-# 36 Distinct Guofeng 3D Equipment Appearance Styles (6 Slots x 6 Unique Styles)
-# Identical (slot, grade) items share 100% fixed base stats — appearance_id is the SOLE identity difference!
-# Every style is forged from specific regional/challenge materials and swaps live on the plain-robe hero body.
+# 312 Distinct Guofeng 3D Equipment Appearance Styles (52 Sets x 6 Slots)
+# Canonical 4-archetype WeaponType lock: 剑 (sword) / 枪 (spear) / 珠 (orb) / 折扇 (fan).
+# Auto-generated from `equipment_sets_manifest.json` via `scripts/sync_equipment_catalog.py`.
 
-# ==================== 1. 铠甲 / 衣袍 (Armor · 6 款) ====================
+# ==================== 铠甲 (armor · 52 款) ====================
 [[appearances]]
 id = "app_armor_qingyun_robe"
 slot = "armor"
 name = "青云流霜道袍"
 style_tag = "qingyun"
+set_name = "青云流霜套"
 visual_preset = "robe_flowing"
 primary_color = "#2E6A88"
 secondary_color = "#EDF5FA"
 accent_color = "#E0B962"
 required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
-description = "青白交襟宽袖仙门道袍，垂坠金边云纹摆袖，清逸脱俗。"
+description = "【青云流霜套 · 铠甲】青白交襟云纹仙门制式，清逸流霜，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_armor_xuantie_plate"
 slot = "armor"
 name = "玄铁霸王重甲"
 style_tag = "xuantie"
+set_name = "玄铁霸王套"
 visual_preset = "armor_heavy"
 primary_color = "#2C3340"
-secondary_color = "#6E7A8E"
-accent_color = "#D9A441"
+secondary_color = "#748096"
+accent_color = "#DEA63E"
 required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 2 }]
-description = "玄黑叠片鳞甲配兽首宽肩甲与鎏金胸铠，威势沉雄。"
+description = "【玄铁霸王套 · 铠甲】玄黑叠片鳞甲配鎏金虎首，厚重沉雄，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_armor_zixiao_vestment"
 slot = "armor"
 name = "紫霄星纹法衣"
 style_tag = "zixiao"
+set_name = "紫霄御雷套"
 visual_preset = "vestment_wide_sleeve"
 primary_color = "#4B2E78"
 secondary_color = "#E6DCF8"
-accent_color = "#89D4FF"
+accent_color = "#82D6FF"
 required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
-description = "紫靛星斗大袖法袍，袖口绣电光雷纹，施法间衣袂翻飞。"
+description = "【紫霄御雷套 · 铠甲】紫靛星斗电纹法装，掌御天雷灵珠，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_armor_chiyan_raiment"
 slot = "armor"
 name = "赤焰朱雀战袍"
 style_tag = "chiyan"
+set_name = "赤焰朱雀套"
 visual_preset = "warrior_flame"
 primary_color = "#9E2424"
-secondary_color = "#2A1E24"
+secondary_color = "#2E1C22"
 accent_color = "#F4B942"
 required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
-description = "赤霞金焰紧身战袍配凤翎护肩，烈火焚天之姿。"
+description = "【赤焰朱雀套 · 铠甲】赤霞金焰朱羽紧身战袍，烈火焚天，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_armor_mozhu_tunic"
 slot = "armor"
 name = "墨竹寒林劲装"
 style_tag = "mozhu"
+set_name = "墨竹寒林套"
 visual_preset = "tunic_martial"
 primary_color = "#1F4F48"
 secondary_color = "#DCECE6"
 accent_color = "#96D6A8"
 required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
-description = "黛绿劲装窄袖护腕，衣襟绣墨竹疏影，轻灵迅捷。"
+description = "【墨竹寒林套 · 铠甲】黛绿窄袖竹影劲装，潇洒游侠风度，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_armor_bingxue_gown"
 slot = "armor"
 name = "昆仑素雪仙裳"
 style_tag = "bingxue"
+set_name = "昆仑素雪套"
 visual_preset = "gown_celestial"
 primary_color = "#DCECF8"
 secondary_color = "#7EC2E6"
 accent_color = "#F7E29C"
 required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_canglan_coral_iron", count = 2 }]
-description = "霜白冰绡叠层仙裳，裙袂嵌寒玉星屑，清冷出尘。"
+description = "【昆仑素雪套 · 铠甲】素白冰绡霜玉星屑仙裳，清冷出尘，同品定值专属3D外观。"
 
-# ==================== 2. 头盔 / 发冠 (Helmet · 6 款) ====================
+[[appearances]]
+id = "app_armor_qinglong"
+slot = "armor"
+name = "青龙鳞云帝铠"
+style_tag = "qinglong"
+set_name = "东海青龙套"
+visual_preset = "armor_imperial"
+primary_color = "#146B66"
+secondary_color = "#B8F2E6"
+accent_color = "#F0C858"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【东海青龙套 · 铠甲】碧海苍青龙鳞鎏金，东海圣龙镇波之姿，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_baihu"
+slot = "armor"
+name = "白虎庚金战甲"
+style_tag = "baihu"
+set_name = "西岳白虎套"
+visual_preset = "armor_heavy"
+primary_color = "#E6ECF2"
+secondary_color = "#475569"
+accent_color = "#F5B841"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_kunlun_frost_marrow", count = 2 }]
+description = "【西岳白虎套 · 铠甲】霜银黑纹庚金虎甲，西岳杀伐锐气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_xuanwu"
+slot = "armor"
+name = "玄武镇海龟甲"
+style_tag = "xuanwu"
+set_name = "北冥玄武套"
+visual_preset = "armor_heavy"
+primary_color = "#1D3557"
+secondary_color = "#64A6BD"
+accent_color = "#C9A24B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_canglan_coral_iron", count = 2 }]
+description = "【北冥玄武套 · 铠甲】深溟靛蓝龟纹重甲，稳如沧海磐石，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_qilin"
+slot = "armor"
+name = "麒麟瑞锦金袍"
+style_tag = "qilin"
+set_name = "瑞祥麒麟套"
+visual_preset = "armor_imperial"
+primary_color = "#C48B28"
+secondary_color = "#FFF3D1"
+accent_color = "#2EC4B6"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【瑞祥麒麟套 · 铠甲】琥珀流金碧玉瑞锦，祥兽降世气度，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_fenghuang"
+slot = "armor"
+name = "丹凰涅槃仙霓裳"
+style_tag = "fenghuang"
+set_name = "九天丹凰套"
+visual_preset = "gown_celestial"
+primary_color = "#C83E37"
+secondary_color = "#FFE2A8"
+accent_color = "#FF8C42"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【九天丹凰套 · 铠甲】朱丹赤金凤羽霓裳，九天涅槃华彩，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_kunpeng"
+slot = "armor"
+name = "鲲鹏扶摇沧海袍"
+style_tag = "kunpeng"
+set_name = "扶摇鲲鹏套"
+visual_preset = "robe_flowing"
+primary_color = "#1E4E79"
+secondary_color = "#A8DADC"
+accent_color = "#FFD166"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_kunlun_frost_marrow", count = 2 }]
+description = "【扶摇鲲鹏套 · 铠甲】海天蔚蓝配金羽云纹，扶摇九万里，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_baize"
+slot = "armor"
+name = "白泽通灵素玉袍"
+style_tag = "baize"
+set_name = "圣灵白泽套"
+visual_preset = "robe_lotus"
+primary_color = "#F1F5F0"
+secondary_color = "#9AD1B8"
+accent_color = "#D9A84E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【圣灵白泽套 · 铠甲】月白青玉温润圣兽纹，洞悉万物灵性，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_yinglong"
+slot = "armor"
+name = "应龙行雨翼铠"
+style_tag = "yinglong"
+set_name = "凌霄应龙套"
+visual_preset = "armor_imperial"
+primary_color = "#3B5BA5"
+secondary_color = "#E8F1FF"
+accent_color = "#F2C14E"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【凌霄应龙套 · 铠甲】霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_taixu"
+slot = "armor"
+name = "太虚星渊法袍"
+style_tag = "taixu"
+set_name = "太虚幻境套"
+visual_preset = "vestment_wide_sleeve"
+primary_color = "#3A2D6B"
+secondary_color = "#C5B8F6"
+accent_color = "#64E8DE"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_leize_thunder_amber", count = 2 }]
+description = "【太虚幻境套 · 铠甲】星渊紫蓝与青荧灵光，太虚幻境妙法，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_canglan"
+slot = "armor"
+name = "沧澜鲛绡海袍"
+style_tag = "canglan"
+set_name = "沧澜海府套"
+visual_preset = "robe_flowing"
+primary_color = "#0F5C78"
+secondary_color = "#9AE6F0"
+accent_color = "#F0B67F"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【沧澜海府套 · 铠甲】深海碧蓝点缀珊瑚暖金，海府鲛绡清辉，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_qingqiu"
+slot = "armor"
+name = "青丘九尾霓裳"
+style_tag = "qingqiu"
+set_name = "青丘狐影套"
+visual_preset = "gown_celestial"
+primary_color = "#D96B8A"
+secondary_color = "#FFF0F5"
+accent_color = "#F3C669"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【青丘狐影套 · 铠甲】桃绯雪白配金丝狐纹，青丘灵魅绝尘，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_baicao"
+slot = "armor"
+name = "百草回春药衣"
+style_tag = "baicao"
+set_name = "百草灵谷套"
+visual_preset = "robe_lotus"
+primary_color = "#3D7A52"
+secondary_color = "#E6F7DF"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【百草灵谷套 · 铠甲】翠绿嫩芽配杏黄药纹，百草灵谷仁心，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_jianzhong"
+slot = "armor"
+name = "剑冢星陨玄氅"
+style_tag = "jianzhong"
+set_name = "剑冢残星套"
+visual_preset = "coat_shadow"
+primary_color = "#3B4254"
+secondary_color = "#CBD5E1"
+accent_color = "#7DD3FC"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 2 }]
+description = "【剑冢残星套 · 铠甲】陨铁苍灰映寒星剑芒，万剑埋骨沧桑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_leize"
+slot = "armor"
+name = "雷泽奔雷战袍"
+style_tag = "leize"
+set_name = "雷泽天罚套"
+visual_preset = "warrior_flame"
+primary_color = "#3E2A6E"
+secondary_color = "#A78BFA"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【雷泽天罚套 · 铠甲】雷霆深紫配天青电弧，九霄天罚凛威，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_huoshan"
+slot = "armor"
+name = "炎狱熔岩重甲"
+style_tag = "huoshan"
+set_name = "炎狱焚天套"
+visual_preset = "armor_heavy"
+primary_color = "#7F1D1D"
+secondary_color = "#F97316"
+accent_color = "#FDE047"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 2 }]
+description = "【炎狱焚天套 · 铠甲】黑曜熔岩缀炽金火纹，火山炎狱霸气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_youming"
+slot = "armor"
+name = "幽冥鬼影长氅"
+style_tag = "youming"
+set_name = "幽冥黄泉套"
+visual_preset = "coat_shadow"
+primary_color = "#23263A"
+secondary_color = "#5EEAD4"
+accent_color = "#A78BFA"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【幽冥黄泉套 · 铠甲】玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_beidou"
+slot = "armor"
+name = "北斗天枢星袍"
+style_tag = "beidou"
+set_name = "北斗七星套"
+visual_preset = "vestment_wide_sleeve"
+primary_color = "#1E3A8A"
+secondary_color = "#DBEAFE"
+accent_color = "#FACC15"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_leize_thunder_amber", count = 2 }]
+description = "【北斗七星套 · 铠甲】深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_ziwei"
+slot = "armor"
+name = "紫微中宫帝袍"
+style_tag = "ziwei"
+set_name = "紫微帝星套"
+visual_preset = "armor_imperial"
+primary_color = "#581C87"
+secondary_color = "#F5D0FE"
+accent_color = "#FBBF24"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_leize_thunder_amber", count = 2 }]
+description = "【紫微帝星套 · 铠甲】帝王绛紫配九霄赤金，中宫紫微威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_taiyang"
+slot = "armor"
+name = "金乌耀日战袍"
+style_tag = "taiyang"
+set_name = "扶桑金乌套"
+visual_preset = "warrior_flame"
+primary_color = "#D97706"
+secondary_color = "#FEF3C7"
+accent_color = "#EF4444"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【扶桑金乌套 · 铠甲】赤阳鎏金映日轮圣辉，扶桑神鸟炽烈，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_taiyin"
+slot = "armor"
+name = "广寒清辉月裳"
+style_tag = "taiyin"
+set_name = "广寒月华套"
+visual_preset = "gown_celestial"
+primary_color = "#CBD5E1"
+secondary_color = "#E0F2FE"
+accent_color = "#C084FC"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【广寒月华套 · 铠甲】银月素白泛淡紫清光，广寒桂宫雅洁，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_qiankun"
+slot = "armor"
+name = "乾坤两仪道袍"
+style_tag = "qiankun"
+set_name = "乾坤八卦套"
+visual_preset = "robe_flowing"
+primary_color = "#1F2937"
+secondary_color = "#F9FAFB"
+accent_color = "#D4AF37"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【乾坤八卦套 · 铠甲】玄黑素白太极两仪配古金，大道至简，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_xinghe"
+slot = "armor"
+name = "星河织梦广袖衣"
+style_tag = "xinghe"
+set_name = "银汉星河套"
+visual_preset = "vestment_wide_sleeve"
+primary_color = "#1E2952"
+secondary_color = "#93C5FD"
+accent_color = "#F472B6"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【银汉星河套 · 铠甲】天河深蓝点缀星蓝与霞粉，浪漫浩瀚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_chaoxia"
+slot = "armor"
+name = "丹霞拂晓云袍"
+style_tag = "chaoxia"
+set_name = "丹霞拂晓套"
+visual_preset = "robe_flowing"
+primary_color = "#E05A47"
+secondary_color = "#FDE2C8"
+accent_color = "#7B61FF"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【丹霞拂晓套 · 铠甲】朝霞珊瑚橘配晓雾紫，破晓清朗生机，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_cangqiong"
+slot = "armor"
+name = "苍穹御风劲装"
+style_tag = "cangqiong"
+set_name = "苍穹御风套"
+visual_preset = "tunic_martial"
+primary_color = "#2B7A9E"
+secondary_color = "#E0F7FA"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【苍穹御风套 · 铠甲】澄空青蓝配金鹰劲装，御风破空轻灵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_qingci"
+slot = "armor"
+name = "汝窑天青素袍"
+style_tag = "qingci"
+set_name = "汝窑青瓷套"
+visual_preset = "robe_lotus"
+primary_color = "#7EA8BE"
+secondary_color = "#F2F7F5"
+accent_color = "#C9A66B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【汝窑青瓷套 · 铠甲】雨过天青瓷釉配淡金开片，宋韵风雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_danqing"
+slot = "armor"
+name = "丹青山水宣袍"
+style_tag = "danqing"
+set_name = "泼墨丹青套"
+visual_preset = "robe_flowing"
+primary_color = "#2B2D42"
+secondary_color = "#F4EFE6"
+accent_color = "#D94E4E"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【泼墨丹青套 · 铠甲】宣纸素白泼墨点朱砂印，文人画意盎然，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_liuli"
+slot = "armor"
+name = "琉璃净光法衣"
+style_tag = "liuli"
+set_name = "药师琉璃套"
+visual_preset = "vestment_wide_sleeve"
+primary_color = "#0284C7"
+secondary_color = "#BAE6FD"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【药师琉璃套 · 铠甲】澄澈琉璃湛蓝配佛光暖金，清净庄严，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_feicui"
+slot = "armor"
+name = "琅琊翠玉仙裳"
+style_tag = "feicui"
+set_name = "琅琊翡翠套"
+visual_preset = "gown_celestial"
+primary_color = "#0D9488"
+secondary_color = "#CCFBF1"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【琅琊翡翠套 · 铠甲】莹润帝王翡翠配赤金镶丝，贵气清雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_longquan"
+slot = "armor"
+name = "龙泉铸剑侠衣"
+style_tag = "longquan"
+set_name = "龙泉古剑套"
+visual_preset = "tunic_martial"
+primary_color = "#2A4D46"
+secondary_color = "#D4C9A8"
+accent_color = "#C88A3B"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【龙泉古剑套 · 铠甲】古青铜绿配麻金剑鞘色，名剑出炉古韵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_bawang"
+slot = "armor"
+name = "霸王乌金吞兽铠"
+style_tag = "bawang"
+set_name = "霸王破阵套"
+visual_preset = "armor_heavy"
+primary_color = "#4A151B"
+secondary_color = "#262626"
+accent_color = "#E5B245"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【霸王破阵套 · 铠甲】绛黑乌金战甲配猩红战缨，力拔山兮气盖世，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_taohua"
+slot = "armor"
+name = "十里桃夭仙裙"
+style_tag = "taohua"
+set_name = "十里桃花套"
+visual_preset = "gown_celestial"
+primary_color = "#F48FB1"
+secondary_color = "#FFF5F7"
+accent_color = "#81C784"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【十里桃花套 · 铠甲】灼灼春桃粉配嫩柳青，十里芳华明媚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_qinglian"
+slot = "armor"
+name = "青莲净尘仙袍"
+style_tag = "qinglian"
+set_name = "净世青莲套"
+visual_preset = "robe_lotus"
+primary_color = "#2A9D8F"
+secondary_color = "#ECFDF5"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【净世青莲套 · 铠甲】荷叶青碧映雪白莲蕊，出淤泥而不染，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_qiufeng"
+slot = "armor"
+name = "枫林霜叶侠衣"
+style_tag = "qiufeng"
+set_name = "枫林落霞套"
+visual_preset = "tunic_martial"
+primary_color = "#B83A2D"
+secondary_color = "#F9D5A7"
+accent_color = "#7C2D12"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【枫林落霞套 · 铠甲】霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_hanmei"
+slot = "armor"
+name = "寒梅映雪鹤氅"
+style_tag = "hanmei"
+set_name = "傲雪寒梅套"
+visual_preset = "robe_flowing"
+primary_color = "#E2E8F0"
+secondary_color = "#BE185D"
+accent_color = "#475569"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【傲雪寒梅套 · 铠甲】皑皑霜雪点几点红梅，暗香浮动傲骨，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_lanruo"
+slot = "armor"
+name = "幽兰空谷仙衣"
+style_tag = "lanruo"
+set_name = "幽谷素兰套"
+visual_preset = "robe_lotus"
+primary_color = "#6D597A"
+secondary_color = "#F3EDF7"
+accent_color = "#B5D99C"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【幽谷素兰套 · 铠甲】淡藕荷紫配兰叶浅绿，空谷幽兰清芳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_songhe"
+slot = "armor"
+name = "松鹤延年羽衣"
+style_tag = "songhe"
+set_name = "苍松仙鹤套"
+visual_preset = "robe_flowing"
+primary_color = "#1E463A"
+secondary_color = "#F8FAFC"
+accent_color = "#DC2626"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【苍松仙鹤套 · 铠甲】苍松墨绿配仙鹤素羽朱顶，清奇高古，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_xuanyuan"
+slot = "armor"
+name = "轩辕圣皇金铠"
+style_tag = "xuanyuan"
+set_name = "轩辕圣道套"
+visual_preset = "armor_imperial"
+primary_color = "#B47B1E"
+secondary_color = "#FEF9C3"
+accent_color = "#2563EB"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【轩辕圣道套 · 铠甲】人皇赤金镶青冥圣光，万民仰望正道威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_chiyou"
+slot = "armor"
+name = "九黎魔神战甲"
+style_tag = "chiyou"
+set_name = "九黎战魂套"
+visual_preset = "armor_heavy"
+primary_color = "#4C1D95"
+secondary_color = "#991B1B"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【九黎战魂套 · 铠甲】玄紫配魔赤铜金，兵主九黎蛮荒煞气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_shura"
+slot = "armor"
+name = "修罗血狱魔袍"
+style_tag = "shura"
+set_name = "修罗血煞套"
+visual_preset = "coat_shadow"
+primary_color = "#881337"
+secondary_color = "#18181B"
+accent_color = "#FB7185"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【修罗血煞套 · 铠甲】血狱暗绯配玄黑炽红，修罗战场嗜血狂澜，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_hunyuan"
+slot = "armor"
+name = "混元大道法袍"
+style_tag = "hunyuan"
+set_name = "混元无极套"
+visual_preset = "vestment_wide_sleeve"
+primary_color = "#5B4B8A"
+secondary_color = "#F6E8B1"
+accent_color = "#52B788"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【混元无极套 · 铠甲】鸿蒙紫配玄黄玉翠，五行混元归一大道，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_zhenyue"
+slot = "armor"
+name = "镇岳金刚山文铠"
+style_tag = "zhenyue"
+set_name = "镇岳神将套"
+visual_preset = "armor_heavy"
+primary_color = "#5C4033"
+secondary_color = "#D6C5B3"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_canglan_coral_iron", count = 2 }]
+description = "【镇岳神将套 · 铠甲】古铜岩棕配鎏金山文甲，不动如五岳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_zhuxian"
+slot = "armor"
+name = "诛仙四剑玄袍"
+style_tag = "zhuxian"
+set_name = "诛仙剑阵套"
+visual_preset = "coat_shadow"
+primary_color = "#1E1B4B"
+secondary_color = "#DC2626"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【诛仙剑阵套 · 铠甲】墨夜玄蓝裂血红电青剑光，四剑阵图威慑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_penglai"
+slot = "armor"
+name = "蓬莱仙岛霞裳"
+style_tag = "penglai"
+set_name = "蓬莱碧海套"
+visual_preset = "gown_celestial"
+primary_color = "#0EA5A4"
+secondary_color = "#E0FFFC"
+accent_color = "#FCD34D"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【蓬莱碧海套 · 铠甲】碧海青翠映仙霞金浪，东海蓬莱仙山韵味，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_yaochi"
+slot = "armor"
+name = "瑶池蟠桃仙袍"
+style_tag = "yaochi"
+set_name = "瑶池金母套"
+visual_preset = "gown_celestial"
+primary_color = "#CA8A04"
+secondary_color = "#FFFBEB"
+accent_color = "#EC4899"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【瑶池金母套 · 铠甲】御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_tianhe"
+slot = "armor"
+name = "天河银甲水师铠"
+style_tag = "tianhe"
+set_name = "天河水师套"
+visual_preset = "armor_imperial"
+primary_color = "#1D4ED8"
+secondary_color = "#E0E7FF"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_kunlun_frost_marrow", count = 2 }]
+description = "【天河水师套 · 铠甲】星河蔚蓝锻天银战甲，天庭水师统帅风采，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_armor_wudao"
+slot = "armor"
+name = "斩道凌霄飞升袍"
+style_tag = "wudao"
+set_name = "斩道飞升套"
+visual_preset = "armor_imperial"
+primary_color = "#F8FAFC"
+secondary_color = "#D97706"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【斩道飞升套 · 铠甲】至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升，同品定值专属3D外观。"
+
+# ==================== 头冠 (helmet · 52 款) ====================
 [[appearances]]
 id = "app_helmet_qingyun_crown"
 slot = "helmet"
 name = "青云白玉道冠"
 style_tag = "qingyun"
+set_name = "青云流霜套"
 visual_preset = "crown_jade"
-primary_color = "#F0F5F9"
-secondary_color = "#387898"
-accent_color = "#E2BE68"
+primary_color = "#2E6A88"
+secondary_color = "#EDF5FA"
+accent_color = "#E0B962"
 required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
-description = "莲瓣白玉束发道冠，垂青云丝绦，仙风道骨。"
+description = "【青云流霜套 · 头冠】青白交襟云纹仙门制式，清逸流霜，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_helmet_xuantie_helm"
 slot = "helmet"
 name = "玄铁虎纹战盔"
 style_tag = "xuantie"
+set_name = "玄铁霸王套"
 visual_preset = "helm_warlord"
-primary_color = "#323A4A"
-secondary_color = "#8A96AA"
-accent_color = "#E5AE44"
+primary_color = "#2C3340"
+secondary_color = "#748096"
+accent_color = "#DEA63E"
 required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
-description = "玄铁双翼护额战盔，盔顶红缨飞扬，威凛阵前。"
+description = "【玄铁霸王套 · 头冠】玄黑叠片鳞甲配鎏金虎首，厚重沉雄，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_helmet_zixiao_diadem"
 slot = "helmet"
 name = "紫霄雷纹发冠"
 style_tag = "zixiao"
+set_name = "紫霄御雷套"
 visual_preset = "diadem_thunder"
-primary_color = "#54328A"
-secondary_color = "#D8C6FA"
-accent_color = "#7FD4FF"
+primary_color = "#4B2E78"
+secondary_color = "#E6DCF8"
+accent_color = "#82D6FF"
 required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
-description = "紫金星月法冠，额前悬雷晶灵珠，聚气凝神。"
+description = "【紫霄御雷套 · 头冠】紫靛星斗电纹法装，掌御天雷灵珠，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_helmet_chiyan_headband"
 slot = "helmet"
 name = "赤焰朱羽抹额"
 style_tag = "chiyan"
+set_name = "赤焰朱雀套"
 visual_preset = "headband_phoenix"
-primary_color = "#B22828"
-secondary_color = "#3A1E22"
-accent_color = "#F6C24A"
+primary_color = "#9E2424"
+secondary_color = "#2E1C22"
+accent_color = "#F4B942"
 required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
-description = "绯红织金抹额配朱雀尾羽发饰，英姿勃发。"
+description = "【赤焰朱雀套 · 头冠】赤霞金焰朱羽紧身战袍，烈火焚天，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_helmet_mozhu_hat"
 slot = "helmet"
 name = "墨竹游侠斗笠"
 style_tag = "mozhu"
+set_name = "墨竹寒林套"
 visual_preset = "hat_bamboo"
-primary_color = "#2C5E50"
-secondary_color = "#C8B88A"
-accent_color = "#86D4A0"
+primary_color = "#1F4F48"
+secondary_color = "#DCECE6"
+accent_color = "#96D6A8"
 required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
-description = "青竹编织广檐游侠斗笠，悬墨玉流苏，潇洒孤高。"
+description = "【墨竹寒林套 · 头冠】黛绿窄袖竹影劲装，潇洒游侠风度，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_helmet_bingxue_hairpin"
 slot = "helmet"
 name = "昆仑冰晶步摇冠"
 style_tag = "bingxue"
+set_name = "昆仑素雪套"
 visual_preset = "hairpin_frost"
-primary_color = "#E4F2FC"
-secondary_color = "#8CD0F2"
-accent_color = "#F8E6A2"
+primary_color = "#DCECF8"
+secondary_color = "#7EC2E6"
+accent_color = "#F7E29C"
 required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
-description = "寒玉双翼步摇花冠，步履间冰晶珠络轻摇。"
+description = "【昆仑素雪套 · 头冠】素白冰绡霜玉星屑仙裳，清冷出尘，同品定值专属3D外观。"
 
-# ==================== 3. 武器 (Weapon · 6 款) ====================
+[[appearances]]
+id = "app_helmet_qinglong"
+slot = "helmet"
+name = "青龙角羽战盔"
+style_tag = "qinglong"
+set_name = "东海青龙套"
+visual_preset = "helm_warlord"
+primary_color = "#146B66"
+secondary_color = "#B8F2E6"
+accent_color = "#F0C858"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【东海青龙套 · 头冠】碧海苍青龙鳞鎏金，东海圣龙镇波之姿，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_baihu"
+slot = "helmet"
+name = "白虎霜牙战冠"
+style_tag = "baihu"
+set_name = "西岳白虎套"
+visual_preset = "crown_jade"
+primary_color = "#E6ECF2"
+secondary_color = "#475569"
+accent_color = "#F5B841"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【西岳白虎套 · 头冠】霜银黑纹庚金虎甲，西岳杀伐锐气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_xuanwu"
+slot = "helmet"
+name = "玄武沧溟玄帽"
+style_tag = "xuanwu"
+set_name = "北冥玄武套"
+visual_preset = "hood_shadow"
+primary_color = "#1D3557"
+secondary_color = "#64A6BD"
+accent_color = "#C9A24B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【北冥玄武套 · 头冠】深溟靛蓝龟纹重甲，稳如沧海磐石，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_qilin"
+slot = "helmet"
+name = "麒麟祥云帝冠"
+style_tag = "qilin"
+set_name = "瑞祥麒麟套"
+visual_preset = "crown_imperial"
+primary_color = "#C48B28"
+secondary_color = "#FFF3D1"
+accent_color = "#2EC4B6"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑞祥麒麟套 · 头冠】琥珀流金碧玉瑞锦，祥兽降世气度，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_fenghuang"
+slot = "helmet"
+name = "丹凰翎羽凤冠"
+style_tag = "fenghuang"
+set_name = "九天丹凰套"
+visual_preset = "headband_phoenix"
+primary_color = "#C83E37"
+secondary_color = "#FFE2A8"
+accent_color = "#FF8C42"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【九天丹凰套 · 头冠】朱丹赤金凤羽霓裳，九天涅槃华彩，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_kunpeng"
+slot = "helmet"
+name = "鲲鹏垂天星额"
+style_tag = "kunpeng"
+set_name = "扶摇鲲鹏套"
+visual_preset = "circlet_star"
+primary_color = "#1E4E79"
+secondary_color = "#A8DADC"
+accent_color = "#FFD166"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【扶摇鲲鹏套 · 头冠】海天蔚蓝配金羽云纹，扶摇九万里，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_baize"
+slot = "helmet"
+name = "白泽祥角莲冠"
+style_tag = "baize"
+set_name = "圣灵白泽套"
+visual_preset = "crown_lotus"
+primary_color = "#F1F5F0"
+secondary_color = "#9AD1B8"
+accent_color = "#D9A84E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【圣灵白泽套 · 头冠】月白青玉温润圣兽纹，洞悉万物灵性，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_yinglong"
+slot = "helmet"
+name = "应龙御空金冠"
+style_tag = "yinglong"
+set_name = "凌霄应龙套"
+visual_preset = "diadem_thunder"
+primary_color = "#3B5BA5"
+secondary_color = "#E8F1FF"
+accent_color = "#F2C14E"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【凌霄应龙套 · 头冠】霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_taixu"
+slot = "helmet"
+name = "太虚幻月额冠"
+style_tag = "taixu"
+set_name = "太虚幻境套"
+visual_preset = "circlet_star"
+primary_color = "#3A2D6B"
+secondary_color = "#C5B8F6"
+accent_color = "#64E8DE"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【太虚幻境套 · 头冠】星渊紫蓝与青荧灵光，太虚幻境妙法，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_canglan"
+slot = "helmet"
+name = "沧澜珊瑚珠冠"
+style_tag = "canglan"
+set_name = "沧澜海府套"
+visual_preset = "hairpin_frost"
+primary_color = "#0F5C78"
+secondary_color = "#9AE6F0"
+accent_color = "#F0B67F"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【沧澜海府套 · 头冠】深海碧蓝点缀珊瑚暖金，海府鲛绡清辉，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_qingqiu"
+slot = "helmet"
+name = "青丘灵狐步摇"
+style_tag = "qingqiu"
+set_name = "青丘狐影套"
+visual_preset = "hairpin_frost"
+primary_color = "#D96B8A"
+secondary_color = "#FFF0F5"
+accent_color = "#F3C669"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【青丘狐影套 · 头冠】桃绯雪白配金丝狐纹，青丘灵魅绝尘，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_baicao"
+slot = "helmet"
+name = "百草青芽莲冠"
+style_tag = "baicao"
+set_name = "百草灵谷套"
+visual_preset = "crown_lotus"
+primary_color = "#3D7A52"
+secondary_color = "#E6F7DF"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【百草灵谷套 · 头冠】翠绿嫩芽配杏黄药纹，百草灵谷仁心，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_jianzhong"
+slot = "helmet"
+name = "剑冢寒铁束冠"
+style_tag = "jianzhong"
+set_name = "剑冢残星套"
+visual_preset = "crown_jade"
+primary_color = "#3B4254"
+secondary_color = "#CBD5E1"
+accent_color = "#7DD3FC"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【剑冢残星套 · 头冠】陨铁苍灰映寒星剑芒，万剑埋骨沧桑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_leize"
+slot = "helmet"
+name = "雷泽紫电战冠"
+style_tag = "leize"
+set_name = "雷泽天罚套"
+visual_preset = "diadem_thunder"
+primary_color = "#3E2A6E"
+secondary_color = "#A78BFA"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【雷泽天罚套 · 头冠】雷霆深紫配天青电弧，九霄天罚凛威，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_huoshan"
+slot = "helmet"
+name = "炎狱业火战盔"
+style_tag = "huoshan"
+set_name = "炎狱焚天套"
+visual_preset = "helm_warlord"
+primary_color = "#7F1D1D"
+secondary_color = "#F97316"
+accent_color = "#FDE047"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【炎狱焚天套 · 头冠】黑曜熔岩缀炽金火纹，火山炎狱霸气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_youming"
+slot = "helmet"
+name = "幽冥渡魂兜帽"
+style_tag = "youming"
+set_name = "幽冥黄泉套"
+visual_preset = "hood_shadow"
+primary_color = "#23263A"
+secondary_color = "#5EEAD4"
+accent_color = "#A78BFA"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【幽冥黄泉套 · 头冠】玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_beidou"
+slot = "helmet"
+name = "北斗摇光星额"
+style_tag = "beidou"
+set_name = "北斗七星套"
+visual_preset = "circlet_star"
+primary_color = "#1E3A8A"
+secondary_color = "#DBEAFE"
+accent_color = "#FACC15"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【北斗七星套 · 头冠】深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_ziwei"
+slot = "helmet"
+name = "紫微九旒帝冠"
+style_tag = "ziwei"
+set_name = "紫微帝星套"
+visual_preset = "crown_imperial"
+primary_color = "#581C87"
+secondary_color = "#F5D0FE"
+accent_color = "#FBBF24"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【紫微帝星套 · 头冠】帝王绛紫配九霄赤金，中宫紫微威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_taiyang"
+slot = "helmet"
+name = "金乌扶桑日抹"
+style_tag = "taiyang"
+set_name = "扶桑金乌套"
+visual_preset = "headband_phoenix"
+primary_color = "#D97706"
+secondary_color = "#FEF3C7"
+accent_color = "#EF4444"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【扶桑金乌套 · 头冠】赤阳鎏金映日轮圣辉，扶桑神鸟炽烈，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_taiyin"
+slot = "helmet"
+name = "广寒新月银冠"
+style_tag = "taiyin"
+set_name = "广寒月华套"
+visual_preset = "circlet_star"
+primary_color = "#CBD5E1"
+secondary_color = "#E0F2FE"
+accent_color = "#C084FC"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【广寒月华套 · 头冠】银月素白泛淡紫清光，广寒桂宫雅洁，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_qiankun"
+slot = "helmet"
+name = "乾坤太极玉冠"
+style_tag = "qiankun"
+set_name = "乾坤八卦套"
+visual_preset = "crown_jade"
+primary_color = "#1F2937"
+secondary_color = "#F9FAFB"
+accent_color = "#D4AF37"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【乾坤八卦套 · 头冠】玄黑素白太极两仪配古金，大道至简，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_xinghe"
+slot = "helmet"
+name = "星河银汉珠冠"
+style_tag = "xinghe"
+set_name = "银汉星河套"
+visual_preset = "hairpin_frost"
+primary_color = "#1E2952"
+secondary_color = "#93C5FD"
+accent_color = "#F472B6"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【银汉星河套 · 头冠】天河深蓝点缀星蓝与霞粉，浪漫浩瀚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_chaoxia"
+slot = "helmet"
+name = "丹霞朝露玉冠"
+style_tag = "chaoxia"
+set_name = "丹霞拂晓套"
+visual_preset = "crown_lotus"
+primary_color = "#E05A47"
+secondary_color = "#FDE2C8"
+accent_color = "#7B61FF"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【丹霞拂晓套 · 头冠】朝霞珊瑚橘配晓雾紫，破晓清朗生机，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_cangqiong"
+slot = "helmet"
+name = "苍穹凌风额饰"
+style_tag = "cangqiong"
+set_name = "苍穹御风套"
+visual_preset = "circlet_star"
+primary_color = "#2B7A9E"
+secondary_color = "#E0F7FA"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【苍穹御风套 · 头冠】澄空青蓝配金鹰劲装，御风破空轻灵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_qingci"
+slot = "helmet"
+name = "汝窑冰裂玉冠"
+style_tag = "qingci"
+set_name = "汝窑青瓷套"
+visual_preset = "crown_jade"
+primary_color = "#7EA8BE"
+secondary_color = "#F2F7F5"
+accent_color = "#C9A66B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【汝窑青瓷套 · 头冠】雨过天青瓷釉配淡金开片，宋韵风雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_danqing"
+slot = "helmet"
+name = "丹青隐士竹笠"
+style_tag = "danqing"
+set_name = "泼墨丹青套"
+visual_preset = "hat_bamboo"
+primary_color = "#2B2D42"
+secondary_color = "#F4EFE6"
+accent_color = "#D94E4E"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【泼墨丹青套 · 头冠】宣纸素白泼墨点朱砂印，文人画意盎然，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_liuli"
+slot = "helmet"
+name = "琉璃宝相莲冠"
+style_tag = "liuli"
+set_name = "药师琉璃套"
+visual_preset = "crown_lotus"
+primary_color = "#0284C7"
+secondary_color = "#BAE6FD"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【药师琉璃套 · 头冠】澄澈琉璃湛蓝配佛光暖金，清净庄严，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_feicui"
+slot = "helmet"
+name = "琅琊翡翠玉簪冠"
+style_tag = "feicui"
+set_name = "琅琊翡翠套"
+visual_preset = "hairpin_frost"
+primary_color = "#0D9488"
+secondary_color = "#CCFBF1"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【琅琊翡翠套 · 头冠】莹润帝王翡翠配赤金镶丝，贵气清雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_longquan"
+slot = "helmet"
+name = "龙泉青铜束冠"
+style_tag = "longquan"
+set_name = "龙泉古剑套"
+visual_preset = "crown_jade"
+primary_color = "#2A4D46"
+secondary_color = "#D4C9A8"
+accent_color = "#C88A3B"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【龙泉古剑套 · 头冠】古青铜绿配麻金剑鞘色，名剑出炉古韵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_bawang"
+slot = "helmet"
+name = "霸王红缨战盔"
+style_tag = "bawang"
+set_name = "霸王破阵套"
+visual_preset = "helm_warlord"
+primary_color = "#4A151B"
+secondary_color = "#262626"
+accent_color = "#E5B245"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【霸王破阵套 · 头冠】绛黑乌金战甲配猩红战缨，力拔山兮气盖世，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_taohua"
+slot = "helmet"
+name = "十里桃花芳冠"
+style_tag = "taohua"
+set_name = "十里桃花套"
+visual_preset = "crown_lotus"
+primary_color = "#F48FB1"
+secondary_color = "#FFF5F7"
+accent_color = "#81C784"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【十里桃花套 · 头冠】灼灼春桃粉配嫩柳青，十里芳华明媚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_qinglian"
+slot = "helmet"
+name = "青莲化生玉冠"
+style_tag = "qinglian"
+set_name = "净世青莲套"
+visual_preset = "crown_lotus"
+primary_color = "#2A9D8F"
+secondary_color = "#ECFDF5"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【净世青莲套 · 头冠】荷叶青碧映雪白莲蕊，出淤泥而不染，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_qiufeng"
+slot = "helmet"
+name = "枫林秋韵斗笠"
+style_tag = "qiufeng"
+set_name = "枫林落霞套"
+visual_preset = "hat_bamboo"
+primary_color = "#B83A2D"
+secondary_color = "#F9D5A7"
+accent_color = "#7C2D12"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【枫林落霞套 · 头冠】霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_hanmei"
+slot = "helmet"
+name = "寒梅疏影梅簪冠"
+style_tag = "hanmei"
+set_name = "傲雪寒梅套"
+visual_preset = "hairpin_frost"
+primary_color = "#E2E8F0"
+secondary_color = "#BE185D"
+accent_color = "#475569"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【傲雪寒梅套 · 头冠】皑皑霜雪点几点红梅，暗香浮动傲骨，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_lanruo"
+slot = "helmet"
+name = "幽兰清雅额饰"
+style_tag = "lanruo"
+set_name = "幽谷素兰套"
+visual_preset = "circlet_star"
+primary_color = "#6D597A"
+secondary_color = "#F3EDF7"
+accent_color = "#B5D99C"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【幽谷素兰套 · 头冠】淡藕荷紫配兰叶浅绿，空谷幽兰清芳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_songhe"
+slot = "helmet"
+name = "松鹤丹顶道冠"
+style_tag = "songhe"
+set_name = "苍松仙鹤套"
+visual_preset = "crown_jade"
+primary_color = "#1E463A"
+secondary_color = "#F8FAFC"
+accent_color = "#DC2626"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【苍松仙鹤套 · 头冠】苍松墨绿配仙鹤素羽朱顶，清奇高古，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_xuanyuan"
+slot = "helmet"
+name = "轩辕人文帝冠"
+style_tag = "xuanyuan"
+set_name = "轩辕圣道套"
+visual_preset = "crown_imperial"
+primary_color = "#B47B1E"
+secondary_color = "#FEF9C3"
+accent_color = "#2563EB"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【轩辕圣道套 · 头冠】人皇赤金镶青冥圣光，万民仰望正道威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_chiyou"
+slot = "helmet"
+name = "九黎铜角战盔"
+style_tag = "chiyou"
+set_name = "九黎战魂套"
+visual_preset = "helm_warlord"
+primary_color = "#4C1D95"
+secondary_color = "#991B1B"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【九黎战魂套 · 头冠】玄紫配魔赤铜金，兵主九黎蛮荒煞气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_shura"
+slot = "helmet"
+name = "修罗猩红抹额"
+style_tag = "shura"
+set_name = "修罗血煞套"
+visual_preset = "headband_phoenix"
+primary_color = "#881337"
+secondary_color = "#18181B"
+accent_color = "#FB7185"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【修罗血煞套 · 头冠】血狱暗绯配玄黑炽红，修罗战场嗜血狂澜，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_hunyuan"
+slot = "helmet"
+name = "混元无极圣冠"
+style_tag = "hunyuan"
+set_name = "混元无极套"
+visual_preset = "crown_imperial"
+primary_color = "#5B4B8A"
+secondary_color = "#F6E8B1"
+accent_color = "#52B788"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【混元无极套 · 头冠】鸿蒙紫配玄黄玉翠，五行混元归一大道，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_zhenyue"
+slot = "helmet"
+name = "镇岳五岳将盔"
+style_tag = "zhenyue"
+set_name = "镇岳神将套"
+visual_preset = "helm_warlord"
+primary_color = "#5C4033"
+secondary_color = "#D6C5B3"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【镇岳神将套 · 头冠】古铜岩棕配鎏金山文甲，不动如五岳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_zhuxian"
+slot = "helmet"
+name = "诛仙剑意法冠"
+style_tag = "zhuxian"
+set_name = "诛仙剑阵套"
+visual_preset = "diadem_thunder"
+primary_color = "#1E1B4B"
+secondary_color = "#DC2626"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【诛仙剑阵套 · 头冠】墨夜玄蓝裂血红电青剑光，四剑阵图威慑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_penglai"
+slot = "helmet"
+name = "蓬莱碧螺仙冠"
+style_tag = "penglai"
+set_name = "蓬莱碧海套"
+visual_preset = "crown_lotus"
+primary_color = "#0EA5A4"
+secondary_color = "#E0FFFC"
+accent_color = "#FCD34D"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【蓬莱碧海套 · 头冠】碧海青翠映仙霞金浪，东海蓬莱仙山韵味，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_yaochi"
+slot = "helmet"
+name = "瑶池金母凤钗冠"
+style_tag = "yaochi"
+set_name = "瑶池金母套"
+visual_preset = "hairpin_frost"
+primary_color = "#CA8A04"
+secondary_color = "#FFFBEB"
+accent_color = "#EC4899"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑶池金母套 · 头冠】御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_tianhe"
+slot = "helmet"
+name = "天河镇海银盔"
+style_tag = "tianhe"
+set_name = "天河水师套"
+visual_preset = "helm_warlord"
+primary_color = "#1D4ED8"
+secondary_color = "#E0E7FF"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【天河水师套 · 头冠】星河蔚蓝锻天银战甲，天庭水师统帅风采，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_helmet_wudao"
+slot = "helmet"
+name = "斩道通天帝冠"
+style_tag = "wudao"
+set_name = "斩道飞升套"
+visual_preset = "crown_imperial"
+primary_color = "#F8FAFC"
+secondary_color = "#D97706"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【斩道飞升套 · 头冠】至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升，同品定值专属3D外观。"
+
+# ==================== 武器 (weapon · 52 款) ====================
 [[appearances]]
 id = "app_weapon_qingfeng_sword"
 slot = "weapon"
 name = "青锋流霜剑"
 style_tag = "qingyun"
-visual_preset = "sword"
-primary_color = "#D8ECFA"
-secondary_color = "#2F6C8C"
-accent_color = "#E4BC60"
+set_name = "青云流霜套"
+weapon_type = "sword"
+visual_preset = "sword_frost"
+primary_color = "#2E6A88"
+secondary_color = "#EDF5FA"
+accent_color = "#E0B962"
 required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
-description = "三尺青锋寒芒如霜，莲花护手镶青云灵玉。"
+description = "【青云流霜套 · 剑】青白交襟云纹仙门制式，清逸流霜，专属剑系神兵外观。"
 
 [[appearances]]
 id = "app_weapon_pojun_greatsword"
 slot = "weapon"
-name = "破军玄铁重剑"
+name = "破军玄铁剑"
 style_tag = "xuantie"
-visual_preset = "greatsword"
-primary_color = "#3A4252"
-secondary_color = "#9AA6BA"
-accent_color = "#E4A838"
+set_name = "玄铁霸王套"
+weapon_type = "sword"
+visual_preset = "sword_heavy"
+primary_color = "#2C3340"
+secondary_color = "#748096"
+accent_color = "#DEA63E"
 required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 3 }]
-description = "宽刃玄铁重剑，剑脊铭破军金篆，一剑开山。"
+description = "【玄铁霸王套 · 剑】玄黑叠片鳞甲配鎏金虎首，厚重沉雄，专属剑系神兵外观。"
 
 [[appearances]]
 id = "app_weapon_xuanlei_staff"
 slot = "weapon"
-name = "紫霄引雷法杖"
+name = "紫霄引雷灵珠"
 style_tag = "zixiao"
-visual_preset = "staff"
-primary_color = "#5A3892"
-secondary_color = "#E0D4FA"
-accent_color = "#7AD8FF"
+set_name = "紫霄御雷套"
+weapon_type = "orb"
+visual_preset = "orb_thunder"
+primary_color = "#4B2E78"
+secondary_color = "#E6DCF8"
+accent_color = "#82D6FF"
 required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
-description = "紫檀雷木长杖，顶嵌悬浮雷晶环，引动九霄天雷。"
+description = "【紫霄御雷套 · 珠】紫靛星斗电纹法装，掌御天雷灵珠，专属珠系神兵外观。"
 
 [[appearances]]
 id = "app_weapon_chiyan_spear"
 slot = "weapon"
 name = "赤焰龙胆长枪"
 style_tag = "chiyan"
-visual_preset = "spear"
-primary_color = "#B82A24"
-secondary_color = "#382428"
-accent_color = "#F8C446"
+set_name = "赤焰朱雀套"
+weapon_type = "spear"
+visual_preset = "spear_dragon"
+primary_color = "#9E2424"
+secondary_color = "#2E1C22"
+accent_color = "#F4B942"
 required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
-description = "赤金龙纹亮银长枪，红缨烈烈，枪出如游龙破空。"
+description = "【赤焰朱雀套 · 枪】赤霞金焰朱羽紧身战袍，烈火焚天，专属枪系神兵外观。"
 
 [[appearances]]
 id = "app_weapon_mozhu_fan"
 slot = "weapon"
 name = "墨竹清风折扇"
 style_tag = "mozhu"
-visual_preset = "fan"
-primary_color = "#245C4E"
-secondary_color = "#F2F4EC"
-accent_color = "#D8B458"
+set_name = "墨竹寒林套"
+weapon_type = "fan"
+visual_preset = "fan_bamboo"
+primary_color = "#1F4F48"
+secondary_color = "#DCECE6"
+accent_color = "#96D6A8"
 required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
-description = "玄玉扇骨云丝扇面，挥扇起清风剑意，儒雅绝伦。"
+description = "【墨竹寒林套 · 折扇】黛绿窄袖竹影劲装，潇洒游侠风度，专属折扇系神兵外观。"
 
 [[appearances]]
 id = "app_weapon_jishi_gourd"
 slot = "weapon"
-name = "悬壶碧玉灵杖"
+name = "昆仑悬壶灵珠"
 style_tag = "bingxue"
-visual_preset = "gourd_staff"
-primary_color = "#4EA892"
-secondary_color = "#E6F6F2"
-accent_color = "#F2D272"
+set_name = "昆仑素雪套"
+weapon_type = "orb"
+visual_preset = "orb_jade"
+primary_color = "#DCECF8"
+secondary_color = "#7EC2E6"
+accent_color = "#F7E29C"
 required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 3 }]
-description = "青木雕莲灵杖悬碧玉丹葫芦，生机盎然。"
+description = "【昆仑素雪套 · 珠】素白冰绡霜玉星屑仙裳，清冷出尘，专属珠系神兵外观。"
 
-# ==================== 4. 腰带 (Belt · 6 款) ====================
+[[appearances]]
+id = "app_weapon_qinglong"
+slot = "weapon"
+name = "青龙破浪长枪"
+style_tag = "qinglong"
+set_name = "东海青龙套"
+weapon_type = "spear"
+visual_preset = "spear_dragon"
+primary_color = "#146B66"
+secondary_color = "#B8F2E6"
+accent_color = "#F0C858"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【东海青龙套 · 枪】碧海苍青龙鳞鎏金，东海圣龙镇波之姿，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_baihu"
+slot = "weapon"
+name = "白虎裂岳重剑"
+style_tag = "baihu"
+set_name = "西岳白虎套"
+weapon_type = "sword"
+visual_preset = "sword_heavy"
+primary_color = "#E6ECF2"
+secondary_color = "#475569"
+accent_color = "#F5B841"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_kunlun_frost_marrow", count = 2 }]
+description = "【西岳白虎套 · 剑】霜银黑纹庚金虎甲，西岳杀伐锐气，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_xuanwu"
+slot = "weapon"
+name = "玄武北冥镇水珠"
+style_tag = "xuanwu"
+set_name = "北冥玄武套"
+weapon_type = "orb"
+visual_preset = "orb_celestial"
+primary_color = "#1D3557"
+secondary_color = "#64A6BD"
+accent_color = "#C9A24B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_canglan_coral_iron", count = 2 }]
+description = "【北冥玄武套 · 珠】深溟靛蓝龟纹重甲，稳如沧海磐石，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_qilin"
+slot = "weapon"
+name = "麒麟祥瑞羽折扇"
+style_tag = "qilin"
+set_name = "瑞祥麒麟套"
+weapon_type = "fan"
+visual_preset = "fan_feather"
+primary_color = "#C48B28"
+secondary_color = "#FFF3D1"
+accent_color = "#2EC4B6"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【瑞祥麒麟套 · 折扇】琥珀流金碧玉瑞锦，祥兽降世气度，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_fenghuang"
+slot = "weapon"
+name = "丹凰炽羽鎏折扇"
+style_tag = "fenghuang"
+set_name = "九天丹凰套"
+weapon_type = "fan"
+visual_preset = "fan_feather"
+primary_color = "#C83E37"
+secondary_color = "#FFE2A8"
+accent_color = "#FF8C42"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【九天丹凰套 · 折扇】朱丹赤金凤羽霓裳，九天涅槃华彩，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_kunpeng"
+slot = "weapon"
+name = "鲲鹏击水画戟枪"
+style_tag = "kunpeng"
+set_name = "扶摇鲲鹏套"
+weapon_type = "spear"
+visual_preset = "spear_halberd"
+primary_color = "#1E4E79"
+secondary_color = "#A8DADC"
+accent_color = "#FFD166"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_kunlun_frost_marrow", count = 2 }]
+description = "【扶摇鲲鹏套 · 枪】海天蔚蓝配金羽云纹，扶摇九万里，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_baize"
+slot = "weapon"
+name = "白泽万象灵珠"
+style_tag = "baize"
+set_name = "圣灵白泽套"
+weapon_type = "orb"
+visual_preset = "orb_jade"
+primary_color = "#F1F5F0"
+secondary_color = "#9AD1B8"
+accent_color = "#D9A84E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【圣灵白泽套 · 珠】月白青玉温润圣兽纹，洞悉万物灵性，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_yinglong"
+slot = "weapon"
+name = "应龙斩云灵剑"
+style_tag = "yinglong"
+set_name = "凌霄应龙套"
+weapon_type = "sword"
+visual_preset = "sword_celestial"
+primary_color = "#3B5BA5"
+secondary_color = "#E8F1FF"
+accent_color = "#F2C14E"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【凌霄应龙套 · 剑】霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_taixu"
+slot = "weapon"
+name = "太虚归元天珠"
+style_tag = "taixu"
+set_name = "太虚幻境套"
+weapon_type = "orb"
+visual_preset = "orb_celestial"
+primary_color = "#3A2D6B"
+secondary_color = "#C5B8F6"
+accent_color = "#64E8DE"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_leize_thunder_amber", count = 2 }]
+description = "【太虚幻境套 · 珠】星渊紫蓝与青荧灵光，太虚幻境妙法，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_canglan"
+slot = "weapon"
+name = "沧澜珊瑚灵枪"
+style_tag = "canglan"
+set_name = "沧澜海府套"
+weapon_type = "spear"
+visual_preset = "spear_jade"
+primary_color = "#0F5C78"
+secondary_color = "#9AE6F0"
+accent_color = "#F0B67F"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【沧澜海府套 · 枪】深海碧蓝点缀珊瑚暖金，海府鲛绡清辉，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_qingqiu"
+slot = "weapon"
+name = "青丘魅影星折扇"
+style_tag = "qingqiu"
+set_name = "青丘狐影套"
+weapon_type = "fan"
+visual_preset = "fan_celestial"
+primary_color = "#D96B8A"
+secondary_color = "#FFF0F5"
+accent_color = "#F3C669"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【青丘狐影套 · 折扇】桃绯雪白配金丝狐纹，青丘灵魅绝尘，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_baicao"
+slot = "weapon"
+name = "百草生香竹折扇"
+style_tag = "baicao"
+set_name = "百草灵谷套"
+weapon_type = "fan"
+visual_preset = "fan_bamboo"
+primary_color = "#3D7A52"
+secondary_color = "#E6F7DF"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【百草灵谷套 · 折扇】翠绿嫩芽配杏黄药纹，百草灵谷仁心，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_jianzhong"
+slot = "weapon"
+name = "剑冢残星古剑"
+style_tag = "jianzhong"
+set_name = "剑冢残星套"
+weapon_type = "sword"
+visual_preset = "sword_ancient"
+primary_color = "#3B4254"
+secondary_color = "#CBD5E1"
+accent_color = "#7DD3FC"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 2 }]
+description = "【剑冢残星套 · 剑】陨铁苍灰映寒星剑芒，万剑埋骨沧桑，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_leize"
+slot = "weapon"
+name = "雷泽天罚雷枪"
+style_tag = "leize"
+set_name = "雷泽天罚套"
+weapon_type = "spear"
+visual_preset = "spear_thunder"
+primary_color = "#3E2A6E"
+secondary_color = "#A78BFA"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【雷泽天罚套 · 枪】雷霆深紫配天青电弧，九霄天罚凛威，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_huoshan"
+slot = "weapon"
+name = "炎狱焚天烈剑"
+style_tag = "huoshan"
+set_name = "炎狱焚天套"
+weapon_type = "sword"
+visual_preset = "sword_heavy"
+primary_color = "#7F1D1D"
+secondary_color = "#F97316"
+accent_color = "#FDE047"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_youming_abyss_iron", count = 2 }]
+description = "【炎狱焚天套 · 剑】黑曜熔岩缀炽金火纹，火山炎狱霸气，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_youming"
+slot = "weapon"
+name = "幽冥彼岸摄魂珠"
+style_tag = "youming"
+set_name = "幽冥黄泉套"
+weapon_type = "orb"
+visual_preset = "orb_thunder"
+primary_color = "#23263A"
+secondary_color = "#5EEAD4"
+accent_color = "#A78BFA"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【幽冥黄泉套 · 珠】玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_beidou"
+slot = "weapon"
+name = "北斗七星灵剑"
+style_tag = "beidou"
+set_name = "北斗七星套"
+weapon_type = "sword"
+visual_preset = "sword_celestial"
+primary_color = "#1E3A8A"
+secondary_color = "#DBEAFE"
+accent_color = "#FACC15"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_leize_thunder_amber", count = 2 }]
+description = "【北斗七星套 · 剑】深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_ziwei"
+slot = "weapon"
+name = "紫微帝垣混天珠"
+style_tag = "ziwei"
+set_name = "紫微帝星套"
+weapon_type = "orb"
+visual_preset = "orb_celestial"
+primary_color = "#581C87"
+secondary_color = "#F5D0FE"
+accent_color = "#FBBF24"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_leize_thunder_amber", count = 2 }]
+description = "【紫微帝星套 · 珠】帝王绛紫配九霄赤金，中宫紫微威仪，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_taiyang"
+slot = "weapon"
+name = "金乌贯日长枪"
+style_tag = "taiyang"
+set_name = "扶桑金乌套"
+weapon_type = "spear"
+visual_preset = "spear_dragon"
+primary_color = "#D97706"
+secondary_color = "#FEF3C7"
+accent_color = "#EF4444"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【扶桑金乌套 · 枪】赤阳鎏金映日轮圣辉，扶桑神鸟炽烈，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_taiyin"
+slot = "weapon"
+name = "广寒流月星折扇"
+style_tag = "taiyin"
+set_name = "广寒月华套"
+weapon_type = "fan"
+visual_preset = "fan_celestial"
+primary_color = "#CBD5E1"
+secondary_color = "#E0F2FE"
+accent_color = "#C084FC"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【广寒月华套 · 折扇】银月素白泛淡紫清光，广寒桂宫雅洁，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_qiankun"
+slot = "weapon"
+name = "乾坤八卦灵珠"
+style_tag = "qiankun"
+set_name = "乾坤八卦套"
+weapon_type = "orb"
+visual_preset = "orb_celestial"
+primary_color = "#1F2937"
+secondary_color = "#F9FAFB"
+accent_color = "#D4AF37"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【乾坤八卦套 · 珠】玄黑素白太极两仪配古金，大道至简，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_xinghe"
+slot = "weapon"
+name = "星河鹊桥云折扇"
+style_tag = "xinghe"
+set_name = "银汉星河套"
+weapon_type = "fan"
+visual_preset = "fan_celestial"
+primary_color = "#1E2952"
+secondary_color = "#93C5FD"
+accent_color = "#F472B6"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【银汉星河套 · 折扇】天河深蓝点缀星蓝与霞粉，浪漫浩瀚，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_chaoxia"
+slot = "weapon"
+name = "丹霞映日灵剑"
+style_tag = "chaoxia"
+set_name = "丹霞拂晓套"
+weapon_type = "sword"
+visual_preset = "sword_frost"
+primary_color = "#E05A47"
+secondary_color = "#FDE2C8"
+accent_color = "#7B61FF"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【丹霞拂晓套 · 剑】朝霞珊瑚橘配晓雾紫，破晓清朗生机，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_cangqiong"
+slot = "weapon"
+name = "苍穹破风长枪"
+style_tag = "cangqiong"
+set_name = "苍穹御风套"
+weapon_type = "spear"
+visual_preset = "spear_jade"
+primary_color = "#2B7A9E"
+secondary_color = "#E0F7FA"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【苍穹御风套 · 枪】澄空青蓝配金鹰劲装，御风破空轻灵，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_qingci"
+slot = "weapon"
+name = "汝窑天青雅折扇"
+style_tag = "qingci"
+set_name = "汝窑青瓷套"
+weapon_type = "fan"
+visual_preset = "fan_bamboo"
+primary_color = "#7EA8BE"
+secondary_color = "#F2F7F5"
+accent_color = "#C9A66B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【汝窑青瓷套 · 折扇】雨过天青瓷釉配淡金开片，宋韵风雅，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_danqing"
+slot = "weapon"
+name = "丹青千里水墨折扇"
+style_tag = "danqing"
+set_name = "泼墨丹青套"
+weapon_type = "fan"
+visual_preset = "fan_bamboo"
+primary_color = "#2B2D42"
+secondary_color = "#F4EFE6"
+accent_color = "#D94E4E"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【泼墨丹青套 · 折扇】宣纸素白泼墨点朱砂印，文人画意盎然，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_liuli"
+slot = "weapon"
+name = "琉璃净世宝珠"
+style_tag = "liuli"
+set_name = "药师琉璃套"
+weapon_type = "orb"
+visual_preset = "orb_lotus"
+primary_color = "#0284C7"
+secondary_color = "#BAE6FD"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【药师琉璃套 · 珠】澄澈琉璃湛蓝配佛光暖金，清净庄严，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_feicui"
+slot = "weapon"
+name = "琅琊翠灵宝珠"
+style_tag = "feicui"
+set_name = "琅琊翡翠套"
+weapon_type = "orb"
+visual_preset = "orb_jade"
+primary_color = "#0D9488"
+secondary_color = "#CCFBF1"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【琅琊翡翠套 · 珠】莹润帝王翡翠配赤金镶丝，贵气清雅，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_longquan"
+slot = "weapon"
+name = "龙泉七星古剑"
+style_tag = "longquan"
+set_name = "龙泉古剑套"
+weapon_type = "sword"
+visual_preset = "sword_ancient"
+primary_color = "#2A4D46"
+secondary_color = "#D4C9A8"
+accent_color = "#C88A3B"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【龙泉古剑套 · 剑】古青铜绿配麻金剑鞘色，名剑出炉古韵，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_bawang"
+slot = "weapon"
+name = "霸王破阵画戟枪"
+style_tag = "bawang"
+set_name = "霸王破阵套"
+weapon_type = "spear"
+visual_preset = "spear_halberd"
+primary_color = "#4A151B"
+secondary_color = "#262626"
+accent_color = "#E5B245"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【霸王破阵套 · 枪】绛黑乌金战甲配猩红战缨，力拔山兮气盖世，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_taohua"
+slot = "weapon"
+name = "十里落英香折扇"
+style_tag = "taohua"
+set_name = "十里桃花套"
+weapon_type = "fan"
+visual_preset = "fan_feather"
+primary_color = "#F48FB1"
+secondary_color = "#FFF5F7"
+accent_color = "#81C784"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【十里桃花套 · 折扇】灼灼春桃粉配嫩柳青，十里芳华明媚，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_qinglian"
+slot = "weapon"
+name = "青莲净世灵珠"
+style_tag = "qinglian"
+set_name = "净世青莲套"
+weapon_type = "orb"
+visual_preset = "orb_lotus"
+primary_color = "#2A9D8F"
+secondary_color = "#ECFDF5"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【净世青莲套 · 珠】荷叶青碧映雪白莲蕊，出淤泥而不染，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_qiufeng"
+slot = "weapon"
+name = "枫林落霞轻剑"
+style_tag = "qiufeng"
+set_name = "枫林落霞套"
+weapon_type = "sword"
+visual_preset = "sword_frost"
+primary_color = "#B83A2D"
+secondary_color = "#F9D5A7"
+accent_color = "#7C2D12"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【枫林落霞套 · 剑】霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_hanmei"
+slot = "weapon"
+name = "寒梅暗香玉折扇"
+style_tag = "hanmei"
+set_name = "傲雪寒梅套"
+weapon_type = "fan"
+visual_preset = "fan_bamboo"
+primary_color = "#E2E8F0"
+secondary_color = "#BE185D"
+accent_color = "#475569"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【傲雪寒梅套 · 折扇】皑皑霜雪点几点红梅，暗香浮动傲骨，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_lanruo"
+slot = "weapon"
+name = "幽兰清芳仙折扇"
+style_tag = "lanruo"
+set_name = "幽谷素兰套"
+weapon_type = "fan"
+visual_preset = "fan_celestial"
+primary_color = "#6D597A"
+secondary_color = "#F3EDF7"
+accent_color = "#B5D99C"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 3 }, { material_id = "mat_qingqiu_spirit_wood", count = 2 }]
+description = "【幽谷素兰套 · 折扇】淡藕荷紫配兰叶浅绿，空谷幽兰清芳，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_songhe"
+slot = "weapon"
+name = "松鹤青枝灵枪"
+style_tag = "songhe"
+set_name = "苍松仙鹤套"
+weapon_type = "spear"
+visual_preset = "spear_jade"
+primary_color = "#1E463A"
+secondary_color = "#F8FAFC"
+accent_color = "#DC2626"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【苍松仙鹤套 · 枪】苍松墨绿配仙鹤素羽朱顶，清奇高古，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_xuanyuan"
+slot = "weapon"
+name = "轩辕人皇圣剑"
+style_tag = "xuanyuan"
+set_name = "轩辕圣道套"
+weapon_type = "sword"
+visual_preset = "sword_celestial"
+primary_color = "#B47B1E"
+secondary_color = "#FEF9C3"
+accent_color = "#2563EB"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【轩辕圣道套 · 剑】人皇赤金镶青冥圣光，万民仰望正道威仪，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_chiyou"
+slot = "weapon"
+name = "九黎裂空魔戟枪"
+style_tag = "chiyou"
+set_name = "九黎战魂套"
+weapon_type = "spear"
+visual_preset = "spear_halberd"
+primary_color = "#4C1D95"
+secondary_color = "#991B1B"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【九黎战魂套 · 枪】玄紫配魔赤铜金，兵主九黎蛮荒煞气，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_shura"
+slot = "weapon"
+name = "修罗饮血煞枪"
+style_tag = "shura"
+set_name = "修罗血煞套"
+weapon_type = "spear"
+visual_preset = "spear_thunder"
+primary_color = "#881337"
+secondary_color = "#18181B"
+accent_color = "#FB7185"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 3 }, { material_id = "mat_huoshan_crimson_gold", count = 2 }]
+description = "【修罗血煞套 · 枪】血狱暗绯配玄黑炽红，修罗战场嗜血狂澜，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_hunyuan"
+slot = "weapon"
+name = "混元太初宝珠"
+style_tag = "hunyuan"
+set_name = "混元无极套"
+weapon_type = "orb"
+visual_preset = "orb_celestial"
+primary_color = "#5B4B8A"
+secondary_color = "#F6E8B1"
+accent_color = "#52B788"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_mozhu_ink_jade", count = 2 }]
+description = "【混元无极套 · 珠】鸿蒙紫配玄黄玉翠，五行混元归一大道，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_zhenyue"
+slot = "weapon"
+name = "镇岳撼山长枪"
+style_tag = "zhenyue"
+set_name = "镇岳神将套"
+weapon_type = "spear"
+visual_preset = "spear_dragon"
+primary_color = "#5C4033"
+secondary_color = "#D6C5B3"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_canglan_coral_iron", count = 2 }]
+description = "【镇岳神将套 · 枪】古铜岩棕配鎏金山文甲，不动如五岳，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_zhuxian"
+slot = "weapon"
+name = "诛仙戮神灵剑"
+style_tag = "zhuxian"
+set_name = "诛仙剑阵套"
+weapon_type = "sword"
+visual_preset = "sword_celestial"
+primary_color = "#1E1B4B"
+secondary_color = "#DC2626"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【诛仙剑阵套 · 剑】墨夜玄蓝裂血红电青剑光，四剑阵图威慑，专属剑系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_penglai"
+slot = "weapon"
+name = "蓬莱瀛洲铁折扇"
+style_tag = "penglai"
+set_name = "蓬莱碧海套"
+weapon_type = "fan"
+visual_preset = "fan_iron"
+primary_color = "#0EA5A4"
+secondary_color = "#E0FFFC"
+accent_color = "#FCD34D"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_taixu_prime_essence", count = 2 }]
+description = "【蓬莱碧海套 · 折扇】碧海青翠映仙霞金浪，东海蓬莱仙山韵味，专属折扇系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_yaochi"
+slot = "weapon"
+name = "瑶池琼浆莲宝珠"
+style_tag = "yaochi"
+set_name = "瑶池金母套"
+weapon_type = "orb"
+visual_preset = "orb_lotus"
+primary_color = "#CA8A04"
+secondary_color = "#FFFBEB"
+accent_color = "#EC4899"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_baicao_cloud_silk", count = 2 }]
+description = "【瑶池金母套 · 珠】御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴，专属珠系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_tianhe"
+slot = "weapon"
+name = "天河破浪雷枪"
+style_tag = "tianhe"
+set_name = "天河水师套"
+weapon_type = "spear"
+visual_preset = "spear_thunder"
+primary_color = "#1D4ED8"
+secondary_color = "#E0E7FF"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 3 }, { material_id = "mat_kunlun_frost_marrow", count = 2 }]
+description = "【天河水师套 · 枪】星河蔚蓝锻天银战甲，天庭水师统帅风采，专属枪系神兵外观。"
+
+[[appearances]]
+id = "app_weapon_wudao"
+slot = "weapon"
+name = "斩道破虚仙剑"
+style_tag = "wudao"
+set_name = "斩道飞升套"
+weapon_type = "sword"
+visual_preset = "sword_celestial"
+primary_color = "#F8FAFC"
+secondary_color = "#D97706"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 3 }, { material_id = "mat_jianzhong_star_steel", count = 2 }]
+description = "【斩道飞升套 · 剑】至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升，专属剑系神兵外观。"
+
+# ==================== 腰带 (belt · 52 款) ====================
 [[appearances]]
 id = "app_belt_qingyun_sash"
 slot = "belt"
-name = "青云流苏玉带"
+name = "青云玉带流苏"
 style_tag = "qingyun"
+set_name = "青云流霜套"
 visual_preset = "belt_sash"
-primary_color = "#2C6886"
-secondary_color = "#F0F6FA"
-accent_color = "#E4BE64"
+primary_color = "#2E6A88"
+secondary_color = "#EDF5FA"
+accent_color = "#E0B962"
 required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
-description = "云纹织锦玉扣腰带，垂双股青白流苏。"
+description = "【青云流霜套 · 腰带】青白交襟云纹仙门制式，清逸流霜，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_belt_xuantie_girdle"
 slot = "belt"
-name = "玄铁兽首战带"
+name = "玄铁兽首腰封"
 style_tag = "xuantie"
+set_name = "玄铁霸王套"
 visual_preset = "belt_plate"
-primary_color = "#2E3644"
-secondary_color = "#7C889C"
-accent_color = "#DFAA42"
+primary_color = "#2C3340"
+secondary_color = "#748096"
+accent_color = "#DEA63E"
 required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
-description = "重甲虎首鎏金腰封，厚重护腰。"
+description = "【玄铁霸王套 · 腰带】玄黑叠片鳞甲配鎏金虎首，厚重沉雄，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_belt_zixiao_cord"
 slot = "belt"
-name = "紫霄雷纹宫绦"
+name = "紫霄雷印灵绳"
 style_tag = "zixiao"
+set_name = "紫霄御雷套"
 visual_preset = "belt_cord"
-primary_color = "#54328A"
-secondary_color = "#DCD0F8"
-accent_color = "#7DD4FF"
+primary_color = "#4B2E78"
+secondary_color = "#E6DCF8"
+accent_color = "#82D6FF"
 required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
-description = "紫金雷玉双环宫绦，垂曳电光玉佩。"
+description = "【紫霄御雷套 · 腰带】紫靛星斗电纹法装，掌御天雷灵珠，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_belt_chiyan_waist"
 slot = "belt"
-name = "赤焰金鳞腰封"
+name = "赤焰金甲腰封"
 style_tag = "chiyan"
+set_name = "赤焰朱雀套"
 visual_preset = "belt_flame"
-primary_color = "#A42424"
-secondary_color = "#321C22"
-accent_color = "#F6BE44"
+primary_color = "#9E2424"
+secondary_color = "#2E1C22"
+accent_color = "#F4B942"
 required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
-description = "赤金凤鳞宽腰封，烈焰纹扣光耀夺目。"
+description = "【赤焰朱雀套 · 腰带】赤霞金焰朱羽紧身战袍，烈火焚天，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_belt_mozhu_jade"
 slot = "belt"
-name = "墨竹翠玉革带"
+name = "墨竹青玉革带"
 style_tag = "mozhu"
+set_name = "墨竹寒林套"
 visual_preset = "belt_leather"
-primary_color = "#225248"
-secondary_color = "#40342C"
-accent_color = "#8ED8A4"
+primary_color = "#1F4F48"
+secondary_color = "#DCECE6"
+accent_color = "#96D6A8"
 required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
-description = "玄革配竹节翠玉带钩，利落贴身。"
+description = "【墨竹寒林套 · 腰带】黛绿窄袖竹影劲装，潇洒游侠风度，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_belt_bingxue_ribbon"
 slot = "belt"
-name = "昆仑冰蚕仙带"
+name = "昆仑冰晶飘带"
 style_tag = "bingxue"
+set_name = "昆仑素雪套"
 visual_preset = "belt_ribbon"
-primary_color = "#D8ECF8"
-secondary_color = "#7BC0E4"
-accent_color = "#F8E49E"
+primary_color = "#DCECF8"
+secondary_color = "#7EC2E6"
+accent_color = "#F7E29C"
 required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
-description = "冰蚕雪纱双垂仙带，随步生寒雾微光。"
+description = "【昆仑素雪套 · 腰带】素白冰绡霜玉星屑仙裳，清冷出尘，同品定值专属3D外观。"
 
-# ==================== 5. 靴子 (Boots · 6 款) ====================
+[[appearances]]
+id = "app_belt_qinglong"
+slot = "belt"
+name = "青龙盘云玉带"
+style_tag = "qinglong"
+set_name = "东海青龙套"
+visual_preset = "belt_imperial"
+primary_color = "#146B66"
+secondary_color = "#B8F2E6"
+accent_color = "#F0C858"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【东海青龙套 · 腰带】碧海苍青龙鳞鎏金，东海圣龙镇波之姿，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_baihu"
+slot = "belt"
+name = "白虎镇煞腰甲"
+style_tag = "baihu"
+set_name = "西岳白虎套"
+visual_preset = "belt_plate"
+primary_color = "#E6ECF2"
+secondary_color = "#475569"
+accent_color = "#F5B841"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【西岳白虎套 · 腰带】霜银黑纹庚金虎甲，西岳杀伐锐气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_xuanwu"
+slot = "belt"
+name = "玄武磐石带"
+style_tag = "xuanwu"
+set_name = "北冥玄武套"
+visual_preset = "belt_plate"
+primary_color = "#1D3557"
+secondary_color = "#64A6BD"
+accent_color = "#C9A24B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【北冥玄武套 · 腰带】深溟靛蓝龟纹重甲，稳如沧海磐石，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_qilin"
+slot = "belt"
+name = "麒麟献瑞金带"
+style_tag = "qilin"
+set_name = "瑞祥麒麟套"
+visual_preset = "belt_imperial"
+primary_color = "#C48B28"
+secondary_color = "#FFF3D1"
+accent_color = "#2EC4B6"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑞祥麒麟套 · 腰带】琥珀流金碧玉瑞锦，祥兽降世气度，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_fenghuang"
+slot = "belt"
+name = "丹凰栖梧仙带"
+style_tag = "fenghuang"
+set_name = "九天丹凰套"
+visual_preset = "belt_ribbon"
+primary_color = "#C83E37"
+secondary_color = "#FFE2A8"
+accent_color = "#FF8C42"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【九天丹凰套 · 腰带】朱丹赤金凤羽霓裳，九天涅槃华彩，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_kunpeng"
+slot = "belt"
+name = "鲲鹏御风玉带"
+style_tag = "kunpeng"
+set_name = "扶摇鲲鹏套"
+visual_preset = "belt_sash"
+primary_color = "#1E4E79"
+secondary_color = "#A8DADC"
+accent_color = "#FFD166"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【扶摇鲲鹏套 · 腰带】海天蔚蓝配金羽云纹，扶摇九万里，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_baize"
+slot = "belt"
+name = "白泽灵芝玉带"
+style_tag = "baize"
+set_name = "圣灵白泽套"
+visual_preset = "belt_lotus"
+primary_color = "#F1F5F0"
+secondary_color = "#9AD1B8"
+accent_color = "#D9A84E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【圣灵白泽套 · 腰带】月白青玉温润圣兽纹，洞悉万物灵性，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_yinglong"
+slot = "belt"
+name = "应龙翻海玉带"
+style_tag = "yinglong"
+set_name = "凌霄应龙套"
+visual_preset = "belt_imperial"
+primary_color = "#3B5BA5"
+secondary_color = "#E8F1FF"
+accent_color = "#F2C14E"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【凌霄应龙套 · 腰带】霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_taixu"
+slot = "belt"
+name = "太虚流光法绳"
+style_tag = "taixu"
+set_name = "太虚幻境套"
+visual_preset = "belt_cord"
+primary_color = "#3A2D6B"
+secondary_color = "#C5B8F6"
+accent_color = "#64E8DE"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【太虚幻境套 · 腰带】星渊紫蓝与青荧灵光，太虚幻境妙法，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_canglan"
+slot = "belt"
+name = "沧澜珍珠仙带"
+style_tag = "canglan"
+set_name = "沧澜海府套"
+visual_preset = "belt_ribbon"
+primary_color = "#0F5C78"
+secondary_color = "#9AE6F0"
+accent_color = "#F0B67F"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【沧澜海府套 · 腰带】深海碧蓝点缀珊瑚暖金，海府鲛绡清辉，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_qingqiu"
+slot = "belt"
+name = "青丘胭脂蝶带"
+style_tag = "qingqiu"
+set_name = "青丘狐影套"
+visual_preset = "belt_ribbon"
+primary_color = "#D96B8A"
+secondary_color = "#FFF0F5"
+accent_color = "#F3C669"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【青丘狐影套 · 腰带】桃绯雪白配金丝狐纹，青丘灵魅绝尘，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_baicao"
+slot = "belt"
+name = "百草药囊玉带"
+style_tag = "baicao"
+set_name = "百草灵谷套"
+visual_preset = "belt_lotus"
+primary_color = "#3D7A52"
+secondary_color = "#E6F7DF"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【百草灵谷套 · 腰带】翠绿嫩芽配杏黄药纹，百草灵谷仁心，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_jianzhong"
+slot = "belt"
+name = "剑冢铸剑铁带"
+style_tag = "jianzhong"
+set_name = "剑冢残星套"
+visual_preset = "belt_plate"
+primary_color = "#3B4254"
+secondary_color = "#CBD5E1"
+accent_color = "#7DD3FC"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【剑冢残星套 · 腰带】陨铁苍灰映寒星剑芒，万剑埋骨沧桑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_leize"
+slot = "belt"
+name = "雷泽掣电灵带"
+style_tag = "leize"
+set_name = "雷泽天罚套"
+visual_preset = "belt_cord"
+primary_color = "#3E2A6E"
+secondary_color = "#A78BFA"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【雷泽天罚套 · 腰带】雷霆深紫配天青电弧，九霄天罚凛威，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_huoshan"
+slot = "belt"
+name = "炎狱赤金腰封"
+style_tag = "huoshan"
+set_name = "炎狱焚天套"
+visual_preset = "belt_flame"
+primary_color = "#7F1D1D"
+secondary_color = "#F97316"
+accent_color = "#FDE047"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【炎狱焚天套 · 腰带】黑曜熔岩缀炽金火纹，火山炎狱霸气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_youming"
+slot = "belt"
+name = "幽冥锁魂玄绳"
+style_tag = "youming"
+set_name = "幽冥黄泉套"
+visual_preset = "belt_cord"
+primary_color = "#23263A"
+secondary_color = "#5EEAD4"
+accent_color = "#A78BFA"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【幽冥黄泉套 · 腰带】玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_beidou"
+slot = "belt"
+name = "北斗玉衡玉带"
+style_tag = "beidou"
+set_name = "北斗七星套"
+visual_preset = "belt_sash"
+primary_color = "#1E3A8A"
+secondary_color = "#DBEAFE"
+accent_color = "#FACC15"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【北斗七星套 · 腰带】深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_ziwei"
+slot = "belt"
+name = "紫微星敕玉带"
+style_tag = "ziwei"
+set_name = "紫微帝星套"
+visual_preset = "belt_imperial"
+primary_color = "#581C87"
+secondary_color = "#F5D0FE"
+accent_color = "#FBBF24"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【紫微帝星套 · 腰带】帝王绛紫配九霄赤金，中宫紫微威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_taiyang"
+slot = "belt"
+name = "金乌流阳腰封"
+style_tag = "taiyang"
+set_name = "扶桑金乌套"
+visual_preset = "belt_flame"
+primary_color = "#D97706"
+secondary_color = "#FEF3C7"
+accent_color = "#EF4444"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【扶桑金乌套 · 腰带】赤阳鎏金映日轮圣辉，扶桑神鸟炽烈，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_taiyin"
+slot = "belt"
+name = "广寒素影仙带"
+style_tag = "taiyin"
+set_name = "广寒月华套"
+visual_preset = "belt_ribbon"
+primary_color = "#CBD5E1"
+secondary_color = "#E0F2FE"
+accent_color = "#C084FC"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【广寒月华套 · 腰带】银月素白泛淡紫清光，广寒桂宫雅洁，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_qiankun"
+slot = "belt"
+name = "乾坤阴阳玉带"
+style_tag = "qiankun"
+set_name = "乾坤八卦套"
+visual_preset = "belt_sash"
+primary_color = "#1F2937"
+secondary_color = "#F9FAFB"
+accent_color = "#D4AF37"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【乾坤八卦套 · 腰带】玄黑素白太极两仪配古金，大道至简，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_xinghe"
+slot = "belt"
+name = "星河银丝飘带"
+style_tag = "xinghe"
+set_name = "银汉星河套"
+visual_preset = "belt_ribbon"
+primary_color = "#1E2952"
+secondary_color = "#93C5FD"
+accent_color = "#F472B6"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【银汉星河套 · 腰带】天河深蓝点缀星蓝与霞粉，浪漫浩瀚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_chaoxia"
+slot = "belt"
+name = "丹霞云锦玉带"
+style_tag = "chaoxia"
+set_name = "丹霞拂晓套"
+visual_preset = "belt_sash"
+primary_color = "#E05A47"
+secondary_color = "#FDE2C8"
+accent_color = "#7B61FF"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【丹霞拂晓套 · 腰带】朝霞珊瑚橘配晓雾紫，破晓清朗生机，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_cangqiong"
+slot = "belt"
+name = "苍穹乘风革带"
+style_tag = "cangqiong"
+set_name = "苍穹御风套"
+visual_preset = "belt_leather"
+primary_color = "#2B7A9E"
+secondary_color = "#E0F7FA"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【苍穹御风套 · 腰带】澄空青蓝配金鹰劲装，御风破空轻灵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_qingci"
+slot = "belt"
+name = "汝窑釉玉香带"
+style_tag = "qingci"
+set_name = "汝窑青瓷套"
+visual_preset = "belt_lotus"
+primary_color = "#7EA8BE"
+secondary_color = "#F2F7F5"
+accent_color = "#C9A66B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【汝窑青瓷套 · 腰带】雨过天青瓷釉配淡金开片，宋韵风雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_danqing"
+slot = "belt"
+name = "丹青朱印布带"
+style_tag = "danqing"
+set_name = "泼墨丹青套"
+visual_preset = "belt_sash"
+primary_color = "#2B2D42"
+secondary_color = "#F4EFE6"
+accent_color = "#D94E4E"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【泼墨丹青套 · 腰带】宣纸素白泼墨点朱砂印，文人画意盎然，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_liuli"
+slot = "belt"
+name = "琉璃璎珞香带"
+style_tag = "liuli"
+set_name = "药师琉璃套"
+visual_preset = "belt_lotus"
+primary_color = "#0284C7"
+secondary_color = "#BAE6FD"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【药师琉璃套 · 腰带】澄澈琉璃湛蓝配佛光暖金，清净庄严，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_feicui"
+slot = "belt"
+name = "琅琊玉佩丝带"
+style_tag = "feicui"
+set_name = "琅琊翡翠套"
+visual_preset = "belt_lotus"
+primary_color = "#0D9488"
+secondary_color = "#CCFBF1"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【琅琊翡翠套 · 腰带】莹润帝王翡翠配赤金镶丝，贵气清雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_longquan"
+slot = "belt"
+name = "龙泉铜扣革带"
+style_tag = "longquan"
+set_name = "龙泉古剑套"
+visual_preset = "belt_leather"
+primary_color = "#2A4D46"
+secondary_color = "#D4C9A8"
+accent_color = "#C88A3B"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【龙泉古剑套 · 腰带】古青铜绿配麻金剑鞘色，名剑出炉古韵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_bawang"
+slot = "belt"
+name = "霸王虎头铁带"
+style_tag = "bawang"
+set_name = "霸王破阵套"
+visual_preset = "belt_plate"
+primary_color = "#4A151B"
+secondary_color = "#262626"
+accent_color = "#E5B245"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【霸王破阵套 · 腰带】绛黑乌金战甲配猩红战缨，力拔山兮气盖世，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_taohua"
+slot = "belt"
+name = "十里芳菲蝶带"
+style_tag = "taohua"
+set_name = "十里桃花套"
+visual_preset = "belt_ribbon"
+primary_color = "#F48FB1"
+secondary_color = "#FFF5F7"
+accent_color = "#81C784"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【十里桃花套 · 腰带】灼灼春桃粉配嫩柳青，十里芳华明媚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_qinglian"
+slot = "belt"
+name = "青莲荷露玉带"
+style_tag = "qinglian"
+set_name = "净世青莲套"
+visual_preset = "belt_lotus"
+primary_color = "#2A9D8F"
+secondary_color = "#ECFDF5"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【净世青莲套 · 腰带】荷叶青碧映雪白莲蕊，出淤泥而不染，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_qiufeng"
+slot = "belt"
+name = "枫林红叶革带"
+style_tag = "qiufeng"
+set_name = "枫林落霞套"
+visual_preset = "belt_leather"
+primary_color = "#B83A2D"
+secondary_color = "#F9D5A7"
+accent_color = "#7C2D12"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【枫林落霞套 · 腰带】霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_hanmei"
+slot = "belt"
+name = "寒梅红蕊素带"
+style_tag = "hanmei"
+set_name = "傲雪寒梅套"
+visual_preset = "belt_ribbon"
+primary_color = "#E2E8F0"
+secondary_color = "#BE185D"
+accent_color = "#475569"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【傲雪寒梅套 · 腰带】皑皑霜雪点几点红梅，暗香浮动傲骨，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_lanruo"
+slot = "belt"
+name = "幽兰香囊丝带"
+style_tag = "lanruo"
+set_name = "幽谷素兰套"
+visual_preset = "belt_lotus"
+primary_color = "#6D597A"
+secondary_color = "#F3EDF7"
+accent_color = "#B5D99C"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【幽谷素兰套 · 腰带】淡藕荷紫配兰叶浅绿，空谷幽兰清芳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_songhe"
+slot = "belt"
+name = "松鹤松纹玉带"
+style_tag = "songhe"
+set_name = "苍松仙鹤套"
+visual_preset = "belt_sash"
+primary_color = "#1E463A"
+secondary_color = "#F8FAFC"
+accent_color = "#DC2626"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【苍松仙鹤套 · 腰带】苍松墨绿配仙鹤素羽朱顶，清奇高古，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_xuanyuan"
+slot = "belt"
+name = "轩辕九州玉带"
+style_tag = "xuanyuan"
+set_name = "轩辕圣道套"
+visual_preset = "belt_imperial"
+primary_color = "#B47B1E"
+secondary_color = "#FEF9C3"
+accent_color = "#2563EB"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【轩辕圣道套 · 腰带】人皇赤金镶青冥圣光，万民仰望正道威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_chiyou"
+slot = "belt"
+name = "九黎巫纹腰封"
+style_tag = "chiyou"
+set_name = "九黎战魂套"
+visual_preset = "belt_flame"
+primary_color = "#4C1D95"
+secondary_color = "#991B1B"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【九黎战魂套 · 腰带】玄紫配魔赤铜金，兵主九黎蛮荒煞气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_shura"
+slot = "belt"
+name = "修罗骨纹腰封"
+style_tag = "shura"
+set_name = "修罗血煞套"
+visual_preset = "belt_flame"
+primary_color = "#881337"
+secondary_color = "#18181B"
+accent_color = "#FB7185"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【修罗血煞套 · 腰带】血狱暗绯配玄黑炽红，修罗战场嗜血狂澜，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_hunyuan"
+slot = "belt"
+name = "混元五行玉带"
+style_tag = "hunyuan"
+set_name = "混元无极套"
+visual_preset = "belt_imperial"
+primary_color = "#5B4B8A"
+secondary_color = "#F6E8B1"
+accent_color = "#52B788"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【混元无极套 · 腰带】鸿蒙紫配玄黄玉翠，五行混元归一大道，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_zhenyue"
+slot = "belt"
+name = "镇岳玄铜腰甲"
+style_tag = "zhenyue"
+set_name = "镇岳神将套"
+visual_preset = "belt_plate"
+primary_color = "#5C4033"
+secondary_color = "#D6C5B3"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【镇岳神将套 · 腰带】古铜岩棕配鎏金山文甲，不动如五岳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_zhuxian"
+slot = "belt"
+name = "诛仙剑阵腰封"
+style_tag = "zhuxian"
+set_name = "诛仙剑阵套"
+visual_preset = "belt_plate"
+primary_color = "#1E1B4B"
+secondary_color = "#DC2626"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【诛仙剑阵套 · 腰带】墨夜玄蓝裂血红电青剑光，四剑阵图威慑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_penglai"
+slot = "belt"
+name = "蓬莱海霞飘带"
+style_tag = "penglai"
+set_name = "蓬莱碧海套"
+visual_preset = "belt_ribbon"
+primary_color = "#0EA5A4"
+secondary_color = "#E0FFFC"
+accent_color = "#FCD34D"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【蓬莱碧海套 · 腰带】碧海青翠映仙霞金浪，东海蓬莱仙山韵味，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_yaochi"
+slot = "belt"
+name = "瑶池金霞玉带"
+style_tag = "yaochi"
+set_name = "瑶池金母套"
+visual_preset = "belt_imperial"
+primary_color = "#CA8A04"
+secondary_color = "#FFFBEB"
+accent_color = "#EC4899"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑶池金母套 · 腰带】御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_tianhe"
+slot = "belt"
+name = "天河统帅银带"
+style_tag = "tianhe"
+set_name = "天河水师套"
+visual_preset = "belt_imperial"
+primary_color = "#1D4ED8"
+secondary_color = "#E0E7FF"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【天河水师套 · 腰带】星河蔚蓝锻天银战甲，天庭水师统帅风采，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_belt_wudao"
+slot = "belt"
+name = "斩道乾坤金带"
+style_tag = "wudao"
+set_name = "斩道飞升套"
+visual_preset = "belt_imperial"
+primary_color = "#F8FAFC"
+secondary_color = "#D97706"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【斩道飞升套 · 腰带】至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升，同品定值专属3D外观。"
+
+# ==================== 战靴 (boots · 52 款) ====================
 [[appearances]]
 id = "app_boots_qingyun_cloud"
 slot = "boots"
-name = "青云踏雪云履"
+name = "青云踏云仙履"
 style_tag = "qingyun"
+set_name = "青云流霜套"
 visual_preset = "boots_cloud"
-primary_color = "#E8F2F8"
-secondary_color = "#2E6A88"
-accent_color = "#E2BC64"
+primary_color = "#2E6A88"
+secondary_color = "#EDF5FA"
+accent_color = "#E0B962"
 required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
-description = "青白翘头云纹仙履，踏云无声。"
+description = "【青云流霜套 · 战靴】青白交襟云纹仙门制式，清逸流霜，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_boots_xuantie_greaves"
 slot = "boots"
 name = "玄铁重甲战靴"
 style_tag = "xuantie"
+set_name = "玄铁霸王套"
 visual_preset = "boots_plate"
-primary_color = "#2C3442"
+primary_color = "#2C3340"
 secondary_color = "#748096"
 accent_color = "#DEA63E"
 required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
-description = "玄铁护胫包头重靴，步履沉稳如岳。"
+description = "【玄铁霸王套 · 战靴】玄黑叠片鳞甲配鎏金虎首，厚重沉雄，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_boots_zixiao_step"
 slot = "boots"
 name = "紫霄御雷法履"
 style_tag = "zixiao"
+set_name = "紫霄御雷套"
 visual_preset = "boots_thunder"
-primary_color = "#4C2E7C"
-secondary_color = "#DCD0F8"
+primary_color = "#4B2E78"
+secondary_color = "#E6DCF8"
 accent_color = "#82D6FF"
 required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
-description = "紫金电纹轻履，疾步生雷纹微芒。"
+description = "【紫霄御雷套 · 战靴】紫靛星斗电纹法装，掌御天雷灵珠，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_boots_chiyan_stride"
 slot = "boots"
 name = "赤焰追风战靴"
 style_tag = "chiyan"
+set_name = "赤焰朱雀套"
 visual_preset = "boots_flame"
 primary_color = "#9E2424"
 secondary_color = "#2E1C22"
-accent_color = "#F4BC44"
+accent_color = "#F4B942"
 required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
-description = "赤红金边高筒战靴，烈焰护踝。"
+description = "【赤焰朱雀套 · 战靴】赤霞金焰朱羽紧身战袍，烈火焚天，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_boots_mozhu_swift"
 slot = "boots"
 name = "墨竹疾行侠靴"
 style_tag = "mozhu"
+set_name = "墨竹寒林套"
 visual_preset = "boots_swift"
-primary_color = "#1F4E44"
-secondary_color = "#38302A"
-accent_color = "#8AD6A2"
+primary_color = "#1F4F48"
+secondary_color = "#DCECE6"
+accent_color = "#96D6A8"
 required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
-description = "墨青绑腿轻便侠靴，身法灵动。"
+description = "【墨竹寒林套 · 战靴】黛绿窄袖竹影劲装，潇洒游侠风度，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_boots_bingxue_silk"
 slot = "boots"
 name = "昆仑霜纹绣履"
 style_tag = "bingxue"
+set_name = "昆仑素雪套"
 visual_preset = "boots_silk"
 primary_color = "#DCECF8"
-secondary_color = "#7AC2E6"
-accent_color = "#F8E49E"
+secondary_color = "#7EC2E6"
+accent_color = "#F7E29C"
 required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
-description = "素白冰绡银线绣履，清雅绝尘。"
+description = "【昆仑素雪套 · 战靴】素白冰绡霜玉星屑仙裳，清冷出尘，同品定值专属3D外观。"
 
-# ==================== 6. 项链 / 披帛挂饰 (Necklace · 6 款) ====================
+[[appearances]]
+id = "app_boots_qinglong"
+slot = "boots"
+name = "青龙踏涛战靴"
+style_tag = "qinglong"
+set_name = "东海青龙套"
+visual_preset = "boots_imperial"
+primary_color = "#146B66"
+secondary_color = "#B8F2E6"
+accent_color = "#F0C858"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【东海青龙套 · 战靴】碧海苍青龙鳞鎏金，东海圣龙镇波之姿，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_baihu"
+slot = "boots"
+name = "白虎疾影铁靴"
+style_tag = "baihu"
+set_name = "西岳白虎套"
+visual_preset = "boots_plate"
+primary_color = "#E6ECF2"
+secondary_color = "#475569"
+accent_color = "#F5B841"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【西岳白虎套 · 战靴】霜银黑纹庚金虎甲，西岳杀伐锐气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_xuanwu"
+slot = "boots"
+name = "玄武沉渊重履"
+style_tag = "xuanwu"
+set_name = "北冥玄武套"
+visual_preset = "boots_plate"
+primary_color = "#1D3557"
+secondary_color = "#64A6BD"
+accent_color = "#C9A24B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【北冥玄武套 · 战靴】深溟靛蓝龟纹重甲，稳如沧海磐石，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_qilin"
+slot = "boots"
+name = "麒麟步云鎏靴"
+style_tag = "qilin"
+set_name = "瑞祥麒麟套"
+visual_preset = "boots_imperial"
+primary_color = "#C48B28"
+secondary_color = "#FFF3D1"
+accent_color = "#2EC4B6"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑞祥麒麟套 · 战靴】琥珀流金碧玉瑞锦，祥兽降世气度，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_fenghuang"
+slot = "boots"
+name = "丹凰踏火绣履"
+style_tag = "fenghuang"
+set_name = "九天丹凰套"
+visual_preset = "boots_flame"
+primary_color = "#C83E37"
+secondary_color = "#FFE2A8"
+accent_color = "#FF8C42"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【九天丹凰套 · 战靴】朱丹赤金凤羽霓裳，九天涅槃华彩，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_kunpeng"
+slot = "boots"
+name = "鲲鹏凌波云靴"
+style_tag = "kunpeng"
+set_name = "扶摇鲲鹏套"
+visual_preset = "boots_cloud"
+primary_color = "#1E4E79"
+secondary_color = "#A8DADC"
+accent_color = "#FFD166"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【扶摇鲲鹏套 · 战靴】海天蔚蓝配金羽云纹，扶摇九万里，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_baize"
+slot = "boots"
+name = "白泽踏瑞莲履"
+style_tag = "baize"
+set_name = "圣灵白泽套"
+visual_preset = "boots_lotus"
+primary_color = "#F1F5F0"
+secondary_color = "#9AD1B8"
+accent_color = "#D9A84E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【圣灵白泽套 · 战靴】月白青玉温润圣兽纹，洞悉万物灵性，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_yinglong"
+slot = "boots"
+name = "应龙登霄战靴"
+style_tag = "yinglong"
+set_name = "凌霄应龙套"
+visual_preset = "boots_imperial"
+primary_color = "#3B5BA5"
+secondary_color = "#E8F1FF"
+accent_color = "#F2C14E"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【凌霄应龙套 · 战靴】霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_taixu"
+slot = "boots"
+name = "太虚步虚云履"
+style_tag = "taixu"
+set_name = "太虚幻境套"
+visual_preset = "boots_thunder"
+primary_color = "#3A2D6B"
+secondary_color = "#C5B8F6"
+accent_color = "#64E8DE"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【太虚幻境套 · 战靴】星渊紫蓝与青荧灵光，太虚幻境妙法，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_canglan"
+slot = "boots"
+name = "沧澜踏浪绣靴"
+style_tag = "canglan"
+set_name = "沧澜海府套"
+visual_preset = "boots_silk"
+primary_color = "#0F5C78"
+secondary_color = "#9AE6F0"
+accent_color = "#F0B67F"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【沧澜海府套 · 战靴】深海碧蓝点缀珊瑚暖金，海府鲛绡清辉，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_qingqiu"
+slot = "boots"
+name = "青丘轻步绣履"
+style_tag = "qingqiu"
+set_name = "青丘狐影套"
+visual_preset = "boots_silk"
+primary_color = "#D96B8A"
+secondary_color = "#FFF0F5"
+accent_color = "#F3C669"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【青丘狐影套 · 战靴】桃绯雪白配金丝狐纹，青丘灵魅绝尘，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_baicao"
+slot = "boots"
+name = "百草采露青履"
+style_tag = "baicao"
+set_name = "百草灵谷套"
+visual_preset = "boots_lotus"
+primary_color = "#3D7A52"
+secondary_color = "#E6F7DF"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【百草灵谷套 · 战靴】翠绿嫩芽配杏黄药纹，百草灵谷仁心，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_jianzhong"
+slot = "boots"
+name = "剑冢踏锋疾靴"
+style_tag = "jianzhong"
+set_name = "剑冢残星套"
+visual_preset = "boots_swift"
+primary_color = "#3B4254"
+secondary_color = "#CBD5E1"
+accent_color = "#7DD3FC"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【剑冢残星套 · 战靴】陨铁苍灰映寒星剑芒，万剑埋骨沧桑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_leize"
+slot = "boots"
+name = "雷泽惊蛰战靴"
+style_tag = "leize"
+set_name = "雷泽天罚套"
+visual_preset = "boots_thunder"
+primary_color = "#3E2A6E"
+secondary_color = "#A78BFA"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【雷泽天罚套 · 战靴】雷霆深紫配天青电弧，九霄天罚凛威，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_huoshan"
+slot = "boots"
+name = "炎狱踏火铁靴"
+style_tag = "huoshan"
+set_name = "炎狱焚天套"
+visual_preset = "boots_flame"
+primary_color = "#7F1D1D"
+secondary_color = "#F97316"
+accent_color = "#FDE047"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【炎狱焚天套 · 战靴】黑曜熔岩缀炽金火纹，火山炎狱霸气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_youming"
+slot = "boots"
+name = "幽冥无声行靴"
+style_tag = "youming"
+set_name = "幽冥黄泉套"
+visual_preset = "boots_swift"
+primary_color = "#23263A"
+secondary_color = "#5EEAD4"
+accent_color = "#A78BFA"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【幽冥黄泉套 · 战靴】玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_beidou"
+slot = "boots"
+name = "北斗步罡仙履"
+style_tag = "beidou"
+set_name = "北斗七星套"
+visual_preset = "boots_cloud"
+primary_color = "#1E3A8A"
+secondary_color = "#DBEAFE"
+accent_color = "#FACC15"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【北斗七星套 · 战靴】深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_ziwei"
+slot = "boots"
+name = "紫微御极金靴"
+style_tag = "ziwei"
+set_name = "紫微帝星套"
+visual_preset = "boots_imperial"
+primary_color = "#581C87"
+secondary_color = "#F5D0FE"
+accent_color = "#FBBF24"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【紫微帝星套 · 战靴】帝王绛紫配九霄赤金，中宫紫微威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_taiyang"
+slot = "boots"
+name = "金乌逐日战靴"
+style_tag = "taiyang"
+set_name = "扶桑金乌套"
+visual_preset = "boots_flame"
+primary_color = "#D97706"
+secondary_color = "#FEF3C7"
+accent_color = "#EF4444"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【扶桑金乌套 · 战靴】赤阳鎏金映日轮圣辉，扶桑神鸟炽烈，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_taiyin"
+slot = "boots"
+name = "广寒桂影绣履"
+style_tag = "taiyin"
+set_name = "广寒月华套"
+visual_preset = "boots_silk"
+primary_color = "#CBD5E1"
+secondary_color = "#E0F2FE"
+accent_color = "#C084FC"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【广寒月华套 · 战靴】银月素白泛淡紫清光，广寒桂宫雅洁，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_qiankun"
+slot = "boots"
+name = "乾坤步卦云履"
+style_tag = "qiankun"
+set_name = "乾坤八卦套"
+visual_preset = "boots_cloud"
+primary_color = "#1F2937"
+secondary_color = "#F9FAFB"
+accent_color = "#D4AF37"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【乾坤八卦套 · 战靴】玄黑素白太极两仪配古金，大道至简，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_xinghe"
+slot = "boots"
+name = "星河踏星绣靴"
+style_tag = "xinghe"
+set_name = "银汉星河套"
+visual_preset = "boots_silk"
+primary_color = "#1E2952"
+secondary_color = "#93C5FD"
+accent_color = "#F472B6"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【银汉星河套 · 战靴】天河深蓝点缀星蓝与霞粉，浪漫浩瀚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_chaoxia"
+slot = "boots"
+name = "丹霞迎风仙履"
+style_tag = "chaoxia"
+set_name = "丹霞拂晓套"
+visual_preset = "boots_cloud"
+primary_color = "#E05A47"
+secondary_color = "#FDE2C8"
+accent_color = "#7B61FF"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【丹霞拂晓套 · 战靴】朝霞珊瑚橘配晓雾紫，破晓清朗生机，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_cangqiong"
+slot = "boots"
+name = "苍穹疾风侠靴"
+style_tag = "cangqiong"
+set_name = "苍穹御风套"
+visual_preset = "boots_swift"
+primary_color = "#2B7A9E"
+secondary_color = "#E0F7FA"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【苍穹御风套 · 战靴】澄空青蓝配金鹰劲装，御风破空轻灵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_qingci"
+slot = "boots"
+name = "汝窑素瓷云履"
+style_tag = "qingci"
+set_name = "汝窑青瓷套"
+visual_preset = "boots_lotus"
+primary_color = "#7EA8BE"
+secondary_color = "#F2F7F5"
+accent_color = "#C9A66B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【汝窑青瓷套 · 战靴】雨过天青瓷釉配淡金开片，宋韵风雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_danqing"
+slot = "boots"
+name = "丹青墨染布履"
+style_tag = "danqing"
+set_name = "泼墨丹青套"
+visual_preset = "boots_cloud"
+primary_color = "#2B2D42"
+secondary_color = "#F4EFE6"
+accent_color = "#D94E4E"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【泼墨丹青套 · 战靴】宣纸素白泼墨点朱砂印，文人画意盎然，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_liuli"
+slot = "boots"
+name = "琉璃步莲法履"
+style_tag = "liuli"
+set_name = "药师琉璃套"
+visual_preset = "boots_lotus"
+primary_color = "#0284C7"
+secondary_color = "#BAE6FD"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【药师琉璃套 · 战靴】澄澈琉璃湛蓝配佛光暖金，清净庄严，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_feicui"
+slot = "boots"
+name = "琅琊翠纹绣履"
+style_tag = "feicui"
+set_name = "琅琊翡翠套"
+visual_preset = "boots_silk"
+primary_color = "#0D9488"
+secondary_color = "#CCFBF1"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【琅琊翡翠套 · 战靴】莹润帝王翡翠配赤金镶丝，贵气清雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_longquan"
+slot = "boots"
+name = "龙泉剑客劲靴"
+style_tag = "longquan"
+set_name = "龙泉古剑套"
+visual_preset = "boots_swift"
+primary_color = "#2A4D46"
+secondary_color = "#D4C9A8"
+accent_color = "#C88A3B"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【龙泉古剑套 · 战靴】古青铜绿配麻金剑鞘色，名剑出炉古韵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_bawang"
+slot = "boots"
+name = "霸王铁蹄战靴"
+style_tag = "bawang"
+set_name = "霸王破阵套"
+visual_preset = "boots_plate"
+primary_color = "#4A151B"
+secondary_color = "#262626"
+accent_color = "#E5B245"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【霸王破阵套 · 战靴】绛黑乌金战甲配猩红战缨，力拔山兮气盖世，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_taohua"
+slot = "boots"
+name = "十里踏花绣履"
+style_tag = "taohua"
+set_name = "十里桃花套"
+visual_preset = "boots_lotus"
+primary_color = "#F48FB1"
+secondary_color = "#FFF5F7"
+accent_color = "#81C784"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【十里桃花套 · 战靴】灼灼春桃粉配嫩柳青，十里芳华明媚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_qinglian"
+slot = "boots"
+name = "青莲步水莲履"
+style_tag = "qinglian"
+set_name = "净世青莲套"
+visual_preset = "boots_lotus"
+primary_color = "#2A9D8F"
+secondary_color = "#ECFDF5"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【净世青莲套 · 战靴】荷叶青碧映雪白莲蕊，出淤泥而不染，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_qiufeng"
+slot = "boots"
+name = "枫林踏秋侠靴"
+style_tag = "qiufeng"
+set_name = "枫林落霞套"
+visual_preset = "boots_swift"
+primary_color = "#B83A2D"
+secondary_color = "#F9D5A7"
+accent_color = "#7C2D12"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【枫林落霞套 · 战靴】霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_hanmei"
+slot = "boots"
+name = "寒梅踏雪素履"
+style_tag = "hanmei"
+set_name = "傲雪寒梅套"
+visual_preset = "boots_silk"
+primary_color = "#E2E8F0"
+secondary_color = "#BE185D"
+accent_color = "#475569"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【傲雪寒梅套 · 战靴】皑皑霜雪点几点红梅，暗香浮动傲骨，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_lanruo"
+slot = "boots"
+name = "幽兰寻芳云履"
+style_tag = "lanruo"
+set_name = "幽谷素兰套"
+visual_preset = "boots_lotus"
+primary_color = "#6D597A"
+secondary_color = "#F3EDF7"
+accent_color = "#B5D99C"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【幽谷素兰套 · 战靴】淡藕荷紫配兰叶浅绿，空谷幽兰清芳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_songhe"
+slot = "boots"
+name = "松鹤凌云仙靴"
+style_tag = "songhe"
+set_name = "苍松仙鹤套"
+visual_preset = "boots_cloud"
+primary_color = "#1E463A"
+secondary_color = "#F8FAFC"
+accent_color = "#DC2626"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【苍松仙鹤套 · 战靴】苍松墨绿配仙鹤素羽朱顶，清奇高古，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_xuanyuan"
+slot = "boots"
+name = "轩辕御宇金靴"
+style_tag = "xuanyuan"
+set_name = "轩辕圣道套"
+visual_preset = "boots_imperial"
+primary_color = "#B47B1E"
+secondary_color = "#FEF9C3"
+accent_color = "#2563EB"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【轩辕圣道套 · 战靴】人皇赤金镶青冥圣光，万民仰望正道威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_chiyou"
+slot = "boots"
+name = "九黎撼地重靴"
+style_tag = "chiyou"
+set_name = "九黎战魂套"
+visual_preset = "boots_plate"
+primary_color = "#4C1D95"
+secondary_color = "#991B1B"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【九黎战魂套 · 战靴】玄紫配魔赤铜金，兵主九黎蛮荒煞气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_shura"
+slot = "boots"
+name = "修罗踏血战靴"
+style_tag = "shura"
+set_name = "修罗血煞套"
+visual_preset = "boots_flame"
+primary_color = "#881337"
+secondary_color = "#18181B"
+accent_color = "#FB7185"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【修罗血煞套 · 战靴】血狱暗绯配玄黑炽红，修罗战场嗜血狂澜，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_hunyuan"
+slot = "boots"
+name = "混元踏道仙履"
+style_tag = "hunyuan"
+set_name = "混元无极套"
+visual_preset = "boots_cloud"
+primary_color = "#5B4B8A"
+secondary_color = "#F6E8B1"
+accent_color = "#52B788"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【混元无极套 · 战靴】鸿蒙紫配玄黄玉翠，五行混元归一大道，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_zhenyue"
+slot = "boots"
+name = "镇岳定山铁靴"
+style_tag = "zhenyue"
+set_name = "镇岳神将套"
+visual_preset = "boots_imperial"
+primary_color = "#5C4033"
+secondary_color = "#D6C5B3"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【镇岳神将套 · 战靴】古铜岩棕配鎏金山文甲，不动如五岳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_zhuxian"
+slot = "boots"
+name = "诛仙御剑战靴"
+style_tag = "zhuxian"
+set_name = "诛仙剑阵套"
+visual_preset = "boots_thunder"
+primary_color = "#1E1B4B"
+secondary_color = "#DC2626"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【诛仙剑阵套 · 战靴】墨夜玄蓝裂血红电青剑光，四剑阵图威慑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_penglai"
+slot = "boots"
+name = "蓬莱踏浪云履"
+style_tag = "penglai"
+set_name = "蓬莱碧海套"
+visual_preset = "boots_cloud"
+primary_color = "#0EA5A4"
+secondary_color = "#E0FFFC"
+accent_color = "#FCD34D"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【蓬莱碧海套 · 战靴】碧海青翠映仙霞金浪，东海蓬莱仙山韵味，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_yaochi"
+slot = "boots"
+name = "瑶池踏霞绣履"
+style_tag = "yaochi"
+set_name = "瑶池金母套"
+visual_preset = "boots_lotus"
+primary_color = "#CA8A04"
+secondary_color = "#FFFBEB"
+accent_color = "#EC4899"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑶池金母套 · 战靴】御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_tianhe"
+slot = "boots"
+name = "天河踏银河战靴"
+style_tag = "tianhe"
+set_name = "天河水师套"
+visual_preset = "boots_imperial"
+primary_color = "#1D4ED8"
+secondary_color = "#E0E7FF"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【天河水师套 · 战靴】星河蔚蓝锻天银战甲，天庭水师统帅风采，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_boots_wudao"
+slot = "boots"
+name = "斩道登仙云靴"
+style_tag = "wudao"
+set_name = "斩道飞升套"
+visual_preset = "boots_imperial"
+primary_color = "#F8FAFC"
+secondary_color = "#D97706"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【斩道飞升套 · 战靴】至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升，同品定值专属3D外观。"
+
+# ==================== 项链 (necklace · 52 款) ====================
 [[appearances]]
 id = "app_neck_qingyun_ribbon"
 slot = "necklace"
 name = "青云灵气披帛"
 style_tag = "qingyun"
+set_name = "青云流霜套"
 visual_preset = "neck_ribbon"
-primary_color = "#7CD2E2"
-secondary_color = "#EDF8FC"
-accent_color = "#E8C66E"
+primary_color = "#2E6A88"
+secondary_color = "#EDF5FA"
+accent_color = "#E0B962"
 required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
-description = "双肩飘逸灵气仙帛，随风流转青霞。"
+description = "【青云流霜套 · 项链】青白交襟云纹仙门制式，清逸流霜，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_neck_xuantie_mirror"
 slot = "necklace"
 name = "玄铁护心宝镜"
 style_tag = "xuantie"
+set_name = "玄铁霸王套"
 visual_preset = "neck_mirror"
-primary_color = "#3A4254"
-secondary_color = "#D8E4F0"
-accent_color = "#E4AE42"
+primary_color = "#2C3340"
+secondary_color = "#748096"
+accent_color = "#DEA63E"
 required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
-description = "悬于胸前的鎏金玄铁护心宝镜，镇邪护体。"
+description = "【玄铁霸王套 · 项链】玄黑叠片鳞甲配鎏金虎首，厚重沉雄，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_neck_zixiao_beads"
 slot = "necklace"
 name = "紫霄雷珠念串"
 style_tag = "zixiao"
+set_name = "紫霄御雷套"
 visual_preset = "neck_beads"
-primary_color = "#6A42B2"
-secondary_color = "#E2D4FA"
-accent_color = "#84DCFF"
+primary_color = "#4B2E78"
+secondary_color = "#E6DCF8"
+accent_color = "#82D6FF"
 required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
-description = "十八颗雷珀灵珠串成大珠项环，电韵流转。"
+description = "【紫霄御雷套 · 项链】紫靛星斗电纹法装，掌御天雷灵珠，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_neck_chiyan_collar"
 slot = "necklace"
 name = "赤焰金凤项环"
 style_tag = "chiyan"
+set_name = "赤焰朱雀套"
 visual_preset = "neck_collar"
-primary_color = "#B62A26"
-secondary_color = "#F4BE46"
-accent_color = "#FF8844"
+primary_color = "#9E2424"
+secondary_color = "#2E1C22"
+accent_color = "#F4B942"
 required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
-description = "赤金雕凤璎珞项圈，缀烈焰火晶坠饰。"
+description = "【赤焰朱雀套 · 项链】赤霞金焰朱羽紧身战袍，烈火焚天，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_neck_mozhu_pendant"
 slot = "necklace"
 name = "墨竹翠心玉坠"
 style_tag = "mozhu"
+set_name = "墨竹寒林套"
 visual_preset = "neck_pendant"
-primary_color = "#2A6B5A"
-secondary_color = "#96E2B0"
-accent_color = "#E4C268"
+primary_color = "#1F4F48"
+secondary_color = "#DCECE6"
+accent_color = "#96D6A8"
 required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
-description = "古墨翠玉平安扣配金丝颈绳，清雅温润。"
+description = "【墨竹寒林套 · 项链】黛绿窄袖竹影劲装，潇洒游侠风度，同品定值专属3D外观。"
 
 [[appearances]]
 id = "app_neck_bingxue_shawl"
 slot = "necklace"
 name = "昆仑冰晶仙绫"
 style_tag = "bingxue"
+set_name = "昆仑素雪套"
 visual_preset = "neck_shawl"
-primary_color = "#D6EEFC"
-secondary_color = "#88D2F6"
-accent_color = "#FFF0B8"
+primary_color = "#7EC2E6"
+secondary_color = "#7EC2E6"
+accent_color = "#F7E29C"
 required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
-description = "半透霜雪云肩仙绫，飘带萦绕周身。"
+description = "【昆仑素雪套 · 项链】素白冰绡霜玉星屑仙裳，清冷出尘，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qinglong"
+slot = "necklace"
+name = "青龙出海神环"
+style_tag = "qinglong"
+set_name = "东海青龙套"
+visual_preset = "neck_halo"
+primary_color = "#146B66"
+secondary_color = "#B8F2E6"
+accent_color = "#F0C858"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【东海青龙套 · 项链】碧海苍青龙鳞鎏金，东海圣龙镇波之姿，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_baihu"
+slot = "necklace"
+name = "白虎庚金护镜"
+style_tag = "baihu"
+set_name = "西岳白虎套"
+visual_preset = "neck_mirror"
+primary_color = "#E6ECF2"
+secondary_color = "#475569"
+accent_color = "#F5B841"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【西岳白虎套 · 项链】霜银黑纹庚金虎甲，西岳杀伐锐气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_xuanwu"
+slot = "necklace"
+name = "玄武龟甲镇魂符"
+style_tag = "xuanwu"
+set_name = "北冥玄武套"
+visual_preset = "neck_talisman"
+primary_color = "#1D3557"
+secondary_color = "#64A6BD"
+accent_color = "#C9A24B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【北冥玄武套 · 项链】深溟靛蓝龟纹重甲，稳如沧海磐石，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qilin"
+slot = "necklace"
+name = "麒麟碧玉璎珞"
+style_tag = "qilin"
+set_name = "瑞祥麒麟套"
+visual_preset = "neck_collar"
+primary_color = "#C48B28"
+secondary_color = "#FFF3D1"
+accent_color = "#2EC4B6"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑞祥麒麟套 · 项链】琥珀流金碧玉瑞锦，祥兽降世气度，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_fenghuang"
+slot = "necklace"
+name = "丹凰赤霞仙绫"
+style_tag = "fenghuang"
+set_name = "九天丹凰套"
+visual_preset = "neck_shawl"
+primary_color = "#FFE2A8"
+secondary_color = "#FFE2A8"
+accent_color = "#FF8C42"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【九天丹凰套 · 项链】朱丹赤金凤羽霓裳，九天涅槃华彩，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_kunpeng"
+slot = "necklace"
+name = "鲲鹏垂云披帛"
+style_tag = "kunpeng"
+set_name = "扶摇鲲鹏套"
+visual_preset = "neck_ribbon"
+primary_color = "#1E4E79"
+secondary_color = "#A8DADC"
+accent_color = "#FFD166"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【扶摇鲲鹏套 · 项链】海天蔚蓝配金羽云纹，扶摇九万里，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_baize"
+slot = "necklace"
+name = "白泽圣光玉环"
+style_tag = "baize"
+set_name = "圣灵白泽套"
+visual_preset = "neck_halo"
+primary_color = "#F1F5F0"
+secondary_color = "#9AD1B8"
+accent_color = "#D9A84E"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【圣灵白泽套 · 项链】月白青玉温润圣兽纹，洞悉万物灵性，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_yinglong"
+slot = "necklace"
+name = "应龙行云光环"
+style_tag = "yinglong"
+set_name = "凌霄应龙套"
+visual_preset = "neck_halo"
+primary_color = "#3B5BA5"
+secondary_color = "#E8F1FF"
+accent_color = "#F2C14E"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【凌霄应龙套 · 项链】霄蓝银翼鎏金龙纹，呼风唤雨凌霄剑气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_taixu"
+slot = "necklace"
+name = "太虚星仪仙环"
+style_tag = "taixu"
+set_name = "太虚幻境套"
+visual_preset = "neck_halo"
+primary_color = "#3A2D6B"
+secondary_color = "#C5B8F6"
+accent_color = "#64E8DE"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【太虚幻境套 · 项链】星渊紫蓝与青荧灵光，太虚幻境妙法，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_canglan"
+slot = "necklace"
+name = "沧澜海贝珠环"
+style_tag = "canglan"
+set_name = "沧澜海府套"
+visual_preset = "neck_collar"
+primary_color = "#0F5C78"
+secondary_color = "#9AE6F0"
+accent_color = "#F0B67F"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【沧澜海府套 · 项链】深海碧蓝点缀珊瑚暖金，海府鲛绡清辉，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qingqiu"
+slot = "necklace"
+name = "青丘狐火仙绫"
+style_tag = "qingqiu"
+set_name = "青丘狐影套"
+visual_preset = "neck_shawl"
+primary_color = "#FFF0F5"
+secondary_color = "#FFF0F5"
+accent_color = "#F3C669"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【青丘狐影套 · 项链】桃绯雪白配金丝狐纹，青丘灵魅绝尘，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_baicao"
+slot = "necklace"
+name = "百草灵叶玉坠"
+style_tag = "baicao"
+set_name = "百草灵谷套"
+visual_preset = "neck_pendant"
+primary_color = "#3D7A52"
+secondary_color = "#E6F7DF"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【百草灵谷套 · 项链】翠绿嫩芽配杏黄药纹，百草灵谷仁心，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_jianzhong"
+slot = "necklace"
+name = "剑冢镇剑玄符"
+style_tag = "jianzhong"
+set_name = "剑冢残星套"
+visual_preset = "neck_talisman"
+primary_color = "#3B4254"
+secondary_color = "#CBD5E1"
+accent_color = "#7DD3FC"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【剑冢残星套 · 项链】陨铁苍灰映寒星剑芒，万剑埋骨沧桑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_leize"
+slot = "necklace"
+name = "雷泽琥珀雷串"
+style_tag = "leize"
+set_name = "雷泽天罚套"
+visual_preset = "neck_beads"
+primary_color = "#3E2A6E"
+secondary_color = "#A78BFA"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_leize_thunder_amber", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【雷泽天罚套 · 项链】雷霆深紫配天青电弧，九霄天罚凛威，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_huoshan"
+slot = "necklace"
+name = "炎狱熔火项环"
+style_tag = "huoshan"
+set_name = "炎狱焚天套"
+visual_preset = "neck_collar"
+primary_color = "#7F1D1D"
+secondary_color = "#F97316"
+accent_color = "#FDE047"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_youming_abyss_iron", count = 1 }]
+description = "【炎狱焚天套 · 项链】黑曜熔岩缀炽金火纹，火山炎狱霸气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_youming"
+slot = "necklace"
+name = "幽冥判官符牌"
+style_tag = "youming"
+set_name = "幽冥黄泉套"
+visual_preset = "neck_talisman"
+primary_color = "#23263A"
+secondary_color = "#5EEAD4"
+accent_color = "#A78BFA"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【幽冥黄泉套 · 项链】玄夜墨蓝映碧磷鬼火，幽冥黄泉肃杀，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_beidou"
+slot = "necklace"
+name = "北斗周天星环"
+style_tag = "beidou"
+set_name = "北斗七星套"
+visual_preset = "neck_halo"
+primary_color = "#1E3A8A"
+secondary_color = "#DBEAFE"
+accent_color = "#FACC15"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【北斗七星套 · 项链】深穹星蓝绣碎金七星，脚踏魁罡剑指苍穹，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_ziwei"
+slot = "necklace"
+name = "紫微紫金项圈"
+style_tag = "ziwei"
+set_name = "紫微帝星套"
+visual_preset = "neck_collar"
+primary_color = "#581C87"
+secondary_color = "#F5D0FE"
+accent_color = "#FBBF24"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_leize_thunder_amber", count = 1 }]
+description = "【紫微帝星套 · 项链】帝王绛紫配九霄赤金，中宫紫微威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_taiyang"
+slot = "necklace"
+name = "金乌大日神环"
+style_tag = "taiyang"
+set_name = "扶桑金乌套"
+visual_preset = "neck_halo"
+primary_color = "#D97706"
+secondary_color = "#FEF3C7"
+accent_color = "#EF4444"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【扶桑金乌套 · 项链】赤阳鎏金映日轮圣辉，扶桑神鸟炽烈，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_taiyin"
+slot = "necklace"
+name = "广寒月华仙绫"
+style_tag = "taiyin"
+set_name = "广寒月华套"
+visual_preset = "neck_shawl"
+primary_color = "#E0F2FE"
+secondary_color = "#E0F2FE"
+accent_color = "#C084FC"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【广寒月华套 · 项链】银月素白泛淡紫清光，广寒桂宫雅洁，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qiankun"
+slot = "necklace"
+name = "乾坤太极宝镜"
+style_tag = "qiankun"
+set_name = "乾坤八卦套"
+visual_preset = "neck_mirror"
+primary_color = "#1F2937"
+secondary_color = "#F9FAFB"
+accent_color = "#D4AF37"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【乾坤八卦套 · 项链】玄黑素白太极两仪配古金，大道至简，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_xinghe"
+slot = "necklace"
+name = "星河天汉披帛"
+style_tag = "xinghe"
+set_name = "银汉星河套"
+visual_preset = "neck_ribbon"
+primary_color = "#1E2952"
+secondary_color = "#93C5FD"
+accent_color = "#F472B6"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【银汉星河套 · 项链】天河深蓝点缀星蓝与霞粉，浪漫浩瀚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_chaoxia"
+slot = "necklace"
+name = "丹霞晨岚披帛"
+style_tag = "chaoxia"
+set_name = "丹霞拂晓套"
+visual_preset = "neck_ribbon"
+primary_color = "#E05A47"
+secondary_color = "#FDE2C8"
+accent_color = "#7B61FF"
+required_materials = [{ material_id = "mat_huoshan_crimson_gold", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【丹霞拂晓套 · 项链】朝霞珊瑚橘配晓雾紫，破晓清朗生机，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_cangqiong"
+slot = "necklace"
+name = "苍穹流风披帛"
+style_tag = "cangqiong"
+set_name = "苍穹御风套"
+visual_preset = "neck_ribbon"
+primary_color = "#2B7A9E"
+secondary_color = "#E0F7FA"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【苍穹御风套 · 项链】澄空青蓝配金鹰劲装，御风破空轻灵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qingci"
+slot = "necklace"
+name = "汝窑青瓷玉坠"
+style_tag = "qingci"
+set_name = "汝窑青瓷套"
+visual_preset = "neck_pendant"
+primary_color = "#7EA8BE"
+secondary_color = "#F2F7F5"
+accent_color = "#C9A66B"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【汝窑青瓷套 · 项链】雨过天青瓷釉配淡金开片，宋韵风雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_danqing"
+slot = "necklace"
+name = "丹青印章玉坠"
+style_tag = "danqing"
+set_name = "泼墨丹青套"
+visual_preset = "neck_pendant"
+primary_color = "#2B2D42"
+secondary_color = "#F4EFE6"
+accent_color = "#D94E4E"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【泼墨丹青套 · 项链】宣纸素白泼墨点朱砂印，文人画意盎然，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_liuli"
+slot = "necklace"
+name = "琉璃佛珠念串"
+style_tag = "liuli"
+set_name = "药师琉璃套"
+visual_preset = "neck_beads"
+primary_color = "#0284C7"
+secondary_color = "#BAE6FD"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【药师琉璃套 · 项链】澄澈琉璃湛蓝配佛光暖金，清净庄严，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_feicui"
+slot = "necklace"
+name = "琅琊帝王绿玉扣"
+style_tag = "feicui"
+set_name = "琅琊翡翠套"
+visual_preset = "neck_pendant"
+primary_color = "#0D9488"
+secondary_color = "#CCFBF1"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_mozhu_ink_jade", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【琅琊翡翠套 · 项链】莹润帝王翡翠配赤金镶丝，贵气清雅，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_longquan"
+slot = "necklace"
+name = "龙泉青铜剑镜"
+style_tag = "longquan"
+set_name = "龙泉古剑套"
+visual_preset = "neck_mirror"
+primary_color = "#2A4D46"
+secondary_color = "#D4C9A8"
+accent_color = "#C88A3B"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【龙泉古剑套 · 项链】古青铜绿配麻金剑鞘色，名剑出炉古韵，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_bawang"
+slot = "necklace"
+name = "霸王镇军护心镜"
+style_tag = "bawang"
+set_name = "霸王破阵套"
+visual_preset = "neck_mirror"
+primary_color = "#4A151B"
+secondary_color = "#262626"
+accent_color = "#E5B245"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【霸王破阵套 · 项链】绛黑乌金战甲配猩红战缨，力拔山兮气盖世，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_taohua"
+slot = "necklace"
+name = "十里桃霞仙绫"
+style_tag = "taohua"
+set_name = "十里桃花套"
+visual_preset = "neck_shawl"
+primary_color = "#FFF5F7"
+secondary_color = "#FFF5F7"
+accent_color = "#81C784"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【十里桃花套 · 项链】灼灼春桃粉配嫩柳青，十里芳华明媚，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qinglian"
+slot = "necklace"
+name = "青莲禅光背环"
+style_tag = "qinglian"
+set_name = "净世青莲套"
+visual_preset = "neck_halo"
+primary_color = "#2A9D8F"
+secondary_color = "#ECFDF5"
+accent_color = "#E9C46A"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【净世青莲套 · 项链】荷叶青碧映雪白莲蕊，出淤泥而不染，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_qiufeng"
+slot = "necklace"
+name = "枫林红枫琥珀坠"
+style_tag = "qiufeng"
+set_name = "枫林落霞套"
+visual_preset = "neck_pendant"
+primary_color = "#B83A2D"
+secondary_color = "#F9D5A7"
+accent_color = "#7C2D12"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【枫林落霞套 · 项链】霜叶丹枫红配暖秋杏黄，秋风萧瑟剑意，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_hanmei"
+slot = "necklace"
+name = "寒梅傲霜冰绫"
+style_tag = "hanmei"
+set_name = "傲雪寒梅套"
+visual_preset = "neck_shawl"
+primary_color = "#BE185D"
+secondary_color = "#BE185D"
+accent_color = "#475569"
+required_materials = [{ material_id = "mat_kunlun_frost_marrow", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【傲雪寒梅套 · 项链】皑皑霜雪点几点红梅，暗香浮动傲骨，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_lanruo"
+slot = "necklace"
+name = "幽兰紫韵披帛"
+style_tag = "lanruo"
+set_name = "幽谷素兰套"
+visual_preset = "neck_ribbon"
+primary_color = "#6D597A"
+secondary_color = "#F3EDF7"
+accent_color = "#B5D99C"
+required_materials = [{ material_id = "mat_baicao_cloud_silk", count = 2 }, { material_id = "mat_qingqiu_spirit_wood", count = 1 }]
+description = "【幽谷素兰套 · 项链】淡藕荷紫配兰叶浅绿，空谷幽兰清芳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_songhe"
+slot = "necklace"
+name = "松鹤羽翼披帛"
+style_tag = "songhe"
+set_name = "苍松仙鹤套"
+visual_preset = "neck_ribbon"
+primary_color = "#1E463A"
+secondary_color = "#F8FAFC"
+accent_color = "#DC2626"
+required_materials = [{ material_id = "mat_qingqiu_spirit_wood", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【苍松仙鹤套 · 项链】苍松墨绿配仙鹤素羽朱顶，清奇高古，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_xuanyuan"
+slot = "necklace"
+name = "轩辕圣道光环"
+style_tag = "xuanyuan"
+set_name = "轩辕圣道套"
+visual_preset = "neck_halo"
+primary_color = "#B47B1E"
+secondary_color = "#FEF9C3"
+accent_color = "#2563EB"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【轩辕圣道套 · 项链】人皇赤金镶青冥圣光，万民仰望正道威仪，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_chiyou"
+slot = "necklace"
+name = "九黎兵主战符"
+style_tag = "chiyou"
+set_name = "九黎战魂套"
+visual_preset = "neck_talisman"
+primary_color = "#4C1D95"
+secondary_color = "#991B1B"
+accent_color = "#F59E0B"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【九黎战魂套 · 项链】玄紫配魔赤铜金，兵主九黎蛮荒煞气，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_shura"
+slot = "necklace"
+name = "修罗赤血项环"
+style_tag = "shura"
+set_name = "修罗血煞套"
+visual_preset = "neck_collar"
+primary_color = "#881337"
+secondary_color = "#18181B"
+accent_color = "#FB7185"
+required_materials = [{ material_id = "mat_youming_abyss_iron", count = 2 }, { material_id = "mat_huoshan_crimson_gold", count = 1 }]
+description = "【修罗血煞套 · 项链】血狱暗绯配玄黑炽红，修罗战场嗜血狂澜，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_hunyuan"
+slot = "necklace"
+name = "混元无极神环"
+style_tag = "hunyuan"
+set_name = "混元无极套"
+visual_preset = "neck_halo"
+primary_color = "#5B4B8A"
+secondary_color = "#F6E8B1"
+accent_color = "#52B788"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_mozhu_ink_jade", count = 1 }]
+description = "【混元无极套 · 项链】鸿蒙紫配玄黄玉翠，五行混元归一大道，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_zhenyue"
+slot = "necklace"
+name = "镇岳金刚宝镜"
+style_tag = "zhenyue"
+set_name = "镇岳神将套"
+visual_preset = "neck_mirror"
+primary_color = "#5C4033"
+secondary_color = "#D6C5B3"
+accent_color = "#EAB308"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_canglan_coral_iron", count = 1 }]
+description = "【镇岳神将套 · 项链】古铜岩棕配鎏金山文甲，不动如五岳，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_zhuxian"
+slot = "necklace"
+name = "诛仙阵图玄符"
+style_tag = "zhuxian"
+set_name = "诛仙剑阵套"
+visual_preset = "neck_talisman"
+primary_color = "#1E1B4B"
+secondary_color = "#DC2626"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_jianzhong_star_steel", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【诛仙剑阵套 · 项链】墨夜玄蓝裂血红电青剑光，四剑阵图威慑，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_penglai"
+slot = "necklace"
+name = "蓬莱碧海仙绫"
+style_tag = "penglai"
+set_name = "蓬莱碧海套"
+visual_preset = "neck_shawl"
+primary_color = "#E0FFFC"
+secondary_color = "#E0FFFC"
+accent_color = "#FCD34D"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_taixu_prime_essence", count = 1 }]
+description = "【蓬莱碧海套 · 项链】碧海青翠映仙霞金浪，东海蓬莱仙山韵味，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_yaochi"
+slot = "necklace"
+name = "瑶池琼瑶项圈"
+style_tag = "yaochi"
+set_name = "瑶池金母套"
+visual_preset = "neck_collar"
+primary_color = "#CA8A04"
+secondary_color = "#FFFBEB"
+accent_color = "#EC4899"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_baicao_cloud_silk", count = 1 }]
+description = "【瑶池金母套 · 项链】御金素帛缀蟠桃霞粉，西昆仑瑶池仙宴，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_tianhe"
+slot = "necklace"
+name = "天河照水银镜"
+style_tag = "tianhe"
+set_name = "天河水师套"
+visual_preset = "neck_mirror"
+primary_color = "#1D4ED8"
+secondary_color = "#E0E7FF"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_canglan_coral_iron", count = 2 }, { material_id = "mat_kunlun_frost_marrow", count = 1 }]
+description = "【天河水师套 · 项链】星河蔚蓝锻天银战甲，天庭水师统帅风采，同品定值专属3D外观。"
+
+[[appearances]]
+id = "app_neck_wudao"
+slot = "necklace"
+name = "斩道飞升神光环"
+style_tag = "wudao"
+set_name = "斩道飞升套"
+visual_preset = "neck_halo"
+primary_color = "#F8FAFC"
+secondary_color = "#D97706"
+accent_color = "#38BDF8"
+required_materials = [{ material_id = "mat_taixu_prime_essence", count = 2 }, { material_id = "mat_jianzhong_star_steel", count = 1 }]
+description = "【斩道飞升套 · 项链】至臻圣白鎏赤金映天青灵光，仙盟斩道终极飞升，同品定值专属3D外观。"

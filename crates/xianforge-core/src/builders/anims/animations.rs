@@ -117,6 +117,11 @@ pub fn build_humanoid_animations(
                     put_rot(&mut m, "arm_l", [-2.6 * s, 0.0, 2.0 * c]);
                     put_rot(&mut m, "forearm_l", [3.2 * s, 0.0, -1.5 * c]);
                     match wtype.as_str() {
+                        "orb" => {
+                            put_rot(&mut m, "arm_r", [-1.6 * s, 0.0, -1.5 * c]);
+                            put_rot(&mut m, "forearm_r", [-3.5 * s, 2.5 * c, 1.5 * s]);
+                            put_rot(&mut m, "weapon_r", [5.0 * s, 12.0 * c, 4.0 * s]);
+                        }
                         "fan" => {
                             put_rot(&mut m, "arm_r", [-2.0 * s, 0.0, -1.8 * c]);
                             put_rot(&mut m, "forearm_r", [-4.5 * s, 3.0 * c, 2.5 * s]);
@@ -188,6 +193,11 @@ pub fn build_humanoid_animations(
                             put_target_rot(&mut m, "weapon_r", [78.0 + 5.0 * s, -20.0, 14.0], stance.weapon_rot, 1.0);
                         }
                         // 折扇：轻盈凌波步，折扇轻护胸侧微曳
+                        "orb" => {
+                            put_target_rot(&mut m, "arm_r", [-8.0 + 4.0 * s, -6.0, -24.0], stance.arm_r_rot, 1.0);
+                            put_target_rot(&mut m, "forearm_r", [-60.0 - 4.0 * s, 10.0, 14.0], stance.forearm_r_rot, 1.0);
+                            put_target_rot(&mut m, "weapon_r", [18.0 + 5.0 * s, -10.0 + 8.0 * c, 8.0], stance.weapon_rot, 1.0);
+                        }
                         "fan" => {
                             put_target_rot(&mut m, "arm_r", [-16.0 + 6.0 * s, -8.0, -24.0], stance.arm_r_rot, 1.0);
                             put_target_rot(&mut m, "forearm_r", [-72.0 - 5.0 * s, 14.0, 26.0], stance.forearm_r_rot, 1.0);
