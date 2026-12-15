@@ -158,6 +158,8 @@ impl BattleClientState {
                     .and_then(|sm| sm.active_blend(&anim));
                 let base_asset = if self.catalog.has_visual(&u.asset_id) {
                     u.asset_id.as_str()
+                } else if u.is_pet && self.catalog.has_visual("pet_paopao") {
+                    "pet_paopao"
                 } else {
                     "hero_jianxiake"
                 };

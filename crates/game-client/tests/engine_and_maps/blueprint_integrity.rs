@@ -245,3 +245,30 @@ fn assets_directory_matches_embedded_manifest_with_zero_binary_bloat() {
         streamed_ext_count
     );
 }
+
+
+#[test]
+fn web_dist_blueprint_bundle_preserves_all_32_creatures_mounts_and_npcs() {
+    let dist_bundle = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../web-client/dist/blueprints.bundle.json");
+    if !dist_bundle.exists() {
+        return;
+    }
+    let raw = std::fs::read_to_string(&dist_bundle).expect("read web-client/dist/blueprints.bundle.json");
+    let bundle = game_client::BlueprintBundle::from_json(&raw).expect("parse BlueprintBundle");
+    let catalog = bundle.into_catalog().expect("into_catalog");
+    let data = GameData::load_embedded().expect("GameData");
+    let report = catalog
+        .validate_against_game_data(&data)
+        .unwrap_or_else(|errs| panic!("web-client/dist/blueprints.bundle.json validation failed:\n{}", errs.join("\n")));
+    assert_eq!(report.pets_verified, 32, "all 32 summon pets must exist in web-client/dist/blueprints.bundle.json");
+    for pet in &data.pets.archetypes {
+        let model = catalog
+            .compile_visual(&pet.asset_id)
+            .unwrap_or_else(|e| panic!("dist bundle pet {} ({}) failed to compile: {e}", pet.id, pet.asset_id));
+        assert_eq!(model.category, "creature", "pet {} must compile as creature, not humanoid", pet.id);
+    }
+    for req in ["boss_five_peaks_demon", "mount_flying_sword", "mount_cloud_crane", "npc_elder_taishang"] {
+        assert!(catalog.has_visual(req), "dist bundle missing required visual {req}");
+    }
+}

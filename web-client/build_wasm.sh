@@ -70,8 +70,8 @@ for p in sorted(assets.rglob("*")):
     text = p.read_text(encoding="utf-8")
     raw_bytes = text.encode("utf-8")
     stem = p.stem
-    if rel.startswith("maps/biome_themes/"):
-        # Embedded directly into xianforge-core via include_str!; not a JSON map grid blueprint.
+    if rel.startswith(("maps/biome_themes/", "materials/", "mesh_graphs/")):
+        # Embedded directly into xianforge-core via include_str!; not a runtime visual blueprint.
         continue
     if rel.startswith("maps_ext/") and p.suffix == ".json":
         # Tier-2 On-Demand Streamed Expansion Maps: emitted as individual static + gzipped chunks (NOT in boot bundle!)
@@ -158,6 +158,9 @@ print(f"WASM binary      : {len(wasm_bytes):>8} B raw | {len(wasm_gz):>7} B gzip
 print(f"Core WASM+Bundle : {core_gz:>8} B gzip ({core_gz/1024/1024:.2f} MiB) [budget < 3.60 MiB]")
 print(f"Total transfer   : {total_gz:>8} B gzip ({total_gz/1024/1024:.2f} MiB) [hard redline < 3.60 MiB]")
 
+for req_id in ("pet_paopao", "pet_dahaigui", "pet_linghu", "pet_xiaoshenlong", "mob_rune_golem", "boss_five_peaks_demon", "mount_flying_sword", "npc_elder_taishang"):
+    assert req_id in visuals, f"Required visual blueprint missing from bundle: {req_id}"
+assert sum(1 for k in visuals if k.startswith("pet_")) >= 31, "Missing expanded pet_* blueprints in bundle"
 assert len(bundle_gz) < 100 * 1024, f"Blueprint bundle gzip exceeded 100 KiB: {len(bundle_gz)}"
 assert core_gz < int(3.60 * 1024 * 1024), f"Core WASM + bundle gzip exceeded 3.60 MiB: {core_gz}"
 assert total_gz < int(3.60 * 1024 * 1024), f"Total WASM + bundle + minimal shell gzip exceeded 3.60 MiB: {total_gz}"
