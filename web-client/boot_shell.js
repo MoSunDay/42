@@ -346,8 +346,8 @@ export async function bootPureRustWasmClient({ audioWorkerUrl = "./audio_worker.
     if (kaiBuf && kaiBuf.byteLength > 64 && typeof client.load_egui_calligraphy_font === "function") client.load_egui_calligraphy_font(new Uint8Array(kaiBuf));
     if (numBuf && numBuf.byteLength > 64 && typeof client.load_egui_numeric_font === "function") client.load_egui_numeric_font(new Uint8Array(numBuf));
 
-    const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${wsProto}//${location.host}/ws`;
+    const wsBase = new URL("./ws", import.meta.url);
+    const wsUrl = `${wsBase.protocol === "https:" ? "wss:" : "ws:"}//${wsBase.host}${wsBase.pathname}`;
     const connectWs = () => { try { client.connect_ws(wsUrl); } catch (_) {} };
     connectWs();
 
