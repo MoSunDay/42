@@ -88,7 +88,7 @@ impl WeaponRibbonTrail {
         if n < 2 {
             return None;
         }
-        let subdivs = 3usize;
+        let subdivs = 5usize;
         let total_pts = (n - 1) * subdivs + 1;
 
         let mut guards = Vec::with_capacity(total_pts);
@@ -194,6 +194,36 @@ impl WeaponRibbonTrail {
             let quad = [k, k + 1, k + 3, k, k + 3, k + 2];
             additive_indices.extend_from_slice(&quad);
             translucent_indices.extend_from_slice(&quad);
+        }
+
+        // Gilded Starlight outer-edge shimmer ribbon tracing the blade tip (Feibai ink + starlight dual layer!)
+        let star_base = additive_vertices.len() as u32;
+        for i in 0..total_pts {
+            let u = i as f32 / denom;
+            let age_fade = (1.0 - ages[i] / self.max_age_sec.max(0.05)).clamp(0.0, 1.0);
+            let glint = (0.55 + 0.45 * (u * 18.0).sin().abs()) * u.powf(0.4) * age_fade;
+            let span = tips[i] - guards[i];
+            let tip_inner = tips[i] - span * 0.16;
+            additive_vertices.push(GpuVertex {
+                pos: [tip_inner.x, tip_inner.y, tip_inner.z],
+                normal: [0.0, 1.0, 0.0],
+                color: [1.0, 0.92, 0.62],
+                mat_params: [u, -0.6, 2.0, (glint * 0.78).clamp(0.02, 0.92)],
+                flags_and_bone: flags,
+                ..GpuVertex::default()
+            });
+            additive_vertices.push(GpuVertex {
+                pos: [tips[i].x, tips[i].y, tips[i].z],
+                normal: [0.0, 1.0, 0.0],
+                color: [1.0, 0.98, 0.86],
+                mat_params: [u, 1.0, 2.0, (glint * 0.92).clamp(0.02, 0.96)],
+                flags_and_bone: flags,
+                ..GpuVertex::default()
+            });
+        }
+        for i in 0..(total_pts - 1) as u32 {
+            let k = star_base + i * 2;
+            additive_indices.extend_from_slice(&[k, k + 1, k + 3, k, k + 3, k + 2]);
         }
 
         Some(CompiledMeshData {

@@ -115,7 +115,7 @@ struct FaceCtx {
 
 impl FaceCtx {
     fn conform_to_head(&self, verts: &mut [Vec3], layer: f32, z_boost: f32) {
-        let clearance = ((layer - 1.0).max(0.0) * 0.36 + z_boost.max(0.0) * 0.25) + 0.0018;
+        let clearance = ((layer - 1.0).max(0.0) * 0.36 + z_boost.max(0.0) * 0.25) + 0.0028;
         let [cx, cy, cz] = self.head_c;
         for v in verts.iter_mut() {
             let local = Vec3::new(v.x - cx, v.y - cy, v.z - cz);
@@ -209,7 +209,7 @@ fn build_normal_expression(model: &mut AssetModel, ctx: &FaceCtx, eye_style: &st
         let th = PI * 0.5 + side * ctx.eye_spacing;
         let tilt = side * (if ctx.is_cute { 0.03 } else { 0.08 } + ctx.eye_tilt_extra);
 
-        if eye_style == "wise" {
+        if eye_style == "closed_meditate" {
             ctx.add_arc(model, format!("eye_wise_{tag}"), b, 1.014, 0.0, th - 0.160, th + 0.160, ctx.eye_phi + 0.010, 0.064, 0.036, 0.0, ctx.c_lash, None);
         } else {
             ctx.add_patch(model, format!("eye_sclera_{tag}"), b, 1.006, th, ctx.eye_w, ctx.eye_phi, ctx.eye_h, 0.34, tilt, ctx.c_white, None, None);
@@ -433,6 +433,38 @@ fn build_facial_hair(
     }
 }
 
+/// Pure function: compute Smoothed Anime Spherical Face Normals (eliminating harsh nose/cheek
+/// oblique light bands at any camera angle) & frontal orthographic UVs matching `face_canvas.rs`.
+pub fn apply_smoothed_anime_face_normals_and_uv(
+    part: &mut crate::core::ir::MeshPart,
+    head_c: [f32; 3],
+    head_r: [f32; 3],
+) {
+    let [cx, cy, cz] = head_c;
+    let [rx, ry, rz] = [head_r[0].max(1e-4), head_r[1].max(1e-4), head_r[2].max(1e-4)];
+    let mut normals = Vec::with_capacity(part.vertices.len());
+    let mut uvs = Vec::with_capacity(part.vertices.len());
+    for &v in &part.vertices {
+        let nx = (v.x - cx) / rx;
+        let ny = (v.y - cy) / ry;
+        let nz = (v.z - cz) / rz;
+        let sphere_n = Vec3::new(nx, ny, nz).normalized();
+        // Gently bias front-hemisphere normals forward for painterly anime/Guofeng skin shading
+        let front_w = nz.clamp(0.0, 1.0);
+        let smooth_n = (sphere_n * (1.0 - front_w * 0.28)
+            + Vec3::new(nx * 0.35, ny * 0.25 + 0.08, 0.94).normalized() * (front_w * 0.28))
+            .normalized();
+        normals.push(smooth_n);
+
+        // Frontal orthographic projection aligning eye/brow/blush/lip/huadian coordinates
+        let u = (0.5 + nx * 0.44).clamp(0.02, 0.98);
+        let uv_v = (0.52 - ny * 0.46).clamp(0.02, 0.98);
+        uvs.push([u, uv_v]);
+    }
+    part.normals = normals;
+    part.uvs = uvs;
+}
+
 pub fn build_human_face(
     model: &mut AssetModel,
     head_c: [f32; 3],
@@ -454,20 +486,21 @@ pub fn build_human_face(
     let beard_style = appearance.get_str("beard", "none").to_lowercase();
     let is_cute = matches!(eye_style.as_str(), "cute" | "bright");
     let eye_scale = (appearance.get_f32("eye_scale_pct", 100.0).clamp(82.0, 122.0)) / 100.0;
-    let eye_spacing = 0.348 * (appearance.get_f32("eye_spacing_pct", 100.0).clamp(85.0, 115.0) / 100.0);
+    let eye_spacing = 0.312 * (appearance.get_f32("eye_spacing_pct", 100.0).clamp(85.0, 115.0) / 100.0);
     let brow_tilt_mul = appearance.get_f32("brow_tilt_pct", 100.0).clamp(70.0, 130.0) / 100.0;
     let lip_hue_idx = appearance.get_i64("lip_hue_idx", 0).clamp(0, 4) as u8;
     let (base_w, base_h, eye_tilt_extra) = match eye_style.as_str() {
-        "cute" | "bright" => (0.392, 0.285, 0.0),
-        "sharp" => (0.378, 0.205, 0.048),
-        "gentle" => (0.376, 0.252, -0.028),
+        "cute" | "bright" => (0.388, 0.278, 0.0),
+        "sharp" => (0.372, 0.208, 0.046),
+        "wise" => (0.366, 0.192, 0.024),
+        "gentle" => (0.372, 0.248, -0.024),
         _ => (0.368, 0.232, 0.0),
     };
 
     let ctx = FaceCtx {
         head_c,
         rf: [rx, ry, rz],
-        eye_phi: PI * 0.528,
+        eye_phi: PI * 0.542,
         eye_w: base_w * eye_scale,
         eye_h: base_h * eye_scale,
         eye_spacing,

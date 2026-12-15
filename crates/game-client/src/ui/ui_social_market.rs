@@ -7,11 +7,13 @@ use shared_proto::ClientMsg;
 use crate::assets::catalog::AssetCatalog;
 use crate::social_panel::{MarketGradeFilter, SocialPanelState};
 use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
+use crate::ui::typography::{format_grouped_u64, rich_heading_in, rich_numeric_in};
+use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_stage_pedestal_backdrop};
 use crate::ui::ui_skin::{
     paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
 };
 use crate::ui_theme::{
-    grade_color, grade_trade_badge, guofeng_card_frame, render_tiangan_seal, BG_INSET, BORDER_GOLD,
+    grade_color, grade_trade_badge, guofeng_card_frame, render_tiangan_seal, BORDER_GOLD,
     GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
@@ -86,8 +88,8 @@ pub(crate) fn render_market_aplus_tab(
         guofeng_card_frame(grade_color(preview.grade)).show(ui, |ui| {
             ui.horizontal(|ui| {
                 // Real-time 3D full-body turntable raster preview cached as egui GPU texture!
-                let (rect, _) = ui.allocate_exact_size(egui::vec2(104.0, 136.0), egui::Sense::hover());
-                ui.painter().rect_filled(rect, 5.0, BG_INSET);
+                let (rect, _) = ui.allocate_exact_size(egui::vec2(132.0, 168.0), egui::Sense::hover());
+                paint_stage_pedestal_backdrop(ui.painter(), rect, grade_color(preview.grade), ui.ctx().input(|i| i.time) as f32);
                 if let (Some(cache), Some(cat)) = (icon_cache.as_deref_mut(), catalog) {
                     if let Some(tid) = cache.ensure_tryon_preview(ui.ctx(), cat, &preview, 160, 208) {
                         ui.painter().image(
@@ -139,12 +141,31 @@ pub(crate) fn render_market_aplus_tab(
     if cards.is_empty() {
         ui.label(egui::RichText::new("当前筛选条件下暂无在售挂单，可切换品阶或上架背包丙+珍品。").size(11.0).color(TEXT_SECONDARY));
     }
+    if cards.is_empty() {
+        paint_empty_state_medallion(
+            ui,
+            620.0,
+            136.0,
+            "商",
+            "仙盟珍宝坊暂空",
+            "可切换天干品阶/风格筛选，或从下方将背包丙品及以上珍品上架寄售。",
+            None,
+        );
+    }
     for card in cards {
-        ui.horizontal(|ui| {
-            let aid = category_icon_asset(card.category);
-            paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, aid, card.grade, 28.0);
-            render_tiangan_seal(ui, card.grade);
-            ui.label(format!("[{}] {} | 卖家：{} | {} 银两", card.category, card.title, card.seller_name, card.price_silver));
+        guofeng_card_frame(grade_color(card.grade)).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                let aid = category_icon_asset(card.category);
+                paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, aid, card.grade, 34.0);
+                render_tiangan_seal(ui, card.grade);
+                ui.vertical(|ui| {
+                    ui.label(rich_heading_in(ui.ctx(), format!("[{}] {}", card.category, card.title), 12.0, grade_color(card.grade)));
+                    ui.horizontal(|ui| {
+                        ui.colored_label(TEXT_SECONDARY, format!("卖家 · {}", card.seller_name));
+                        ui.separator();
+                        ui.label(rich_numeric_in(ui.ctx(), format!("{} 银两", format_grouped_u64(card.price_silver)), 11.5, GOLD_HI));
+                    });
+                });
             if card.appearance_id.is_some()
                 && skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, Some("ui_emblem_lotus"), "3D试穿", egui::vec2(76.0, 24.0), JADE_HI, 11.0, true).clicked()
             {
@@ -161,8 +182,9 @@ pub(crate) fn render_market_aplus_tab(
                     outbound.push(msg);
                 }
             }
+            });
         });
-        ui.add_space(2.0);
+        ui.add_space(3.0);
     }
 
     ui.separator();

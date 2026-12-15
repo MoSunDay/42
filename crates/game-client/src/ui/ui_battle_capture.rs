@@ -331,7 +331,7 @@ pub fn capturable_overhead_badge_lines(
         let score_txt = wild.revealed_rating_score.map(|s| format!("·评{s}")).unwrap_or_default();
         lines.push((format!("[{g_txt}{score_txt} · 需全歼护灵生效]"), g_col, 9.0));
     } else {
-        lines.push(("✦ 野生可捕".to_string(), blink_gold, 9.0));
+        lines.push(("★ 野生可捕".to_string(), blink_gold, 9.0));
     }
 
     if let Some(PendingBattleAction::CapturePet { tool_item_def_id, .. }) = pending_action {

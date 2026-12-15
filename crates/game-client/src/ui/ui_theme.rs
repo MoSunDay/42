@@ -7,6 +7,7 @@
 //! - Reusable Guofeng card containers & anchored window builders eliminating overlap clutter
 
 use game_data::Grade;
+use xianforge_core::{default_embedded_ui_tokens, UiDesignTokens};
 
 pub const BG_PANEL: egui::Color32 = egui::Color32::from_rgb(10, 15, 29);
 pub const BG_CARD: egui::Color32 = egui::Color32::from_rgb(16, 23, 43);
@@ -77,22 +78,61 @@ pub fn render_tiangan_seal(ui: &mut egui::Ui, grade: Grade) -> egui::Response {
     resp.on_hover_text(format!("{} · {}", grade.zh_title(), grade_trade_badge(grade)))
 }
 
-/// Apply the unified Guofeng Dark-Ink & Gold-Jade visual style onto an `egui::Context`.
-pub fn apply_guofeng_theme(ctx: &egui::Context) {
-    let mut visuals = egui::Visuals::dark();
-    visuals.window_fill = BG_PANEL;
-    visuals.panel_fill = BG_PANEL;
-    visuals.faint_bg_color = BG_CARD;
-    visuals.extreme_bg_color = BG_INSET;
-    visuals.window_stroke = egui::Stroke::new(1.2, BORDER_GOLD);
-    visuals.window_corner_radius = egui::CornerRadius::same(8);
-    visuals.override_text_color = Some(TEXT_PRIMARY);
-    visuals.selection.bg_fill = egui::Color32::from_rgb(120, 84, 24);
-    visuals.selection.stroke = egui::Stroke::new(1.0, GOLD_HI);
 
-    visuals.widgets.noninteractive.bg_fill = BG_CARD;
-    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, BORDER_SUBTLE);
-    visuals.widgets.noninteractive.corner_radius = egui::CornerRadius::same(6);
+/// Access the unified Guofeng UI Design Tokens loaded from `assets/ui/tokens.yaml`.
+pub fn ui_tokens() -> &'static UiDesignTokens {
+    default_embedded_ui_tokens()
+}
+
+/// Resolve a color token key (e.g. `"gold_hi"`, `"bg_parchment"`, or `"$colors.jade_hi"`) into `egui::Color32`.
+pub fn token_color32(key_or_hex: &str, fallback_hex: &str) -> egui::Color32 {
+    let [r, g, b] = ui_tokens().color_rgb(key_or_hex, fallback_hex);
+    egui::Color32::from_rgb(r, g, b)
+}
+
+/// Build an `egui::Frame` driven directly by a named container material preset in `assets/ui/tokens.yaml`
+/// (`"scroll_parchment"` | `"lacquer_gilt"` | `"jade_carved"` | `"ink_mist"`).
+pub fn material_card_frame(preset_id: &str) -> egui::Frame {
+    let tokens = ui_tokens();
+    if let Some(m) = tokens.material(preset_id) {
+        let [r, g, b] = tokens.color_rgb(&m.bg_top, "#141D35");
+        let [br, bg, bb] = tokens.color_rgb(&m.border, "#CFA04A");
+        return egui::Frame::new()
+            .fill(egui::Color32::from_rgba_unmultiplied(r, g, b, m.alpha))
+            .stroke(egui::Stroke::new(1.2, egui::Color32::from_rgb(br, bg, bb)))
+            .corner_radius(egui::CornerRadius::same(m.radius.round() as u8))
+            .inner_margin(egui::Margin::symmetric(tokens.spacing.md as i8, tokens.spacing.sm as i8));
+    }
+    guofeng_card_frame(BORDER_GOLD)
+}
+
+/// Apply the unified Guofeng Dark-Ink & Gold-Jade visual style from `assets/ui/tokens.yaml`.
+pub fn apply_guofeng_theme(ctx: &egui::Context) {
+    let t = ui_tokens();
+    let bg_panel = token_color32("bg_panel", "#0E1528");
+    let bg_card = token_color32("bg_card", "#141D35");
+    let bg_inset = token_color32("bg_inset", "#090F1E");
+    let border_gold = token_color32("border_gold", "#CFA04A");
+    let border_subtle = token_color32("border_subtle", "#3E4B6A");
+    let text_primary = token_color32("text_primary", "#F4EFE2");
+    let gold_hi = token_color32("gold_hi", "#FCE8A6");
+    let r_md = t.radii.md.round().clamp(2.0, 16.0) as u8;
+    let r_sm = t.radii.sm.round().clamp(2.0, 12.0) as u8;
+
+    let mut visuals = egui::Visuals::dark();
+    visuals.window_fill = bg_panel;
+    visuals.panel_fill = bg_panel;
+    visuals.faint_bg_color = bg_card;
+    visuals.extreme_bg_color = bg_inset;
+    visuals.window_stroke = egui::Stroke::new(1.2, border_gold);
+    visuals.window_corner_radius = egui::CornerRadius::same(r_md);
+    visuals.override_text_color = Some(text_primary);
+    visuals.selection.bg_fill = egui::Color32::from_rgb(120, 84, 24);
+    visuals.selection.stroke = egui::Stroke::new(1.0, gold_hi);
+
+    visuals.widgets.noninteractive.bg_fill = bg_card;
+    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, border_subtle);
+    visuals.widgets.noninteractive.corner_radius = egui::CornerRadius::same(r_sm);
 
     visuals.widgets.inactive.bg_fill = egui::Color32::from_rgb(22, 31, 56);
     visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, egui::Color32::from_rgb(138, 108, 52));
@@ -107,6 +147,20 @@ pub fn apply_guofeng_theme(ctx: &egui::Context) {
     visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
 
     ctx.set_visuals(visuals);
+
+    // Ensure semantic Guofeng font families (`display`/`calligraphy`/`numeric`) always exist
+    // even on raw headless contexts or pre-stream WASM boot frames (never overwrites real subsets).
+    let flag = egui::Id::new("xm_guofeng_fonts_bound");
+    if !ctx.data(|d| d.get_temp::<bool>(flag).unwrap_or(false)) {
+        let mut fonts = egui::FontDefinitions::default();
+        let prop = fonts.families.get(&egui::FontFamily::Proportional).cloned().unwrap_or_default();
+        let mono = fonts.families.get(&egui::FontFamily::Monospace).cloned().unwrap_or_else(|| prop.clone());
+        fonts.families.insert(egui::FontFamily::Name(std::sync::Arc::from("display")), prop.clone());
+        fonts.families.insert(egui::FontFamily::Name(std::sync::Arc::from("calligraphy")), prop);
+        fonts.families.insert(egui::FontFamily::Name(std::sync::Arc::from("numeric")), mono);
+        ctx.set_fonts(fonts);
+        ctx.data_mut(|d| d.insert_temp(flag, true));
+    }
 }
 
 /// Standard Guofeng recessed card frame with customizable accent border color.

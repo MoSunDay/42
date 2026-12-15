@@ -1,0 +1,18 @@
+id: ui_skin_ink_mist
+category: ui
+name: "烟雨柔边水墨·轻量聊天浮层"
+ui:
+  kind: panel_9slice
+  width: 80
+  height: 80
+  slice_9: [18, 18, 18, 18]
+  material_preset: ink_mist
+layers:
+  - { type: sdf_shape, shape: rounded_rect, inset: 2.0, radius: 8.0, fill_top: "#141E30", fill_bot: "#0A0F1A", stroke: "$colors.border_subtle", stroke_width: 1.1, opacity: 0.82 }
+  - { type: material_fill, material_ref: xuan_paper_linen, clip_shape: rounded_rect, inset: 3.0, radius: 7.0, tile_scale: 1.2, tint: "#4C6A82", opacity: 0.12, blend_mode: screen }
+  - { type: effect, kind: top_sheen, color: "$colors.jade_hi", inset: 3.0, radius: 7.0, strength: 0.10 }
+states:
+  idle: { brightness_mul: 1.0, opacity_mul: 0.88 }
+  hover: { brightness_mul: 1.08, border_color: "$colors.border_gold", opacity_mul: 0.96 }
+  active: { brightness_mul: 1.12, border_color: "$colors.jade_hi", opacity_mul: 0.98 }
+  disabled: { brightness_mul: 0.70, opacity_mul: 0.55 }

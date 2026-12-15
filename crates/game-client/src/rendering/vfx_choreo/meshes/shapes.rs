@@ -36,10 +36,10 @@ pub(super) fn build_magic_circle_mesh(spec: &str, variant: &str) -> CompiledMesh
         category: "vfx".to_string(),
         opaque_vertices: Vec::new(),
         opaque_indices: Vec::new(),
-        translucent_vertices: Vec::new(),
-        translucent_indices: Vec::new(),
-        additive_vertices: verts,
-        additive_indices: inds,
+        translucent_vertices: verts,
+        translucent_indices: inds,
+        additive_vertices: Vec::new(),
+        additive_indices: Vec::new(),
         bone_names: vec!["root".to_string()],
         ground_y: 0.0,
         shadow_radius: 0.0,
@@ -266,38 +266,37 @@ pub(super) fn build_fresnel_barrier_mesh(spec: &str, variant: &str) -> CompiledM
             }
         }
         "ring" => {
-            // Vertical open spirit ring barrier
+            // Translucent open spirit rune band (crisp seal readability without additive washout)
             let sides = 20usize;
-            let base = additive_vertices.len() as u32;
+            let base = translucent_vertices.len() as u32;
             for i in 0..=sides {
                 let a = TAU * (i as f32 / sides as f32);
                 let (sa, ca) = a.sin_cos();
-                additive_vertices.push(GpuVertex {
-                    pos: [ca * 0.64, -0.42, sa * 0.64],
+                translucent_vertices.push(GpuVertex {
+                    pos: [ca * 0.62, -0.34, sa * 0.62],
                     normal: [ca, 0.0, sa],
-                    color: [0.95, 0.98, 1.0],
-                    mat_params: [0.0, 0.2, 0.95, 0.65],
+                    color: [0.92, 0.95, 1.0],
+                    mat_params: [0.0, 0.2, 0.75, 0.72],
                     flags_and_bone: flags,
                     ..GpuVertex::default()
                 });
-                additive_vertices.push(GpuVertex {
-                    pos: [ca * 0.68, 0.42, sa * 0.68],
+                translucent_vertices.push(GpuVertex {
+                    pos: [ca * 0.66, 0.34, sa * 0.66],
                     normal: [ca, 0.0, sa],
-                    color: [0.95, 0.98, 1.0],
-                    mat_params: [0.0, 0.2, 0.95, 0.65],
+                    color: [0.92, 0.95, 1.0],
+                    mat_params: [0.0, 0.2, 0.75, 0.72],
                     flags_and_bone: flags,
                     ..GpuVertex::default()
                 });
             }
             for i in 0..sides as u32 {
                 let k = base + i * 2;
-                additive_indices.extend_from_slice(&[k, k + 1, k + 3, k, k + 3, k + 2]);
+                translucent_indices.extend_from_slice(&[k, k + 1, k + 3, k, k + 3, k + 2]);
             }
         }
         _ => {
-            // Layered Fresnel dome: soft translucent shell + luminous additive rim shell
-            append_uv_sphere(&mut translucent_vertices, &mut translucent_indices, 0.64, 0.70, 0.64, 10, 16, flags, [0.85, 0.95, 1.0], 0.85, 0.34);
-            append_uv_sphere(&mut additive_vertices, &mut additive_indices, 0.68, 0.74, 0.68, 10, 16, flags, [0.96, 0.98, 1.0], 0.95, 0.58);
+            // Single translucent center-transparent Hex-Jade Fresnel shell (zero additive white-out pile-up!)
+            append_uv_sphere(&mut translucent_vertices, &mut translucent_indices, 0.66, 0.72, 0.66, 12, 18, flags, [0.82, 0.95, 0.94], 0.65, 0.72);
         }
     }
 

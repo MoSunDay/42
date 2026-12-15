@@ -41,7 +41,7 @@ pub fn render_daily_checklist_entry(
                 ui,
                 skin,
                 catalog,
-                "ui_creator_rail_frame",
+                "ui_skin_ink_mist",
                 egui::Margin::symmetric(10, 6),
                 |ui, skin| {
                     ui.set_width(276.0);

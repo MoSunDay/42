@@ -1,0 +1,12 @@
+id: ui_icon_market
+category: ui
+name: "矢量图标·太虚交易行"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: octagon, inset: 2.5, radius: 9.0, fill_top: "#2B2130", fill_bot: "#140F1A", stroke: "$colors.border_gold", stroke_width: 1.6 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 10 24 Q 10 35 24 35 Q 38 35 38 24 L 33 22 Q 24 14 15 22 Z", fill_top: "$colors.gold_hi", fill_bot: "#C88A24", stroke: "#5C3A0A", stroke_width: 1.5, glow: "$colors.gold_hi", glow_radius: 2.5 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 18 22 Q 24 16 30 22 Q 24 26 18 22 Z", fill_top: "#FFF8DC", fill_bot: "$colors.gold_hi" }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.16, border_color: "$colors.gold_hi" }
+  active: { brightness_mul: 1.22, border_color: "$colors.gold_hi" }

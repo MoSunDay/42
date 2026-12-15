@@ -41,6 +41,7 @@ impl WasmBrowserClient {
         let phys_w = self.surface_config.width.max(1);
         let phys_h = self.surface_config.height.max(1);
         let backend_name = format!("{:?}", self.boot_info.graphics_backend);
+        self.egui_host.step_frame_clock(1.0 / 60.0);
         let cjk_loaded = self.egui_host.cjk_font_loaded();
         let cjk_bytes = self.egui_host.cjk_font_bytes();
         // On wasm32 `egui` builds with `default-features = false` (zero embedded Latin bloat);
@@ -223,7 +224,7 @@ impl WasmBrowserClient {
                     show_world_hud, show_battle_hud, Some(&guide_beacon_ctx), 0.016, time_sec, &mut outbound, &mut guide_actions,
                 );
                 super::challenge_bridge::render_wasm_challenge_overlays(
-                    ui.ctx(), challenge_dialogue_ui, char_snap, game_data, catalog, &mut auth_ui.skin, battle_st, show_battle_hud, 0.016, &mut outbound,
+                    ui.ctx(), challenge_dialogue_ui, char_snap, game_data, catalog, &mut auth_ui.skin, Some(&mut item_ui.icon_cache), battle_st, show_battle_hud, 0.016, &mut outbound,
                 );
                 super::pet_realm_bridge::render_wasm_pet_realm_overlays(ui.ctx(), world_hud_ui, char_snap, active_map_id, active_map, game_data, &camera, phys_w, phys_h, ppp, time_sec, show_world_hud, Some(catalog), &mut auth_ui.skin, Some(&mut item_ui.icon_cache), &mut outbound, &mut pet_actions);
                 if show_sect_ui {

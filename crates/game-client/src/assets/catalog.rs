@@ -401,9 +401,17 @@ impl AssetCatalog {
         self.audios.contains_key(id)
     }
 
-    pub fn ui_blueprint_yaml(&self, id: &str) -> Option<&str> {
-        self.ui_blueprints.get(id).map(String::as_str)
+    /// Dev hot-reload hooks for single visual/UI YAML replacement without restarting.
+    pub fn hot_replace_visual_yaml(&mut self, id: &str, yaml: &str) -> Result<(), String> {
+        self.visuals.insert(id.to_string(), parse_yaml(yaml)?);
+        Ok(())
     }
+    pub fn hot_replace_ui_yaml(&mut self, id: &str, yaml: &str) -> Result<(), String> {
+        let _ = parse_yaml(yaml)?;
+        self.ui_blueprints.insert(id.to_string(), yaml.to_string());
+        Ok(())
+    }
+    pub fn ui_blueprint_yaml(&self, id: &str) -> Option<&str> { self.ui_blueprints.get(id).map(String::as_str) }
 
     pub fn ui_blueprint_count(&self) -> usize {
         self.ui_blueprints.len()

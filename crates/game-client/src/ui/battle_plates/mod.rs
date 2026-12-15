@@ -75,7 +75,7 @@ fn paint_vital_bar_plate(
         );
         painter.rect_filled(fill, 1.8, if layout.is_ally { ALLY_HP_COL } else { ENEMY_HP_COL });
         if layout.has_shield {
-            let sheen = egui::Rect::from_min_size(hp_rect.min, egui::vec2(hp_rect.width(), 1.5));
+            let sheen = egui::Rect::from_min_size(hp_rect.min, egui::vec2(hp_rect.width(), 2.5));
             painter.rect_filled(sheen, 1.0, SHIELD_SHEEN_COL);
         }
     }
@@ -93,6 +93,25 @@ fn paint_vital_bar_plate(
                 egui::vec2(mp_rect.width() * layout.mp_frac, mp_rect.height()),
             );
             painter.rect_filled(fill, 1.8, mp_col);
+        }
+    }
+
+    // 3. Compact Status Micro-Badges (up to 4 crisp 12px color-coded seals directly below vital bars)
+    if !m.status_chips.is_empty() {
+        let chip_y = if layout.show_mp_bar {
+            y + HP_BAR_H + BAR_GAP_Y + MP_BAR_H + 2.0
+        } else {
+            y + HP_BAR_H + 2.0
+        };
+        let chip_w = 14.2_f32;
+        let total_w = m.status_chips.len() as f32 * (chip_w + 1.5) - 1.5;
+        let mut cx = layout.bar_rect.center().x - total_w * 0.5;
+        for (txt, col) in &m.status_chips {
+            let cr = egui::Rect::from_min_size(egui::pos2(cx, chip_y), egui::vec2(chip_w, 11.0));
+            painter.rect_filled(cr, 2.5, egui::Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 36));
+            painter.rect_stroke(cr, 2.5, egui::Stroke::new(0.75, col.linear_multiply(0.85)), egui::StrokeKind::Inside);
+            painter.text(cr.center(), egui::Align2::CENTER_CENTER, txt, egui::FontId::proportional(8.0), *col);
+            cx += chip_w + 1.5;
         }
     }
 }

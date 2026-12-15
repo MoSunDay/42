@@ -15,6 +15,7 @@ mod helmet_fit;
 pub mod slot_helmet;
 pub mod slot_neck_weapon;
 pub mod slots_belt_boots;
+pub mod style_materials;
 pub mod tier_vfx;
 
 pub use catalog::{
@@ -203,6 +204,7 @@ pub fn compose_character_with_equipment(
 
     let push_slot = |dst: &mut Vec<MeshPart>, raw: Vec<MeshPart>, spec: &PaperDollPieceSpec| {
         dst.extend(tier_vfx::tune_slot_parts_for_tier(raw, spec));
+        dst.extend(style_materials::build_tier_silhouette_accents(spec, &metrics));
         dst.extend(tier_vfx::build_tier_aura_parts(spec, &metrics));
         dst.extend(tier_vfx::build_burn_vfx_parts(spec, &metrics));
     };
@@ -250,6 +252,22 @@ pub fn compose_character_with_equipment(
     if let Some(weapon) = by_slot.get(&PaperDollSlot::Weapon) {
         let wtype = slot_neck_weapon::preset_to_weapon_type(&weapon.visual_preset);
         let stance = humanoid_stance_for_weapon(wtype);
+        for (bname, rot) in [
+            ("pelvis", stance.pelvis_rot),
+            ("torso", stance.torso_rot),
+            ("leg_l", stance.leg_l_rot),
+            ("shin_l", stance.shin_l_rot),
+            ("leg_r", stance.leg_r_rot),
+            ("shin_r", stance.shin_r_rot),
+            ("arm_l", stance.arm_l_rot),
+            ("forearm_l", stance.forearm_l_rot),
+            ("arm_r", stance.arm_r_rot),
+            ("forearm_r", stance.forearm_r_rot),
+        ] {
+            if let Some(b) = model.bones.get_mut(bname) {
+                b.rest_rot = rot;
+            }
+        }
         if let Some(wb) = model.bones.get_mut("weapon_r") {
             wb.pivot = [
                 stance.weapon_pivot[0] * metrics.body_scale,
@@ -269,6 +287,7 @@ pub fn compose_character_with_equipment(
         model.animations = build_humanoid_animations(&anim_names, wtype, has_long_skirt, enable_expr);
     }
 
+    crate::builders::actors::cloth_ribbons::assign_humanoid_smooth_skin_weights(&mut model);
     apply_model_edits(&mut model, base_bp);
     Ok(model)
 }
@@ -297,7 +316,8 @@ fn cull_underlayer_parts(
         if has_armor {
             if matches!(
                 n,
-                "plain_under_hem"
+                "plain_underrobe_torso"
+                    | "plain_under_hem"
                     | "plain_collar_l"
                     | "plain_collar_r"
                     | "plain_shoulder_l"
@@ -305,6 +325,10 @@ fn cull_underlayer_parts(
                     | "plain_inner_tie"
                     | "plain_tie_tail_l"
                     | "plain_tie_tail_r"
+                    | "arm_l_plain_sleeve_upper"
+                    | "arm_r_plain_sleeve_upper"
+                    | "arm_l_plain_elbow"
+                    | "arm_r_plain_elbow"
             ) {
                 return false;
             }
@@ -326,7 +350,9 @@ fn cull_underlayer_parts(
         if has_boots
             && matches!(
                 n,
-                "leg_l_plain_calf"
+                "leg_l_plain_knee"
+                    | "leg_r_plain_knee"
+                    | "leg_l_plain_calf"
                     | "leg_r_plain_calf"
                     | "leg_l_plain_ankle_tie"
                     | "leg_r_plain_ankle_tie"
@@ -335,6 +361,11 @@ fn cull_underlayer_parts(
                     | "leg_l_plain_sole"
                     | "leg_r_plain_sole"
             )
+        {
+            return false;
+        }
+        if helmet_spec.is_some()
+            && matches!(n, "hair_orn_gilt_crown" | "hair_orn_crown_jade")
         {
             return false;
         }

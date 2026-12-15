@@ -326,16 +326,25 @@ export async function bootPureRustWasmClient({ audioWorkerUrl = "./audio_worker.
     if (typeof mod.default === "function") await mod.default();
 
     setMsg("正在拉取纯文本声明式蓝图包与中文字体子集…");
-    const [bundleRes, fontRes] = await Promise.all([
+    const [bundleRes, fontRes, dispRes, kaiRes, numRes] = await Promise.all([
       fetch("./blueprints.bundle.json").catch(() => null),
       fetch("./fonts/xianmeng_cjk.otf").catch(() => null),
+      fetch("./fonts/xianmeng_display.otf").catch(() => null),
+      fetch("./fonts/xianmeng_kai.ttf").catch(() => null),
+      fetch("./fonts/xianmeng_num.ttf").catch(() => null),
     ]);
     const bundleJson = bundleRes && bundleRes.ok ? await bundleRes.text() : null;
     const fontBuf = fontRes && fontRes.ok ? await fontRes.arrayBuffer() : null;
+    const dispBuf = dispRes && dispRes.ok ? await dispRes.arrayBuffer() : null;
+    const kaiBuf = kaiRes && kaiRes.ok ? await kaiRes.arrayBuffer() : null;
+    const numBuf = numRes && numRes.ok ? await numRes.arrayBuffer() : null;
 
     setMsg("正在初始化 WebGPU / WebGL2 与 egui-wgpu 渲染管线…");
     const client = await mod.WasmBrowserClient.boot_on_canvas("xianmeng-canvas", bundleJson);
     if (fontBuf && fontBuf.byteLength > 64) client.load_egui_cjk_font(new Uint8Array(fontBuf));
+    if (dispBuf && dispBuf.byteLength > 64 && typeof client.load_egui_display_font === "function") client.load_egui_display_font(new Uint8Array(dispBuf));
+    if (kaiBuf && kaiBuf.byteLength > 64 && typeof client.load_egui_calligraphy_font === "function") client.load_egui_calligraphy_font(new Uint8Array(kaiBuf));
+    if (numBuf && numBuf.byteLength > 64 && typeof client.load_egui_numeric_font === "function") client.load_egui_numeric_font(new Uint8Array(numBuf));
 
     const wsProto = location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${wsProto}//${location.host}/ws`;

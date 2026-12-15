@@ -19,7 +19,8 @@ pub mod world_scene;
 
 pub use assets::{audio_engine, audio_runtime, catalog};
 pub use rendering::{
-    anim_additive, anim_blend, atlas, battle_camera, camera_kinematics, lighting, map_renderer,
+    anim_additive, anim_blend, atlas, battle_camera, camera_kinematics, facial_expr, lighting,
+    map_renderer,
     paperdoll_cache, render_core, screen_fx, spring_bone, vfx_choreo,
 };
 pub use ui::{

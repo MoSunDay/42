@@ -1,0 +1,7 @@
+id: ui_icon_tianjian
+category: ui
+name: "门派徽纹·天剑阁"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: circle, inset: 2.5, radius: 22.0, fill_top: "#1C354C", fill_bot: "#0C1826", stroke: "#6FD6E6", stroke_width: 1.8 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 4.0, d: "M 24 6 L 28 30 L 24 34 L 20 30 Z M 14 29 L 34 29 L 31 33 L 17 33 Z M 22 33 L 26 33 L 26 41 L 22 41 Z", fill_top: "#E4FBFF", fill_bot: "#58C8E0", stroke: "#103A4C", stroke_width: 1.2, glow: "#8AF0FF", glow_radius: 2.8 }

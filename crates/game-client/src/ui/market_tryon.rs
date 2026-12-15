@@ -105,11 +105,28 @@ pub fn render_paperdoll_tryon_preview(
     ))
 }
 
-/// Pure head-and-shoulders 3D Hero Portrait rasterizer (custom face + hair + equipped helmet/armor).
+/// Pure head-and-shoulders 3/4 cinema-lit Hero Portrait rasterizer (custom face + hair + equipped gear).
 pub fn render_hero_bust_portrait(
     catalog: &AssetCatalog,
     hero_asset_id: &str,
     entries: &[EquippedAppearanceEntry],
+    size: u32,
+) -> Result<RgbaImage, String> {
+    render_hero_bust_portrait_themed(
+        catalog,
+        hero_asset_id,
+        entries,
+        crate::rendering::portrait_studio::PortraitTheme::SanXiu,
+        size,
+    )
+}
+
+/// Three-point cinema 3/4 Hero Bust Portrait rasterizer with sect-themed Guofeng ink backdrop.
+pub fn render_hero_bust_portrait_themed(
+    catalog: &AssetCatalog,
+    hero_asset_id: &str,
+    entries: &[EquippedAppearanceEntry],
+    theme: crate::rendering::portrait_studio::PortraitTheme,
     size: u32,
 ) -> Result<RgbaImage, String> {
     let (raw_base, custom_app) = match hero_asset_id.split_once('@') {
@@ -131,8 +148,13 @@ pub fn render_hero_bust_portrait(
     };
     let pieces: Vec<_> = entries.iter().filter_map(appearance_entry_to_piece).collect();
     let model = compose_character_with_equipment(&effective_bp, &pieces)?;
-    let sz = size.clamp(48, 256);
-    Ok(rasterize_turntable_framed(&model, 12.0, 7.0, 0.77, 0.25, sz, sz))
+    let sz = size.clamp(48, 512);
+    Ok(crate::rendering::portrait_studio::render_model_portrait_studio_rgba(
+        &model,
+        theme,
+        crate::rendering::portrait_studio::PortraitFraming::HERO_BUST,
+        sz,
+    ))
 }
 
 /// Pure orthographic Z-buffered 3D full-body turntable renderer with warm Guofeng ink-gold backdrop.

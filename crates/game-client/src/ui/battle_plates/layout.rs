@@ -6,7 +6,7 @@ use std::sync::Arc;
 use shared_proto::{BattleUnitSnapshot, UnitRef};
 use xianforge_core::core::math3d::Vec3;
 
-use crate::battle_scene::BattleClientState;
+use crate::battle_scene::{format_status_badge, BattleClientState};
 use crate::render_core::Camera25D;
 use crate::ui::ui_battle_capture::capturable_overhead_badge_lines;
 use crate::ui::ui_battle_summon::self_pet_ref;
@@ -62,6 +62,7 @@ pub(super) struct MeasuredUnitPlate {
     pub ideal_name_rect: egui::Rect,
     pub name_galley: Option<Arc<egui::Galley>>,
     pub badge_galleys: Vec<(Arc<egui::Galley>, egui::Color32)>,
+    pub status_chips: Vec<(String, egui::Color32)>,
 }
 
 /// Pure live world position of a battlefield unit including active lunge/dash & hitstop vibration offsets.
@@ -111,13 +112,13 @@ pub fn battle_hud_exclusion_rects(screen: egui::Rect, has_active_pet: bool) -> [
         egui::pos2((screen.min.x + top_left_w).min(screen.max.x), (screen.min.y + 106.0).min(screen.max.y)),
     );
     let top_center = egui::Rect::from_min_max(
-        egui::pos2((screen.center().x - 102.0).max(screen.min.x), screen.min.y),
-        egui::pos2((screen.center().x + 102.0).min(screen.max.x), (screen.min.y + 92.0).min(screen.max.y)),
+        egui::pos2((screen.center().x - 246.0).max(screen.min.x), screen.min.y),
+        egui::pos2((screen.center().x + 246.0).min(screen.max.x), (screen.min.y + 104.0).min(screen.max.y)),
     );
     let rail_inset = crate::ui::ui_battle_rail::battle_rail_right_inset(screen.width());
     let rail_y = crate::ui::ui_battle_rail::BATTLE_RAIL_Y_OFFSET;
     let rail_max_x = (screen.max.x - rail_inset + 6.0).clamp(screen.min.x, screen.max.x);
-    let rail_min_x = (rail_max_x - 102.0).max(screen.min.x);
+    let rail_min_x = (rail_max_x - 124.0).max(screen.min.x);
     let right_rail = egui::Rect::from_min_max(
         egui::pos2(rail_min_x, (screen.center().y + rail_y - 178.0).max(screen.min.y)),
         egui::pos2(rail_max_x, (screen.center().y + rail_y + 178.0).min(screen.max.y)),
@@ -178,7 +179,7 @@ pub fn resolve_non_overlapping_rects(
         .map(|&r| push_rect_out_of_blocked(clamp_rect_to_bounds(r, bounds), blocked, bounds))
         .collect();
 
-    for _ in 0..24 {
+    for _ in 0..48 {
         let mut moved = false;
         let len = rects.len();
         for i in 0..len {
@@ -189,14 +190,27 @@ pub fn resolve_non_overlapping_rects(
                 if px > 0.0 && py > 0.0 {
                     moved = true;
                     let (ti, tj) = if py <= px * 1.6 {
-                        let s = py * 0.5 + 0.25;
+                        let s = py * 0.5 + 0.5;
                         if ri.center().y <= rj.center().y { (egui::vec2(0.0, -s), egui::vec2(0.0, s)) } else { (egui::vec2(0.0, s), egui::vec2(0.0, -s)) }
                     } else {
-                        let s = px * 0.5 + 0.25;
+                        let s = px * 0.5 + 0.5;
                         if ri.center().x <= rj.center().x { (egui::vec2(-s, 0.0), egui::vec2(s, 0.0)) } else { (egui::vec2(s, 0.0), egui::vec2(-s, 0.0)) }
                     };
-                    rects[i] = push_rect_out_of_blocked(clamp_rect_to_bounds(ri.translate(ti), bounds), blocked, bounds);
-                    rects[j] = push_rect_out_of_blocked(clamp_rect_to_bounds(rj.translate(tj), bounds), blocked, bounds);
+                    let ni = push_rect_out_of_blocked(clamp_rect_to_bounds(ri.translate(ti), bounds), blocked, bounds);
+                    let mut nj = push_rect_out_of_blocked(clamp_rect_to_bounds(rj.translate(tj), bounds), blocked, bounds);
+                    // If `ni` got pinned against a HUD exclusion wall, transfer remaining push to `nj`!
+                    let rx = ni.max.x.min(nj.max.x) - ni.min.x.max(nj.min.x) + LAYOUT_PAD;
+                    let ry = ni.max.y.min(nj.max.y) - ni.min.y.max(nj.min.y) + LAYOUT_PAD;
+                    if rx > 0.0 && ry > 0.0 {
+                        let extra = if ry <= rx * 1.6 {
+                            egui::vec2(0.0, if nj.center().y >= ni.center().y { ry + 0.5 } else { -(ry + 0.5) })
+                        } else {
+                            egui::vec2(if nj.center().x >= ni.center().x { rx + 0.5 } else { -(rx + 0.5) }, 0.0)
+                        };
+                        nj = push_rect_out_of_blocked(clamp_rect_to_bounds(nj.translate(extra), bounds), blocked, bounds);
+                    }
+                    rects[i] = ni;
+                    rects[j] = nj;
                 }
             }
         }
@@ -265,7 +279,29 @@ pub(super) fn build_measured_plates(
 
         let bar_inner_w = (if is_ally { ALLY_BAR_INNER_W } else { ENEMY_BAR_INNER_W }).max(badge_w);
         let bars_only_h = if is_ally { HP_BAR_H + BAR_GAP_Y + MP_BAR_H } else { HP_BAR_H };
-        let (bar_w, bar_h) = (bar_inner_w + BAR_PAD_X * 2.0, bars_only_h + badge_h + BAR_PAD_Y * 2.0);
+        let status_chips: Vec<(String, egui::Color32)> = if u.alive {
+            u.statuses
+                .iter()
+                .take(4)
+                .map(|st| {
+                    let b = format_status_badge(st);
+                    let col = if b.is_negative {
+                        egui::Color32::from_rgb(246, 118, 126)
+                    } else {
+                        egui::Color32::from_rgb(104, 232, 188)
+                    };
+                    let glyph = b.short_label.chars().next().map(|c| c.to_string()).unwrap_or_else(|| "印".into());
+                    (format!("{glyph}{}", b.remaining_turns), col)
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let chips_h = if status_chips.is_empty() { 0.0 } else { 13.0 };
+        let (bar_w, bar_h) = (
+            bar_inner_w.max(status_chips.len() as f32 * 15.5) + BAR_PAD_X * 2.0,
+            bars_only_h + badge_h + chips_h + BAR_PAD_Y * 2.0,
+        );
         let ideal_bar_rect = egui::Rect::from_min_size(
             egui::pos2(screen.min.x + hu * screen.width() - bar_w * 0.5, screen.min.y + hv * screen.height() - bar_h - 3.0),
             egui::vec2(bar_w, bar_h),
@@ -280,7 +316,7 @@ pub(super) fn build_measured_plates(
         out.push(MeasuredUnitPlate {
             unit_ref: u.unit_ref, is_ally, is_pet: u.is_pet, is_self, is_selected,
             alive: u.alive, hp_frac, mp_frac, has_shield: u.alive && u.shield > 0,
-            display_name, name_color, ideal_bar_rect, ideal_name_rect, name_galley, badge_galleys,
+            display_name, name_color, ideal_bar_rect, ideal_name_rect, name_galley, badge_galleys, status_chips,
         });
     }
     out

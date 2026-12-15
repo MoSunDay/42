@@ -195,6 +195,12 @@ pub(super) fn add_talisman_tablet(
 }
 
 pub fn build_vfx(bp: &Value) -> Result<AssetModel, String> {
+    if let Some(graph) = crate::vfx_graph::parse_vfx_graph_blueprint(bp)? {
+        let mut model = crate::vfx_graph::compile_vfx_graph_to_model(bp, &graph)?;
+        let pal = model.palette.clone();
+        append_extra_parts(&mut model, bp, &pal);
+        return Ok(model);
+    }
     let asset_id = bp.get_str("id", "vfx_unknown");
     let name = bp.get_str("name", &asset_id);
     let cfg = bp.get("vfx").cloned().unwrap_or_else(Value::empty_map);

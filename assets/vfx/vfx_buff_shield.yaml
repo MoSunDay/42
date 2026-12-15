@@ -1,7 +1,41 @@
 id: vfx_buff_shield
 name: 状态环绕 · 金钟灵盾护体
 category: vfx
-description: 战斗持续护盾 Buff 特效 · 半透明金青灵力护罩与旋转光环
+description: 战斗持续护盾 Buff 特效 · 薄菲涅尔玉纹灵盾与克制流光护环
 palette: { primary: "#FACC15", secondary: "#38BDF8", core: "#FEF9C3", accent: "#EAB308" }
 vfx: { type: buff_shield, frames: 16, fps: 14 }
+vfx_graph:
+  duration_sec: 1.14
+  fps: 14
+  frames: 16
+  tracks:
+    - name: thin_fresnel_shell
+      phase: impact
+      anchor: target
+      start_sec: 0.0
+      duration_sec: 1.14
+      blend: alpha
+      bloom_weight: 0.42
+      emitter: shockwave
+      inner_radius: 0.66
+      outer_radius_curve: [[0.0, 0.82], [0.5, 0.86], [1.0, 0.82]]
+      thickness: 0.44
+      color_ramp:
+        - { t: 0.0, color: primary, alpha: 0.42 }
+        - { t: 0.5, color: secondary, alpha: 0.38 }
+        - { t: 1.0, color: primary, alpha: 0.42 }
+    - name: jade_guard_ring
+      phase: afterglow
+      anchor: world_ground
+      start_sec: 0.0
+      duration_sec: 1.14
+      blend: additive
+      bloom_weight: 0.45
+      emitter: ground_decal
+      motif: bagua
+      radius_curve: [[0.0, 0.78], [0.5, 0.84], [1.0, 0.78]]
+      rotation_speed_deg: 28.0
+      color_ramp:
+        - { t: 0.0, color: secondary, alpha: 0.52 }
+        - { t: 1.0, color: primary, alpha: 0.52 }
 render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

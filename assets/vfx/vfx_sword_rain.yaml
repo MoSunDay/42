@@ -4,4 +4,109 @@ category: vfx
 description: 天剑阁群体面伤特效 · 寒霜剑阵九柄冰晶飞剑齐坠与霜裂冲击
 palette: { primary: "#38BDF8", secondary: "#F5C445", core: "#E0F7FF", accent: "#0284C7" }
 vfx: { type: sword_rain, frames: 20, fps: 18 }
+vfx_graph:
+  duration_sec: 1.05
+  fps: 18
+  frames: 20
+  tracks:
+    - name: bagua_array_cast
+      phase: anticipation
+      anchor: caster
+      start_sec: 0.0
+      duration_sec: 0.34
+      blend: additive
+      bloom_weight: 0.72
+      emitter: ground_decal
+      motif: bagua
+      radius_curve: [[0.0, 0.45], [0.5, 1.35], [1.0, 1.55]]
+      rotation_speed_deg: 120.0
+      color_ramp:
+        - { t: 0.0, color: primary, alpha: 0.85 }
+        - { t: 1.0, color: secondary, alpha: 0.0 }
+    - name: ink_blade_sweep
+      phase: release
+      anchor: caster_to_target
+      start_sec: 0.18
+      duration_sec: 0.32
+      blend: premul_ink
+      bloom_weight: 0.0
+      emitter: ink_ribbon
+      width_curve: [[0.0, 0.18], [0.5, 0.48], [1.0, 0.08]]
+      arc_deg: 165.0
+      radius: 1.25
+      tilt_deg: 18.0
+      taper: 0.85
+      color_ramp:
+        - { t: 0.0, color: "#0B1220", alpha: 0.92 }
+        - { t: 1.0, color: primary, alpha: 0.0 }
+    - name: frost_sword_burst
+      phase: impact
+      anchor: target
+      start_sec: 0.42
+      duration_sec: 0.38
+      blend: additive
+      bloom_weight: 0.92
+      emitter: shockwave
+      inner_radius: 0.28
+      outer_radius_curve: [[0.0, 0.35], [0.45, 1.45], [1.0, 1.85]]
+      thickness: 0.24
+      color_ramp:
+        - { t: 0.0, color: core, alpha: 0.95 }
+        - { t: 0.5, color: primary, alpha: 0.78 }
+        - { t: 1.0, color: secondary, alpha: 0.0 }
+    - name: frost_shards
+      phase: impact
+      anchor: target
+      start_sec: 0.44
+      duration_sec: 0.52
+      blend: additive
+      bloom_weight: 0.78
+      emitter: particles
+      count: 28
+      shape: ring
+      speed: 3.1
+      spread_deg: 55.0
+      size_curve: [[0.0, 0.18], [1.0, 0.04]]
+      gravity: -3.2
+      color_ramp:
+        - { t: 0.0, color: core, alpha: 1.0 }
+        - { t: 1.0, color: accent, alpha: 0.0 }
+    - name: impact_flash_light
+      phase: impact
+      anchor: target
+      start_sec: 0.42
+      duration_sec: 0.36
+      blend: additive
+      bloom_weight: 0.85
+      emitter: point_light
+      color: primary
+      intensity_curve: [[0.0, 0.4], [0.2, 2.2], [1.0, 0.0]]
+      radius: 4.5
+      flicker: 0.12
+    - name: impact_feel
+      phase: impact
+      anchor: target
+      start_sec: 0.44
+      duration_sec: 0.10
+      blend: alpha
+      bloom_weight: 0.0
+      emitter: camera_feel
+      shake_amp: 0.14
+      roll_deg: 0.6
+      hitstop_ms: 48
+      sfx_id: sfx_sword_rain
+    - name: frost_afterglow
+      phase: afterglow
+      anchor: world_ground
+      start_sec: 0.52
+      duration_sec: 0.52
+      blend: alpha
+      bloom_weight: 0.30
+      emitter: ground_decal
+      motif: frost
+      radius_curve: [[0.0, 1.35], [1.0, 1.48]]
+      rotation_speed_deg: 14.0
+      color_ramp:
+        - { t: 0.0, color: primary, alpha: 0.62 }
+        - { t: 1.0, color: accent, alpha: 0.0 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

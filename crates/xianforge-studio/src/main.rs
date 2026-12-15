@@ -91,6 +91,12 @@ fn main() {
         "-v" | "--version" | "version" => {
             println!("xianforge 2.0.0-rust (pure Rust engine, {} Rayon threads)", rayon::current_num_threads());
         }
+        "aesthetic-audit" => {
+            match render::aesthetic_gate::run_cli_aesthetic_audit(rest) {
+                Ok(json) => println!("{json}"),
+                Err(msg) => { eprintln!("{msg}"); process::exit(1); }
+            }
+        }
         "serve" | "console" | "studio" => {
             let mut host = "127.0.0.1".to_string();
             let mut port = 8765u16;

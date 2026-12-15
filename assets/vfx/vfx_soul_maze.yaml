@@ -4,4 +4,12 @@ category: vfx
 description: 灵虚宫混乱控场特效 · 双层逆转紫雾八卦幻阵与摄魂光轮
 palette: { primary: "#8B5CF6", secondary: "#EAB308", core: "#F5F3FF", accent: "#EC4899" }
 vfx: { type: soul_maze, frames: 18, fps: 16 }
+vfx_graph:
+  duration_sec: 1.12
+  fps: 16
+  frames: 18
+  tracks:
+    - { name: maze_outer_ink, phase: anticipation, anchor: target, start_sec: 0.0, duration_sec: 0.72, blend: premul_ink, bloom_weight: 0.0, emitter: ground_decal, motif: bagua, radius_curve: [[0.0, 0.55], [0.5, 1.38], [1.0, 1.44]], rotation_speed_deg: -96.0 }
+    - { name: maze_vortex, phase: release, anchor: target, start_sec: 0.16, duration_sec: 0.82, blend: additive, bloom_weight: 0.74, emitter: particles, count: 28, shape: vortex, speed: 2.1, spread_deg: 55.0, size_curve: [[0.0, 0.15], [1.0, 0.04]], gravity: 0.0, swirl: 4.5 }
+    - { name: phantom_echo, phase: impact, anchor: target, start_sec: 0.32, duration_sec: 0.62, blend: alpha, bloom_weight: 0.45, emitter: afterimage, ghost_count: 3, trail_span: 0.85, tint: primary, alpha_curve: [[0.0, 0.65], [1.0, 0.0]] }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -14,7 +14,8 @@ use std::f32::consts::TAU;
 use crate::core::ir::{make_mesh_part, MaterialSpec, MeshPart, ShaderType};
 use crate::core::math3d::Vec3;
 use crate::core::palette::{hex_to_rgb, mix_rgb};
-use crate::core::primitives::{make_crystal, make_ribbon, make_sphere, make_torus, xform_verts};
+use crate::core::primitives::{make_crystal, make_ribbon, make_torus, xform_verts};
+use super::style_materials::apply_style_material_slots;
 
 use super::{HeroBodyMetrics, PaperDollPieceSpec, PaperDollSlot, PaperDollTier};
 
@@ -116,7 +117,7 @@ pub fn tune_slot_parts_for_tier(parts: Vec<MeshPart>, spec: &PaperDollPieceSpec)
     let ash = Vec3::new(0.46, 0.45, 0.43);
     let burn_tint = Vec3::new(1.0, 0.42, 0.16);
 
-    parts
+    let tuned = parts
         .into_iter()
         .map(|mut part| {
             let is_vfx = part.material.shader == ShaderType::Vfx;
@@ -150,7 +151,8 @@ pub fn tune_slot_parts_for_tier(parts: Vec<MeshPart>, spec: &PaperDollPieceSpec)
             }
             part
         })
-        .collect()
+        .collect::<Vec<_>>();
+    apply_style_material_slots(tuned, spec)
 }
 
 /// Build additive tier shimmer & celestial aura overlays for one slot (`Bing`+, peaking at `Jia`).
@@ -169,8 +171,17 @@ pub fn build_tier_aura_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> 
             match spec.slot {
                 PaperDollSlot::Armor => {
                     for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
-                        let (v, f) = make_sphere(0.017, 0.017, 0.017, 8, 8, [side * 0.185 * tw, 0.345, -0.02]);
-                        parts.push(make_mesh_part(format!("eq_tier_bing_mote_{tag}"), "torso", v, f, c_pri, mat.clone(), 0.0, None, false));
+                        let (v, f) = make_ribbon(
+                            &[
+                                Vec3::new(side * 0.14 * tw, 0.24, -0.06),
+                                Vec3::new(side * 0.21 * tw, 0.34, -0.04),
+                                Vec3::new(side * 0.18 * tw, 0.44, -0.02),
+                            ],
+                            &[0.004, 0.010, 0.003],
+                            0.003,
+                            5,
+                        );
+                        parts.push(make_mesh_part(format!("eq_tier_bing_wisp_{tag}"), "torso", v, f, c_pri, mat.clone(), 0.0, Some(c_sec), false));
                     }
                 }
                 PaperDollSlot::Weapon => {
@@ -215,13 +226,27 @@ pub fn build_tier_aura_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> 
             let mat_jade = MaterialSpec::glow("eq_tier_jia_jade", 0.48, 0.90, true);
             match spec.slot {
                 PaperDollSlot::Armor => {
-                    // Double concentric golden-jade dorsal halo behind shoulders
-                    let (v, f) = make_torus(0.32 * tw, 0.013, 32, 8, [0.0; 3], true);
+                    // Slender filigree golden-jade celestial dorsal halo + flowing silk-gold wrap threads (绕身金缕)
+                    let (v, f) = make_torus(0.32 * tw, 0.009, 32, 8, [0.0; 3], true);
                     let v = xform_verts(v, [0.0, 0.28, -0.165], [0.0; 3], [1.0; 3]);
                     parts.push(make_mesh_part("eq_tier_jia_halo_outer", "torso", v, f, c_pri, mat_gold.clone(), 0.0, None, false));
-                    let (v, f) = make_torus(0.24 * tw, 0.008, 28, 6, [0.0; 3], true);
+                    let (v, f) = make_torus(0.245 * tw, 0.0055, 28, 6, [0.0; 3], true);
                     let v = xform_verts(v, [0.0, 0.28, -0.158], [0.0; 3], [1.0; 3]);
                     parts.push(make_mesh_part("eq_tier_jia_halo_inner", "torso", v, f, c_sec, mat_jade.clone(), 0.0, None, false));
+                    for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
+                        let (v, f) = make_ribbon(
+                            &[
+                                Vec3::new(side * 0.24 * tw, 0.06, 0.14),
+                                Vec3::new(side * 0.30 * tw, 0.24, -0.02),
+                                Vec3::new(side * 0.22 * tw, 0.42, -0.16),
+                                Vec3::new(0.0, 0.50, -0.18),
+                            ],
+                            &[0.005, 0.015, 0.012, 0.004],
+                            0.004,
+                            7,
+                        );
+                        parts.push(make_mesh_part(format!("eq_tier_jia_gold_silk_{tag}"), "torso", v, f, c_pri, mat_gold.clone(), 0.0, Some(c_sec), false));
+                    }
                     // 4 cardinal floating immortal rune crystals orbiting halo
                     for idx in 0..4 {
                         let a = (idx as f32) * (TAU / 4.0) + TAU / 8.0;
@@ -235,20 +260,27 @@ pub fn build_tier_aura_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> 
                     }
                 }
                 PaperDollSlot::Helmet => {
-                    let (v, f) = make_torus(0.18 * m.head_scale, 0.008 * m.head_scale, 24, 6, [0.0; 3], false);
-                    let v = xform_verts(v, [0.0, 0.54 * m.head_scale, -0.02 * m.head_scale], [12.0, 0.0, 0.0], [1.0; 3]);
+                    // Dorsal vertical Xianxia nimbus behind cranium (never floats like a ring above hats!)
+                    let (v, f) = make_torus(0.185 * m.head_scale, 0.0065 * m.head_scale, 26, 6, [0.0, 0.21 * m.head_scale, -0.175 * m.head_scale], true);
                     parts.push(make_mesh_part("eq_tier_jia_crown_halo", "head", v, f, c_pri, mat_gold, 0.0, None, false));
                 }
                 PaperDollSlot::Weapon => {
-                    let (v, f) = make_torus(0.088, 0.011, 20, 6, [0.0, 0.44, 0.0], false);
+                    let (v, f) = make_torus(0.048, 0.005, 18, 6, [0.0, 0.36, 0.0], false);
                     parts.push(make_mesh_part("eq_tier_jia_weapon_halo", "weapon_r", v, f, c_pri, mat_gold.clone(), 0.0, None, false));
                     let (v, f) = make_ribbon(
-                        &[Vec3::new(0.03, 0.16, 0.0), Vec3::new(-0.04, 0.42, 0.03), Vec3::new(0.04, 0.68, -0.03)],
-                        &[0.012, 0.022, 0.008],
-                        0.005,
-                        5,
+                        &[
+                            Vec3::new(0.028, 0.14, 0.020),
+                            Vec3::new(-0.038, 0.36, -0.024),
+                            Vec3::new(0.034, 0.60, 0.022),
+                            Vec3::new(0.0, 0.84, 0.0),
+                        ],
+                        &[0.006, 0.015, 0.011, 0.003],
+                        0.004,
+                        7,
                     );
-                    parts.push(make_mesh_part("eq_tier_jia_weapon_stream", "weapon_r", v, f, c_sec, mat_jade, 0.0, None, false));
+                    parts.push(make_mesh_part("eq_tier_jia_weapon_stream", "weapon_r", v, f, c_sec, mat_jade, 0.0, Some(c_pri), false));
+                    let (v, f) = make_crystal(0.014, 0.056, 6, [0.0, 0.86, 0.0]);
+                    parts.push(make_mesh_part("eq_tier_jia_weapon_star", "weapon_r", v, f, c_pri, mat_gold, 0.0, None, false));
                 }
                 PaperDollSlot::Boots => {
                     let (v, f) = make_torus(0.32, 0.012, 32, 6, [0.0, 0.032, 0.0], false);
@@ -283,10 +315,10 @@ pub fn build_burn_vfx_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> V
             for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
                 let (v, f) = make_ribbon(
                     &[
-                        Vec3::new(side * 0.16 * tw, 0.12, -0.06),
-                        Vec3::new(side * 0.28 * tw, 0.32, -0.08),
-                        Vec3::new(side * 0.34 * tw, 0.54, -0.10),
-                        Vec3::new(side * 0.24 * tw, 0.72, -0.06),
+                        Vec3::new(side * 0.15 * tw, 0.14, -0.15),
+                        Vec3::new(side * 0.24 * tw, 0.30, -0.18),
+                        Vec3::new(side * 0.28 * tw, 0.46, -0.20),
+                        Vec3::new(side * 0.20 * tw, 0.58, -0.19),
                     ],
                     &[0.018, 0.040, 0.032, 0.008],
                     0.008,
@@ -315,31 +347,31 @@ pub fn build_burn_vfx_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> V
             // Blazing spiral flame tongue wrapping weapon + 2 flying ember shards
             let (v, f) = make_ribbon(
                 &[
-                    Vec3::new(0.04, 0.12, 0.04),
-                    Vec3::new(-0.06, 0.36, -0.04),
-                    Vec3::new(0.06, 0.60, 0.04),
-                    Vec3::new(0.0, 0.84, 0.0),
+                    Vec3::new(0.024, 0.16, 0.022),
+                    Vec3::new(-0.032, 0.38, -0.024),
+                    Vec3::new(0.030, 0.60, 0.022),
+                    Vec3::new(0.0, 0.82, 0.0),
                 ],
-                &[0.020, 0.042, 0.034, 0.010],
-                0.008,
+                &[0.012, 0.024, 0.020, 0.006],
+                0.005,
                 6,
             );
             parts.push(make_mesh_part("eq_burn_weapon_flame", "weapon_r", v, f, c_fire, mat_fire, 0.0, Some(c_gold), false));
-            for &(dx, dy, tag) in &[(-0.07f32, 0.42, "a"), (0.07, 0.62, "b")] {
-                let (v, f) = make_crystal(0.018, 0.064, 6, [dx, dy, 0.0]);
+            for &(dx, dy, tag) in &[(-0.042f32, 0.44, "a"), (0.042, 0.64, "b")] {
+                let (v, f) = make_crystal(0.013, 0.048, 6, [dx, dy, 0.0]);
                 parts.push(make_mesh_part(format!("eq_burn_weapon_ember_{tag}"), "weapon_r", v, f, c_gold, mat_ember.clone(), 0.0, None, false));
             }
         }
         PaperDollSlot::Helmet => {
             for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
                 let (v, f) = make_crystal(0.020 * m.head_scale, 0.088 * m.head_scale, 6, [0.0; 3]);
-                let v = xform_verts(v, [side * 0.23 * m.head_scale, 0.42 * m.head_scale, 0.02 * m.head_scale], [0.0, 0.0, side * -28.0], [1.0; 3]);
+                let v = xform_verts(v, [side * 0.17 * m.head_scale, 0.24 * m.head_scale, -0.175 * m.head_scale], [0.0, 0.0, side * -22.0], [1.0; 3]);
                 parts.push(make_mesh_part(format!("eq_burn_helm_flame_{tag}"), "head", v, f, c_fire, mat_fire.clone(), 0.0, Some(c_gold), false));
             }
         }
         PaperDollSlot::Belt => {
-            let (v, f) = make_torus(0.16 * tw, 0.012, 24, 6, [0.0, 0.04, 0.0], false);
-            parts.push(make_mesh_part("eq_burn_belt_ring", "pelvis", v, f, c_fire, mat_fire, 0.0, None, false));
+            let (v, f) = make_crystal(0.018, 0.052, 6, [0.0, 0.042, 0.118 * tw]);
+            parts.push(make_mesh_part("eq_burn_belt_ring", "pelvis", v, f, c_fire, mat_fire, 0.0, Some(c_gold), false));
         }
         PaperDollSlot::Boots => {
             for &(bone, tag) in &[("shin_l", "l"), ("shin_r", "r")] {
@@ -348,7 +380,7 @@ pub fn build_burn_vfx_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> V
             }
         }
         PaperDollSlot::Necklace => {
-            let (v, f) = make_sphere(0.032, 0.032, 0.032, 10, 10, [0.0, 0.25, 0.14]);
+            let (v, f) = make_crystal(0.018, 0.062, 6, [0.0, 0.25, 0.14]);
             parts.push(make_mesh_part("eq_burn_neck_orb", "torso", v, f, c_gold, mat_ember, 0.0, None, false));
         }
     }

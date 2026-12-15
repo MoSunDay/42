@@ -1,0 +1,7 @@
+id: ui_icon_jishi
+category: ui
+name: "门派徽纹·济世谷"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: circle, inset: 2.5, radius: 22.0, fill_top: "#183B32", fill_bot: "#0B1E1A", stroke: "$colors.jade_hi", stroke_width: 1.8 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 4.0, d: "M 24 9 Q 31 18 24 34 Q 17 18 24 9 Z M 13 18 Q 21 20 23 34 Q 13 30 13 18 Z M 35 18 Q 27 20 25 34 Q 35 30 35 18 Z", fill_top: "#C6FFF0", fill_bot: "#2CC89E", stroke: "#0F4A3C", stroke_width: 1.2, glow: "$colors.jade_hi", glow_radius: 2.6 }

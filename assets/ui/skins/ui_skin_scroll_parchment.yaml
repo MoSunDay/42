@@ -1,0 +1,22 @@
+id: ui_skin_scroll_parchment
+category: ui
+name: "浅雅宣纸卷轴·木雕轴头绫边框"
+ui:
+  kind: panel_9slice
+  width: 96
+  height: 96
+  slice_9: [24, 24, 24, 24]
+  material_preset: scroll_parchment
+layers:
+  - { type: effect, kind: drop_shadow, color: "#000000", inset: 3.0, radius: 6.0, strength: 0.35 }
+  - { type: sdf_shape, shape: rounded_rect, inset: 3.0, radius: 6.0, fill_top: "$colors.bg_parchment", fill_bot: "$colors.bg_parchment_edge", stroke: "#8E6932", stroke_width: 1.6, opacity: 0.97 }
+  - { type: material_fill, material_ref: xuan_paper_linen, clip_shape: rounded_rect, inset: 4.0, radius: 5.0, tile_scale: 1.4, tint: "#F6EDD6", opacity: 0.28, blend_mode: multiply }
+  - { type: edge_repeat, style: silk_border, color: "#9C7842", accent: "#FFF6DE", inset: 6.5, thickness: 1.3, opacity: 0.85 }
+  - { type: corner_ornament, style: scroll_rods, color: "#6E4624", accent: "#D9A94E", size: 12.0, inset: 0.0, opacity: 0.96 }
+  - { type: effect, kind: inner_shadow, color: "#5C401C", inset: 4.0, radius: 5.0, strength: 0.22 }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.04, border_color: "#C89844", glow_color: "#FFF7DE", glow_strength: 0.18 }
+  pressed: { brightness_mul: 0.95, offset_y_px: 1.0 }
+  active: { brightness_mul: 1.06, border_color: "$colors.cinnabar", glow_color: "#FCE8A6", glow_strength: 0.22 }
+  disabled: { brightness_mul: 0.72, opacity_mul: 0.65 }

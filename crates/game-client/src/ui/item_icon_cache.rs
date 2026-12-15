@@ -13,7 +13,8 @@ use crate::atlas::render_procedural_icon;
 use crate::catalog::AssetCatalog;
 use crate::rendering::item_icon_overlay::{composite_item_icon_badges, derive_item_icon_badges};
 use crate::paperdoll_cache::paperdoll_asset_key_with_appearance;
-use crate::ui::market_tryon::{render_hero_bust_portrait, render_paperdoll_tryon_preview, MarketTryOnPreview};
+use crate::rendering::portrait_studio::{render_asset_portrait_studio_rgba, PortraitLruCache, PortraitTheme};
+use crate::ui::market_tryon::{render_hero_bust_portrait_themed, render_paperdoll_tryon_preview, MarketTryOnPreview};
 use crate::ui::ui_theme::{grade_color, grade_seal_bg};
 
 const FALLBACK_ICON_ASSET: &str = "item_spirit_crystal";
@@ -22,11 +23,12 @@ const FALLBACK_ICON_ASSET: &str = "item_spirit_crystal";
 #[derive(Default)]
 pub struct ItemIconCache {
     textures: HashMap<String, egui::TextureHandle>,
+    portraits: PortraitLruCache,
 }
 
 impl ItemIconCache {
     pub fn new() -> Self {
-        Self { textures: HashMap::new() }
+        Self { textures: HashMap::new(), portraits: PortraitLruCache::default() }
     }
 
     pub fn len(&self) -> usize {
@@ -37,8 +39,13 @@ impl ItemIconCache {
         self.textures.is_empty()
     }
 
+    pub fn portrait_cache_len(&self) -> usize {
+        self.portraits.len()
+    }
+
     pub fn clear(&mut self) {
         self.textures.clear();
+        self.portraits.clear();
     }
 
     /// Rasterize (once) and return the cached `egui::TextureId` for `def` at `grade`, `bound_override`, and `size`.
@@ -144,7 +151,7 @@ impl ItemIconCache {
         Some(tid)
     }
 
-    /// Rasterize (once per appearance + equipped set) a crisp bust portrait for the Top-Left Hero HUD.
+    /// Rasterize (LRU-cached per appearance + equipped set + sect theme) a 3-point cinema 3/4 Hero Bust Portrait.
     pub fn ensure_hero_portrait(
         &mut self,
         ctx: &egui::Context,
@@ -152,16 +159,56 @@ impl ItemIconCache {
         snap: &CharSnapshot,
         size: u32,
     ) -> Option<egui::TextureId> {
-        let px = size.clamp(48, 160);
+        let px = size.clamp(48, 256);
+        let theme = PortraitTheme::from_class_id(snap.class_id, snap.sect_chosen);
         let apps = extract_equipped_appearances(&snap.equipment);
         let pd_key = paperdoll_asset_key_with_appearance(&snap.hero_asset_id, Some(&snap.appearance), &apps);
-        let key = format!("portrait:{pd_key}:{px}");
-        if let Some(handle) = self.textures.get(&key) {
-            return Some(handle.id());
-        }
+        let key = format!("portrait_v2:{}:{pd_key}:{px}", theme.cache_tag());
         let encoded = format!("{}@{}", snap.hero_asset_id, encode_appearance_code(&snap.appearance));
-        let rgba = render_hero_bust_portrait(catalog, &encoded, &apps, px).ok()?;
-        Some(self.insert_rgba_texture(ctx, key, rgba))
+        self.portraits.get_or_insert_with(ctx, &key, || {
+            render_hero_bust_portrait_themed(catalog, &encoded, &apps, theme, px).ok()
+        })
+    }
+
+    /// Rasterize (LRU-cached) a 3-point cinema 3/4 Spirit Pet Bust Portrait with Tiangan grade backdrop.
+    pub fn ensure_pet_portrait(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        asset_id: &str,
+        grade: Grade,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(48, 256);
+        let theme = PortraitTheme::SpiritPet(grade);
+        let key = format!("pet_portrait_v2:{asset_id}:{}:{px}", theme.cache_tag());
+        let resolved_id = if catalog.has_visual(asset_id) { asset_id } else { "pet_paopao" };
+        self.portraits.get_or_insert_with(ctx, &key, || {
+            render_asset_portrait_studio_rgba(catalog, resolved_id, theme, Some(grade), px).ok()
+        })
+    }
+
+    /// Rasterize (LRU-cached) a 3-point cinema 3/4 NPC / Celestial Boss Dialogue Bust Portrait.
+    pub fn ensure_npc_portrait(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        asset_id: &str,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(48, 256);
+        let theme = PortraitTheme::CelestialNpc;
+        let key = format!("npc_portrait_v2:{asset_id}:{px}");
+        let resolved_id = if catalog.has_visual(asset_id) {
+            asset_id
+        } else if catalog.has_visual("boss_star_mansion") {
+            "boss_star_mansion"
+        } else {
+            "hero_jianxiake"
+        };
+        self.portraits.get_or_insert_with(ctx, &key, || {
+            render_asset_portrait_studio_rgba(catalog, resolved_id, theme, None, px).ok()
+        })
     }
 
     /// Rasterize (once per appearance + equipped set) a full-body 3D paperdoll preview for Bag/Stats.

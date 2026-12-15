@@ -7,6 +7,7 @@ mod api_items;
 mod api_maps;
 mod api_ops;
 mod api_paperdoll;
+pub mod hot_reload;
 mod http;
 mod router;
 #[cfg(test)]
@@ -91,6 +92,7 @@ pub struct ConsoleState {
     pub web_dir: PathBuf,
     pub jobs: Vec<JobRecord>,
     pub logs: VecDeque<LogEntry>,
+    pub hot_watcher: hot_reload::AssetHotReloadWatcher,
     pub cui: CuiContext,
     pub next_job_seq: u64,
 }
@@ -107,6 +109,7 @@ impl ConsoleState {
             web_dir,
             jobs: Vec::new(),
             logs: VecDeque::with_capacity(256),
+            hot_watcher: hot_reload::AssetHotReloadWatcher::new(),
             cui: CuiContext::new(assets_dir, dist_dir),
             next_job_seq: 1,
         };

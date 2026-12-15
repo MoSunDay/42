@@ -1,0 +1,12 @@
+id: ui_icon_bag
+category: ui
+name: "矢量图标·行囊乾坤袋"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: octagon, inset: 2.5, radius: 9.0, fill_top: "#1D2842", fill_bot: "#0D1324", stroke: "$colors.border_gold", stroke_width: 1.6 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 18 12 Q 24 8 30 12 L 28 18 L 20 18 Z M 15 19 Q 11 26 13 35 Q 24 41 35 35 Q 37 26 33 19 Z", fill_top: "$colors.gold_hi", fill_bot: "#B67D28", stroke: "#4E320C", stroke_width: 1.4, glow: "$colors.gold_hi", glow_radius: 2.5 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 17 19 L 31 19", stroke: "$colors.cinnabar", stroke_width: 2.4 }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.15, border_color: "$colors.gold_hi", icon_tint: "$colors.gold_hi" }
+  active: { brightness_mul: 1.20, border_color: "$colors.jade_hi" }

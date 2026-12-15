@@ -192,6 +192,39 @@ impl Mat4 {
     }
 
     #[inline]
+    /// Exact 4x4 Gauss-Jordan matrix inversion for row-major `Mat4` (identity fallback if singular).
+    pub fn inverse(&self) -> Mat4 {
+        let mut a = [[0.0f64; 8]; 4];
+        for r in 0..4 {
+            for c in 0..4 {
+                a[r][c] = self.m[r][c] as f64;
+                a[r][c + 4] = if r == c { 1.0 } else { 0.0 };
+            }
+        }
+        for col in 0..4 {
+            let (mut piv, mut best) = (col, a[col][col].abs());
+            for (r, row) in a.iter().enumerate().skip(col + 1) {
+                if row[col].abs() > best { best = row[col].abs(); piv = r; }
+            }
+            if best < 1e-12 { return Mat4::identity(); }
+            if piv != col { a.swap(col, piv); }
+            let inv_d = 1.0 / a[col][col];
+            for v in a[col].iter_mut().skip(col) { *v *= inv_d; }
+            for r in 0..4 {
+                if r == col { continue; }
+                let f = a[r][col];
+                if f.abs() > 1e-15 {
+                    for c in col..8 { a[r][c] -= f * a[col][c]; }
+                }
+            }
+        }
+        let mut out = [[0.0f32; 4]; 4];
+        for r in 0..4 {
+            for c in 0..4 { out[r][c] = a[r][c + 4] as f32; }
+        }
+        Mat4 { m: out }
+    }
+
     pub fn transform_point(&self, p: Vec3) -> Vec3 {
         Vec3::new(
             self.m[0][0] * p.x + self.m[0][1] * p.y + self.m[0][2] * p.z + self.m[0][3],

@@ -53,7 +53,7 @@ pub fn build_creature(bp: &Value) -> AssetModel {
     let mat_gold = MaterialSpec::gold("creature_gold");
     let mat_glow = MaterialSpec::glow("creature_glow", 0.82, 1.0, false);
 
-    let mut model = AssetModel::new(asset_id, name, "creature");
+    let mut model = AssetModel::new(&asset_id, name, "creature");
     model.description = bp.get_str("description", "");
     model.palette = palette.clone();
     model.render_meta = bp.get("render").cloned().unwrap_or_else(Value::empty_map);
@@ -362,6 +362,7 @@ pub fn build_creature(bp: &Value) -> AssetModel {
     }
 
     append_extra_parts(&mut model, bp, &palette);
+    super::creature_star_polish::apply_star_creature_polish(&mut model, &asset_id, &archetype, &palette);
     super::creature_face::attach_creature_expression_rig(&mut model, &palette);
 
     let default_anims: Vec<String> = crate::builders::creature_anims::STANDARD_CREATURE_ANIMS

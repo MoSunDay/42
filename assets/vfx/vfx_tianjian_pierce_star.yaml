@@ -4,4 +4,14 @@ category: vfx
 description: 天剑阁穿甲点杀特效 · 螺旋鎏金流光孤星剑芒贯甲突刺
 palette: { primary: "#F59E0B", secondary: "#38BDF8", core: "#FFFFFF", accent: "#0EA5E9" }
 vfx: { type: pierce_star_lance, frames: 18, fps: 20 }
+vfx_graph:
+  duration_sec: 0.90
+  fps: 20
+  frames: 18
+  tracks:
+    - { name: star_lock, phase: anticipation, anchor: target, start_sec: 0.0, duration_sec: 0.28, blend: additive, bloom_weight: 0.68, emitter: ground_decal, motif: bagua, radius_curve: [[0.0, 1.20], [1.0, 0.52]], rotation_speed_deg: 180.0 }
+    - { name: dash_ghosts, phase: release, anchor: caster_to_target, start_sec: 0.12, duration_sec: 0.30, blend: alpha, bloom_weight: 0.42, emitter: afterimage, ghost_count: 4, trail_span: 1.5, tint: secondary, alpha_curve: [[0.0, 0.72], [1.0, 0.0]] }
+    - { name: star_pierce_wave, phase: impact, anchor: target, start_sec: 0.38, duration_sec: 0.38, blend: additive, bloom_weight: 1.12, emitter: shockwave, inner_radius: 0.24, outer_radius_curve: [[0.0, 0.32], [0.4, 1.48], [1.0, 1.82]], thickness: 0.20, tilt_deg: 28.0 }
+    - { name: star_light, phase: impact, anchor: target, start_sec: 0.38, duration_sec: 0.32, blend: additive, bloom_weight: 0.92, emitter: point_light, color: primary, intensity_curve: [[0.0, 2.5], [1.0, 0.0]], radius: 4.8, flicker: 0.14 }
+    - { name: star_feel, phase: impact, anchor: target, start_sec: 0.38, duration_sec: 0.08, blend: alpha, bloom_weight: 0.0, emitter: camera_feel, shake_amp: 0.20, roll_deg: 1.0, hitstop_ms: 58, sfx_id: sfx_sword_rain }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

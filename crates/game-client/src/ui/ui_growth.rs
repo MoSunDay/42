@@ -9,12 +9,13 @@ use shared_proto::ClientMsg;
 use crate::assets::catalog::AssetCatalog;
 use crate::growth_panel::{GrowthPanelState, GrowthTab};
 use crate::ui::item_icon_cache::{paint_asset_icon, ItemIconCache};
+use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_modal_scroll_header};
 use crate::ui::ui_growth_tabs::{
     equip_icon_asset, render_artifact_tab, render_enlightenment_tab, render_forge_tab,
     render_growth_risk_modals, render_talents_tab,
 };
 use crate::ui::ui_skin::{
-    paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
+    paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
 };
 use crate::ui_theme::{
     apply_guofeng_theme, grade_color, grade_trade_badge, guofeng_card_frame, render_stat_bar,
@@ -55,18 +56,18 @@ pub fn show_growth_window_with_catalog(
         .order(egui::Order::Foreground)
         .show(ctx, |ui| {
             show_skinned_panel(
-                ui, skin, catalog, "ui_login_card_frame", egui::Margin::symmetric(18, 14),
+                ui, skin, catalog, "ui_skin_lacquer_gilt", egui::Margin::symmetric(18, 14),
                 |ui, skin| {
-                    ui.set_width(836.0);
-                    ui.horizontal(|ui| {
-                        paint_inline_emblem(ui, skin, catalog, "ui_emblem_lotus", 17.0);
-                        ui.label(egui::RichText::new("仙盟养成工坊 · 打造鉴定 / 燃烧潜能 / 点化 / 法器 / 专精").size(15.0).strong().color(GOLD_HI));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "关闭", egui::vec2(64.0, 26.0), TEXT_PRIMARY, 11.5, true).clicked() {
-                                close_clicked = true;
-                            }
-                        });
-                    });
+                    let growth_w = (screen.width() - 48.0).clamp(760.0, 860.0);
+                    ui.set_width(growth_w);
+                    if paint_modal_scroll_header(
+                        ui, skin, catalog, "ui_icon_growth",
+                        "仙盟养成工坊 · 打造鉴定 / 燃烧潜能 / 点化 / 法器 / 专精",
+                        "无等级定值品阶装备体系 · 7~10级宝石激潜 · 六点道途自由切换",
+                        growth_w,
+                    ) {
+                        close_clicked = true;
+                    }
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
@@ -158,7 +159,20 @@ fn render_equipment_tab(
             outbound.extend(state.request_unequip_all_to_plain_robe());
         }
     });
-    ui.add_space(4.0);
+    ui.add_space(6.0);
+    if equipped.is_empty() && bag.is_empty() {
+        if paint_empty_state_medallion(
+            ui,
+            720.0,
+            172.0,
+            "锻",
+            "尚未佩带神兵法宝",
+            "初入仙途可先在「打造鉴定与材料库」铸造六部位胚件，鉴定显化天干品阶。",
+            Some("前往打造工坊"),
+        ) {
+            state.active_tab = GrowthTab::ForgeWorkshop;
+        }
+    }
     for c in &equipped {
         ui.horizontal(|ui| {
             paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, equip_icon_asset(c.slot), c.grade, 28.0);

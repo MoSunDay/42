@@ -1,0 +1,7 @@
+id: ui_icon_jade
+category: ui
+name: "货币矢量·定灵青玉"
+ui: { kind: emblem_icon, width: 32, height: 32 }
+layers:
+  - { type: svg_path, view_box: [0, 0, 32, 32], pad: 2.0, d: "M 16 3 L 27 16 L 16 29 L 5 16 Z", fill_top: "#A4FFF0", fill_bot: "#1CA88C", stroke: "#0F4D44", stroke_width: 1.4, glow: "$colors.jade_hi", glow_radius: 2.5 }
+  - { type: svg_path, view_box: [0, 0, 32, 32], pad: 2.0, d: "M 16 10 L 21 16 L 16 22 L 11 16 Z", fill_top: "#FFFFFF", fill_bot: "#76F4DC" }

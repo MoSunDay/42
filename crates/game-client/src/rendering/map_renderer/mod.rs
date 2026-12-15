@@ -136,3 +136,5 @@ pub(super) fn cliff_wall_rgb(map: &MapData, tid: u8) -> Vec3 {
         _ => hex_to_rgb("#5E5245"),
     }
 }
+
+pub use battle_arena::{arena_stage_theme_for_map, battle_arena_stage_lights, ArenaStageTheme};

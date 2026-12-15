@@ -78,6 +78,19 @@ pub(super) fn cmd_use(ctx: &mut CuiContext, args: &[String]) -> CuiResult {
 }
 
 pub(super) fn cmd_validate(ctx: &CuiContext, args: &[String]) -> CuiResult {
+    if args.iter().any(|a| a == "--strict-graphs") {
+        let (passed, errors, data) = crate::server::hot_reload::validate_all_declarative_graphs(&ctx.assets_dir);
+        let summary = if errors.is_empty() {
+            format!("Strict declarative graph validation PASSED: {passed} graphs verified (0 errors)")
+        } else {
+            format!("Strict declarative graph validation FAILED: {passed} passed, {} failed
+  {}", errors.len(), errors.join("
+  "))
+        };
+        let mut r = CuiResult::ok(summary, data);
+        r.ok = errors.is_empty();
+        return r;
+    }
     let target = args.first().map(|s| s.as_str()).unwrap_or("all");
     let targets: Vec<(String, String)> = if target == "all" {
         discover_blueprints(&ctx.assets_dir)

@@ -39,6 +39,23 @@ pub const UI_BLUEPRINTS: &[EmbeddedBlueprint] = &[
     EmbeddedBlueprint { id: "ui_star_tier_yi", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_yi.yaml") },
     EmbeddedBlueprint { id: "ui_star_tier_jia", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_jia.yaml") },
     EmbeddedBlueprint { id: "ui_star_tier_jia_plus", group: "ui", source: include_str!("../../../../assets/ui/ui_star_tier_jia_plus.yaml") },
+    EmbeddedBlueprint { id: "ui_skin_scroll_parchment", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_skin_scroll_parchment.yaml") },
+    EmbeddedBlueprint { id: "ui_skin_lacquer_gilt", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_skin_lacquer_gilt.yaml") },
+    EmbeddedBlueprint { id: "ui_skin_jade_carved", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_skin_jade_carved.yaml") },
+    EmbeddedBlueprint { id: "ui_skin_ink_mist", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_skin_ink_mist.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_bag", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_bag.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_pet", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_pet.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_map", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_map.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_market", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_market.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_sect", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_sect.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_growth", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_growth.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_social", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_social.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_silver", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_silver.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_jade", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_jade.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_tianjian", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_tianjian.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_xuanlei", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_xuanlei.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_lingxu", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_lingxu.yaml") },
+    EmbeddedBlueprint { id: "ui_icon_jishi", group: "ui", source: include_str!("../../../../assets/ui/skins/ui_icon_jishi.yaml") },
 ];
 
 /// Look up an embedded pure-text declarative UI YAML blueprint by ID.

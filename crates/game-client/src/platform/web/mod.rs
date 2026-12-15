@@ -8,6 +8,7 @@ mod assets_export;
 mod battle_api;
 mod egui_bridge;
 mod challenge_bridge;
+mod font_bridge;
 mod guide_bridge;
 mod life_bridge;
 mod locomotion;
@@ -271,17 +272,19 @@ impl WasmBrowserClient {
         renderer.sync_atlas(&mut atlas);
 
         let egui_host = crate::ui::egui_host::EguiHostState::new();
-        let egui_renderer = egui_wgpu::Renderer::new(
+        let mut egui_renderer = egui_wgpu::Renderer::new(
             renderer.device(),
             format,
             egui_wgpu::RendererOptions::default(),
         );
+        crate::gpu::ui_fx_pass::register_ui_fx_resources(renderer.device(), renderer.queue(), &mut egui_renderer, format);
         let backdrop_egui_ctx = egui::Context::default();
-        let backdrop_egui_renderer = egui_wgpu::Renderer::new(
+        let mut backdrop_egui_renderer = egui_wgpu::Renderer::new(
             renderer.device(),
             format,
             egui_wgpu::RendererOptions::default(),
         );
+        crate::gpu::ui_fx_pass::register_ui_fx_resources(renderer.device(), renderer.queue(), &mut backdrop_egui_renderer, format);
         let pet_workbench = crate::ui::pet_workbench::PetWorkbenchState::new(game_data.clone());
         let growth_panel = crate::ui::growth_panel::GrowthPanelState::new(game_data.clone());
         let social_panel = crate::ui::social_panel::SocialPanelState::new(game_data.clone());

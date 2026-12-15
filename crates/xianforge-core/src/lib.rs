@@ -17,6 +17,7 @@ pub mod mesh_graph;
 pub mod skill_icons;
 pub mod ui_blueprint;
 pub mod ui_gen;
+pub mod vfx_graph;
 
 pub use crate::audio::{synthesize_audio_blueprint, AudioBuffer};
 pub use crate::baker::{bake_asset_model, bake_asset_model_in_place, BakeConfig, BakedModelStats};
@@ -66,8 +67,16 @@ pub use crate::skill_icons::{
     ALL_SKILL_AND_PASSIVE_ICON_IDS, ALL_STATUS_ICON_IDS,
 };
 pub use crate::ui_blueprint::{
-    parse_ui_blueprint, parse_ui_blueprint_yaml, render_ui_blueprint, render_ui_blueprint_yaml,
+    parse_ui_blueprint, parse_ui_blueprint_yaml, render_ui_blueprint, render_ui_blueprint_yaml, render_ui_blueprint_yaml_for_state,
+    default_embedded_ui_tokens, parse_ui_skin_graph_yaml, parse_ui_tokens_yaml,
+    render_ui_skin_graph, validate_ui_skin_graph, UiBlendMode, UiDesignTokens,
+    UiInteractionState, UiLayer, UiMaterialToken, UiSkinGraph,
     scaffold_ui_blueprint_yaml, validate_ui_blueprint, RenderedUiAsset, UiAssetBlueprint,
     UiAssetKind, UiGlyphKind, UiOrnaments, UiPalette,
 };
 pub use crate::ui_gen::generate_xianmeng_ui_components;
+pub use crate::vfx_graph::{
+    compile_vfx_graph_to_model, parse_vfx_graph_blueprint, parse_vfx_graph_yaml,
+    validate_vfx_graph, ColorRamp, ColorRampStop, KeyframeCurve, KeyframePoint, VfxAnchorSpace,
+    VfxBlendMode, VfxEmitterSpec, VfxGraphBlueprint, VfxParticleShape, VfxPhaseTag, VfxTrack,
+};

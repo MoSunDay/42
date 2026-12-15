@@ -135,9 +135,9 @@ pub fn compute_sculpted_head_radii(head_scale: f32, appearance: &Value) -> [f32;
     let chin_mul = (appearance.get_f32("chin_length_pct", 100.0).clamp(85.0, 115.0)) / 100.0;
 
     [
-        0.175 * head_scale * sx_preset * gender_w * width_mul,
-        0.180 * head_scale * sy_preset * chin_mul,
-        0.168 * head_scale * sz_preset * (0.92 + 0.08 * width_mul),
+        0.158 * head_scale * sx_preset * gender_w * width_mul,
+        0.182 * head_scale * sy_preset * chin_mul,
+        0.158 * head_scale * sz_preset * (0.92 + 0.08 * width_mul),
     ]
 }
 

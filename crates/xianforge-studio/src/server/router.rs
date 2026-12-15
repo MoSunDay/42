@@ -26,6 +26,7 @@ use super::api_maps::{
     api_test_map_path,
 };
 use super::api_ops::{
+    api_graph_inspect, api_hot_reload_poll, api_preview_biomes, api_preview_wysiwyg,
     api_audit, api_build_asset, api_exec_cui, api_export_pack, api_jobs, api_logs, api_manifest,
     api_rebuild_report, api_start_batch, api_ui_build, api_validate_all, api_vfx_actors,
     api_vfx_export_icons, api_vfx_icon, api_vfx_skills, api_vfx_tune,
@@ -147,6 +148,10 @@ pub fn route_request(req: &HttpRequest, state: &Arc<Mutex<ConsoleState>>) -> (u1
         ("POST", "/api/audit") | ("GET", "/api/audit") => api_audit(state),
         ("GET", "/api/jobs") => api_jobs(state),
         ("GET", "/api/logs") => api_logs(state),
+        ("GET", "/api/preview/biomes") => api_preview_biomes(),
+        ("POST", "/api/preview/wysiwyg") => api_preview_wysiwyg(req, state),
+        ("POST", "/api/graph/inspect") => api_graph_inspect(req, state),
+        ("GET", "/api/hot-reload/poll") => api_hot_reload_poll(req, state),
         _ => route_dynamic_or_fallback(req, path, state),
     }
 }

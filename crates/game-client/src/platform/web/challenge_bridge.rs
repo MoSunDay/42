@@ -13,7 +13,7 @@ use crate::ui::challenge_tier_state::{
 };
 use crate::ui::ui_battle_tier_hud::show_battle_tier_hud_badge_with_assets;
 use crate::ui::ui_challenge_dialogue::{
-    show_challenge_dialogue_modal_with_assets, show_first_clear_milestone_toast,
+    show_challenge_dialogue_modal_with_portraits, show_first_clear_milestone_toast,
 };
 use crate::ui::ui_skin::UiSkinCache;
 
@@ -27,6 +27,7 @@ pub(super) fn render_wasm_challenge_overlays(
     game_data: &GameData,
     catalog: &AssetCatalog,
     skin: &mut UiSkinCache,
+    icon_cache: Option<&mut crate::ui::item_icon_cache::ItemIconCache>,
     battle_st: &mut BattleClientState,
     show_battle_hud: bool,
     dt_secs: f32,
@@ -36,12 +37,13 @@ pub(super) fn render_wasm_challenge_overlays(
     if show_battle_hud {
         show_battle_tier_hud_badge_with_assets(ctx, state, Some((skin, catalog)));
     }
-    show_challenge_dialogue_modal_with_assets(
+    show_challenge_dialogue_modal_with_portraits(
         ctx,
         state,
         char_snap,
         game_data,
         Some((skin, catalog)),
+        icon_cache,
         outbound,
     );
     show_first_clear_milestone_toast(ctx, state);

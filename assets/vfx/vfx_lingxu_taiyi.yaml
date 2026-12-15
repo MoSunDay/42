@@ -4,4 +4,13 @@ category: vfx
 description: 灵虚宫补刀法技特效 · 金紫道符凌空引落锐利太乙神雷
 palette: { primary: "#A855F7", secondary: "#FDE047", core: "#FFFBEB", accent: "#6366F1" }
 vfx: { type: talisman_thunder, frames: 18, fps: 20 }
+vfx_graph:
+  duration_sec: 0.90
+  fps: 20
+  frames: 18
+  tracks:
+    - { name: talisman_sigil, phase: anticipation, anchor: target, start_sec: 0.0, duration_sec: 0.34, blend: premul_ink, bloom_weight: 0.0, emitter: ground_decal, motif: talisman, radius_curve: [[0.0, 0.42], [1.0, 1.24]], rotation_speed_deg: 110.0 }
+    - { name: taiyi_bolt, phase: release, anchor: target, start_sec: 0.24, duration_sec: 0.28, blend: additive, bloom_weight: 1.05, emitter: branch_lightning, branches: 3, segments: 8, jitter: 0.24, width: 0.07, height: 3.8 }
+    - { name: gold_chain_arc, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.42, blend: additive, bloom_weight: 0.78, emitter: ink_ribbon, width_curve: [[0.0, 0.14], [0.5, 0.34], [1.0, 0.08]], arc_deg: 240.0, radius: 0.98, tilt_deg: 12.0, taper: 0.80, color_ramp: [{ t: 0.0, color: secondary, alpha: 0.95 }, { t: 1.0, color: primary, alpha: 0.0 }] }
+    - { name: taiyi_light, phase: impact, anchor: target, start_sec: 0.26, duration_sec: 0.36, blend: additive, bloom_weight: 0.88, emitter: point_light, color: secondary, intensity_curve: [[0.0, 2.2], [1.0, 0.0]], radius: 4.6, flicker: 0.35 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

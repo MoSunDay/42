@@ -13,6 +13,26 @@ pub const AFTERIMAGE_CAPTURE_INTERVAL_SEC: f32 = 0.035;
 
 /// Maximum concurrent fading afterimages retained per unit (3-4 clean trailing silhouettes).
 pub const MAX_AFTERIMAGES_PER_UNIT: usize = 4;
+/// Persistent battleground impact scar lifetime (scorch / sword gash / frost fracture fades over 2.5s).
+pub const GROUND_DECAL_DURATION_SEC: f32 = 2.5;
+const MAX_GROUND_DECALS: usize = 24;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GroundDecalKind {
+    SwordSlash,
+    ThunderScorch,
+    FrostCrack,
+}
+
+#[derive(Debug, Clone)]
+pub struct GroundImpactDecal {
+    pub world_pos: [f32; 3],
+    pub kind: GroundDecalKind,
+    pub yaw_deg: f32,
+    pub scale: f32,
+    pub elapsed_sec: f32,
+    pub duration_sec: f32,
+}
 
 /// Maximum total afterimages across the entire 10v10 battlefield.
 pub const MAX_TOTAL_AFTERIMAGES: usize = 24;
@@ -49,6 +69,7 @@ pub struct DashAfterimage {
 pub struct ImpactSparkAndAfterimageManager {
     sparks: Vec<HitSparkCross>,
     afterimages: Vec<DashAfterimage>,
+    ground_decals: Vec<GroundImpactDecal>,
     capture_timers: HashMap<String, f32>,
     spark_seq: u32,
 }
@@ -57,6 +78,7 @@ impl ImpactSparkAndAfterimageManager {
     pub fn clear(&mut self) {
         self.sparks.clear();
         self.afterimages.clear();
+        self.ground_decals.clear();
         self.capture_timers.clear();
     }
 
@@ -66,6 +88,25 @@ impl ImpactSparkAndAfterimageManager {
 
     pub fn active_afterimage_count(&self) -> usize {
         self.afterimages.len()
+    }
+
+    pub fn active_ground_decal_count(&self) -> usize {
+        self.ground_decals.len()
+    }
+
+    /// Spawn a 2.5-second persistent ground scorch / sword slash / frost crack impact decal.
+    pub fn spawn_ground_decal(&mut self, world_pos: [f32; 3], kind: GroundDecalKind, yaw_deg: f32, scale: f32) {
+        if self.ground_decals.len() >= MAX_GROUND_DECALS {
+            self.ground_decals.remove(0);
+        }
+        self.ground_decals.push(GroundImpactDecal {
+            world_pos: [world_pos[0], 0.022, world_pos[2]],
+            kind,
+            yaw_deg,
+            scale: scale.clamp(0.45, 2.2),
+            elapsed_sec: 0.0,
+            duration_sec: GROUND_DECAL_DURATION_SEC,
+        });
     }
 
     /// Spawn a crisp 120ms diagonal impact star cross (`__vfx_fx__:spark:cross`) at hit contact point.
@@ -202,6 +243,10 @@ impl ImpactSparkAndAfterimageManager {
         }
         self.afterimages
             .retain(|ai| ai.elapsed_sec < ai.duration_sec);
+        for d in &mut self.ground_decals {
+            d.elapsed_sec += dt;
+        }
+        self.ground_decals.retain(|d| d.elapsed_sec < d.duration_sec);
     }
 
     /// Append instanced Hit Spark Crosses (`__vfx_fx__:spark:cross`) and school-tinted Dash Afterimages.
@@ -248,6 +293,26 @@ impl ImpactSparkAndAfterimageManager {
                 ai.tint_color[2],
                 1.0 + (fade * 0.85).clamp(0.08, 0.85),
             ];
+            out.push(req);
+        }
+
+        for d in &self.ground_decals {
+            let u = (d.elapsed_sec / d.duration_sec.max(0.1)).clamp(0.0, 1.0);
+            let fade = (1.0 - ((u - 0.35).max(0.0) / 0.65)).clamp(0.0, 1.0);
+            let (asset, pri, sec) = match d.kind {
+                GroundDecalKind::SwordSlash => ("__vfx_fx__:circle:crack_phys", [0.42, 0.78, 0.96], [0.96, 0.86, 0.56]),
+                GroundDecalKind::ThunderScorch => ("__vfx_fx__:circle:crack_thunder", [0.58, 0.36, 0.94], [0.96, 0.64, 0.24]),
+                GroundDecalKind::FrostCrack => ("__vfx_fx__:circle:crack_frost", [0.46, 0.88, 1.0], [0.88, 0.98, 1.0]),
+            };
+            let mut req = SceneDrawRequest::new(asset, d.world_pos);
+            req.anim_name = None;
+            req.cast_shadow = false;
+            req.yaw_deg = d.yaw_deg;
+            req.scale = d.scale;
+            req.vfx_progress = (0.20 + u * 0.78).clamp(0.05, 0.99);
+            req.vfx_intensity = 0.58 * fade;
+            req.dye_tint = [pri[0], pri[1], pri[2], 0.85 * fade];
+            req.vfx_secondary_color = [sec[0], sec[1], sec[2], 1.0];
             out.push(req);
         }
     }

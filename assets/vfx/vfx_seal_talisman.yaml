@@ -4,4 +4,72 @@ category: vfx
 description: 灵虚宫封神禁法特效 · 三重紫金玄篆旋转镇压与星宿封环
 palette: { primary: "#8B5CF6", secondary: "#FDE047", core: "#FFFBEB", accent: "#DC2626" }
 vfx: { type: seal_talisman, frames: 18, fps: 16 }
+vfx_graph:
+  duration_sec: 1.12
+  fps: 16
+  frames: 18
+  tracks:
+    - name: talisman_ink_circle
+      phase: anticipation
+      anchor: caster
+      start_sec: 0.0
+      duration_sec: 0.38
+      blend: premul_ink
+      bloom_weight: 0.0
+      emitter: ground_decal
+      motif: talisman
+      radius_curve: [[0.0, 0.40], [0.6, 1.18], [1.0, 1.28]]
+      rotation_speed_deg: 95.0
+      color_ramp:
+        - { t: 0.0, color: "#141024", alpha: 0.90 }
+        - { t: 1.0, color: primary, alpha: 0.0 }
+    - name: calligraphy_brush_arc
+      phase: release
+      anchor: caster_to_target
+      start_sec: 0.20
+      duration_sec: 0.36
+      blend: premul_ink
+      bloom_weight: 0.0
+      emitter: ink_ribbon
+      width_curve: [[0.0, 0.12], [0.45, 0.42], [1.0, 0.06]]
+      arc_deg: 210.0
+      radius: 1.05
+      tilt_deg: 8.0
+      taper: 0.90
+      color_ramp:
+        - { t: 0.0, color: "#0D0B18", alpha: 0.95 }
+        - { t: 1.0, color: secondary, alpha: 0.15 }
+    - name: seal_binding_ring
+      phase: impact
+      anchor: target
+      start_sec: 0.46
+      duration_sec: 0.56
+      blend: additive
+      bloom_weight: 0.72
+      emitter: shockwave
+      inner_radius: 0.52
+      outer_radius_curve: [[0.0, 1.32], [0.5, 0.88], [1.0, 0.76]]
+      thickness: 0.18
+      color_ramp:
+        - { t: 0.0, color: secondary, alpha: 0.92 }
+        - { t: 0.6, color: primary, alpha: 0.80 }
+        - { t: 1.0, color: accent, alpha: 0.0 }
+    - name: seal_motes
+      phase: afterglow
+      anchor: target
+      start_sec: 0.48
+      duration_sec: 0.60
+      blend: additive
+      bloom_weight: 0.62
+      emitter: particles
+      count: 22
+      shape: vortex
+      speed: 1.8
+      spread_deg: 45.0
+      size_curve: [[0.0, 0.14], [1.0, 0.04]]
+      gravity: 0.0
+      swirl: 3.4
+      color_ramp:
+        - { t: 0.0, color: secondary, alpha: 0.95 }
+        - { t: 1.0, color: primary, alpha: 0.0 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

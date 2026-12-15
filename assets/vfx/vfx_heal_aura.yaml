@@ -4,4 +4,55 @@ category: vfx
 description: 济世谷群疗特效 · 翡翠灵雨垂落与螺旋盘升金绿灵带
 palette: { primary: "#34D399", secondary: "#FDE047", core: "#ECFDF5", accent: "#10B981" }
 vfx: { type: heal_aura, frames: 18, fps: 16 }
+vfx_graph:
+  duration_sec: 1.15
+  fps: 16
+  frames: 18
+  tracks:
+    - name: lotus_bloom_base
+      phase: anticipation
+      anchor: target
+      start_sec: 0.0
+      duration_sec: 0.92
+      blend: additive
+      bloom_weight: 0.58
+      emitter: ground_decal
+      motif: lotus
+      radius_curve: [[0.0, 0.35], [0.35, 1.25], [1.0, 1.32]]
+      rotation_speed_deg: 36.0
+      color_ramp:
+        - { t: 0.0, color: primary, alpha: 0.84 }
+        - { t: 0.7, color: secondary, alpha: 0.58 }
+        - { t: 1.0, color: accent, alpha: 0.0 }
+    - name: helix_jade_motes
+      phase: release
+      anchor: target
+      start_sec: 0.12
+      duration_sec: 0.90
+      blend: additive
+      bloom_weight: 0.68
+      emitter: particles
+      count: 30
+      shape: helix
+      speed: 1.65
+      spread_deg: 42.0
+      size_curve: [[0.0, 0.14], [0.6, 0.11], [1.0, 0.03]]
+      gravity: 0.4
+      swirl: 3.8
+      color_ramp:
+        - { t: 0.0, color: core, alpha: 0.96 }
+        - { t: 0.5, color: primary, alpha: 0.85 }
+        - { t: 1.0, color: secondary, alpha: 0.0 }
+    - name: spring_warm_light
+      phase: impact
+      anchor: target
+      start_sec: 0.18
+      duration_sec: 0.76
+      blend: additive
+      bloom_weight: 0.55
+      emitter: point_light
+      color: primary
+      intensity_curve: [[0.0, 0.2], [0.35, 1.45], [1.0, 0.0]]
+      radius: 4.2
+      flicker: 0.06
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

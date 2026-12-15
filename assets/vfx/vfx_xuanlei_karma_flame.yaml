@@ -4,4 +4,14 @@ category: vfx
 description: 玄雷殿群体降法防特效 · 炽焰弧浪与七重业火火舌席卷焦土
 palette: { primary: "#F97316", secondary: "#FDE047", core: "#FFF7ED", accent: "#EF4444" }
 vfx: { type: karma_flame_wave, frames: 18, fps: 18 }
+vfx_graph:
+  duration_sec: 1.00
+  fps: 18
+  frames: 18
+  tracks:
+    - { name: ember_circle, phase: anticipation, anchor: target, start_sec: 0.0, duration_sec: 0.36, blend: additive, bloom_weight: 0.72, emitter: ground_decal, motif: scorch, radius_curve: [[0.0, 0.45], [1.0, 1.48]], rotation_speed_deg: 72.0 }
+    - { name: flame_wave, phase: release, anchor: caster_to_target, start_sec: 0.18, duration_sec: 0.34, blend: additive, bloom_weight: 0.96, emitter: ink_ribbon, width_curve: [[0.0, 0.22], [0.5, 0.56], [1.0, 0.12]], arc_deg: 180.0, radius: 1.32, tilt_deg: 10.0, taper: 0.78 }
+    - { name: flame_embers, phase: impact, anchor: target, start_sec: 0.38, duration_sec: 0.54, blend: additive, bloom_weight: 0.88, emitter: particles, count: 34, shape: helix, speed: 2.6, spread_deg: 58.0, size_curve: [[0.0, 0.18], [1.0, 0.04]], gravity: 0.8, swirl: 4.0 }
+    - { name: furnace_flash, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.44, blend: additive, bloom_weight: 0.95, emitter: point_light, color: primary, intensity_curve: [[0.0, 2.4], [0.4, 1.8], [1.0, 0.0]], radius: 5.2, flicker: 0.32 }
+    - { name: scorch_after, phase: afterglow, anchor: world_ground, start_sec: 0.46, duration_sec: 0.54, blend: premul_ink, bloom_weight: 0.12, emitter: ground_decal, motif: scorch, radius_curve: [[0.0, 1.38], [1.0, 1.50]], rotation_speed_deg: 0.0 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

@@ -1,0 +1,11 @@
+id: ui_icon_growth
+category: ui
+name: "矢量图标·修为养成"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: octagon, inset: 2.5, radius: 9.0, fill_top: "#221D3C", fill_bot: "#100E22", stroke: "$colors.border_gold", stroke_width: 1.6 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 24 8 L 28 19 L 39 24 L 28 29 L 24 40 L 20 29 L 9 24 L 20 19 Z", fill_top: "#FFEFA8", fill_bot: "#E09624", stroke: "#58340A", stroke_width: 1.3, glow: "$colors.gold_hi", glow_radius: 3.0 }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.16, border_color: "$colors.gold_hi" }
+  active: { brightness_mul: 1.22, border_color: "$colors.gold_hi" }

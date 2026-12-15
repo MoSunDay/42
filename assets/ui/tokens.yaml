@@ -1,0 +1,107 @@
+# XianArtis · 42 (仙盟斩道) 统一国风 UI Design Tokens (零硬编码单源真值)
+id: ui_design_tokens
+version: 2
+name: "仙盟国风丹青·大漆青玉宣纸设计规范"
+
+colors:
+  bg_panel: "#0E1528"
+  bg_card: "#141D35"
+  bg_inset: "#090F1E"
+  bg_parchment: "#EFE5CE"
+  bg_parchment_edge: "#D8C6A2"
+  bg_lacquer_top: "#182034"
+  bg_lacquer_bot: "#0B101D"
+  bg_jade_top: "#163B3A"
+  bg_jade_bot: "#0D2426"
+  bg_ink_mist: "#0F1624"
+  border_gold: "#CFA04A"
+  border_subtle: "#3E4B6A"
+  gold_hi: "#FCE8A6"
+  jade_hi: "#5CE6C8"
+  ember_hi: "#F97316"
+  pvp_hi: "#F43F5E"
+  safe_hi: "#4ADE80"
+  text_primary: "#F4EFE2"
+  text_secondary: "#A4B2C8"
+  text_ink_dark: "#261E16"
+  cinnabar: "#C4322B"
+  grade_wu: "#9A968C"
+  grade_ding: "#6CA8E2"
+  grade_bing: "#34D399"
+  grade_yi: "#C084FC"
+  grade_jia: "#FBBF24"
+  seal_wu: "#262522"
+  seal_ding: "#14263E"
+  seal_bing: "#10342C"
+  seal_yi: "#2E1848"
+  seal_jia: "#5E1E12"
+
+materials:
+  scroll_parchment:
+    name: "浅雅宣纸卷轴"
+    material_ref: "xuan_paper_linen"
+    bg_top: "$colors.bg_parchment"
+    bg_bot: "$colors.bg_parchment_edge"
+    border: "#8E6932"
+    highlight: "#FFF8E4"
+    text_color: "$colors.text_ink_dark"
+    alpha: 248
+    radius: 6.0
+  lacquer_gilt:
+    name: "玄黑大漆鎏金"
+    material_ref: "vermilion_lacquer_wood"
+    bg_top: "$colors.bg_lacquer_top"
+    bg_bot: "$colors.bg_lacquer_bot"
+    border: "$colors.border_gold"
+    highlight: "$colors.gold_hi"
+    text_color: "$colors.text_primary"
+    alpha: 242
+    radius: 10.0
+  jade_carved:
+    name: "温润青玉雕牌"
+    material_ref: "mutton_fat_jade"
+    bg_top: "$colors.bg_jade_top"
+    bg_bot: "$colors.bg_jade_bot"
+    border: "$colors.jade_hi"
+    highlight: "#B8FFF0"
+    text_color: "$colors.text_primary"
+    alpha: 236
+    radius: 10.0
+  ink_mist:
+    name: "烟雨柔边水墨"
+    material_ref: "xuan_paper_linen"
+    bg_top: "#131C2E"
+    bg_bot: "#0A0F1A"
+    border: "$colors.border_subtle"
+    highlight: "$colors.jade_hi"
+    text_color: "$colors.text_primary"
+    alpha: 204
+    radius: 8.0
+
+typography:
+  display_px: 26.0
+  title_px: 17.5
+  heading_px: 14.0
+  body_px: 12.5
+  caption_px: 10.5
+  number_px: 13.0
+
+spacing:
+  xs: 4.0
+  sm: 6.0
+  md: 10.0
+  lg: 14.0
+  xl: 20.0
+
+radii:
+  sm: 4.0
+  md: 8.0
+  lg: 12.0
+  pill: 999.0
+
+motion:
+  fast_ms: 120
+  normal_ms: 210
+  slow_ms: 340
+  spring_stiffness: 240.0
+  spring_damping: 22.0

@@ -4,4 +4,13 @@ category: vfx
 description: 济世谷复活特效 · 十四瓣九转金莲破土与冲天甘露接引光柱
 palette: { primary: "#34D399", secondary: "#FDE047", core: "#FFFBEB", accent: "#10B981" }
 vfx: { type: revive_lotus, frames: 20, fps: 16 }
+vfx_graph:
+  duration_sec: 1.25
+  fps: 16
+  frames: 20
+  tracks:
+    - { name: golden_lotus_pedestal, phase: anticipation, anchor: target, start_sec: 0.0, duration_sec: 1.10, blend: additive, bloom_weight: 0.66, emitter: ground_decal, motif: lotus, radius_curve: [[0.0, 0.32], [0.4, 1.32], [1.0, 1.42]], rotation_speed_deg: 42.0 }
+    - { name: ascending_feathers, phase: release, anchor: target, start_sec: 0.14, duration_sec: 0.96, blend: additive, bloom_weight: 0.74, emitter: particles, count: 36, shape: helix, speed: 2.0, spread_deg: 46.0, size_curve: [[0.0, 0.16], [1.0, 0.04]], gravity: 0.6, swirl: 3.6 }
+    - { name: revival_ripple, phase: impact, anchor: target, start_sec: 0.38, duration_sec: 0.68, blend: alpha, bloom_weight: 0.56, emitter: shockwave, inner_radius: 0.25, outer_radius_curve: [[0.0, 0.36], [0.6, 1.28], [1.0, 1.56]], thickness: 0.22 }
+    - { name: revival_warm_light, phase: impact, anchor: target, start_sec: 0.20, duration_sec: 0.88, blend: additive, bloom_weight: 0.64, emitter: point_light, color: secondary, intensity_curve: [[0.0, 0.4], [0.4, 1.9], [1.0, 0.0]], radius: 4.8, flicker: 0.08 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

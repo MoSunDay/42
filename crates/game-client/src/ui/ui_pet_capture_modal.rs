@@ -153,7 +153,7 @@ pub fn render_pet_capture_showcase_modal(
                                         .size(11.0).strong().color(GOLD_HI),
                                     );
                                     let (trade_txt, trade_col) = if pet.tradable {
-                                        ("✦ 丙+ 可自由交易 · 坊市流通", SAFE_HI)
+                                        ("★ 丙+ 可自由交易 · 坊市流通", SAFE_HI)
                                     } else {
                                         ("绑定专属 · 可洗髓 / 合宠 / 放生返洗髓丹", TEXT_SECONDARY)
                                     };

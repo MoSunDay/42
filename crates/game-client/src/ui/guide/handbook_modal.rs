@@ -8,6 +8,7 @@ use shared_proto::{
 };
 
 use crate::catalog::AssetCatalog;
+use crate::ui::typography::{rich_heading_in, rich_numeric_in};
 use crate::ui::ui_skin::{paint_inline_emblem, paint_skinned_divider, skinned_button, UiSkinCache};
 use crate::ui::ui_theme::{
     BORDER_GOLD, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
@@ -190,15 +191,8 @@ pub fn show_guide_handbook_modal(
                     .collect();
 
                 cols[1].horizontal(|ui| {
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "第 {} 章 · {}",
-                            cur_chap.order, cur_chap.title_zh
-                        ))
-                        .size(13.5)
-                        .strong()
-                        .color(GOLD_HI),
-                    );
+                    ui.label(rich_heading_in(ui.ctx(), format!("第 {} 章 · {}", cur_chap.order, cur_chap.title_zh), 14.0, GOLD_HI));
+                    ui.label(rich_numeric_in(ui.ctx(), format!("{}/{}", cur_chap.completed_steps, cur_chap.total_steps), 11.5, SAFE_HI));
                     let can_replay = cur_chap.completed_steps > 0
                         || matches!(snap.mode, WireGuideMode::Graduated | WireGuideMode::Skipped);
                     if can_replay {
@@ -238,12 +232,7 @@ pub fn show_guide_handbook_modal(
                                 .show(ui, |ui| {
                                     ui.set_width(404.0);
                                     ui.horizontal(|ui| {
-                                        ui.label(
-                                            egui::RichText::new(&step.title)
-                                                .size(12.0)
-                                                .strong()
-                                                .color(TEXT_PRIMARY),
-                                        );
+                                        ui.label(rich_heading_in(ui.ctx(), &step.title, 12.5, TEXT_PRIMARY));
                                         ui.with_layout(
                                             egui::Layout::right_to_left(egui::Align::Center),
                                             |ui| {

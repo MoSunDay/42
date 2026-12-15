@@ -99,7 +99,7 @@ pub fn build_belt_parts(
             // `belt_sash`: Cloud-brocade jade buckle + jade bi-ring + twin silk tassels
             let (v, f) = make_box(0.066, 0.056, 0.032, [0.0, 0.058, z_buck], 0.008);
             parts.push(make_mesh_part("eq_belt_buckle", "pelvis", v, f, c_acc, mat_gold, 0.0, None, false));
-            let (v, f) = make_torus(0.024, 0.007, 14, 6, [0.088 * tw * pad, -0.028, 0.078 * pad], true);
+            let (v, f) = make_torus(0.020, 0.006, 14, 6, [0.064 * tw * pad, 0.002, 0.082 * pad], true);
             parts.push(make_mesh_part("eq_belt_pendant", "pelvis", v, f, c_sec, mat_jade, 0.0, None, false));
             for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
                 let (v, f) = make_ribbon(

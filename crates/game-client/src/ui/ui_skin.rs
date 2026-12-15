@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use xianforge_core::render_ui_blueprint_yaml;
+use xianforge_core::{render_ui_blueprint_yaml_for_state, UiInteractionState};
 
 use crate::assets::catalog::AssetCatalog;
 use crate::assets::ui_blueprints::find_embedded_ui_yaml;
@@ -38,40 +38,74 @@ impl UiSkinCache {
         Self::default()
     }
 
+    /// Evict cached UI skin textures (single `id` or entire cache when `tokens.yaml` changes).
+    pub fn invalidate(&mut self, id: Option<&str>) {
+        if let Some(target) = id {
+            let pfx = format!("{target}::");
+            self.textures.retain(|k, _| k != target && !k.starts_with(&pfx));
+        } else {
+            self.textures.clear();
+        }
+    }
+
     pub fn loaded_count(&self) -> usize {
         self.textures.len()
     }
 
-    /// Resolve and lazily compile a declarative UI YAML asset into an `egui::TextureHandle`.
+    /// Resolve and lazily compile a declarative UI YAML asset (idle state) into an `egui::TextureHandle`.
     pub fn ensure(
         &mut self,
         ctx: &egui::Context,
         catalog: Option<&AssetCatalog>,
         id: &str,
     ) -> Option<&CachedUiSkinTex> {
-        if !self.textures.contains_key(id) {
+        self.ensure_for_state(ctx, catalog, id, UiInteractionState::Idle)
+    }
+
+    /// Resolve and lazily compile a v1 or v2 layered `ui_skin_graph` asset for an explicit
+    /// interactive state (`Idle | Hover | Pressed | Active | Disabled`) with 1x/2x HiDPI SSAA crispness.
+    pub fn ensure_for_state(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: Option<&AssetCatalog>,
+        id: &str,
+        state: UiInteractionState,
+    ) -> Option<&CachedUiSkinTex> {
+        let hidpi_2x = ctx.pixels_per_point() >= 1.5;
+        let cache_key = if state == UiInteractionState::Idle && !hidpi_2x {
+            id.to_string()
+        } else {
+            format!("{id}:{}:{}", state.as_str(), if hidpi_2x { "2x" } else { "1x" })
+        };
+        if !self.textures.contains_key(&cache_key) {
             let yaml = catalog
                 .and_then(|c| c.ui_blueprint_yaml(id))
                 .or_else(|| find_embedded_ui_yaml(id))?;
-            let rendered = render_ui_blueprint_yaml(yaml).ok()?;
+            let rendered = render_ui_blueprint_yaml_for_state(yaml, state, hidpi_2x).ok()?;
             let w = rendered.image.width as usize;
             let h = rendered.image.height as usize;
             let image = egui::ColorImage::from_rgba_unmultiplied([w, h], &rendered.image.data);
             let handle = ctx.load_texture(
-                format!("xm_ui_skin:{id}"),
+                format!("xm_ui_skin:{cache_key}"),
                 image,
                 egui::TextureOptions::LINEAR,
             );
+            let scale_div = if hidpi_2x { 2.0 } else { 1.0 };
             self.textures.insert(
-                id.to_string(),
+                cache_key.clone(),
                 CachedUiSkinTex {
                     handle,
-                    size: [w as f32, h as f32],
-                    slice_9: rendered.slice_9,
+                    size: [w as f32 / scale_div, h as f32 / scale_div],
+                    slice_9: [
+                        (rendered.slice_9[0] as f32 / scale_div).round() as u32,
+                        (rendered.slice_9[1] as f32 / scale_div).round() as u32,
+                        (rendered.slice_9[2] as f32 / scale_div).round() as u32,
+                        (rendered.slice_9[3] as f32 / scale_div).round() as u32,
+                    ],
                 },
             );
         }
-        self.textures.get(id)
+        self.textures.get(&cache_key)
     }
 }
 
@@ -339,4 +373,126 @@ pub fn paint_inline_emblem(
             egui::Color32::WHITE,
         );
     }
+}
+
+/// Render a declarative state-machine Guofeng button driven by a single v2 `ui_skin_graph` YAML
+/// (`states: { idle, hover, pressed, active, disabled }`).
+#[allow(clippy::too_many_arguments)]
+pub fn skinned_state_button(
+    ui: &mut egui::Ui,
+    skin: &mut UiSkinCache,
+    catalog: Option<&AssetCatalog>,
+    skin_id: &str,
+    emblem_id: Option<&str>,
+    label: &str,
+    size: egui::Vec2,
+    text_col: egui::Color32,
+    font_size: f32,
+    active: bool,
+    enabled: bool,
+) -> egui::Response {
+    let sense = if enabled { egui::Sense::click() } else { egui::Sense::hover() };
+    let (rect, resp) = ui.allocate_exact_size(size, sense);
+    let state = if !enabled {
+        UiInteractionState::Disabled
+    } else if resp.is_pointer_button_down_on() {
+        UiInteractionState::Pressed
+    } else if active {
+        UiInteractionState::Active
+    } else if resp.hovered() {
+        UiInteractionState::Hover
+    } else {
+        UiInteractionState::Idle
+    };
+    if let Some(tex) = skin.ensure_for_state(ui.ctx(), catalog, skin_id, state).cloned() {
+        paint_nine_slice(ui.painter(), &tex, rect, egui::Color32::WHITE);
+    } else {
+        ui.painter().rect_filled(rect, 6.0, BG_PANEL);
+    }
+    let fg_col = if enabled { text_col } else { text_col.linear_multiply(0.55) };
+    let galley = ui.painter().layout_no_wrap(label.to_string(), egui::FontId::proportional(font_size), fg_col);
+    let icon_sz = if emblem_id.is_some() { (size.y * 0.56).clamp(14.0, 22.0) } else { 0.0 };
+    let gap = if emblem_id.is_some() && !label.is_empty() { 5.0 } else { 0.0 };
+    let start_x = rect.center().x - (icon_sz + gap + galley.size().x) * 0.5;
+    let y_nudge = if state == UiInteractionState::Pressed { 1.0 } else { 0.0 };
+    if let Some(eid) = emblem_id {
+        if let Some(etex) = skin.ensure_for_state(ui.ctx(), catalog, eid, state).cloned() {
+            let ir = egui::Rect::from_center_size(
+                egui::pos2(start_x + icon_sz * 0.5, rect.center().y + y_nudge),
+                egui::vec2(icon_sz, icon_sz),
+            );
+            ui.painter().image(
+                etex.handle.id(),
+                ir,
+                egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                egui::Color32::WHITE,
+            );
+        }
+    }
+    ui.painter().galley(
+        egui::pos2(start_x + icon_sz + gap, rect.center().y - galley.size().y * 0.5 + y_nudge),
+        galley,
+        fg_col,
+    );
+    resp
+}
+
+/// Paint a real-time GPU 1/4-res Guofeng frosted backdrop blur behind a modal panel.
+pub fn paint_frosted_modal_backdrop(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    time_sec: f32,
+    radius_px: f32,
+    progress: f32,
+) {
+    crate::gpu::ui_fx_pass::paint_ui_fx_rect(
+        painter,
+        rect,
+        crate::gpu::ui_fx_pass::UiFxParams::frosted_backdrop(time_sec, radius_px, progress),
+    );
+}
+
+/// Paint a periodic 45-degree GPU flowing gold sheen sweep over Jia/Yi slots or CTA buttons.
+pub fn paint_gold_sheen_overlay(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    time_sec: f32,
+    radius_px: f32,
+    intensity: f32,
+) {
+    crate::gpu::ui_fx_pass::paint_ui_fx_rect(
+        painter,
+        rect,
+        crate::gpu::ui_fx_pass::UiFxParams::gold_sheen(time_sec, radius_px, intensity),
+    );
+}
+
+/// Paint a GPU ink-wash noise scroll reveal effect for opening modals/scrolls.
+pub fn paint_ink_reveal_overlay(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    time_sec: f32,
+    radius_px: f32,
+    progress: f32,
+) {
+    crate::gpu::ui_fx_pass::paint_ui_fx_rect(
+        painter,
+        rect,
+        crate::gpu::ui_fx_pass::UiFxParams::ink_reveal(time_sec, radius_px, progress),
+    );
+}
+
+/// Paint a GPU carved-jade concentric shimmer ripple on active selections or button clicks.
+pub fn paint_jade_ripple_overlay(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    time_sec: f32,
+    radius_px: f32,
+    progress: f32,
+) {
+    crate::gpu::ui_fx_pass::paint_ui_fx_rect(
+        painter,
+        rect,
+        crate::gpu::ui_fx_pass::UiFxParams::jade_ripple(time_sec, radius_px, progress),
+    );
 }

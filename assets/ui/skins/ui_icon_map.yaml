@@ -1,0 +1,12 @@
+id: ui_icon_map
+category: ui
+name: "矢量图标·山河舆图"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: octagon, inset: 2.5, radius: 9.0, fill_top: "#1C2D3C", fill_bot: "#0E1824", stroke: "$colors.border_gold", stroke_width: 1.6 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 9 14 L 19 11 L 29 15 L 39 11 L 39 34 L 29 38 L 19 34 L 9 37 Z", fill_top: "$colors.bg_parchment", fill_bot: "#C8AF82", stroke: "#6E5226", stroke_width: 1.4 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 13 30 L 19 21 L 24 27 L 30 18 L 36 30 Z", fill_top: "#2D7D6E", fill_bot: "#164840" }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.15, border_color: "$colors.gold_hi" }
+  active: { brightness_mul: 1.20, border_color: "$colors.jade_hi" }

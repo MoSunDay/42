@@ -1,0 +1,21 @@
+id: ui_skin_jade_carved
+category: ui
+name: "温润青玉雕牌·主交互按钮胶囊"
+ui:
+  kind: button_9slice
+  width: 96
+  height: 44
+  slice_9: [18, 10, 18, 10]
+  material_preset: jade_carved
+layers:
+  - { type: effect, kind: drop_shadow, color: "#000000", inset: 2.0, radius: 9.0, strength: 0.32 }
+  - { type: sdf_shape, shape: rounded_rect, inset: 2.0, radius: 9.0, fill_top: "$colors.bg_jade_top", fill_bot: "$colors.bg_jade_bot", stroke: "$colors.jade_hi", stroke_width: 1.6, opacity: 0.94 }
+  - { type: material_fill, material_ref: mutton_fat_jade, clip_shape: rounded_rect, inset: 3.0, radius: 8.0, tile_scale: 1.5, tint: "#6BEAD0", opacity: 0.16, blend_mode: screen }
+  - { type: corner_ornament, style: jade_rivet, color: "$colors.gold_hi", accent: "$colors.jade_hi", size: 9.0, inset: 4.5, opacity: 0.90 }
+  - { type: effect, kind: top_sheen, color: "#D6FFF6", inset: 3.0, radius: 8.0, strength: 0.28 }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.16, border_color: "$colors.gold_hi", glow_color: "$colors.jade_hi", glow_strength: 0.34 }
+  pressed: { brightness_mul: 0.88, offset_y_px: 1.2, border_color: "$colors.jade_hi" }
+  active: { brightness_mul: 1.22, border_color: "$colors.gold_hi", glow_color: "$colors.gold_hi", glow_strength: 0.38 }
+  disabled: { brightness_mul: 0.58, opacity_mul: 0.52 }

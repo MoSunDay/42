@@ -9,10 +9,12 @@ pub mod postprocess;
 mod render_pass;
 mod resources;
 pub mod shadow_pass;
+pub mod ui_fx_pass;
 
 use std::collections::HashMap;
 
 pub use egui_overlay::{render_egui_output_to_view, EguiOverlayStats};
+pub use ui_fx_pass::{paint_ui_fx_rect, register_ui_fx_resources, UiFxGpuResources, UiFxMode, UiFxParams};
 #[cfg(not(target_arch = "wasm32"))]
 pub use egui_overlay::{render_egui_offscreen_rgba, EguiOffscreenFrame, EguiOffscreenRenderer};
 pub use instanced_vfx::{

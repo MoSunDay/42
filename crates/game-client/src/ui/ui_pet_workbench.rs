@@ -13,6 +13,10 @@ use crate::ui::ui_pet_subtabs::{
     push_or_banner, render_burn_modal, render_codex_tab, render_fusion_tab, render_medicines_tab,
     render_release_modal, role_cn, skill_tier_color,
 };
+use crate::rendering::portrait_studio::PortraitTheme;
+use crate::ui::typography::{rich_caption, rich_heading_in, rich_numeric_in};
+use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_stage_pedestal_backdrop};
+use crate::ui::ui_portrait_frame::{paint_guofeng_portrait_frame, PortraitFrameShape, PortraitFrameSpec};
 use crate::ui::ui_theme::{
     apply_guofeng_theme, grade_color, BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
     GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_SECONDARY,
@@ -160,9 +164,21 @@ fn render_classic_roster_tab<F>(
                                     ui.set_width(204.0);
                                     ui.horizontal(|ui| {
                                         let aid = state.asset_id_for_archetype(&c.archetype_id);
-                                        if let Some(tid) = icon_lookup(aid, c.grade, 48) {
-                                            ui.image(egui::load::SizedTexture::new(tid, egui::vec2(34.0, 34.0)));
-                                        }
+                                        let tid = icon_lookup(aid, c.grade, 48);
+                                        paint_guofeng_portrait_frame(
+                                            ui,
+                                            tid,
+                                            PortraitFrameSpec {
+                                                size: 36.0,
+                                                shape: PortraitFrameShape::CircularMedallion,
+                                                theme: PortraitTheme::SpiritPet(c.grade),
+                                                grade: Some(c.grade),
+                                                badge: None,
+                                                fallback_glyph: "灵",
+                                                burn_active: c.burn_active,
+                                                clickable: false,
+                                            },
+                                        );
                                         ui.vertical(|ui| {
                                             let fire = if c.burn_active { " [燃]" } else { "" };
                                             ui.colored_label(grade_color(c.grade), format!("{}{fire}", c.name));
@@ -201,7 +217,15 @@ fn render_classic_roster_tab<F>(
             if let Some(card) = state.selected_pet_card() {
                 render_selected_detail_sheet(ui, state, &card, icon_lookup, outbound);
             } else {
-                ui.colored_label(TEXT_SECONDARY, "请在左侧选择一只召唤兽查看属性与技能。");
+                paint_empty_state_medallion(
+                    ui,
+                    560.0,
+                    290.0,
+                    "兽",
+                    "灵兽玉台虚席以待",
+                    "在左侧名册点选一只灵兽查看 3D 灵姿、星阶资质与九格玉简技能阵；尚未契约可前往「万灵栖境」捉宠。",
+                    None,
+                );
             }
         });
     });
@@ -237,11 +261,29 @@ fn render_selected_detail_sheet<F>(
                     );
                     ui.add_space(4.0);
                     let aid = state.asset_id_for_archetype(&card.archetype_id);
-                    if let Some(tid) = icon_lookup(aid, card.grade, 112) {
-                        ui.image(egui::load::SizedTexture::new(tid, egui::vec2(104.0, 104.0)));
-                    } else {
-                        ui.allocate_space(egui::vec2(104.0, 72.0));
-                    }
+                    let tid = icon_lookup(aid, card.grade, 128);
+                    let stage_accent = if card.burn_active { EMBER_HI } else { grade_color(card.grade) };
+                    let t = ui.ctx().input(|i| i.time) as f32;
+                    let (ped_r, _) = ui.allocate_exact_size(egui::vec2(146.0, 146.0), egui::Sense::hover());
+                    paint_stage_pedestal_backdrop(ui.painter(), ped_r, stage_accent, t);
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(ped_r.shrink(11.0)), |ui| {
+                        ui.centered_and_justified(|ui| {
+                            paint_guofeng_portrait_frame(
+                                ui,
+                                tid,
+                                PortraitFrameSpec {
+                                    size: 118.0,
+                                    shape: PortraitFrameShape::OctagonJade,
+                                    theme: PortraitTheme::SpiritPet(card.grade),
+                                    grade: Some(card.grade),
+                                    badge: Some(card.grade.zh_name()),
+                                    fallback_glyph: "灵",
+                                    burn_active: card.burn_active,
+                                    clickable: false,
+                                },
+                            );
+                        });
+                    });
                     if card.burn_active {
                         ui.colored_label(EMBER_HI, "[燃魂 +10%] 帮战后消失");
                     }
@@ -353,9 +395,10 @@ fn render_selected_detail_sheet<F>(
         .inner_margin(egui::Margin::same(8))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.strong(format!("携带技能 ({}/{MAX_PET_SKILLS})", card.skills.len()));
+                ui.label(rich_heading_in(ui.ctx(), "九格玉简技能阵", 12.5, GOLD_HI));
+                ui.label(rich_numeric_in(ui.ctx(), format!("{}/{MAX_PET_SKILLS}", card.skills.len()), 11.5, JADE_HI));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.colored_label(TEXT_SECONDARY, format!("可化灵升阶 {} 个 · 悬停看效果", card.low_skill_count));
+                    ui.label(rich_caption(format!("可化灵升阶 {} 项 · 悬停阅览灵诀详述", card.low_skill_count)).size(10.5));
                 });
             });
             ui.add_space(4.0);
@@ -381,13 +424,16 @@ fn render_selected_detail_sheet<F>(
                             .on_hover_text(&sk.description);
                     } else {
                         egui::Frame::new()
-                            .fill(egui::Color32::from_rgba_unmultiplied(255, 255, 255, 6))
-                            .stroke(egui::Stroke::new(0.8, BORDER_SUBTLE))
+                            .fill(egui::Color32::from_rgba_unmultiplied(18, 28, 42, 145))
+                            .stroke(egui::Stroke::new(0.85, BORDER_GOLD.linear_multiply(0.32)))
                             .corner_radius(5.0)
                             .inner_margin(egui::Margin::symmetric(7, 4))
                             .show(ui, |ui| {
                                 ui.set_width(172.0);
-                                ui.weak("空槽");
+                                ui.horizontal(|ui| {
+                                    ui.colored_label(JADE_HI.linear_multiply(0.55), "〔玉简〕");
+                                    ui.label(rich_caption("虚位待铭 · 打书拓格").size(10.0));
+                                });
                             });
                     }
                     if idx % 3 == 2 {

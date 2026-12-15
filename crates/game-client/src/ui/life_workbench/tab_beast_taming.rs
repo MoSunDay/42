@@ -113,7 +113,7 @@ fn render_book_subtab(
                             .unwrap_or(sid.as_str());
                         let is_guard = sel.book_protected_skill_id.as_deref() == Some(sid.as_str());
                         let lbl = if is_guard {
-                            format!("🛡 {name}")
+                            format!("[御] {name}")
                         } else {
                             name.to_string()
                         };

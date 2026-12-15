@@ -6,6 +6,7 @@
 //!   sculpted Taihu rock garden islets, floating lotus pads & drifting Guofeng mist.
 
 mod architecture;
+mod floating_island;
 mod garden;
 mod medallion;
 
@@ -17,6 +18,8 @@ use xianforge_core::core::palette::{adjust_rgb, mix_rgb};
 use crate::render_core::{CompiledMeshData, GpuVertex};
 
 use super::push_quad;
+
+pub use floating_island::{arena_stage_theme_for_map, battle_arena_stage_lights, ArenaStageTheme};
 
 pub(super) const SHADER_STONE: u32 = 0;
 pub(super) const SHADER_METAL: u32 = 3;
@@ -63,6 +66,13 @@ fn palette_for_map(map_id: &str) -> ArenaPalette {
             rock: rgb(0x526960), rock_moss: rgb(0x4F966A), mist: rgb(0xC6E6D6),
             marble: rgb(0xEFE8DC), gold: rgb(0xD8A84E), lotus_pad: rgb(0x2F7E56),
             lotus_bloom: rgb(0xF696B4), outer_pat_id: 10, is_lava: false, is_frost: false,
+        },
+        "L01" => ArenaPalette {
+            dais_center: rgb(0xA4D6CA), dais_edge: rgb(0x64A89C), trim_channel: rgb(0x24625A),
+            terrace: rgb(0x368478), moat: rgb(0x167D84), valley: rgb(0x0E3D42),
+            rock: rgb(0x3B6666), rock_moss: rgb(0x46A888), mist: rgb(0xB4F2E2),
+            marble: rgb(0xE8F6F0), gold: rgb(0xE4BE62), lotus_pad: rgb(0x288A66),
+            lotus_bloom: rgb(0xFFAAC6), outer_pat_id: 10, is_lava: false, is_frost: false,
         },
         "M04" => ArenaPalette {
             dais_center: rgb(0xA9C4B8), dais_edge: rgb(0x6F9488), trim_channel: rgb(0x2D524A),
@@ -291,6 +301,17 @@ pub fn compile_battle_arena_mesh(map_id: &str) -> CompiledMeshData {
         &pal,
     );
 
+    // 4. Five-biome floating-island cliffs, cloud waterfalls, distant ink peaks, palace lanterns & war banners
+    let theme = floating_island::arena_stage_theme_for_map(map_id);
+    floating_island::append_floating_island_stage(
+        &mut opaque_vertices,
+        &mut opaque_indices,
+        &mut translucent_vertices,
+        &mut translucent_indices,
+        &pal,
+        theme,
+    );
+
     CompiledMeshData {
         asset_id: format!("__arena__:{map_id}"),
         category: "terrain".to_string(),
@@ -303,7 +324,7 @@ pub fn compile_battle_arena_mesh(map_id: &str) -> CompiledMeshData {
         bone_names: vec!["root".to_string()],
         ground_y: 0.0,
         shadow_radius: 0.0,
-        bounds_min: Vec3::new(-30.0, -0.85, -28.0),
-        bounds_max: Vec3::new(30.0, 6.5, 26.0),
+        bounds_min: Vec3::new(-30.0, -3.5, -28.0),
+        bounds_max: Vec3::new(30.0, 8.2, 26.0),
     }
 }

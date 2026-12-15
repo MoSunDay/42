@@ -5,6 +5,7 @@
 //! directly over the moonlit sky panorama (zero developer jargon, zero missing CJK glyphs).
 
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Shape, Stroke, Vec2};
+use crate::ui::typography::{font_calligraphy, font_display};
 
 use crate::assets::catalog::AssetCatalog;
 use crate::ui::ui_login_backdrop::paint_soft_radial_glow;
@@ -80,7 +81,7 @@ pub(crate) fn paint_login_title_crest(
 
     // Monumental calligraphic title with multi-pass golden aura & deep ink drop shadow
     let title_text = "仙  盟  斩  道";
-    let font = FontId::proportional(title_sz);
+    let font = font_calligraphy(title_sz);
     let glow_col = Color32::from_rgba_unmultiplied(248, 192, 92, 52);
     for &(dx, dy) in &[(-2.0, 0.0), (2.0, 0.0), (0.0, -2.0), (0.0, 2.0)] {
         painter.text(Pos2::new(cx + dx, cy + dy), Align2::CENTER_CENTER, title_text, font.clone(), glow_col);
@@ -122,7 +123,7 @@ pub(crate) fn paint_login_title_crest(
         Stroke::new(0.6, Color32::from_rgba_unmultiplied(255, 224, 178, 165)),
         egui::StrokeKind::Inside,
     );
-    let seal_font = FontId::proportional(13.5);
+    let seal_font = font_calligraphy(13.5);
     painter.text(
         Pos2::new(seal_rect.center().x, seal_rect.center().y - 9.0),
         Align2::CENTER_CENTER,
@@ -141,7 +142,7 @@ pub(crate) fn paint_login_title_crest(
     // Lower poetic subtitle ribbon (zero tech jargon!)
     let sub_y = cy + title_sz * 0.72;
     let sub_text = "御剑凌云 · 灵兽相伴 · 共赴三界仙途";
-    let sub_font = FontId::proportional(14.5);
+    let sub_font = font_display(14.5);
     painter.text(
         Pos2::new(cx + 1.0, sub_y + 1.5),
         Align2::CENTER_CENTER,

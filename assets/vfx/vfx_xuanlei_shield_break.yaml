@@ -4,4 +4,13 @@ category: vfx
 description: 玄雷殿双倍破盾特效 · 青紫风雷螺旋钻刺与琉璃晶盾崩碎
 palette: { primary: "#38BDF8", secondary: "#A855F7", core: "#F0F9FF", accent: "#E879F9" }
 vfx: { type: storm_shatter, frames: 18, fps: 20 }
+vfx_graph:
+  duration_sec: 0.90
+  fps: 20
+  frames: 18
+  tracks:
+    - { name: storm_bolt, phase: release, anchor: target, start_sec: 0.14, duration_sec: 0.30, blend: additive, bloom_weight: 1.08, emitter: branch_lightning, branches: 4, segments: 8, jitter: 0.28, width: 0.08, height: 3.6 }
+    - { name: shatter_ring, phase: impact, anchor: target, start_sec: 0.34, duration_sec: 0.40, blend: additive, bloom_weight: 1.02, emitter: shockwave, inner_radius: 0.36, outer_radius_curve: [[0.0, 0.48], [0.45, 1.58], [1.0, 1.92]], thickness: 0.24 }
+    - { name: crystal_shards, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.48, blend: additive, bloom_weight: 0.84, emitter: particles, count: 30, shape: ring, speed: 3.6, spread_deg: 64.0, size_curve: [[0.0, 0.17], [1.0, 0.03]], gravity: -4.4 }
+    - { name: shatter_feel, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.08, blend: alpha, bloom_weight: 0.0, emitter: camera_feel, shake_amp: 0.21, roll_deg: -0.9, hitstop_ms: 54, sfx_id: sfx_lightning_strike }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

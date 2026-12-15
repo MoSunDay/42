@@ -17,7 +17,11 @@ pub use crate::ui::challenge_tier_state::{
     take_pending_challenge_sfx, tick_challenge_tier_toast, ActiveBattleTierBadge,
     ChallengeDialogueUiState,
 };
+use crate::rendering::portrait_studio::PortraitTheme;
+use crate::ui::item_icon_cache::ItemIconCache;
+use crate::ui::ui_portrait_frame::{paint_guofeng_portrait_frame, PortraitFrameShape, PortraitFrameSpec};
 use crate::ui::ui_skin::{paint_inline_emblem, UiSkinCache};
+use crate::ui::typography::{rich_heading_in, rich_numeric_in};
 use crate::ui::ui_theme::{
     guofeng_card_frame, render_tiangan_seal, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
     GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
@@ -39,8 +43,21 @@ pub fn show_challenge_dialogue_modal_with_assets(
     ctx: &egui::Context,
     state: &mut ChallengeDialogueUiState,
     char_snap: Option<&CharSnapshot>,
+    data: &GameData,
+    assets: Option<(&mut UiSkinCache, &AssetCatalog)>,
+    outbound: &mut Vec<ClientMsg>,
+) {
+    show_challenge_dialogue_modal_with_portraits(ctx, state, char_snap, data, assets, None, outbound);
+}
+
+/// Full Guofeng 「问道选星」 dialogue modal with 3-point cinema 3/4 NPC/Boss bust portrait & seals.
+pub fn show_challenge_dialogue_modal_with_portraits(
+    ctx: &egui::Context,
+    state: &mut ChallengeDialogueUiState,
+    char_snap: Option<&CharSnapshot>,
     _data: &GameData,
     mut assets: Option<(&mut UiSkinCache, &AssetCatalog)>,
+    mut icon_cache: Option<&mut ItemIconCache>,
     outbound: &mut Vec<ClientMsg>,
 ) {
     let Some(offer) = state.active_offer.clone() else {
@@ -60,7 +77,13 @@ pub fn show_challenge_dialogue_modal_with_assets(
         .resizable(false)
         .default_width(740.0)
         .show(ctx, |ui| {
-            render_dialogue_header(ui, &offer);
+            let npc_asset_id = AssetCatalog::boss_asset_id_for_activity(offer.kind.activity_id())
+                .unwrap_or("boss_star_mansion");
+            let npc_tid = match (icon_cache.as_deref_mut(), assets.as_ref().map(|(_, c)| *c)) {
+                (Some(cache), Some(cat)) => cache.ensure_npc_portrait(ui.ctx(), cat, npc_asset_id, 144),
+                _ => None,
+            };
+            render_dialogue_header(ui, &offer, state.selected_star.base_grade(), npc_tid);
             ui.add_space(6.0);
 
             ui.columns(2, |cols| {
@@ -90,12 +113,12 @@ pub fn show_challenge_dialogue_modal_with_assets(
                 if !offer.multi_stage_lock {
                     ui.checkbox(&mut state.interactive_mode, "实时回合制实战");
                 } else {
-                    ui.colored_label(EMBER_HI, "🔒 多关副本：入场即锁定星级，全程不可中途切星");
+                    ui.colored_label(EMBER_HI, "【锁定】多关副本：入场即锁定星级，全程不可中途切星");
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let accent = star_tier_accent(state.selected_star);
                     let btn_label = format!(
-                        "⚔ 以 {}★ {} 启战",
+                        "【战】以 {}★ {} 启战",
                         state.selected_star.as_u8(),
                         state.selected_star.zh_badge()
                     );
@@ -143,22 +166,46 @@ pub fn show_first_clear_milestone_toast(ctx: &egui::Context, state: &ChallengeDi
         });
 }
 
-fn render_dialogue_header(ui: &mut egui::Ui, offer: &ChallengeDialogueOfferView) {
+fn render_dialogue_header(
+    ui: &mut egui::Ui,
+    offer: &ChallengeDialogueOfferView,
+    selected_grade: game_data::Grade,
+    npc_portrait: Option<egui::TextureId>,
+) {
     guofeng_card_frame(BORDER_GOLD).show(ui, |ui| {
-        ui.horizontal_wrapped(|ui| {
-            ui.colored_label(GOLD_HI, egui::RichText::new(&offer.npc_name).strong().size(15.5));
-            ui.separator();
-            ui.colored_label(
-                JADE_HI,
-                format!("今日剩余 {}/{}", offer.remaining_daily_quota, offer.daily_limit),
+        ui.horizontal_top(|ui| {
+            paint_guofeng_portrait_frame(
+                ui,
+                npc_portrait,
+                PortraitFrameSpec {
+                    size: 66.0,
+                    shape: PortraitFrameShape::OctagonJade,
+                    theme: PortraitTheme::CelestialNpc,
+                    grade: Some(selected_grade),
+                    badge: Some("仙"),
+                    fallback_glyph: "尊",
+                    burn_active: matches!(selected_grade, game_data::Grade::Jia),
+                    clickable: false,
+                },
             );
-            if let Some(hi) = offer.highest_cleared_star {
-                ui.separator();
-                ui.colored_label(SAFE_HI, format!("历史最高：{}★ {}", hi.as_u8(), hi.zh_badge()));
-            }
+            ui.add_space(8.0);
+            ui.vertical(|ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.colored_label(GOLD_HI, egui::RichText::new(&offer.npc_name).strong().size(15.5));
+                    ui.separator();
+                    ui.colored_label(
+                        JADE_HI,
+                        format!("今日剩余 {}/{}", offer.remaining_daily_quota, offer.daily_limit),
+                    );
+                    if let Some(hi) = offer.highest_cleared_star {
+                        ui.separator();
+                        ui.colored_label(SAFE_HI, format!("历史最高：{}★ {}", hi.as_u8(), hi.zh_badge()));
+                    }
+                });
+                ui.add_space(4.0);
+                ui.colored_label(TEXT_PRIMARY, &offer.dialogue_greeting);
+            });
         });
-        ui.add_space(3.0);
-        ui.colored_label(TEXT_PRIMARY, &offer.dialogue_greeting);
     });
 }
 
@@ -218,7 +265,7 @@ fn render_star_selector_column(
                             ui.colored_label(JADE_HI, "推荐");
                         }
                         if opt.burn_active {
-                            ui.colored_label(EMBER_HI, "🔥全燃");
+                            ui.colored_label(EMBER_HI, "「燃」全燃");
                         }
                     });
                 });
@@ -236,12 +283,29 @@ fn render_star_detail_card(
     let accent = star_tier_accent(opt.star);
     guofeng_card_frame(accent).show(ui, |ui| {
         ui.horizontal(|ui| {
-            render_star_seal_icon(ui, opt.star, 22.0, &mut assets);
-            ui.colored_label(
-                accent,
-                egui::RichText::new(format!("{}★ {}", opt.star.as_u8(), opt.label)).strong().size(15.5),
-            );
+            render_star_seal_icon(ui, opt.star, 24.0, &mut assets);
+            ui.label(rich_heading_in(ui.ctx(), format!("{}★ {}", opt.star.as_u8(), opt.label), 15.5, accent));
         });
+        ui.add_space(4.0);
+        let risk_ratio = (opt.star.as_u8() as f32 / 7.0).clamp(0.14, 1.0);
+        let silver_x = (opt.silver_mult_bps as f32) / (BPS_SCALE as f32);
+        let reward_ratio = ((silver_x - 0.5) / 3.0).clamp(0.18, 1.0);
+        for (lbl, ratio, col, val_txt) in [
+            ("险境威压", risk_ratio, if opt.burn_active { EMBER_HI } else { PVP_HI }, format!("{}★ 阶", opt.star.as_u8())),
+            ("灵宝收益", reward_ratio, GOLD_HI, format!("银两 ×{silver_x:.2}")),
+        ] {
+            ui.horizontal(|ui| {
+                ui.colored_label(TEXT_SECONDARY, egui::RichText::new(lbl).size(10.5));
+                let (br, _) = ui.allocate_exact_size(egui::vec2(146.0, 8.0), egui::Sense::hover());
+                ui.painter().rect_filled(br, 3.0, BG_INSET);
+                ui.painter().rect_filled(
+                    egui::Rect::from_min_size(br.min, egui::vec2(br.width() * ratio, br.height())),
+                    3.0,
+                    col,
+                );
+                ui.label(rich_numeric_in(ui.ctx(), val_txt, 10.5, col));
+            });
+        }
         ui.separator();
 
         render_spec_row(ui, "敌方装备：", &opt.equip_summary, TEXT_PRIMARY);

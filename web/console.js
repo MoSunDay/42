@@ -16,6 +16,7 @@ import { initVfxStudioIfNeeded, bindVfxStudioEvents } from "./console/tabs/vfx.j
 import { initPaperdollStudioIfNeeded, bindPaperdollStudioEvents } from "./console/tabs/paperdoll.js";
 import { ensureWorkbenchEngine, renderWorkbenchList, renderDyeSwatches, loadWorkbenchAsset, performWbUndo, performWbRedo } from "./console/workbench/stage.js";
 import { bindWorkbenchEvents } from "./console/workbench/controls.js";
+import { bindWysiwygViewportEvents } from "./console/wysiwyg_viewport.js";
 import { initMapEditorIfNeeded, saveActiveMap, hydrateMapBoot, bindMapEditorEvents } from "./console/map/editor.js";
 import { loadAudioCatalog, hydrateAudioBoot, bindAudioEvents } from "./console/audio/studio.js";
 
@@ -50,6 +51,7 @@ async function init() {
   bindGalleryEvents();
   bindTerminalEvents();
   bindWorkbenchEvents();
+  bindWysiwygViewportEvents();
   bindMapEditorEvents();
   bindAudioEvents();
   bindVfxStudioEvents();

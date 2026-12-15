@@ -195,6 +195,13 @@ fn assets_directory_matches_embedded_manifest_with_zero_binary_bloat() {
                 total_core_disk_bytes += std::fs::metadata(&p).unwrap().len();
                 continue;
             }
+            if fname == "tokens.yaml" {
+                let raw = std::fs::read_to_string(&p).expect("read ui tokens yaml");
+                xianforge_core::parse_ui_tokens_yaml(&raw)
+                    .unwrap_or_else(|e| panic!("Invalid ui tokens {}: {e}", p.display()));
+                total_core_disk_bytes += std::fs::metadata(&p).unwrap().len();
+                continue;
+            }
             if p.starts_with(&mesh_graphs_dir) {
                 let raw = std::fs::read_to_string(&p).expect("read mesh_graph yaml");
                 xianforge_core::compile_mesh_graph_yaml(&raw)

@@ -31,6 +31,14 @@ const PLAIN_TIES_AND_NPC_HEADGEAR: &[&str] = &[
     "cap_brim",
     "cap_jade",
     "cap_button",
+    "hair_orn_jade_pin",
+    "hair_orn_pin_pearl",
+    "hair_orn_gilt_crown",
+    "hair_orn_crown_jade",
+    "hair_orn_buyao_chain_l",
+    "hair_orn_buyao_chain_r",
+    "hair_orn_buyao_drop_l",
+    "hair_orn_buyao_drop_r",
 ];
 
 const ENCLOSED_CULL_HAIR: &[&str] = &[
@@ -153,9 +161,9 @@ pub(super) fn fit_hair_for_helmet(
     m: &HeroBodyMetrics,
 ) {
     let hs = m.head_scale;
-    let rx = 0.175 * hs;
-    let ry = 0.180 * hs;
-    let rz = 0.168 * hs;
+    let rx = 0.158 * hs;
+    let ry = 0.182 * hs;
+    let rz = 0.158 * hs;
     let cy = 0.175 * hs;
     let preset = helmet.visual_preset.as_str();
 

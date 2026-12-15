@@ -323,6 +323,80 @@ fn add_guofeng_fairy_front(bangs: &mut ColoredMesh, sides: &mut ColoredMesh, ctx
     }
 }
 
+/// Airy multi-layer criss-crossing feathered forehead wisps & cheek flyaway strands
+/// (eliminates heavy helmet silhouette across all Guofeng hairstyles).
+fn add_airy_crisscross_feathered_bangs(
+    bangs: &mut ColoredMesh,
+    sides: &mut ColoredMesh,
+    ctx: &HairCtx,
+    style: &str,
+) {
+    let hc = head_center(ctx);
+    let [cx, cy, cz] = ctx.head_c;
+    let [rx, ry, rz] = ctx.head_r;
+    let hs = ctx.head_scale;
+    let is_daoist = style == "taoist_bun";
+
+    // Criss-crossing lightweight forehead feathered ribbons hovering cleanly above eyebrows
+    let cross_specs: &[(f32, f32, f32, f32)] = if is_daoist {
+        &[(-0.28, -0.44, 0.34, 0.16), (0.28, 0.44, 0.34, -0.16)]
+    } else {
+        &[
+            (-0.18, 0.08, 0.25, 0.22),
+            (0.16, -0.10, 0.24, -0.22),
+            (-0.36, -0.14, 0.22, 0.18),
+            (0.36, 0.14, 0.22, -0.18),
+        ]
+    };
+    for &(sx, ex, drop_y, twist) in cross_specs {
+        let mid_x = (sx + ex) * 0.52;
+        let pts = [
+            head_pt(ctx, sx * 0.72, 0.78, 0.44, 0.015),
+            head_pt(ctx, mid_x, 0.50, 0.80, 0.017),
+            head_pt(ctx, ex, drop_y, 0.91, 0.013),
+        ];
+        push_colored(
+            bangs,
+            make_hair_lock(
+                &pts,
+                &[0.013 * hs, 0.011 * hs, 0.0028 * hs],
+                &[0.0055 * hs, 0.0045 * hs, 0.0018 * hs],
+                OutwardMode::FromCenter(hc),
+                4,
+                LockProfile::FeatheredRibbon,
+                twist,
+                ctx.pal,
+                LockShade::WISP,
+            ),
+        );
+    }
+
+    // Gossamer jawline & collarbone wind-kissed side tendrils
+    for &s in &[-1.0f32, 1.0f32] {
+        let len_k = if ctx.is_female { 1.38 } else { 0.96 };
+        let pts = [
+            head_pt(ctx, s * 0.76, 0.28, 0.50, 0.017),
+            Vec3::new(cx + s * rx * 1.01, cy - ry * 0.26, cz + rz * 0.48),
+            Vec3::new(cx + s * rx * 0.90, cy - ry * (0.68 * len_k), cz + rz * 0.44),
+            Vec3::new(cx + s * rx * 0.74, cy - ry * len_k, cz + rz * 0.50),
+        ];
+        push_colored(
+            sides,
+            make_hair_lock(
+                &pts,
+                &[0.014 * hs, 0.012 * hs, 0.007 * hs, 0.0022 * hs],
+                &[0.005 * hs, 0.0045 * hs, 0.003 * hs, 0.0014 * hs],
+                OutwardMode::FromCenter(hc),
+                4,
+                LockProfile::FeatheredRibbon,
+                -s * 0.28,
+                ctx.pal,
+                LockShade::WISP,
+            ),
+        );
+    }
+}
+
 /// Build all front bangs, crown wisps, temple transitions & cheek/collarbone framing locks.
 pub fn build_front_and_side_locks(
     model: &mut AssetModel,
@@ -340,6 +414,8 @@ pub fn build_front_and_side_locks(
         "flowing_long" | "twin_buns" => add_guofeng_fairy_front(&mut bangs, &mut sides, ctx, style),
         _ => add_heroic_asymmetric_front(&mut bangs, &mut sides, ctx, style),
     }
+
+    add_airy_crisscross_feathered_bangs(&mut bangs, &mut sides, ctx, style);
 
     if !bangs.0.is_empty() {
         model.add_part(finalize_hair_part("hair_bangs", "head", bangs, mat_hair.clone()));

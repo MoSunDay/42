@@ -11,9 +11,17 @@ use game_data::Grade;
 
 use crate::atlas::render_procedural_icon;
 use crate::catalog::AssetCatalog;
+use crate::ui::ui_motion::UiMotionStore;
 use crate::ui::ui_theme::{apply_guofeng_theme, BORDER_GOLD, GOLD_HI, SAFE_HI, TEXT_SECONDARY};
 
 const CJK_FONT_KEY: &str = "xianmeng_cjk";
+const DISPLAY_FONT_KEY: &str = "xianmeng_display";
+const CALLIGRAPHY_FONT_KEY: &str = "xianmeng_kai";
+const NUMERIC_FONT_KEY: &str = "xianmeng_num";
+
+pub const FONT_FAMILY_DISPLAY: &str = "display";
+pub const FONT_FAMILY_CALLIGRAPHY: &str = "calligraphy";
+pub const FONT_FAMILY_NUMERIC: &str = "numeric";
 
 /// Platform-neutral state driving pure-Rust `egui` UI over the `wgpu` 2.5D scene.
 pub struct EguiHostState {
@@ -24,12 +32,17 @@ pub struct EguiHostState {
     pixels_per_point: f32,
     cjk_font_loaded: bool,
     cjk_font_bytes: usize,
+    font_body: Option<Arc<egui::FontData>>,
+    font_display: Option<Arc<egui::FontData>>,
+    font_calligraphy: Option<Arc<egui::FontData>>,
+    font_numeric: Option<Arc<egui::FontData>>,
     wants_pointer: bool,
     wants_keyboard: bool,
     ime_cursor_rect: Option<[f32; 4]>,
     pub diag_visible: bool,
     pub diag_ime_text: String,
     icon_textures: HashMap<String, egui::TextureHandle>,
+    pub motion: UiMotionStore,
 }
 
 impl Default for EguiHostState {
@@ -50,19 +63,23 @@ impl EguiHostState {
             pixels_per_point: 1.0,
             cjk_font_loaded: false,
             cjk_font_bytes: 0,
+            font_body: None,
+            font_display: None,
+            font_calligraphy: None,
+            font_numeric: None,
             wants_pointer: false,
             wants_keyboard: false,
             ime_cursor_rect: None,
             diag_visible: false,
             diag_ime_text: "仙盟问道 · 纯Rust WASM中文输入测试".to_string(),
             icon_textures: HashMap::new(),
+            motion: UiMotionStore::new(),
         }
     }
 
-    /// Install a Noto Sans CJK SC subset font (`.otf`/`.ttf`) as primary proportional & monospace font.
-    pub fn install_cjk_font(&mut self, bytes: Vec<u8>) -> Result<usize, String> {
+    fn validate_font_bytes(bytes: &[u8]) -> Result<(), String> {
         if bytes.len() < 64 {
-            return Err("CJK font buffer too small".into());
+            return Err("Font buffer too small".into());
         }
         let magic = &bytes[..4];
         let valid_magic = magic == b"OTTO"
@@ -72,26 +89,93 @@ impl EguiHostState {
         if !valid_magic {
             return Err("Unsupported font header (expected OTF/TTF)".into());
         }
-        let byte_len = bytes.len();
+        Ok(())
+    }
+
+    fn rebuild_font_definitions(&self) {
         let mut fonts = egui::FontDefinitions::default();
-        fonts.font_data.insert(
-            CJK_FONT_KEY.to_owned(),
-            Arc::new(egui::FontData::from_owned(bytes)),
-        );
-        fonts
-            .families
-            .entry(egui::FontFamily::Proportional)
-            .or_default()
-            .insert(0, CJK_FONT_KEY.to_owned());
-        fonts
-            .families
-            .entry(egui::FontFamily::Monospace)
-            .or_default()
-            .insert(0, CJK_FONT_KEY.to_owned());
+        if let Some(ref body) = self.font_body {
+            fonts.font_data.insert(CJK_FONT_KEY.to_owned(), Arc::clone(body));
+            fonts.families.entry(egui::FontFamily::Proportional).or_default().insert(0, CJK_FONT_KEY.to_owned());
+            fonts.families.entry(egui::FontFamily::Monospace).or_default().insert(0, CJK_FONT_KEY.to_owned());
+        }
+        if let Some(ref disp) = self.font_display {
+            fonts.font_data.insert(DISPLAY_FONT_KEY.to_owned(), Arc::clone(disp));
+        }
+        if let Some(ref kai) = self.font_calligraphy {
+            fonts.font_data.insert(CALLIGRAPHY_FONT_KEY.to_owned(), Arc::clone(kai));
+        }
+        if let Some(ref num) = self.font_numeric {
+            fonts.font_data.insert(NUMERIC_FONT_KEY.to_owned(), Arc::clone(num));
+            fonts.families.entry(egui::FontFamily::Monospace).or_default().insert(0, NUMERIC_FONT_KEY.to_owned());
+        }
+
+        // Named Guofeng semantic families always cascade cleanly to body font (0 missing glyphs)
+        let mut disp_chain = Vec::new();
+        if self.font_display.is_some() { disp_chain.push(DISPLAY_FONT_KEY.to_owned()); }
+        if self.font_body.is_some() { disp_chain.push(CJK_FONT_KEY.to_owned()); }
+        fonts.families.insert(egui::FontFamily::Name(Arc::from(FONT_FAMILY_DISPLAY)), disp_chain);
+
+        let mut kai_chain = Vec::new();
+        if self.font_calligraphy.is_some() { kai_chain.push(CALLIGRAPHY_FONT_KEY.to_owned()); }
+        if self.font_display.is_some() { kai_chain.push(DISPLAY_FONT_KEY.to_owned()); }
+        if self.font_body.is_some() { kai_chain.push(CJK_FONT_KEY.to_owned()); }
+        fonts.families.insert(egui::FontFamily::Name(Arc::from(FONT_FAMILY_CALLIGRAPHY)), kai_chain);
+
+        let mut num_chain = Vec::new();
+        if self.font_numeric.is_some() { num_chain.push(NUMERIC_FONT_KEY.to_owned()); }
+        if self.font_body.is_some() { num_chain.push(CJK_FONT_KEY.to_owned()); }
+        fonts.families.insert(egui::FontFamily::Name(Arc::from(FONT_FAMILY_NUMERIC)), num_chain);
+
         self.ctx.set_fonts(fonts);
+        self.ctx.data_mut(|d| d.insert_temp(egui::Id::new("xm_guofeng_fonts_bound"), true));
+    }
+
+    /// Install the primary Noto Sans CJK SC body font (`.otf`/`.ttf`).
+    pub fn install_cjk_font(&mut self, bytes: Vec<u8>) -> Result<usize, String> {
+        Self::validate_font_bytes(&bytes)?;
+        let byte_len = bytes.len();
+        self.font_body = Some(Arc::new(egui::FontData::from_owned(bytes)));
         self.cjk_font_loaded = true;
         self.cjk_font_bytes = byte_len;
+        self.rebuild_font_definitions();
         Ok(byte_len)
+    }
+
+    /// Install the Noto Serif CJK Bold display/title subset font (`FontFamily::Name("display")`).
+    pub fn install_display_font(&mut self, bytes: Vec<u8>) -> Result<usize, String> {
+        Self::validate_font_bytes(&bytes)?;
+        let n = bytes.len();
+        self.font_display = Some(Arc::new(egui::FontData::from_owned(bytes)));
+        self.rebuild_font_definitions();
+        Ok(n)
+    }
+
+    /// Install the AR PL UKai CN calligraphy subset font (`FontFamily::Name("calligraphy")`).
+    pub fn install_calligraphy_font(&mut self, bytes: Vec<u8>) -> Result<usize, String> {
+        Self::validate_font_bytes(&bytes)?;
+        let n = bytes.len();
+        self.font_calligraphy = Some(Arc::new(egui::FontData::from_owned(bytes)));
+        self.rebuild_font_definitions();
+        Ok(n)
+    }
+
+    /// Install the Noto Sans Mono Bold tabular numeric subset font (`FontFamily::Name("numeric")`).
+    pub fn install_numeric_font(&mut self, bytes: Vec<u8>) -> Result<usize, String> {
+        Self::validate_font_bytes(&bytes)?;
+        let n = bytes.len();
+        self.font_numeric = Some(Arc::new(egui::FontData::from_owned(bytes)));
+        self.rebuild_font_definitions();
+        Ok(n)
+    }
+
+    pub fn installed_font_roles(&self) -> [bool; 4] {
+        [
+            self.font_body.is_some(),
+            self.font_display.is_some(),
+            self.font_calligraphy.is_some(),
+            self.font_numeric.is_some(),
+        ]
     }
 
     pub fn cjk_font_loaded(&self) -> bool {
@@ -112,6 +196,15 @@ impl EguiHostState {
 
     pub fn ime_cursor_rect(&self) -> Option<[f32; 4]> {
         self.ime_cursor_rect
+    }
+
+    /// Advance the UI micro-interaction & shader animation clock once per frame (`dt_sec`).
+    pub fn step_frame_clock(&mut self, dt_sec: f32) {
+        self.motion.advance_clock(dt_sec);
+    }
+
+    pub fn ui_time_sec(&self) -> f32 {
+        self.motion.time_sec
     }
 
     pub fn icon_cache_len(&self) -> usize {
@@ -139,8 +232,29 @@ impl EguiHostState {
         if let Some(handle) = self.icon_textures.get(&key) {
             return Some(handle.id());
         }
-        let model = catalog.compile_visual_with_grade(asset_id, grade).ok()?;
-        let img = render_procedural_icon(&model, grade, false, clamped);
+        let is_actor = asset_id.starts_with("pet_")
+            || asset_id.starts_with("mob_")
+            || asset_id.starts_with("boss_")
+            || asset_id.starts_with("hero_")
+            || asset_id.starts_with("npc_");
+        let img = if is_actor && clamped >= 48 {
+            let theme = if asset_id.starts_with("pet_") || asset_id.starts_with("mob_") {
+                crate::rendering::portrait_studio::PortraitTheme::SpiritPet(grade)
+            } else {
+                crate::rendering::portrait_studio::PortraitTheme::CelestialNpc
+            };
+            crate::rendering::portrait_studio::render_asset_portrait_studio_rgba(
+                catalog,
+                asset_id,
+                theme,
+                Some(grade),
+                clamped.max(96),
+            )
+            .ok()?
+        } else {
+            let model = catalog.compile_visual_with_grade(asset_id, grade).ok()?;
+            render_procedural_icon(&model, grade, false, clamped)
+        };
         let image = egui::ColorImage::from_rgba_unmultiplied(
             [img.width as usize, img.height as usize],
             &img.data,

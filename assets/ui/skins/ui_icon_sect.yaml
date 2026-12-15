@@ -1,0 +1,12 @@
+id: ui_icon_sect
+category: ui
+name: "矢量图标·仙门道统"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: octagon, inset: 2.5, radius: 9.0, fill_top: "#1C2440", fill_bot: "#0D1224", stroke: "$colors.border_gold", stroke_width: 1.6 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 9 20 L 24 10 L 39 20 L 34 20 L 34 36 L 14 36 L 14 20 Z", fill_top: "$colors.gold_hi", fill_bot: "#B68232", stroke: "#48300E", stroke_width: 1.4 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 5.0, d: "M 20 36 L 20 25 Q 24 21 28 25 L 28 36 Z", fill_top: "$colors.jade_hi", fill_bot: "#165C52" }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.15, border_color: "$colors.gold_hi" }
+  active: { brightness_mul: 1.22, border_color: "$colors.jade_hi" }

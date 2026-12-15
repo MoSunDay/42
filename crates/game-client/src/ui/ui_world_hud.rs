@@ -16,7 +16,10 @@ use crate::ui::daily_checklist::{
 use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::ui_char_stats::{class_short_badge, show_char_stats_window, show_hotkey_help_window};
 use crate::ui::ui_settings::{show_system_settings_window, SystemSettingsState};
-use crate::ui::ui_skin::{show_skinned_panel, skinned_button, UiSkinCache};
+use crate::rendering::portrait_studio::PortraitTheme;
+use crate::ui::ui_portrait_frame::{paint_guofeng_portrait_frame, PortraitFrameShape, PortraitFrameSpec};
+use crate::ui::typography::{rich_heading, rich_numeric};
+use crate::ui::ui_skin::{paint_inline_emblem, show_skinned_panel, skinned_button, UiSkinCache};
 use crate::ui::ui_theme::{
     grade_color, render_stat_bar, BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
     GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
@@ -67,6 +70,32 @@ pub struct WorldHudContext<'a> {
     pub peer_tiles: &'a [(f32, f32)],
     pub party_member_count: usize,
     pub has_party_invite: bool,
+}
+
+
+const LEFT_HUD_STACK_BOTTOM_KEY: &str = "xm_world_left_hud_bottom_y";
+const RIGHT_HUD_STACK_BOTTOM_KEY: &str = "xm_world_right_hud_bottom_y";
+
+/// Store bottom-Y of the top-left HUD stack (Hero + Daily Checklist) so Life HUD docks cleanly below.
+pub fn set_left_hud_stack_bottom(ctx: &egui::Context, y: f32) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new(LEFT_HUD_STACK_BOTTOM_KEY), y));
+}
+
+/// Read bottom-Y of the top-left HUD stack (fallback accounts for multi-tab bar inset).
+pub fn left_hud_stack_bottom(ctx: &egui::Context) -> f32 {
+    let fallback = 186.0 + crate::ui::ui_multi_tab_bar::active_top_tab_inset(ctx);
+    ctx.data(|d| d.get_temp::<f32>(egui::Id::new(LEFT_HUD_STACK_BOTTOM_KEY))).unwrap_or(fallback)
+}
+
+/// Store bottom-Y of the top-right Minimap Pod so XianGuide Tracker docks cleanly below.
+pub fn set_right_hud_stack_bottom(ctx: &egui::Context, y: f32) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new(RIGHT_HUD_STACK_BOTTOM_KEY), y));
+}
+
+/// Read bottom-Y of the top-right Minimap Pod (fallback accounts for multi-tab bar inset).
+pub fn right_hud_stack_bottom(ctx: &egui::Context) -> f32 {
+    let fallback = 204.0 + crate::ui::ui_multi_tab_bar::active_top_tab_inset(ctx);
+    ctx.data(|d| d.get_temp::<f32>(egui::Id::new(RIGHT_HUD_STACK_BOTTOM_KEY))).unwrap_or(fallback)
 }
 
 pub(crate) fn class_zh_name(id: ClassId) -> &'static str {
@@ -142,7 +171,7 @@ pub fn show_world_rust_hud_full(
     actions: &mut Vec<WorldHudAction>,
 ) {
     let unit_rect = render_top_left_unit_frame(ctx, state, wctx, catalog, skin, icon_cache.as_deref_mut(), actions);
-    render_daily_checklist_entry(
+    let daily_rect = render_daily_checklist_entry(
         ctx,
         &mut state.daily_checklist_open,
         unit_rect.bottom() + 6.0,
@@ -151,9 +180,11 @@ pub fn show_world_rust_hud_full(
         catalog,
         skin,
     );
+    set_left_hud_stack_bottom(ctx, daily_rect.bottom().max(unit_rect.bottom()) + 6.0);
     render_pet_realm_top_hud(ctx, &state.pet_realm, wctx, catalog, skin, outbound, actions);
-    render_top_right_minimap_pod(ctx, state, wctx, catalog, skin, actions);
-    render_bottom_right_dock(ctx, state, wctx, catalog, skin, outbound, actions);
+    let minimap_rect = render_top_right_minimap_pod(ctx, state, wctx, catalog, skin, actions);
+    set_right_hud_stack_bottom(ctx, minimap_rect.bottom() + 6.0);
+    crate::ui::ui_bottom_dock::render_iconized_bottom_dock(ctx, state, wctx, catalog, skin, outbound, actions);
     if state.stats_open {
         show_char_stats_window(ctx, &mut state.stats_open, wctx, catalog, skin, icon_cache, actions);
     }
@@ -189,7 +220,7 @@ fn render_top_left_unit_frame(
     wctx: &WorldHudContext<'_>,
     catalog: Option<&AssetCatalog>,
     skin: &mut UiSkinCache,
-    icon_cache: Option<&mut ItemIconCache>,
+    mut icon_cache: Option<&mut ItemIconCache>,
     actions: &mut Vec<WorldHudAction>,
 ) -> egui::Rect {
     let snap = wctx.char_snap;
@@ -201,49 +232,29 @@ fn render_top_left_unit_frame(
         .anchor(egui::Align2::LEFT_TOP, egui::vec2(12.0, 12.0 + top_inset))
         .show(ctx, |ui| {
             show_skinned_panel(
-                ui, skin, catalog, "ui_creator_rail_frame", egui::Margin::symmetric(10, 9),
+                ui, skin, catalog, "ui_skin_ink_mist", egui::Margin::symmetric(10, 9),
                 |ui, skin| {
                     ui.set_width(276.0);
                     ui.horizontal_top(|ui| {
-                        // Hero Avatar Portrait (click opens Alt+W Character Attributes!)
-                        let avatar_sz = egui::vec2(54.0, 54.0);
-                        let (rect, av_resp) = ui.allocate_exact_size(avatar_sz, egui::Sense::click());
-                        let tid = match (icon_cache, catalog) {
-                            (Some(c), Some(cat)) => c.ensure_hero_portrait(ui.ctx(), cat, snap, 108),
+                        // Hero 3/4 Bust Portrait inside Carved Octagonal Jade Frame (click opens Alt+W)
+                        let hero_theme = PortraitTheme::from_class_id(snap.class_id, snap.sect_chosen);
+                        let hero_tid = match (icon_cache.as_deref_mut(), catalog) {
+                            (Some(c), Some(cat)) => c.ensure_hero_portrait(ui.ctx(), cat, snap, 128),
                             _ => None,
                         };
-                        let p = ui.painter();
-                        p.rect_filled(rect, 7.0, BG_INSET);
-                        if let Some(id) = tid {
-                            let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-                            p.image(id, rect.shrink(1.5), uv, egui::Color32::WHITE);
-                        } else {
-                            p.text(
-                                rect.center(),
-                                egui::Align2::CENTER_CENTER,
-                                class_short_badge(snap.class_id),
-                                egui::FontId::proportional(20.0),
-                                GOLD_HI,
-                            );
-                        }
-                        p.rect_stroke(
-                            rect,
-                            7.0,
-                            egui::Stroke::new(1.5, if av_resp.hovered() { GOLD_HI } else { BORDER_GOLD }),
-                            egui::StrokeKind::Inside,
-                        );
-                        // Small class badge seal at bottom-right of portrait
-                        let badge_rect = egui::Rect::from_min_size(
-                            egui::pos2(rect.max.x - 16.0, rect.max.y - 15.0),
-                            egui::vec2(15.0, 14.0),
-                        );
-                        p.rect_filled(badge_rect, 3.0, egui::Color32::from_rgba_unmultiplied(12, 18, 34, 225));
-                        p.text(
-                            badge_rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            class_short_badge(snap.class_id),
-                            egui::FontId::proportional(9.5),
-                            GOLD_HI,
+                        let av_resp = paint_guofeng_portrait_frame(
+                            ui,
+                            hero_tid,
+                            PortraitFrameSpec {
+                                size: 58.0,
+                                shape: PortraitFrameShape::OctagonJade,
+                                theme: hero_theme,
+                                grade: None,
+                                badge: Some(class_short_badge(snap.class_id)),
+                                fallback_glyph: class_short_badge(snap.class_id),
+                                burn_active: snap.equipment.iter().any(|e| e.burn_active),
+                                clickable: true,
+                            },
                         );
                         if av_resp.on_hover_text("点击查看人物属性 (Alt+W)").clicked() {
                             state.stats_open = !state.stats_open;
@@ -286,8 +297,31 @@ fn render_top_left_unit_frame(
                             .inner_margin(egui::Margin::symmetric(6, 4))
                             .show(ui, |ui| {
                                 ui.horizontal(|ui| {
+                                    let pet_aid = wctx
+                                        .game_data
+                                        .pet(&pet.archetype_id)
+                                        .map(|a| a.asset_id.as_str())
+                                        .unwrap_or("pet_paopao");
+                                    let pet_tid = match (icon_cache.as_deref_mut(), catalog) {
+                                        (Some(c), Some(cat)) => c.ensure_pet_portrait(ui.ctx(), cat, pet_aid, pet.grade, 96),
+                                        _ => None,
+                                    };
+                                    paint_guofeng_portrait_frame(
+                                        ui,
+                                        pet_tid,
+                                        PortraitFrameSpec {
+                                            size: 32.0,
+                                            shape: PortraitFrameShape::CircularMedallion,
+                                            theme: PortraitTheme::SpiritPet(pet.grade),
+                                            grade: Some(pet.grade),
+                                            badge: Some(pet.grade.zh_name()),
+                                            fallback_glyph: "灵",
+                                            burn_active: pet.burn_active,
+                                            clickable: false,
+                                        },
+                                    );
                                     ui.label(
-                                        egui::RichText::new(format!("参战 · {}[{}]", pet.name, pet.grade.zh_name()))
+                                        egui::RichText::new(format!("参战 · {}", pet.name))
                                             .size(11.0)
                                             .color(grade_color(pet.grade)),
                                     );
@@ -309,12 +343,16 @@ fn render_top_left_unit_frame(
 
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(format!("银两 {}", snap.silver)).size(10.5).color(GOLD_HI));
-                        ui.separator();
-                        ui.label(egui::RichText::new(format!("定灵玉 {}", snap.spirit_anchor_jades)).size(10.5).color(JADE_HI));
+                        ui.add_space(4.0);
+                        ui.spacing_mut().item_spacing.x = 5.0;
+                        paint_inline_emblem(ui, skin, catalog, "ui_icon_silver", 14.0);
+                        ui.label(rich_numeric(format!("{}", snap.silver), GOLD_HI).size(11.0));
+                        ui.add_space(6.0);
+                        paint_inline_emblem(ui, skin, catalog, "ui_icon_jade", 14.0);
+                        ui.label(rich_numeric(format!("{}", snap.spirit_anchor_jades), JADE_HI).size(11.0));
                         if snap.burn_renewal_elixirs > 0 {
-                            ui.separator();
-                            ui.label(egui::RichText::new(format!("灵药 {}", snap.burn_renewal_elixirs)).size(10.5).color(EMBER_HI));
+                            ui.add_space(6.0);
+                            ui.label(rich_numeric(format!("药{}", snap.burn_renewal_elixirs), EMBER_HI).size(10.5));
                         }
                     });
                 },
@@ -330,7 +368,7 @@ fn render_top_right_minimap_pod(
     catalog: Option<&AssetCatalog>,
     skin: &mut UiSkinCache,
     actions: &mut Vec<WorldHudAction>,
-) {
+) -> egui::Rect {
     let (tx, ty) = wctx.player_tile;
     let region = wctx.active_map.and_then(|m| {
         let gx = tx.round().clamp(0.0, m.width.saturating_sub(1) as f32) as usize;
@@ -339,15 +377,15 @@ fn render_top_right_minimap_pod(
     });
 
     let top_inset = crate::ui::ui_multi_tab_bar::active_top_tab_inset(ctx);
-    egui::Area::new(egui::Id::new("xm_rust_world_minimap_pod"))
+    let resp = egui::Area::new(egui::Id::new("xm_rust_world_minimap_pod"))
         .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 12.0 + top_inset))
         .show(ctx, |ui| {
             show_skinned_panel(
-                ui, skin, catalog, "ui_creator_rail_frame", egui::Margin::symmetric(12, 10),
+                ui, skin, catalog, "ui_skin_ink_mist", egui::Margin::symmetric(11, 9),
                 |ui, skin| {
                     ui.set_width(196.0);
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(map_title(wctx.game_data, wctx.active_map_id)).size(12.5).strong().color(GOLD_HI));
+                        ui.label(rich_heading(map_title(wctx.game_data, wctx.active_map_id)).size(13.0).color(GOLD_HI));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let (z_txt, z_col) = if state.map_is_pvp { ("[PVP]", PVP_HI) } else { ("[安全]", SAFE_HI) };
                             ui.label(egui::RichText::new(z_txt).size(10.0).strong().color(z_col));
@@ -362,7 +400,7 @@ fn render_top_right_minimap_pod(
                             .unwrap_or_else(|| if state.map_is_pvp { "帮派领地" } else { "安全修仙域" }.into());
                         ui.label(egui::RichText::new(sub).size(10.5).color(TEXT_SECONDARY));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            ui.label(egui::RichText::new(format!("({}, {})", tx.round() as i32, ty.round() as i32)).size(10.5).color(JADE_HI));
+                            ui.label(rich_numeric(format!("({}, {})", tx.round() as i32, ty.round() as i32), JADE_HI).size(10.5));
                         });
                     });
 
@@ -405,6 +443,7 @@ fn render_top_right_minimap_pod(
                 },
             );
         });
+    resp.response.rect
 }
 
 fn paint_interactive_minimap(
@@ -426,10 +465,11 @@ fn paint_interactive_minimap(
         let my = (((ry as f32 + 0.5) / rows as f32 * mh) as usize).min(map.height - 1);
         for rx in 0..cols {
             let mx = (((rx as f32 + 0.5) / cols as f32 * mw) as usize).min(map.width - 1);
+            let shade = ((mx.wrapping_mul(7) ^ my.wrapping_mul(13)) & 7) as u8;
             let col = if map.is_walkable(mx, my) {
-                egui::Color32::from_rgb(24, 38, 56)
+                egui::Color32::from_rgb(38 + shade, 64 + shade, 68 + shade)
             } else {
-                egui::Color32::from_rgb(13, 18, 30)
+                egui::Color32::from_rgb(18 + (shade >> 1), 30 + (shade >> 1), 40 + (shade >> 1))
             };
             let cell = egui::Rect::from_min_size(
                 egui::pos2(rect.min.x + rx as f32 * cw, rect.min.y + ry as f32 * ch),
@@ -464,87 +504,10 @@ fn paint_interactive_minimap(
     }
     p.circle_filled(self_pt, 3.6, EMBER_HI);
     p.circle_stroke(self_pt, 4.2, egui::Stroke::new(1.2, GOLD_HI));
+    let cp = egui::pos2(rect.max.x - 12.0, rect.min.y + 11.0);
+    p.circle_filled(cp, 7.5, egui::Color32::from_rgba_unmultiplied(12, 20, 32, 190));
+    p.circle_stroke(cp, 7.5, egui::Stroke::new(0.8, BORDER_GOLD.linear_multiply(0.75)));
+    p.text(cp, egui::Align2::CENTER_CENTER, "北", egui::FontId::proportional(8.5), GOLD_HI);
     p.rect_stroke(rect, 5.0, egui::Stroke::new(1.0, BORDER_GOLD.linear_multiply(0.65)), egui::StrokeKind::Inside);
 }
 
-fn render_bottom_right_dock(
-    ctx: &egui::Context,
-    state: &mut WorldHudUiState,
-    wctx: &WorldHudContext<'_>,
-    catalog: Option<&AssetCatalog>,
-    skin: &mut UiSkinCache,
-    outbound: &mut Vec<ClientMsg>,
-    actions: &mut Vec<WorldHudAction>,
-) {
-    egui::Area::new(egui::Id::new("xm_rust_world_dock"))
-        .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-12.0, -12.0))
-        .show(ctx, |ui| {
-            show_skinned_panel(
-                ui, skin, catalog, "ui_creator_bar_frame", egui::Margin::symmetric(10, 7),
-                |ui, skin| {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 5.0;
-                        if !state.dock_collapsed {
-                            let dock_btn = |ui: &mut egui::Ui, skin: &mut UiSkinCache, lbl: &str, tip: &str, col: egui::Color32, w: f32| {
-                                skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, lbl, egui::vec2(w, 28.0), col, 11.5, true)
-                                    .on_hover_text(tip)
-                            };
-                            let anchor_ctx = ui.ctx().clone();
-                            let reg = |id: &str, r: egui::Response| -> egui::Response {
-                                crate::ui::guide::register_ui_anchor(&anchor_ctx, id, r.rect);
-                                r
-                            };
-                            if reg("hud.btn_bag", dock_btn(ui, skin, "行囊", "物品行囊与当前穿戴装备 (Alt+E)", TEXT_PRIMARY, 46.0)).clicked() { actions.push(WorldHudAction::OpenBagTab("bag")); }
-                            if reg("hud.btn_stats", dock_btn(ui, skin, "属性", "人物属性面板 (Alt+W)", GOLD_HI, 46.0)).clicked() { state.stats_open = !state.stats_open; }
-                            if reg("hud.btn_pets", dock_btn(ui, skin, "灵兽", "宠物与召唤兽 (Alt+R)", TEXT_PRIMARY, 46.0)).clicked() { actions.push(WorldHudAction::TogglePets); }
-                            let party_lbl = if wctx.has_party_invite {
-                                "组队●".to_string()
-                            } else if wctx.party_member_count > 0 {
-                                format!("队({}/5)", wctx.party_member_count)
-                            } else {
-                                "组队".to_string()
-                            };
-                            let pw = if wctx.party_member_count > 0 { 58.0 } else { 48.0 };
-                            if reg("hud.btn_party", dock_btn(ui, skin, &party_lbl, "队伍与阵法 (Alt+T)", if wctx.has_party_invite { GOLD_HI } else { TEXT_PRIMARY }, pw)).clicked() {
-                                actions.push(WorldHudAction::ToggleParty);
-                            }
-                            if reg("hud.btn_growth", dock_btn(ui, skin, "养成", "装备养成 / 打造 / 天赋 (Alt+G / Alt+C)", TEXT_PRIMARY, 46.0)).clicked() { actions.push(WorldHudAction::ToggleGrowth); }
-                            if reg("hud.btn_life", dock_btn(ui, skin, "百艺", "仙工百艺 · 生活技能/精力/榜单/代工", JADE_HI, 46.0)).clicked() { actions.push(WorldHudAction::ToggleLife); }
-                            if reg("hud.btn_social", dock_btn(ui, skin, "仙盟", "帮派与仙盟 / 活动 (Alt+B / Alt+Q)", TEXT_PRIMARY, 46.0)).clicked() { actions.push(WorldHudAction::ToggleSocial); }
-                            if reg("hud.btn_map", dock_btn(ui, skin, "传送", "世界地图传送 (Tab / Alt+M)", JADE_HI, 46.0)).clicked() { state.world_map_open = !state.world_map_open; }
-                            if reg("hud.btn_market", dock_btn(ui, skin, "交易", "全品类交易行 (Alt+X)", GOLD_HI, 46.0)).clicked() { actions.push(WorldHudAction::OpenBagTab("market")); }
-                            if reg("hud.btn_spar", dock_btn(ui, skin, "切磋", "打开论道演武选星对话 (Alt+A)", EMBER_HI, 46.0)).clicked() {
-                                outbound.push(crate::ui::challenge_tier_state::build_open_dialogue_msg(
-                                    game_data::DialogueChallengeKind::DaoSparring,
-                                    wctx.active_map_id,
-                                    None,
-                                    None,
-                                ));
-                            }
-                            if reg("hud.btn_settings", dock_btn(ui, skin, "设置", "系统设置 (Alt+S)", TEXT_PRIMARY, 42.0)).clicked() {
-                                state.settings.open = !state.settings.open;
-                            }
-                            if dock_btn(ui, skin, "键位", "查看神武快捷键一览 (Alt+H)", TEXT_SECONDARY, 42.0).clicked() {
-                                state.hotkey_help_open = !state.hotkey_help_open;
-                            }
-                            if !wctx.char_snap.sect_chosen {
-                                let sr = skinned_button(
-                                    ui, skin, catalog, "ui_btn_cta_gold_9slice", Some("ui_btn_cta_gold_hover_9slice"),
-                                    Some("ui_emblem_sword_crest"), "拜师", egui::vec2(64.0, 28.0), GOLD_HI, 11.5, true,
-                                );
-                                crate::ui::guide::register_ui_anchor(ui.ctx(), "hud.sect_hall", sr.rect);
-                                if sr.clicked() {
-                                    actions.push(WorldHudAction::OpenSectHall);
-                                }
-                            }
-                        }
-                        let col_lbl = if state.dock_collapsed { "< 展开" } else { ">" };
-                        let cw = if state.dock_collapsed { 58.0 } else { 28.0 };
-                        if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, col_lbl, egui::vec2(cw, 28.0), TEXT_SECONDARY, 11.0, true).clicked() {
-                            state.dock_collapsed = !state.dock_collapsed;
-                        }
-                    });
-                },
-            );
-        });
-}

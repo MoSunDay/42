@@ -369,3 +369,95 @@ pub(super) fn api_logs(state: &Arc<Mutex<ConsoleState>>) -> (u16, &'static str, 
     m.insert("logs", Value::Seq(st.logs.iter().rev().map(|l| l.to_value()).collect()));
     json_ok(m)
 }
+
+pub(super) fn api_preview_biomes() -> (u16, &'static str, Vec<u8>) {
+    let mut out = Value::empty_map();
+    out.insert("ok", Value::Bool(true));
+    out.insert("biomes", crate::render::wysiwyg_preview::list_preview_biome_presets());
+    json_ok(out)
+}
+
+pub(super) fn api_preview_wysiwyg(req: &HttpRequest, state: &Arc<Mutex<ConsoleState>>) -> (u16, &'static str, Vec<u8>) {
+    let body = match xianforge_core::parse_json(&String::from_utf8_lossy(&req.body)) {
+        Ok(v) => v,
+        Err(e) => return json_err(400, format!("Invalid JSON body: {e}")),
+    };
+    let assets_dir = state.lock().unwrap().assets_dir.clone();
+    let bp = if let Some(yaml) = body.get("yaml").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
+        match xianforge_core::parse_yaml(yaml) {
+            Ok(v) => v,
+            Err(e) => return json_err(400, format!("Invalid YAML: {e}")),
+        }
+    } else {
+        let id = body.get_str("id", "hero_jianxiake");
+        match crate::core::blueprint::load_blueprint(&id, &assets_dir) {
+            Ok((v, _)) => v,
+            Err(e) => return json_err(404, e),
+        }
+    };
+    let resolved = crate::core::blueprint::resolve_inline_blueprint(&bp, &assets_dir).unwrap_or(bp);
+    let model = match crate::builders::compile_blueprint(&resolved) {
+        Ok(m) => m,
+        Err(e) => return json_err(400, e),
+    };
+    let p_req = crate::render::wysiwyg_preview::WysiwygPreviewRequest {
+        biome_id: body.get_str("biome", "M01"),
+        channel: crate::render::wysiwyg_preview::PreviewChannel::parse(&body.get_str("channel", "final")),
+        yaw_deg: body.get_f32("yaw_deg", 28.0),
+        pitch_deg: body.get_f32("pitch_deg", 18.0),
+        width: body.get_i64("width", 320).clamp(64, 1024) as u32,
+        height: body.get_i64("height", 320).clamp(64, 1024) as u32,
+    };
+    let img = if body.get_bool("turntable", false) {
+        crate::render::wysiwyg_preview::render_turntable_strip(&model, &p_req, 4)
+    } else {
+        crate::render::wysiwyg_preview::render_model_wysiwyg_preview(&model, &p_req)
+    };
+    match img.to_png_bytes() {
+        Ok(bytes) => (200, "image/png", bytes),
+        Err(e) => json_err(500, e),
+    }
+}
+
+pub(super) fn api_graph_inspect(req: &HttpRequest, state: &Arc<Mutex<ConsoleState>>) -> (u16, &'static str, Vec<u8>) {
+    let body = match xianforge_core::parse_json(&String::from_utf8_lossy(&req.body)) {
+        Ok(v) => v,
+        Err(e) => return json_err(400, format!("Invalid JSON body: {e}")),
+    };
+    let yaml_text = if let Some(y) = body.get("yaml").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
+        y.to_string()
+    } else {
+        let id = body.get_str("id", "");
+        let assets_dir = state.lock().unwrap().assets_dir.clone();
+        let path = match crate::core::blueprint::resolve_blueprint_path(&id, &assets_dir) {
+            Ok(p) => p,
+            Err(e) => return json_err(404, e),
+        };
+        match std::fs::read_to_string(&path) {
+            Ok(s) => s,
+            Err(e) => return json_err(500, format!("Read failed: {e}")),
+        }
+    };
+    match crate::render::wysiwyg_preview::inspect_declarative_graph_yaml(&yaml_text) {
+        Ok(v) => json_ok(v),
+        Err(e) => json_err(400, e),
+    }
+}
+
+pub(super) fn api_hot_reload_poll(req: &HttpRequest, state: &Arc<Mutex<ConsoleState>>) -> (u16, &'static str, Vec<u8>) {
+    let since: u64 = req
+        .path
+        .split('?')
+        .nth(1)
+        .and_then(|q| q.split('&').find_map(|kv| kv.strip_prefix("since=")))
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(0);
+    let mut st = state.lock().unwrap();
+    let dir = st.assets_dir.clone();
+    let _ = st.hot_watcher.poll_changes(&dir);
+    let events = st.hot_watcher.events_since(since);
+    let mut out = Value::empty_map();
+    out.insert("ok", Value::Bool(true));
+    out.insert("events", Value::Seq(events.iter().map(super::hot_reload::HotReloadEvent::to_value).collect()));
+    json_ok(out)
+}

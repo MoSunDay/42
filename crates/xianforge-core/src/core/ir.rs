@@ -620,10 +620,15 @@ impl AssetModel {
             }
         }
         let mats = self.evaluate_bone_matrices(pose_ref);
-        let bone_mats_ordered: Vec<Mat4> = self
+        let rest_mats = if pose_ref.is_some() { self.evaluate_bone_matrices(None) } else { mats.clone() };
+        let skin_mats_ordered: Vec<Mat4> = self
             .bone_order
             .iter()
-            .map(|b| mats.get(b).copied().unwrap_or_else(Mat4::identity))
+            .map(|b| {
+                let anim = mats.get(b).copied().unwrap_or_else(Mat4::identity);
+                let rest = rest_mats.get(b).copied().unwrap_or_else(Mat4::identity);
+                anim.mul(&rest.inverse())
+            })
             .collect();
         let mut out = Vec::with_capacity(self.parts.len());
         for p in &self.parts {
@@ -647,7 +652,8 @@ impl AssetModel {
             }
             let mat = mats.get(&p.bone).copied().unwrap_or_else(Mat4::identity);
             if p.has_smooth_skinning() {
-                out.push(p.skinned(&bone_mats_ordered, &mat));
+                let bind = rest_mats.get(&p.bone).copied().unwrap_or_else(Mat4::identity);
+                out.push(p.transformed(&bind).skinned(&skin_mats_ordered, &Mat4::identity()));
             } else {
                 out.push(p.transformed(&mat));
             }

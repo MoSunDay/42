@@ -13,9 +13,15 @@ use shared_proto::{default_appearance_for_gender, ClientMsg, HeroGender};
 use crate::assets::catalog::AssetCatalog;
 use crate::ui::ui_auth_creator::AuthCreatorUiState;
 use crate::ui::ui_creator_scenery::paint_creator_foreground_atmosphere;
+use xianforge_core::builders::actors::appearance_custom::lip_color_for_index;
+use xianforge_core::builders::actors::face_canvas::{
+    rasterize_gongbi_face_rgba, FaceCanvasSpec, FaceExpressionKind, HuadianStyle,
+};
+use xianforge_core::core::palette::hex_to_rgb;
+
 use crate::ui::ui_face_presets::{
     chip_grid, parse_hex_rgb, swatch_row, BROW_STYLES, EYE_COLORS, EYE_STYLES, FACE_SHAPES,
-    HAIR_COLORS, HAIR_STYLES, LIP_HUES, MOUTH_STYLES, SKIN_TONES,
+    HAIR_COLORS, HAIR_STYLES, HUADIAN_STYLES, LIP_HUES, MOUTH_STYLES, SKIN_TONES,
 };
 use crate::ui::ui_skin::{
     paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button,
@@ -248,6 +254,19 @@ fn render_right_face_rail(
                         ui.add(egui::Slider::new(&mut state.appearance.eye_scale_pct, 82..=122).text("眼眸大小").suffix("%"));
                         ui.add(egui::Slider::new(&mut state.appearance.eye_spacing_pct, 85..=115).text("双眸间距").suffix("%"));
                         ui.add(egui::Slider::new(&mut state.appearance.brow_tilt_pct, 70..=130).text("眉峰扬度").suffix("%"));
+                        ui.add_space(4.0);
+                        ui.label(egui::RichText::new("眉心花钿 · 工笔妆容").size(11.0).strong().color(GOLD_HI));
+                        egui::Grid::new("xm_huadian_grid").num_columns(3).spacing([4.0, 4.0]).show(ui, |ui| {
+                            for (i, &(hid, hname)) in HUADIAN_STYLES.iter().enumerate() {
+                                let sel = state.huadian_style == hid;
+                                let bg = if sel { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
+                                if skinned_button(ui, skin, catalog, bg, None, None, hname, egui::vec2(86.0, 22.0), if sel { GOLD_HI } else { TEXT_PRIMARY }, 10.5, true).clicked() {
+                                    state.huadian_style = hid;
+                                }
+                                if (i + 1) % 3 == 0 { ui.end_row(); }
+                            }
+                        });
+                        render_live_gongbi_face_preview(ui, state);
                     });
                 },
             );
@@ -322,6 +341,59 @@ fn render_bottom_confirm_bar(
             );
             state.skin = skin;
         });
+}
+
+fn render_live_gongbi_face_preview(ui: &mut egui::Ui, state: &mut AuthCreatorUiState) {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let ap = &state.appearance;
+    ap.gender.hash(&mut h);
+    ap.skin_tone.hash(&mut h);
+    ap.eye_color.hash(&mut h);
+    ap.hair_color.hash(&mut h);
+    ap.eye_style.hash(&mut h);
+    ap.brow_style.hash(&mut h);
+    ap.mouth_style.hash(&mut h);
+    ap.eye_scale_pct.hash(&mut h);
+    ap.eye_spacing_pct.hash(&mut h);
+    ap.brow_tilt_pct.hash(&mut h);
+    ap.lip_hue_idx.hash(&mut h);
+    state.huadian_style.hash(&mut h);
+    let sig = h.finish().max(1);
+    if state.face_preview_sig != sig || state.face_preview_tex.0.is_none() {
+        let is_female = ap.gender == HeroGender::Female;
+        let spec = FaceCanvasSpec {
+            skin_rgb: hex_to_rgb(&ap.skin_tone),
+            eye_rgb: hex_to_rgb(&ap.eye_color),
+            hair_rgb: hex_to_rgb(&ap.hair_color),
+            blush_rgb: hex_to_rgb(if is_female { "#F499B2" } else { "#EB9C98" }),
+            lip_rgb: lip_color_for_index(ap.lip_hue_idx, &ap.mouth_style),
+            eye_style: ap.eye_style.to_lowercase(),
+            brow_style: ap.brow_style.to_lowercase(),
+            mouth_style: ap.mouth_style.to_lowercase(),
+            eye_scale: (ap.eye_scale_pct as f32 / 100.0).clamp(0.82, 1.22),
+            eye_spacing: (ap.eye_spacing_pct as f32 / 100.0).clamp(0.85, 1.15),
+            brow_tilt: (ap.brow_tilt_pct as f32 / 100.0).clamp(0.70, 1.30),
+            huadian: HuadianStyle::from_u8(state.huadian_style),
+            expression: FaceExpressionKind::Normal,
+            is_female,
+        };
+        let rgba = rasterize_gongbi_face_rgba(&spec, 128);
+        let img = egui::ColorImage::from_rgba_unmultiplied([128, 128], &rgba);
+        let tex = ui.ctx().load_texture("xm_gongbi_face_uv_preview", img, egui::TextureOptions::LINEAR);
+        state.face_preview_tex.0 = Some(tex);
+        state.face_preview_sig = sig;
+    }
+    if let Some(ref tex) = state.face_preview_tex.0 {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.image((tex.id(), egui::vec2(64.0, 64.0)));
+            ui.vertical(|ui| {
+                ui.label(egui::RichText::new("工笔五官 UV 实时预览").size(10.5).strong().color(GOLD_HI));
+                ui.label(egui::RichText::new("滑动滑杆 / 切换花钿 60fps 增量重绘").size(9.5).color(TEXT_SECONDARY));
+            });
+        });
+    }
 }
 
 /// Continuous 360-degree Guofeng turntable compass dial (zero 180-degree jump, endless circular drag).

@@ -4,6 +4,9 @@
 //! or offscreen texture) using one shared pure-Rust code path for both PC and Web WASM.
 
 #[cfg(not(target_arch = "wasm32"))]
+use super::ui_fx_pass::register_ui_fx_resources;
+use super::ui_fx_pass::UiFxGpuResources;
+#[cfg(not(target_arch = "wasm32"))]
 use super::WgpuRenderer;
 
 /// Telemetry counters produced by a single `egui-wgpu` GPU overlay submission.
@@ -47,6 +50,9 @@ pub fn render_egui_output_to_view(
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("xianmeng_egui_overlay_encoder"),
         });
+        if let Some(fx_res) = egui_renderer.callback_resources.get::<UiFxGpuResources>() {
+            fx_res.reset_frame_slots();
+        }
         let mut cmds = egui_renderer.update_buffers(
             device,
             queue,
@@ -99,9 +105,27 @@ pub struct EguiOffscreenRenderer {
 impl EguiOffscreenRenderer {
     pub fn new(renderer: &WgpuRenderer) -> Self {
         let format = wgpu::TextureFormat::Rgba8Unorm;
-        let egui_renderer =
+        let mut egui_renderer =
             egui_wgpu::Renderer::new(renderer.device(), format, egui_wgpu::RendererOptions::default());
+        register_ui_fx_resources(renderer.device(), renderer.queue(), &mut egui_renderer, format);
         Self { egui_renderer, format }
+    }
+
+    /// Capture and blur a 1/4-resolution scene backdrop texture for frosted modal `BackdropBlur`.
+    pub fn update_backdrop_from_scene(
+        &mut self,
+        renderer: &WgpuRenderer,
+        scene_view: &wgpu::TextureView,
+        phys_w: u32,
+        phys_h: u32,
+    ) {
+        if let Some(fx) = self.egui_renderer.callback_resources.get_mut::<UiFxGpuResources>() {
+            let mut enc = renderer.device().create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("xianmeng_offscreen_ui_backdrop_blur"),
+            });
+            fx.update_backdrop_from_scene(renderer.device(), renderer.queue(), &mut enc, scene_view, phys_w, phys_h);
+            renderer.queue().submit(std::iter::once(enc.finish()));
+        }
     }
 
     pub fn render_frame(

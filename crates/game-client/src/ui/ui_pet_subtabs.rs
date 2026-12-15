@@ -87,7 +87,7 @@ pub fn render_fusion_tab(ui: &mut egui::Ui, state: &mut PetWorkbenchState, outbo
                 let pool_txt: Vec<String> = pv.merged_skill_pool.iter().map(|id| state.skill_name(id)).collect();
                 ui.label(format!("候选技能池（{} 个 · 上限 9 技 / 2 特殊）：{}", pool_txt.len(), pool_txt.join("、")));
                 if !pv.overlapping_families.is_empty() {
-                    ui.colored_label(EMBER_HI, format!("⚠ 重叠技能族 {} 个（高阶优先自动去重）", pv.overlapping_families.len()));
+                    ui.colored_label(EMBER_HI, format!("[警] 重叠技能族 {} 个（高阶优先自动去重）", pv.overlapping_families.len()));
                 } else {
                     ui.colored_label(SAFE_HI, "[最佳] 双方技能族无重叠，技能池最大化！");
                 }

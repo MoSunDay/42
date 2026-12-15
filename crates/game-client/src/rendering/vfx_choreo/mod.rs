@@ -11,6 +11,7 @@ mod artifact_manifest;
 mod choreo_phases;
 mod choreo_spawn;
 mod choreographer;
+pub mod graph_player;
 pub mod hit_spark_afterimage;
 mod meshes;
 mod pre_aim;
@@ -28,8 +29,9 @@ pub use artifact_kinematics::{
 pub use artifact_manifest::ActiveArtifactManifestation;
 pub use choreo_spawn::{apply_motion_spec_to_recipe, resolve_blueprint_motion_spec};
 pub use choreographer::SkillVfxChoreographer;
+pub use graph_player::{resolve_track_anchor, VfxGraphFrameOutput, VfxGraphPlayInstance, VfxGraphPlayer, MAX_ACTIVE_GRAPH_INSTANCES};
 pub use hit_spark_afterimage::{
-    DashAfterimage, HitSparkCross, ImpactSparkAndAfterimageManager,
+    DashAfterimage, GroundDecalKind, GroundImpactDecal, HitSparkCross, ImpactSparkAndAfterimageManager, GROUND_DECAL_DURATION_SEC,
     AFTERIMAGE_CAPTURE_INTERVAL_SEC, HIT_SPARK_DURATION_SEC, MAX_AFTERIMAGES_PER_UNIT,
 };
 pub use meshes::{
@@ -40,7 +42,7 @@ pub use pre_aim::{append_pre_aim_3d_draws, PreAimPreview, PreAimTheme};
 pub use recipes::{recipe_for_artifact, recipe_for_skill, ALL_14_PET_CORE_SKILLS};
 pub use ritual_vfx::ALL_NON_ATTACK_RITUAL_SKILLS;
 pub use status_auras::{
-    append_persistent_status_auras_for_unit, status_aura_spec, ALL_36_STATUS_AURA_KEYS,
+    append_persistent_status_auras_for_unit, append_persistent_status_auras_with_focus, status_aura_spec, ALL_36_STATUS_AURA_KEYS,
 };
 pub use types::{
     PhaseActivityCounts, SchoolVfxTheme, SkillVfxRecipe, StatusAuraSpec, StatusAuraTier,

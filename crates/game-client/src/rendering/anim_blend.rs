@@ -358,23 +358,70 @@ pub fn evaluate_blended_bone_palette_with_spring(
         }
     }
 
-    let mats = model.evaluate_bone_matrices(final_pose.as_ref());
+    build_palette_from_pose(model, bone_names, final_pose.as_ref(), resolved_to, norm_phase, active_face, false)
+}
+
+/// Evaluate GPU 4-bone LBS skinning palette (`M_anim[j] * inv(M_bind[j])`) for bind-space GPU meshes.
+pub fn evaluate_gpu_skinning_palette_with_spring(
+    model: &AssetModel,
+    bone_names: &[String],
+    anim_name: Option<&str>,
+    time_sec: f32,
+    blend: Option<&AnimBlendRequest>,
+    spring_world_pos: Option<[f32; 3]>,
+) -> BonePaletteUniform {
+    let (to_pose, norm_phase, resolved_to) = sample_clip_pose(model, anim_name, time_sec);
+    let (mut final_pose, active_face_anim) = if let Some(br) = blend {
+        let smooth_w = smoothstep01(br.weight);
+        if smooth_w < 0.999 {
+            let (from_pose, _, _) = sample_clip_pose(model, Some(br.from_anim.as_str()), br.from_time_sec);
+            let empty = BTreeMap::new();
+            let blended = blend_pose_maps(from_pose.as_ref().unwrap_or(&empty), to_pose.as_ref().unwrap_or(&empty), smooth_w);
+            (Some(blended), if smooth_w < 0.35 { Some(br.from_anim.as_str()) } else { anim_name })
+        } else { (to_pose, anim_name) }
+    } else { (to_pose, anim_name) };
+    let active_face = active_face_anim.map(|a| resolve_active_face_bone(a, time_sec, 0.0)).unwrap_or("face_normal");
+    if let Some(add_overlay) = blend.and_then(|b| b.additive.as_ref()) {
+        apply_additive_overlay(final_pose.get_or_insert_with(BTreeMap::new), add_overlay);
+    }
+    if let Some(wpos) = spring_world_pos {
+        if model.bones.contains_key("hair_tail") || model.bones.contains_key("ribbon_l") {
+            let offsets = evaluate_procedural_spring_offsets(wpos, time_sec, anim_name, &SpringWindField::default());
+            apply_spring_bone_overlay(final_pose.get_or_insert_with(BTreeMap::new), &offsets);
+        }
+    }
+    if let Some(ref mut pose) = final_pose {
+        for fb in xianforge_core::builders::face::FACE_EXPR_BONES { pose.remove(fb); }
+    }
+    build_palette_from_pose(model, bone_names, final_pose.as_ref(), resolved_to, norm_phase, active_face, true)
+}
+
+fn build_palette_from_pose(
+    model: &AssetModel,
+    bone_names: &[String],
+    final_pose: Option<&BTreeMap<String, BonePose>>,
+    resolved_to: Option<&str>,
+    norm_phase: f32,
+    active_face: &str,
+    apply_inv_bind: bool,
+) -> BonePaletteUniform {
+    let mats = model.evaluate_bone_matrices(final_pose);
+    let rest_mats = if apply_inv_bind { Some(model.evaluate_bone_matrices(None)) } else { None };
     let mut palette = BonePaletteUniform::default();
-    let is_attack_vfx_clip = resolved_to
-        .is_some_and(|n| n.starts_with("attack") || n == "counter_attack");
+    let is_attack_vfx_clip = resolved_to.is_some_and(|n| n.starts_with("attack") || n == "counter_attack");
     let hide_attack_vfx = !is_attack_vfx_clip || !(0.22..=0.72).contains(&norm_phase);
     let is_cast_vfx_clip = resolved_to.is_some_and(|n| n.starts_with("cast") || n == "summon_pet");
     let hide_cast_vfx = !is_cast_vfx_clip || !(0.12..=0.94).contains(&norm_phase);
     let zero_mat = mat4_to_col_major(&Mat4::scale(0.0, 0.0, 0.0));
     for (idx, bname) in bone_names.iter().take(MAX_GPU_BONES).enumerate() {
         let hide_face = is_face_expression_bone(bname) && bname.as_str() != active_face;
-        if (hide_attack_vfx && bname == "vfx_root")
-            || (hide_cast_vfx && bname == "vfx_cast")
-            || hide_face
-        {
+        if (hide_attack_vfx && bname == "vfx_root") || (hide_cast_vfx && bname == "vfx_cast") || hide_face {
             palette.bones[idx] = zero_mat;
         } else if let Some(m) = mats.get(bname) {
-            palette.bones[idx] = mat4_to_col_major(m);
+            let final_m = if let Some(rm) = rest_mats.as_ref().and_then(|rm| rm.get(bname)) {
+                m.mul(&rm.inverse())
+            } else { *m };
+            palette.bones[idx] = mat4_to_col_major(&final_m);
         }
     }
     palette

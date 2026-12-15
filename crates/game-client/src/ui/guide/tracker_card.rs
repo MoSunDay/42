@@ -72,16 +72,17 @@ pub fn show_guide_tracker_card(
         && !snap.claimed_steps.iter().any(|id| id == &step.id);
     let can_ack_tip = step_accepts_direct_tip_ack(step);
 
+    let right_y = crate::ui::ui_world_hud::right_hud_stack_bottom(ctx);
     egui::Area::new(egui::Id::new("xm_xianguide_tracker_card"))
-        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 196.0))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, right_y))
         .interactable(true)
         .show(ctx, |ui| {
-            ui.set_max_width(276.0);
+            ui.set_max_width(268.0);
             show_skinned_panel(
                 ui,
                 skin,
                 catalog,
-                "ui_creator_bar_frame",
+                "ui_skin_ink_mist",
                 egui::Margin::symmetric(12, 10),
                 |ui, skin| {
                     ui.set_width(252.0);
@@ -275,7 +276,7 @@ fn render_compact_pill(
     actions: &mut Vec<GuideUiAction>,
 ) {
     egui::Area::new(egui::Id::new("xm_xianguide_compact_pill"))
-        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 196.0))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, crate::ui::ui_world_hud::right_hud_stack_bottom(ctx)))
         .show(ctx, |ui| {
             show_skinned_panel(
                 ui,
@@ -310,7 +311,7 @@ fn render_graduated_pill(
 ) {
     let label = format!("问道初成 · {}/{}", snap.completed_count, snap.total_count);
     egui::Area::new(egui::Id::new("xm_xianguide_graduated_pill"))
-        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 196.0))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, crate::ui::ui_world_hud::right_hud_stack_bottom(ctx)))
         .show(ctx, |ui| {
             show_skinned_panel(
                 ui,
@@ -345,7 +346,7 @@ fn render_optional_legacy_banner(
     outbound: &mut Vec<ClientMsg>,
 ) {
     egui::Area::new(egui::Id::new("xm_xianguide_optional_banner"))
-        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, 196.0))
+        .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-12.0, crate::ui::ui_world_hud::right_hud_stack_bottom(ctx)))
         .show(ctx, |ui| {
             show_skinned_panel(
                 ui,

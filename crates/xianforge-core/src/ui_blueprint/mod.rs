@@ -4,13 +4,26 @@
 //! - `xianforge-studio` CUI (`xianforge ui list|check|render|scaffold|inspect`)
 //! - `game-client` Native Desktop & Web WASM (`egui-wgpu` 9-slice & emblem skinning).
 
+pub mod graph;
+mod graph_ornaments;
+pub mod graph_render;
 mod render_emblems;
 mod render_primitives;
 mod sdf;
+pub mod svg_raster;
+pub mod tokens;
 
 use crate::core::data::{parse_yaml, Value};
 use crate::image::RgbaImage;
 
+pub use graph::{
+    is_ui_skin_graph_value, parse_ui_skin_graph_value, parse_ui_skin_graph_yaml,
+    validate_ui_skin_graph, UiBlendMode, UiInteractionState, UiLayer, UiSkinGraph, UiStateOverride,
+};
+pub use graph_render::render_ui_skin_graph;
+pub use tokens::{
+    default_embedded_ui_tokens, parse_ui_tokens_yaml, UiDesignTokens, UiMaterialToken,
+};
 pub use render_emblems::render_emblem_icon;
 pub use render_primitives::{
     render_button_9slice, render_divider_ornament, render_input_9slice, render_panel_9slice,
@@ -285,9 +298,27 @@ pub fn render_ui_blueprint(bp: &UiAssetBlueprint) -> RenderedUiAsset {
     }
 }
 
-/// Convenience entry point: parse YAML and render procedural RGBA pixels in one call.
+/// Convenience entry point: parse v1 or v2 layered `ui_skin_graph` YAML and render RGBA pixels.
 pub fn render_ui_blueprint_yaml(yaml: &str) -> Result<RenderedUiAsset, String> {
-    let bp = parse_ui_blueprint_yaml(yaml)?;
+    render_ui_blueprint_yaml_for_state(yaml, UiInteractionState::Idle, false)
+}
+
+/// Render either a v2 layered `ui_skin_graph` (with state overrides & 2× SSAA) or a v1 UI blueprint.
+pub fn render_ui_blueprint_yaml_for_state(
+    yaml: &str,
+    state: UiInteractionState,
+    hidpi_2x: bool,
+) -> Result<RenderedUiAsset, String> {
+    let root = parse_yaml(yaml)?;
+    if is_ui_skin_graph_value(&root) {
+        let g = parse_ui_skin_graph_value(&root, default_embedded_ui_tokens())?;
+        let errs = validate_ui_skin_graph(&g);
+        if !errs.is_empty() {
+            return Err(errs.join("; "));
+        }
+        return Ok(render_ui_skin_graph(&g, state, hidpi_2x));
+    }
+    let bp = parse_ui_blueprint(&root)?;
     let errs = validate_ui_blueprint(&bp);
     if !errs.is_empty() {
         return Err(errs.join("; "));

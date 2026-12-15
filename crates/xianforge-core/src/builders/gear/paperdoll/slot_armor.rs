@@ -32,13 +32,12 @@ pub fn build_armor_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<
     let is_heavy = preset == "armor_heavy";
     let is_martial = preset == "tunic_martial";
     let is_wide_sleeve = is_long_robe;
-    let sleeve_flare = if preset == "vestment_wide_sleeve" { 1.32 } else { 1.0 };
 
     // 1. Torso Outer Jacket / Cuirass (radius +12mm outside plain_underrobe_torso -> zero clipping!)
     let t_prof = if is_heavy {
-        [(0.104 * tw, -0.01), (0.128 * tw, 0.14), (0.156 * tw, 0.285), (0.098 * tw, 0.350)]
+        [(0.104 * tw, -0.01), (0.126 * tw, 0.14), (0.150 * tw, 0.295), (0.072 * tw, 0.366)]
     } else {
-        [(0.100 * tw, -0.01), (0.122 * tw, 0.14), (0.148 * tw, 0.285), (0.092 * tw, 0.350)]
+        [(0.100 * tw, -0.01), (0.120 * tw, 0.14), (0.144 * tw, 0.295), (0.068 * tw, 0.366)]
     };
     let torso_mat = if is_heavy { mat_metal.clone() } else { mat_cloth.clone() };
     let (v, f) = make_lathe(&t_prof, 22, 0.74, true, true, [0.0; 3], (0.0, TAU));
@@ -54,7 +53,7 @@ pub fn build_armor_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<
         false,
     ));
 
-    let o_prof = [(0.104 * tw, 0.01), (0.126 * tw, 0.14), (0.152 * tw, 0.285), (0.095 * tw, 0.346)];
+    let o_prof = [(0.104 * tw, 0.01), (0.124 * tw, 0.14), (0.147 * tw, 0.295), (0.071 * tw, 0.362)];
     let (v, f) = make_lathe(&o_prof, 18, 0.75, false, false, [0.0; 3], (-PI * 0.72, PI * 0.72));
     let v = xform_verts(v, [0.0; 3], [0.0, 90.0, 0.0], [1.0; 3]);
     parts.push(make_mesh_part(
@@ -177,12 +176,13 @@ pub fn build_armor_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<
     // 4. Outer Sleeves / Armored Bracers bound to `arm_l/r` and `forearm_l/r`
     for (arm_b, fore_b) in [("arm_l", "forearm_l"), ("arm_r", "forearm_r")] {
         if is_wide_sleeve {
-            let (v, f) = make_lathe(&[(0.058, -0.185), (0.050, -0.10), (0.044, -0.02), (0.042, 0.03)], 16, 0.84, true, true, [0.0; 3], (0.0, TAU));
-            parts.push(make_mesh_part(format!("eq_armor_{arm_b}_wide_upper"), arm_b, v, f, c_pri, mat_cloth.clone(), 0.20, None, false));
-            let (v, f) = make_lathe(&[(0.076 * sleeve_flare, -0.145), (0.064 * sleeve_flare, -0.06), (0.056, 0.015), (0.044, 0.034)], 16, 0.84, true, true, [0.0; 3], (0.0, TAU));
-            parts.push(make_mesh_part(format!("eq_armor_{arm_b}_wide_fore"), fore_b, v, f, c_pri, mat_silk.clone(), 0.22, Some(mix_rgb(c_pri, c_sec, 0.20)), false));
-            let (v, f) = make_torus(0.074 * sleeve_flare, 0.009, 16, 6, [0.0, -0.140, 0.0], false);
-            let v = xform_verts(v, [0.0; 3], [0.0; 3], [1.0, 1.0, 0.84]);
+            let wf = if preset == "vestment_wide_sleeve" { 1.12 } else { 1.0 };
+            let (v, f) = make_lathe(&[(0.044, -0.175), (0.044, -0.09), (0.045, -0.01), (0.043, 0.028)], 16, 0.88, true, true, [0.0; 3], (0.0, TAU));
+            parts.push(make_mesh_part(format!("eq_armor_{arm_b}_wide_upper"), arm_b, v, f, c_pri, mat_cloth.clone(), 0.16, None, false));
+            let (v, f) = make_lathe(&[(0.054 * wf, -0.142), (0.050 * wf, -0.06), (0.044, 0.008), (0.040, 0.024)], 16, 0.88, true, true, [0.0; 3], (0.0, TAU));
+            parts.push(make_mesh_part(format!("eq_armor_{arm_b}_wide_fore"), fore_b, v, f, c_pri, mat_silk.clone(), 0.18, Some(mix_rgb(c_pri, c_sec, 0.20)), false));
+            let (v, f) = make_torus(0.053 * wf, 0.0065, 16, 6, [0.0, -0.138, 0.0], false);
+            let v = xform_verts(v, [0.0; 3], [0.0; 3], [1.0, 1.0, 0.88]);
             parts.push(make_mesh_part(format!("eq_armor_{arm_b}_cuff"), fore_b, v, f, c_acc, mat_gold.clone(), 0.0, None, false));
         } else {
             let (v, f) = make_capsule(0.042, 0.17, 14, -0.17, Some(0.047));

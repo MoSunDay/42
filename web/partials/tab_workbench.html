@@ -26,8 +26,38 @@
               </div>
             </div>
 
+            <div class="wysiwyg-bar" id="wbWysiwygBar">
+              <label class="muted">环境光:</label>
+              <select class="mini-select" id="wbBiomeSelect">
+                <option value="M01">天京昼 · M01</option>
+                <option value="M02">青丘灵林 · M02</option>
+                <option value="M05">沧澜水府 · M05</option>
+                <option value="M08">昆仑雪峰 · M08</option>
+                <option value="M09">赤焰火山 · M09</option>
+                <option value="M10">幽冥裂谷 · M10</option>
+                <option value="L01">万灵栖境 · L01</option>
+                <option value="battle_altar">浮岛仙坛战斗台</option>
+              </select>
+              <label class="muted">通道:</label>
+              <button class="btn small secondary" data-wysiwyg-ch="final">最终国风</button>
+              <button class="btn small secondary" data-wysiwyg-ch="albedo">Albedo</button>
+              <button class="btn small secondary" data-wysiwyg-ch="normal">法线</button>
+              <button class="btn small secondary" data-wysiwyg-ch="ao">烘焙AO</button>
+              <button class="btn small secondary" data-wysiwyg-ch="wireframe">线框</button>
+              <button class="btn small secondary" data-wysiwyg-ch="ink">墨线</button>
+              <button class="btn small secondary" id="wbBtnToggleWysiwyg">同源预览/卷帘对比</button>
+              <button class="btn small secondary" id="wbBtnInspectGraph">图谱检视</button>
+              <span class="muted" id="wbGraphInspectStatus"></span>
+            </div>
+
             <div class="wb-canvas-wrap">
               <canvas id="webglCanvas"></canvas>
+              <div class="wysiwyg-split-wrap" id="wbWysiwygSplit" style="--split:50%">
+                <img id="wbWysiwygAfter" alt="Final WYSIWYG" />
+                <img id="wbWysiwygBefore" class="wysiwyg-split-before" alt="Before Channel" />
+                <div class="wysiwyg-split-divider"></div>
+                <input type="range" min="0" max="100" value="50" class="wysiwyg-split-slider" id="wbWysiwygSlider" />
+              </div>
               <div class="pick-badge" id="wbPickBadge">💡 点击 3D 模型任意部位即可直接选中并放大/缩小</div>
               <div class="compass-bar" id="wbCompass">
                 <button data-yaw="0">S</button>

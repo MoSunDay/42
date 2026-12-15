@@ -6,12 +6,12 @@
 //! with tooltips, and 6-point talent branch previews before emitting `ClientMsg::SelectSect`.
 //! Zero static PNGs, zero `?` tofu glyphs!
 
-use std::f32::consts::TAU;
-
 use game_data::{ClassId, GameData, SkillKind};
 use shared_proto::{CharSnapshot, ClientMsg, ServerMsg};
 
 use crate::assets::catalog::AssetCatalog;
+use crate::ui::typography::{rich_calligraphy_in, rich_heading_in, rich_numeric_in};
+use crate::ui::ui_guofeng_art::paint_five_axis_jade_radar;
 use crate::ui::ui_skin::{
     paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
 };
@@ -109,29 +109,17 @@ fn skill_kind_badge(kind: SkillKind) -> (&'static str, egui::Color32) {
     }
 }
 
+fn sect_emblem_icon_id(id: ClassId) -> &'static str {
+    match id {
+        ClassId::Tianjian => "ui_icon_tianjian",
+        ClassId::Xuanlei => "ui_icon_xuanlei",
+        ClassId::Lingxu => "ui_icon_lingxu",
+        ClassId::Jishi => "ui_icon_jishi",
+    }
+}
+
 fn paint_pentagon_radar(ui: &mut egui::Ui, values: [u8; 5], accent: egui::Color32) {
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(138.0, 128.0), egui::Sense::hover());
-    let p = ui.painter();
-    let center = rect.center() + egui::vec2(0.0, 3.0);
-    let pt = |idx: usize, ratio: f32| -> egui::Pos2 {
-        let ang = -TAU * 0.25 + (idx as f32) * (TAU / 5.0);
-        egui::pos2(center.x + ang.cos() * 42.0 * ratio, center.y + ang.sin() * 42.0 * ratio)
-    };
-    for ring in [0.33_f32, 0.66, 1.0] {
-        let pts: Vec<_> = (0..5).map(|i| pt(i, ring)).collect();
-        p.add(egui::Shape::closed_line(pts, egui::Stroke::new(0.9, BORDER_GOLD.linear_multiply(0.32))));
-    }
-    for i in 0..5 {
-        p.line_segment([center, pt(i, 1.0)], egui::Stroke::new(0.8, BORDER_SUBTLE.linear_multiply(0.55)));
-    }
-    let poly: Vec<_> = (0..5).map(|i| pt(i, (values[i] as f32 / 100.0).clamp(0.1, 1.0))).collect();
-    p.add(egui::Shape::convex_polygon(poly.clone(), accent.linear_multiply(0.28), egui::Stroke::new(1.8, GOLD_HI)));
-    for v in &poly {
-        p.circle_filled(*v, 2.7, GOLD_HI);
-    }
-    for (i, label) in RADAR_LABELS.iter().enumerate() {
-        p.text(pt(i, 1.28), egui::Align2::CENTER_CENTER, *label, egui::FontId::proportional(10.5), TEXT_SECONDARY);
-    }
+    paint_five_axis_jade_radar(ui, egui::vec2(168.0, 152.0), RADAR_LABELS, values, accent);
 }
 
 /// Backward-compatible wrapper rendering the un-sected wanderer banner & Four-Sect Initiation Hall.
@@ -255,7 +243,7 @@ fn render_sect_modal(
                                 let bg_id = if sel { "ui_btn_chip_active_9slice" } else { "ui_btn_jade_9slice" };
                                 let btn = skinned_button(
                                     ui, skin, catalog, bg_id, None,
-                                    if sel { Some("ui_emblem_sword_crest") } else { None },
+                                    Some(sect_emblem_icon_id(s.id)),
                                     &format!("{} · {}", s.name, s.role), egui::vec2(156.0, 42.0),
                                     if sel { GOLD_HI } else { s.accent }, 12.0, true,
                                 );
@@ -268,9 +256,23 @@ fn render_sect_modal(
                         ui.add_space(10.0);
                         ui.vertical(|ui| {
                             ui.set_width(548.0);
+                            // Giant translucent Guofeng sect ink-emblem watermark behind detail card
+                            if let Some(tex) = skin.ensure(ui.ctx(), catalog, sect_emblem_icon_id(meta.id)).map(|c| c.handle.id()) {
+                                let wm_rect = egui::Rect::from_min_size(
+                                    ui.min_rect().left_top() + egui::vec2(340.0, 6.0),
+                                    egui::vec2(156.0, 156.0),
+                                );
+                                ui.painter().image(
+                                    tex,
+                                    wm_rect,
+                                    egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+                                    egui::Color32::from_rgba_unmultiplied(meta.accent.r(), meta.accent.g(), meta.accent.b(), 28),
+                                );
+                            }
                             ui.horizontal(|ui| {
-                                ui.label(egui::RichText::new(meta.name).size(16.0).strong().color(GOLD_HI));
-                                ui.label(egui::RichText::new(format!("{} · {}", meta.role, meta.tagline)).size(11.5).color(meta.accent));
+                                paint_inline_emblem(ui, skin, catalog, sect_emblem_icon_id(meta.id), 22.0);
+                                ui.label(rich_heading_in(ui.ctx(), meta.name, 17.5, GOLD_HI));
+                                ui.label(rich_calligraphy_in(ui.ctx(), format!("{} · {}", meta.role, meta.tagline), 12.5, meta.accent));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     ui.label(egui::RichText::new("资质 100 · 全技即满").size(10.5).color(SAFE_HI));
                                 });
@@ -291,7 +293,7 @@ fn render_sect_modal(
                                                 3.0,
                                                 meta.accent,
                                             );
-                                            ui.label(egui::RichText::new(format!("{v}")).size(11.0).color(GOLD_HI));
+                                            ui.label(rich_numeric_in(ui.ctx(), format!("{v}"), 11.0, GOLD_HI));
                                         });
                                         ui.add_space(4.0);
                                     }

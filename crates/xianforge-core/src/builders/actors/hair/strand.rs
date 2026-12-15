@@ -18,6 +18,8 @@ pub enum LockProfile {
     FlutedWide,
     /// 4-point slender diamond needle wisp for airy bangs & stray flyaways.
     DelicateWisp,
+    /// 9-point ultra-thin feathered silk ribbon with razor-tapered gossamer tip & dual micro-crests.
+    FeatheredRibbon,
 }
 
 /// Controls how a hair lock's flat face orients along its spline.
@@ -86,6 +88,17 @@ fn profile_ring(profile: LockProfile) -> &'static [(f32, f32, f32)] {
             (0.00, -0.62, -0.09),
             (-1.00, 0.00, -0.04),
         ],
+        LockProfile::FeatheredRibbon => &[
+            (0.00, 0.62, -0.02),
+            (0.36, 0.96, 0.08),
+            (0.76, 0.44, 0.02),
+            (1.02, -0.02, -0.03),
+            (0.42, -0.28, -0.09),
+            (-0.42, -0.28, -0.09),
+            (-1.02, -0.02, -0.03),
+            (-0.76, 0.44, 0.02),
+            (-0.36, 0.96, 0.08),
+        ],
     }
 }
 
@@ -145,16 +158,19 @@ pub fn make_hair_lock(
         let nrm = (base_nrm * ct + base_right * st).normalized();
         let right = (base_right * ct - base_nrm * st).normalized();
 
-        // Silky root taper so locks emerge organically without root lumps + fine feathered tip taper
-        let root_taper = 0.56 + 0.44 * (u / 0.16).clamp(0.0, 1.0);
-        let tip_env = if u > 0.68 {
-            let k = ((u - 0.68) / 0.32).clamp(0.0, 1.0);
-            1.0 - 0.88 * k * k
+        // Silky root taper so locks emerge organically without root lumps + gossamer feathered tip taper
+        let is_feather = matches!(profile, LockProfile::FeatheredRibbon | LockProfile::DelicateWisp);
+        let root_taper = 0.54 + 0.46 * (u / 0.16).clamp(0.0, 1.0);
+        let tip_start = if is_feather { 0.56 } else { 0.64 };
+        let tip_env = if u > tip_start {
+            let k = ((u - tip_start) / (1.0 - tip_start)).clamp(0.0, 1.0);
+            let smooth = k * k * (3.0 - 2.0 * k);
+            1.0 - (if is_feather { 0.95 } else { 0.91 }) * smooth
         } else {
             1.0
         };
-        let w = (sample_track(widths, u) * root_taper * tip_env).max(0.0012);
-        let th = (sample_track(thicknesses, u) * root_taper * tip_env).max(0.0009);
+        let w = (sample_track(widths, u) * root_taper * tip_env).max(0.0007);
+        let th = (sample_track(thicknesses, u) * root_taper * tip_env * if is_feather { 0.78 } else { 1.0 }).max(0.0005);
 
         let root_w = (1.0 - (u / 0.28).clamp(0.0, 1.0)).powi(2) * shade.root_ao;
         let hi_band = (-((u - 0.38) / 0.26).powi(2)).exp() * if shade.inner_layer { 0.07 } else { 0.24 };

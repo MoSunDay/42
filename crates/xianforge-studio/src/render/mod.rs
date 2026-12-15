@@ -1,5 +1,7 @@
 //! Native Rust 2.5D Deferred Per-Pixel Renderer, Image Compositor, PNG/GIF/GLB/OBJ Exporters.
 
+pub mod aesthetic_diff;
+pub mod aesthetic_gate;
 pub mod audit;
 pub mod exporter;
 pub mod glb;
@@ -16,6 +18,7 @@ pub mod physics_audit;
 pub mod rasterizer;
 pub mod ui_gen;
 pub mod vfx_studio;
+pub mod wysiwyg_preview;
 
 use std::fs::{self, File};
 use std::io::BufWriter;

@@ -7,6 +7,8 @@ use crate::AssetCatalog;
 use crate::ui::challenge_tier_state::{
     star_tier_accent, star_tier_icon_asset_id, ChallengeDialogueUiState,
 };
+use crate::ui::typography::rich_numeric_in;
+use crate::ui::ui_battle_target::battle_top_banner_bottom_y;
 use crate::ui::ui_skin::{paint_inline_emblem, UiSkinCache};
 use crate::ui::ui_theme::{
     guofeng_card_frame, render_tiangan_seal, BG_PANEL, BORDER_GOLD, EMBER_HI, GOLD_HI, JADE_HI,
@@ -38,7 +40,7 @@ pub fn show_battle_tier_hud_badge_with_assets(
     let mat_x = (badge.material_qty_mult_bps as f32) / (BPS_SCALE as f32);
 
     egui::Area::new(egui::Id::new("xiantier_battle_tier_hud_badge"))
-        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 44.0))
+        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, battle_top_banner_bottom_y(ctx)))
         .show(ctx, |ui| {
             let resp = egui::Frame::new()
                 .fill(BG_PANEL.linear_multiply(0.92))
@@ -61,7 +63,7 @@ pub fn show_battle_tier_hud_badge_with_assets(
                         if badge.burn_active {
                             ui.colored_label(
                                 EMBER_HI,
-                                egui::RichText::new("🔥燃烧满宝").strong().size(12.0),
+                                egui::RichText::new("「燃」燃烧满宝").strong().size(12.0),
                             );
                         } else if badge.gem_level == 0 {
                             ui.colored_label(TEXT_SECONDARY, "0宝石");
@@ -69,11 +71,8 @@ pub fn show_battle_tier_hud_badge_with_assets(
                             ui.colored_label(JADE_HI, format!("{}级宝石", badge.gem_level));
                         }
                         ui.separator();
-                        ui.colored_label(
-                            SAFE_HI,
-                            egui::RichText::new(format!("银×{silver_x:.2} · 材×{mat_x:.2}"))
-                                .strong()
-                                .size(12.0),
+                        ui.label(
+                            rich_numeric_in(ui.ctx(), format!("银×{silver_x:.2} · 材×{mat_x:.2}"), 11.5, SAFE_HI),
                         );
                     });
                 })

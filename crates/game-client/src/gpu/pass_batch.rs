@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use xianforge_core::core::math3d::Vec3;
 
 use crate::catalog::AssetCatalog;
-use crate::anim_blend::evaluate_blended_bone_palette_with_spring;
+use crate::anim_blend::evaluate_gpu_skinning_palette_with_spring;
 use crate::render_core::{
     BonePaletteUniform, Camera25D, ProceduralMeshCache, SceneDrawRequest,
 };
@@ -66,6 +66,8 @@ impl WgpuRenderer {
 
         let mut standard_draws = Vec::with_capacity(draws.len());
         let mut raw_translucent: Vec<(f32, RawTranslucent)> = Vec::new();
+        let mut ground_translucent_by_asset: BTreeMap<String, Vec<VfxInstanceRaw>> = BTreeMap::new();
+        let mut barrier_translucent_by_asset: BTreeMap<String, Vec<(f32, VfxInstanceRaw)>> = BTreeMap::new();
         let mut additive_by_asset: BTreeMap<String, Vec<VfxInstanceRaw>> = BTreeMap::new();
         let mut standard_slot_cursor = 0usize;
         let mut bone_palette_uploads = 0usize;
@@ -124,13 +126,27 @@ impl WgpuRenderer {
                 let inst = VfxInstanceRaw::from_entity_uniform(&entity_uni);
                 if let Some(gm) = self.gpu_meshes.get(&req.asset_id) {
                     if gm.translucent_index_count > 0 {
-                        raw_translucent.push((
-                            view_z,
-                            RawTranslucent::Instanced {
-                                asset_id: req.asset_id.clone(),
-                                inst,
-                            },
-                        ));
+                        if req.asset_id.starts_with("__vfx_fx__:circle:") && req.world_pos[1] <= 0.35 {
+                            // Coplanar ground decals always sit underneath standing actors -> 1 instanced draw per motif!
+                            ground_translucent_by_asset
+                                .entry(req.asset_id.clone())
+                                .or_default()
+                                .push(inst);
+                        } else if req.asset_id.starts_with("__vfx_fx__:barrier:") {
+                            // Thin-rim center-transparent Fresnel barriers batch cleanly per variant (back-to-front sorted).
+                            barrier_translucent_by_asset
+                                .entry(req.asset_id.clone())
+                                .or_default()
+                                .push((view_z, inst));
+                        } else {
+                            raw_translucent.push((
+                                view_z,
+                                RawTranslucent::Instanced {
+                                    asset_id: req.asset_id.clone(),
+                                    inst,
+                                },
+                            ));
+                        }
                     }
                     if gm.additive_index_count > 0 {
                         additive_by_asset
@@ -146,7 +162,7 @@ impl WgpuRenderer {
             let slot_idx = standard_slot_cursor;
             standard_slot_cursor += 1;
             let palette_uni = if is_skeletal {
-                Some(evaluate_blended_bone_palette_with_spring(
+                Some(evaluate_gpu_skinning_palette_with_spring(
                     model,
                     &compiled.bone_names,
                     req.anim_name.as_deref(),
@@ -205,8 +221,21 @@ impl WgpuRenderer {
 
         // Pack all translucent & additive instanced VFX into ONE contiguous GPU InstanceBuffer
         let mut all_instances: Vec<VfxInstanceRaw> = Vec::new();
-        let mut translucent_cmds: Vec<TranslucentCmd> = Vec::with_capacity(raw_translucent.len());
+        let mut translucent_cmds: Vec<TranslucentCmd> =
+            Vec::with_capacity(raw_translucent.len() + ground_translucent_by_asset.len() + barrier_translucent_by_asset.len());
 
+        // Pass 4a: Coplanar ground decals first (underneath all standing actors & barriers)
+        for (asset_id, list) in ground_translucent_by_asset {
+            let start = all_instances.len() as u32;
+            all_instances.extend_from_slice(&list);
+            let end = all_instances.len() as u32;
+            translucent_cmds.push(TranslucentCmd::Instanced {
+                asset_id,
+                instance_range: start..end,
+            });
+        }
+
+        // Pass 4b: Back-to-front Z-sorted standard translucent meshes (hair, ribbons, stealth phantoms)
         for (_, item) in raw_translucent {
             match item {
                 RawTranslucent::Standard {
@@ -240,6 +269,20 @@ impl WgpuRenderer {
                     });
                 }
             }
+        }
+
+        // Pass 4c: Back-to-front sorted Fresnel barrier batches (1 instanced draw call per barrier variant)
+        for (asset_id, mut list) in barrier_translucent_by_asset {
+            sort_translucent_back_to_front(&mut list);
+            let start = all_instances.len() as u32;
+            for (_, inst) in list {
+                all_instances.push(inst);
+            }
+            let end = all_instances.len() as u32;
+            translucent_cmds.push(TranslucentCmd::Instanced {
+                asset_id,
+                instance_range: start..end,
+            });
         }
 
         // Commutative additive zero-bone VFX: merge every instance of each unique mesh into 1 draw call!

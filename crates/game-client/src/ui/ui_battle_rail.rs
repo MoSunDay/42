@@ -11,6 +11,7 @@ use shared_proto::{AutoCombatPreset, CharSnapshot, ClientMsg, TurnCommand, UnitR
 use crate::assets::catalog::AssetCatalog;
 use crate::battle_scene::{BattleClientState, CommandTab};
 use crate::ui::item_icon_cache::ItemIconCache;
+use crate::ui::ui_battle_float_text::render_battle_floating_texts;
 use crate::ui::ui_battle_capture::{
     can_use_capture_rail, render_capture_escrow_banner, render_capture_tool_drawer,
 };
@@ -355,6 +356,9 @@ fn show_battle_rust_hud_impl(
         }
     }
 
+    // 2b. Guofeng Calligraphy Floating Combat Texts (Crit 1.45×, ShieldBreak, Heal, Status)
+    render_battle_floating_texts(ctx, battle);
+
     // 3. Top-Left Hero Portrait + HP/MP/Rage + Active Front-Row Pet Card
     render_top_left_battle_hero_card(
         ctx,
@@ -377,9 +381,15 @@ fn show_battle_rust_hud_impl(
         .anchor(egui::Align2::RIGHT_CENTER, egui::vec2(-rail_right_inset, BATTLE_RAIL_Y_OFFSET))
         .collapsible(false)
         .resizable(false)
-        .frame(egui::Frame::window(ctx.style_of(egui::Theme::Dark).as_ref()).stroke(egui::Stroke::new(1.2, BORDER_GOLD)))
+        .frame(
+            egui::Frame::window(ctx.style_of(egui::Theme::Dark).as_ref())
+                .fill(egui::Color32::from_rgba_unmultiplied(12, 18, 34, 232))
+                .stroke(egui::Stroke::new(1.4, BORDER_GOLD))
+                .corner_radius(egui::CornerRadius::same(8))
+                .inner_margin(egui::Margin::symmetric(8, 8)),
+        )
         .show(ctx, |ui| {
-            ui.set_width(82.0);
+            ui.set_width(92.0);
             let phase_lbl = if playing {
                 ("演出中", GOLD_HI)
             } else if submitted {
@@ -394,12 +404,27 @@ fn show_battle_rust_hud_impl(
                 ui.separator();
 
                 let rail_btn = |ui: &mut egui::Ui, label: &str, tip: &str, active: bool, enabled: bool| -> bool {
-                    let text = if active {
-                        egui::RichText::new(label).color(GOLD_HI).strong()
+                    let fill = if active {
+                        egui::Color32::from_rgba_unmultiplied(78, 56, 20, 235)
                     } else {
-                        egui::RichText::new(label)
+                        egui::Color32::from_rgba_unmultiplied(20, 29, 48, 224)
                     };
-                    ui.add_enabled(enabled, egui::Button::new(text).min_size(egui::vec2(72.0, 26.0)))
+                    let stroke = if active {
+                        egui::Stroke::new(1.3, GOLD_HI)
+                    } else {
+                        egui::Stroke::new(0.9, BORDER_GOLD.linear_multiply(0.58))
+                    };
+                    let text = if active {
+                        egui::RichText::new(label).size(12.0).color(GOLD_HI).strong()
+                    } else {
+                        egui::RichText::new(label).size(12.0).color(TEXT_PRIMARY)
+                    };
+                    let btn = egui::Button::new(text)
+                        .fill(fill)
+                        .stroke(stroke)
+                        .corner_radius(egui::CornerRadius::same(5))
+                        .min_size(egui::vec2(84.0, 26.0));
+                    ui.add_enabled(enabled, btn)
                         .on_hover_text(tip)
                         .clicked()
                 };
@@ -475,7 +500,7 @@ fn show_battle_rust_hud_impl(
         let title = match ui_state.drawer_tab {
             CommandTab::Skills if pet_phase => "[灵兽] 召唤兽主动技（点选后指定目标）",
             CommandTab::Skills => "[法术] 门派法术（点选后指定释放目标）",
-            CommandTab::Artifacts => "❖ 十槽战术法器",
+            CommandTab::Artifacts => "「器」十槽战术法器",
             CommandTab::Medicines => "[药品] 战备药品（单场限 10 次）",
             CommandTab::SummonPets => "[召唤] 召唤兽出战（最多携带 20 只 · 单场限召 5 只）",
             CommandTab::Capture => "[捕捉] 捕灵器具与实时捕获率预览",

@@ -4,4 +4,14 @@ category: vfx
 description: 玄雷殿单体火系爆发特效 · 双层十四瓣赤阳业莲绽放与炽热炎柱
 palette: { primary: "#FF5E2B", secondary: "#FFD166", core: "#FFF8DC", accent: "#E63946" }
 vfx: { type: fire_lotus, frames: 20, fps: 18 }
+vfx_graph:
+  duration_sec: 1.11
+  fps: 18
+  frames: 20
+  tracks:
+    - { name: crimson_lotus_base, phase: anticipation, anchor: target, start_sec: 0.0, duration_sec: 0.58, blend: additive, bloom_weight: 0.82, emitter: ground_decal, motif: lotus, radius_curve: [[0.0, 0.36], [0.6, 1.36], [1.0, 1.46]], rotation_speed_deg: -68.0 }
+    - { name: lotus_eruption, phase: impact, anchor: target, start_sec: 0.32, duration_sec: 0.50, blend: additive, bloom_weight: 1.06, emitter: shockwave, inner_radius: 0.26, outer_radius_curve: [[0.0, 0.38], [0.5, 1.46], [1.0, 1.78]], thickness: 0.26 }
+    - { name: phoenix_embers, phase: impact, anchor: target, start_sec: 0.34, duration_sec: 0.66, blend: additive, bloom_weight: 0.90, emitter: particles, count: 34, shape: helix, speed: 2.8, spread_deg: 52.0, size_curve: [[0.0, 0.17], [1.0, 0.04]], gravity: 0.7, swirl: 4.4 }
+    - { name: solar_light, phase: impact, anchor: target, start_sec: 0.32, duration_sec: 0.52, blend: additive, bloom_weight: 0.96, emitter: point_light, color: primary, intensity_curve: [[0.0, 2.5], [1.0, 0.0]], radius: 5.0, flicker: 0.28 }
+    - { name: ember_scorch, phase: afterglow, anchor: world_ground, start_sec: 0.50, duration_sec: 0.58, blend: premul_ink, bloom_weight: 0.12, emitter: ground_decal, motif: scorch, radius_curve: [[0.0, 1.25], [1.0, 1.38]], rotation_speed_deg: 0.0 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

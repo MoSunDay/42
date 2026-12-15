@@ -1,0 +1,23 @@
+id: ui_skin_lacquer_gilt
+category: ui
+name: "玄黑大漆鎏金·回字窗棂主面板"
+ui:
+  kind: panel_9slice
+  width: 96
+  height: 96
+  slice_9: [26, 26, 26, 26]
+  material_preset: lacquer_gilt
+layers:
+  - { type: effect, kind: drop_shadow, color: "#000000", inset: 2.5, radius: 10.0, strength: 0.45 }
+  - { type: sdf_shape, shape: rounded_rect, inset: 2.5, radius: 10.0, fill_top: "$colors.bg_lacquer_top", fill_bot: "$colors.bg_lacquer_bot", stroke: "$colors.border_gold", stroke_width: 1.8, opacity: 0.96 }
+  - { type: material_fill, material_ref: vermilion_lacquer_wood, clip_shape: rounded_rect, inset: 4.0, radius: 8.5, tile_scale: 1.2, tint: "#2E3A54", opacity: 0.16, blend_mode: overlay }
+  - { type: edge_repeat, style: double_gilt, color: "$colors.border_gold", accent: "$colors.gold_hi", inset: 5.5, thickness: 1.3, opacity: 0.92 }
+  - { type: corner_ornament, style: window_lattice, color: "$colors.border_gold", accent: "$colors.jade_hi", size: 15.0, inset: 5.0, opacity: 0.95 }
+  - { type: effect, kind: top_sheen, color: "$colors.gold_hi", inset: 4.0, radius: 8.0, strength: 0.18 }
+  - { type: effect, kind: bevel_emboss, color: "$colors.gold_hi", inset: 3.5, radius: 9.0, strength: 0.24 }
+states:
+  idle: { brightness_mul: 1.0 }
+  hover: { brightness_mul: 1.08, border_color: "$colors.gold_hi", glow_color: "$colors.gold_hi", glow_strength: 0.26 }
+  pressed: { brightness_mul: 0.92, offset_y_px: 1.0, border_color: "$colors.border_gold" }
+  active: { brightness_mul: 1.12, border_color: "$colors.gold_hi", glow_color: "$colors.jade_hi", glow_strength: 0.28 }
+  disabled: { brightness_mul: 0.62, opacity_mul: 0.58 }

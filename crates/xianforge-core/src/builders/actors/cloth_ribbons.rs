@@ -48,7 +48,7 @@ pub fn build_guofeng_cloth_ribbons(
     add_celestial_ribbons: bool,
 ) {
     let mut mat_silk = MaterialSpec::silk("cloth_ribbon_silk");
-    mat_silk.texture_slot = 7; // Cloud Brocade Silk (`云锦丝绸`)
+    mat_silk.texture_slot = 8; // Cloud Brocade Silk (`云锦丝绸`)
     let mut mat_gold = MaterialSpec::gold("tassel_gold");
     mat_gold.texture_slot = 5;
 
@@ -187,19 +187,36 @@ fn assign_part_smooth_weights(part: &mut MeshPart, bone_idx: &HashMap<String, u8
     let mut weights = Vec::with_capacity(part.vertices.len());
     let mut used_blend = false;
 
+    let is_soft_cloth_bone = matches!(
+        part.bone.as_str(),
+        "skirt_front" | "skirt_back" | "ribbon_l" | "ribbon_r" | "hair_tail"
+    );
+    let is_rigid_accessory = !is_soft_cloth_bone
+        && (part.name.starts_with("eq_neck_")
+            || part.name.starts_with("eq_craft_")
+            || part.name.starts_with("eq_tier_")
+            || part.name.starts_with("eq_burn_")
+            || part.name.contains("pauldron")
+            || part.name.contains("collar")
+            || part.name.contains("halo")
+            || part.name == "neck");
+    if is_rigid_accessory {
+        return;
+    }
+
     match part.bone.as_str() {
         "torso" => {
             let b_pelvis = get("pelvis");
             let b_spine = get("spine");
             let b_chest = get("chest");
             for v in &part.vertices {
-                let w_low = 1.0 - smoothstep(0.0, 0.14, v.y);
-                let w_high = smoothstep(0.18, 0.34, v.y);
-                let w_mid = (1.0 - w_low * 0.55 - w_high * 0.50).max(0.20);
+                let w_low = 1.0 - smoothstep(0.0, 0.12, v.y);
+                let w_high = smoothstep(0.20, 0.34, v.y);
+                let w_mid = (1.0 - w_low * 0.32 - w_high * 0.28).max(0.45);
                 let (j, w) = if w_low > 0.02 {
-                    blend_3(primary, w_mid, b_spine, w_low * 0.38, b_pelvis, w_low * 0.18)
+                    blend_3(primary, w_mid, b_spine, w_low * 0.22, b_pelvis, w_low * 0.10)
                 } else if w_high > 0.02 {
-                    blend_2(primary, w_mid, b_chest, w_high * 0.50)
+                    blend_2(primary, w_mid, b_chest, w_high * 0.28)
                 } else {
                     ([primary, 0, 0, 0], [1.0, 0.0, 0.0, 0.0])
                 };
@@ -209,17 +226,12 @@ fn assign_part_smooth_weights(part: &mut MeshPart, bone_idx: &HashMap<String, u8
             used_blend = true;
         }
         "leg_l" | "leg_r" => {
+            // Smooth hip junction only (knee is a flush modular joint; avoid shin cross-tear!)
             let b_pelvis = get("pelvis");
-            let b_shin = get(if part.bone == "leg_l" { "shin_l" } else { "shin_r" });
             for v in &part.vertices {
-                let w_hip = 1.0 - smoothstep(-0.08, 0.04, v.y);
-                let w_knee = smoothstep(-0.18, -0.27, v.y);
-                let (j, w) = if w_hip < 0.98 {
-                    let hip_amt = (1.0 - w_hip) * 0.35;
+                let hip_amt = smoothstep(-0.07, 0.03, v.y) * 0.22;
+                let (j, w) = if hip_amt > 0.02 {
                     blend_2(primary, 1.0 - hip_amt, b_pelvis, hip_amt)
-                } else if w_knee > 0.02 {
-                    let knee_amt = w_knee * 0.42;
-                    blend_2(primary, 1.0 - knee_amt, b_shin, knee_amt)
                 } else {
                     ([primary, 0, 0, 0], [1.0, 0.0, 0.0, 0.0])
                 };
@@ -229,15 +241,12 @@ fn assign_part_smooth_weights(part: &mut MeshPart, bone_idx: &HashMap<String, u8
             used_blend = true;
         }
         "arm_l" | "arm_r" => {
+            // Smooth shoulder junction only (elbow is a flush modular joint; avoid forearm pinch!)
             let b_chest = get("chest");
-            let b_fore = get(if part.bone == "arm_l" { "forearm_l" } else { "forearm_r" });
             for v in &part.vertices {
-                let w_sh = smoothstep(-0.04, 0.04, v.y) * 0.38;
-                let w_el = smoothstep(-0.12, -0.19, v.y) * 0.40;
+                let w_sh = smoothstep(-0.045, 0.035, v.y) * 0.24;
                 let (j, w) = if w_sh > 0.02 {
                     blend_2(primary, 1.0 - w_sh, b_chest, w_sh)
-                } else if w_el > 0.02 {
-                    blend_2(primary, 1.0 - w_el, b_fore, w_el)
                 } else {
                     ([primary, 0, 0, 0], [1.0, 0.0, 0.0, 0.0])
                 };
@@ -298,8 +307,8 @@ fn assign_part_smooth_weights(part: &mut MeshPart, bone_idx: &HashMap<String, u8
 /// across spine/shoulders/hips/knees/elbows/skirts/ribbons/hair while staying strictly within 32 GPU bones.
 pub fn assign_humanoid_smooth_skin_weights(model: &mut AssetModel) {
     let bone_idx: HashMap<String, u8> = model
-        .bones
-        .keys()
+        .bone_order
+        .iter()
         .enumerate()
         .map(|(i, k)| (k.clone(), i.min(31) as u8))
         .collect();

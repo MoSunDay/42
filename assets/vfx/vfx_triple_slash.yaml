@@ -4,4 +4,16 @@ category: vfx
 description: 天剑阁三连斩爆发特效 · 三重递升青金水墨弯月剑弧交叉连斩
 palette: { primary: "#38BDF8", secondary: "#FDE047", core: "#FFFFFF", accent: "#0284C7" }
 vfx: { type: triple_slash, frames: 20, fps: 20 }
+vfx_graph:
+  duration_sec: 1.00
+  fps: 20
+  frames: 20
+  tracks:
+    - { name: slash_1_ink, phase: release, anchor: target, start_sec: 0.04, duration_sec: 0.24, blend: premul_ink, bloom_weight: 0.0, emitter: ink_ribbon, width_curve: [[0.0, 0.14], [0.5, 0.44], [1.0, 0.06]], arc_deg: 155.0, radius: 1.10, tilt_deg: 22.0, taper: 0.88 }
+    - { name: slash_2_gold, phase: release, anchor: target, start_sec: 0.28, duration_sec: 0.24, blend: additive, bloom_weight: 0.88, emitter: ink_ribbon, width_curve: [[0.0, 0.16], [0.5, 0.50], [1.0, 0.08]], arc_deg: -168.0, radius: 1.24, tilt_deg: -24.0, taper: 0.85, color_ramp: [{ t: 0.0, color: secondary, alpha: 0.96 }, { t: 1.0, color: primary, alpha: 0.0 }] }
+    - { name: slash_3_burst, phase: impact, anchor: target, start_sec: 0.52, duration_sec: 0.36, blend: additive, bloom_weight: 1.05, emitter: shockwave, inner_radius: 0.30, outer_radius_curve: [[0.0, 0.40], [0.5, 1.50], [1.0, 1.80]], thickness: 0.22 }
+    - { name: slash_sparks, phase: impact, anchor: target, start_sec: 0.54, duration_sec: 0.42, blend: additive, bloom_weight: 0.82, emitter: particles, count: 26, shape: cone, speed: 3.8, spread_deg: 50.0, size_curve: [[0.0, 0.16], [1.0, 0.03]], gravity: -3.5 }
+    - { name: slash_flash, phase: impact, anchor: target, start_sec: 0.52, duration_sec: 0.28, blend: additive, bloom_weight: 0.85, emitter: point_light, color: secondary, intensity_curve: [[0.0, 2.2], [1.0, 0.0]], radius: 4.4, flicker: 0.10 }
+    - { name: slash_feel, phase: impact, anchor: target, start_sec: 0.52, duration_sec: 0.08, blend: alpha, bloom_weight: 0.0, emitter: camera_feel, shake_amp: 0.18, roll_deg: 0.8, hitstop_ms: 52, sfx_id: sfx_triple_slash }
+    - { name: sword_scar, phase: afterglow, anchor: world_ground, start_sec: 0.56, duration_sec: 0.44, blend: premul_ink, bloom_weight: 0.10, emitter: ground_decal, motif: scorch, radius_curve: [[0.0, 1.15], [1.0, 1.28]], rotation_speed_deg: 0.0 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

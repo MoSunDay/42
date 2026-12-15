@@ -23,7 +23,7 @@ fn all_declarative_ui_blueprints_validate_render_and_stay_compact() {
         .expect("read assets/ui")
         .flatten()
         .map(|e| e.path())
-        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("yaml"))
+        .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("yaml") && p.file_name().and_then(|s| s.to_str()) != Some("tokens.yaml"))
         .collect();
     assert!(
         entries.len() >= 19,

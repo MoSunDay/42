@@ -4,4 +4,14 @@ category: vfx
 description: 苍渊螭灵专属特技裂空龙噬 · 苍蓝金纹龙爪裂空破甲特效
 palette: { primary: "#0EA5E9", secondary: "#38BDF8", core: "#E0F2FE", accent: "#F59E0B" }
 vfx: { type: pet_dragon_rend, frames: 18, fps: 18 }
+vfx_graph:
+  duration_sec: 1.00
+  fps: 18
+  frames: 18
+  tracks:
+    - { name: dragon_ink_claw, phase: release, anchor: caster_to_target, start_sec: 0.08, duration_sec: 0.34, blend: premul_ink, bloom_weight: 0.0, emitter: ink_ribbon, width_curve: [[0.0, 0.18], [0.5, 0.52], [1.0, 0.08]], arc_deg: 175.0, radius: 1.28, tilt_deg: 24.0, taper: 0.86 }
+    - { name: dragon_azure_rend, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.42, blend: additive, bloom_weight: 0.98, emitter: shockwave, inner_radius: 0.28, outer_radius_curve: [[0.0, 0.40], [0.5, 1.52], [1.0, 1.80]], thickness: 0.24, tilt_deg: -18.0 }
+    - { name: dragon_sparks, phase: impact, anchor: target, start_sec: 0.38, duration_sec: 0.52, blend: additive, bloom_weight: 0.85, emitter: particles, count: 28, shape: cone, speed: 3.4, spread_deg: 56.0, size_curve: [[0.0, 0.16], [1.0, 0.03]], gravity: -3.2 }
+    - { name: dragon_light, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.38, blend: additive, bloom_weight: 0.88, emitter: point_light, color: primary, intensity_curve: [[0.0, 2.2], [1.0, 0.0]], radius: 4.5, flicker: 0.18 }
+    - { name: dragon_feel, phase: impact, anchor: target, start_sec: 0.36, duration_sec: 0.08, blend: alpha, bloom_weight: 0.0, emitter: camera_feel, shake_amp: 0.19, roll_deg: 0.9, hitstop_ms: 50, sfx_id: sfx_triple_slash }
 render: { frame_size: 144, directions: 1, ssaa: 2, shadow: false }

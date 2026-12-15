@@ -11,10 +11,11 @@ use crate::ui::bag_panel::{
 };
 use crate::ui::item_icon_cache::{paint_item_icon, ItemIconCache};
 use crate::ui::ui_bag_equipped::render_bag_equipped_sidebar;
+use crate::ui::ui_guofeng_art::{paint_empty_state_medallion, paint_modal_scroll_header};
 use crate::ui::ui_item_tooltip::{build_item_tooltip_model, render_item_tooltip_body};
 use crate::ui::ui_market_pane::render_market_pane;
 use crate::ui::ui_skin::{
-    paint_inline_emblem, paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
+    paint_skinned_divider, show_skinned_panel, skinned_button, UiSkinCache,
 };
 use crate::ui_theme::{
     apply_guofeng_theme, grade_color, guofeng_card_frame, render_tiangan_seal, GOLD_HI, SAFE_HI,
@@ -79,18 +80,18 @@ pub fn show_bag_window_with_events_and_skin(
         .order(egui::Order::Foreground)
         .show(ctx, |ui| {
             show_skinned_panel(
-                ui, skin, catalog, "ui_login_card_frame", egui::Margin::symmetric(18, 14),
+                ui, skin, catalog, "ui_skin_lacquer_gilt", egui::Margin::symmetric(18, 14),
                 |ui, skin| {
-                    ui.set_width(936.0);
-                    ui.horizontal(|ui| {
-                        paint_inline_emblem(ui, skin, catalog, "ui_emblem_lotus", 17.0);
-                        ui.label(egui::RichText::new("仙盟斩道 · 乾坤百宝袋(Alt+E) / 仙府仓库(Alt+P) / 交易行(Alt+X)").size(14.5).strong().color(GOLD_HI));
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if skinned_button(ui, skin, catalog, "ui_btn_jade_9slice", None, None, "关闭", egui::vec2(64.0, 26.0), TEXT_PRIMARY, 11.5, true).clicked() {
-                                close_clicked = true;
-                            }
-                        });
-                    });
+                    let bag_w = (screen.width() - 44.0).clamp(820.0, 960.0);
+                    ui.set_width(bag_w);
+                    if paint_modal_scroll_header(
+                        ui, skin, catalog, "ui_icon_bag",
+                        "乾坤百宝袋 · 仙府仓库与仙盟交易行",
+                        "左观实时 3D 纸娃娃换装，右理典籍珍宝（Shift+点击图标可分享至世界频道）",
+                        bag_w,
+                    ) {
+                        close_clicked = true;
+                    }
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
@@ -129,7 +130,7 @@ pub fn show_bag_window_with_events_and_skin(
                                 render_bag_equipped_sidebar(ui, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
                                 ui.add_space(8.0);
                                 ui.vertical(|ui| {
-                                    ui.set_width(664.0);
+                                    ui.set_width((bag_w - 310.0).max(480.0));
                                     render_container_pane(ui, state, snap, data, catalog, icon_cache.as_deref_mut(), outbound, events);
                                 });
                             });
@@ -250,11 +251,22 @@ fn render_container_pane(
 
     let rows = collect_container_rows(snap, data, state, container);
     egui::ScrollArea::vertical().max_height(390.0).show(ui, |ui| {
+        if rows.is_empty() {
+            paint_empty_state_medallion(
+                ui,
+                460.0,
+                168.0,
+                "囊",
+                "此卷珍宝暂空",
+                "切换上方分类或检索条件，亦可前往养成工坊打造神兵、灵境探索寻宝。",
+                None,
+            );
+        }
         for row in &rows {
             let item_def = data.items.resolve(&row.item_def_id);
             guofeng_card_frame(grade_color(row.grade)).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    let icon_resp = paint_item_icon(ui, icon_cache.as_deref_mut(), catalog, item_def, row.grade, Some(row.bound), 32.0);
+                    let icon_resp = paint_item_icon(ui, icon_cache.as_deref_mut(), catalog, item_def, row.grade, Some(row.bound), 38.0);
                     if let Some(def) = item_def {
                         let model = build_item_tooltip_model(def, Some(snap), data, Some(row.grade), Some(row.bound), row.item_uid);
                         let mut dummy_id = false;

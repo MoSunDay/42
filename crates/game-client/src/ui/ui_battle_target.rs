@@ -12,6 +12,7 @@ use crate::ui::ui_battle_capture::is_unit_capturable_enemy;
 use crate::ui::ui_battle_cursor::{
     action_accent_colors, action_target_verb, render_battle_targeting_cursor_overlay,
 };
+use crate::ui::typography::{rich_heading_in, rich_numeric_in};
 use crate::ui::ui_theme::{
     grade_color, BG_CARD, BG_INSET, BORDER_GOLD, EMBER_HI, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI,
     TEXT_SECONDARY,
@@ -152,6 +153,18 @@ pub fn pick_random_alive_enemy(battle: &BattleClientState, salt: u64) -> Option<
 
 /// Render the top-center 99-second turn countdown medallion & optional target-selection banner.
 /// Returns `true` if the user clicked the Cancel button on the targeting banner.
+const BATTLE_TOP_BANNER_BOTTOM_KEY: &str = "xm_battle_top_banner_bottom_y";
+
+/// Read the dynamic bottom-Y of the top-center battle plaque so the Star-Tier Badge (`7★甲+`)
+/// always docks crisply below it with strictly ZERO overlap across all resolutions!
+pub fn battle_top_banner_bottom_y(ctx: &egui::Context) -> f32 {
+    ctx.data(|d| d.get_temp::<f32>(egui::Id::new(BATTLE_TOP_BANNER_BOTTOM_KEY)).unwrap_or(62.0))
+}
+
+/// Symmetrical 3-Wing Integrated Guofeng Top Battle Plaque:
+/// - Left Wing: Friendly alive count & remaining summons (`我方 10/10 · 召余 5`)
+/// - Center Core: Carved round title + tabular countdown (`99s`) + golden hourglass bar
+/// - Right Wing: Enemy alive count & PvP/PvE mode seal (`敌方 10/10 · PVE/PVP`)
 pub fn render_top_center_countdown(
     ctx: &egui::Context,
     battle: &BattleClientState,
@@ -167,51 +180,97 @@ pub fn render_top_center_countdown(
     let urgent = !playing && !submitted && secs_disp <= 15;
     let mut cancel_clicked = false;
 
-    egui::Area::new(egui::Id::new("xm_battle_top_center_timer"))
-        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 10.0))
+    let ally_side = battle.self_unit_ref.side;
+    let ally_alive = snap.units.iter().filter(|u| u.unit_ref.side == ally_side && u.alive).count();
+    let ally_total = snap.units.iter().filter(|u| u.unit_ref.side == ally_side).count();
+    let enemy_alive = snap.units.iter().filter(|u| u.unit_ref.side != ally_side && u.alive).count();
+    let enemy_total = snap.units.iter().filter(|u| u.unit_ref.side != ally_side).count();
+    let self_summons_rem = snap
+        .units
+        .iter()
+        .find(|u| u.unit_ref == battle.self_unit_ref)
+        .map(|u| 5u8.saturating_sub(u.summons_used))
+        .unwrap_or(5);
+
+    let area_resp = egui::Area::new(egui::Id::new("xm_battle_top_center_timer"))
+        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 8.0))
         .order(egui::Order::Foreground)
         .show(ctx, |ui| {
             ui.vertical_centered(|ui| {
                 egui::Frame::new()
-                    .fill(egui::Color32::from_rgba_unmultiplied(12, 18, 34, 224))
-                    .stroke(egui::Stroke::new(1.5, if urgent { PVP_HI } else { BORDER_GOLD }))
-                    .corner_radius(egui::CornerRadius::same(10))
-                    .inner_margin(egui::Margin::symmetric(18, 6))
+                    .fill(egui::Color32::from_rgba_unmultiplied(12, 18, 32, 224))
+                    .stroke(egui::Stroke::new(1.4, if urgent { PVP_HI } else { BORDER_GOLD }))
+                    .corner_radius(egui::CornerRadius::same(9))
+                    .inner_margin(egui::Margin::symmetric(14, 5))
                     .show(ui, |ui| {
-                        ui.vertical_centered(|ui| {
-                            let phase_tag = if playing { "回合演出中" }
-                                else if submitted { "已提交 · 等待结算" }
-                                else if pet_phase { "灵兽操作倒计时" }
-                                else { "人物决策倒计时" };
-                            ui.label(egui::RichText::new(format!("第 {} 回合 · {phase_tag}", snap.turn)).size(10.5).color(TEXT_SECONDARY));
-                            let (big_txt, big_col) = if playing { ("激战中".to_string(), JADE_HI) }
-                                else if submitted { ("待结算".to_string(), SAFE_HI) }
-                                else { (format!("{secs_disp:02}s"), if urgent { PVP_HI } else { GOLD_HI }) };
-                            ui.label(egui::RichText::new(big_txt).size(26.0).strong().color(big_col));
-                            let (bar_r, _) = ui.allocate_exact_size(egui::vec2(138.0, 5.0), egui::Sense::hover());
-                            ui.painter().rect_filled(bar_r, 2.5, BG_INSET);
-                            let frac = if playing || submitted { 1.0 } else { (remain / deadline).clamp(0.0, 1.0) };
-                            ui.painter().rect_filled(egui::Rect::from_min_size(bar_r.min, egui::vec2(bar_r.width() * frac, bar_r.height())), 2.5, big_col);
-                            if !playing && !submitted {
-                                ui.label(egui::RichText::new("超时自动随机普通攻击").size(9.0).color(if urgent { EMBER_HI } else { TEXT_SECONDARY }));
-                            }
+                        let paint_v_rule = |ui: &mut egui::Ui| {
+                            let (r, _) = ui.allocate_exact_size(egui::vec2(8.0, 28.0), egui::Sense::hover());
+                            ui.painter().line_segment(
+                                [egui::pos2(r.center().x, r.min.y + 2.0), egui::pos2(r.center().x, r.max.y - 2.0)],
+                                egui::Stroke::new(1.0, BORDER_GOLD.linear_multiply(0.45)),
+                            );
+                        };
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            // Left Wing: Friendly squad status
+                            ui.vertical(|ui| {
+                                ui.spacing_mut().item_spacing.y = 1.0;
+                                ui.label(rich_numeric_in(ui.ctx(), format!("我方 {ally_alive}/{ally_total}"), 11.5, SAFE_HI));
+                                ui.label(egui::RichText::new(format!("召余 {self_summons_rem}")).size(9.5).color(TEXT_SECONDARY));
+                            });
+                            paint_v_rule(ui);
+
+                            // Center Core: Round plaque + crisp tabular 99s timer + golden hourglass bar
+                            ui.vertical(|ui| {
+                                ui.spacing_mut().item_spacing.y = 2.0;
+                                let phase_tag = if playing { "回合演出中" }
+                                    else if submitted { "已提交" }
+                                    else if pet_phase { "灵兽操作" }
+                                    else { "人物决策" };
+                                ui.horizontal(|ui| {
+                                    ui.label(rich_heading_in(ui.ctx(), format!("第 {} 回合", snap.turn), 11.5, GOLD_HI));
+                                    ui.label(egui::RichText::new(format!("· {phase_tag}")).size(10.0).color(TEXT_SECONDARY));
+                                    let (big_txt, big_col) = if playing { ("激战中".to_string(), JADE_HI) }
+                                        else if submitted { ("待结算".to_string(), SAFE_HI) }
+                                        else { (format!("{secs_disp:02}s"), if urgent { PVP_HI } else { GOLD_HI }) };
+                                    ui.label(rich_numeric_in(ui.ctx(), big_txt, 17.0, big_col));
+                                });
+                                let (bar_r, _) = ui.allocate_exact_size(egui::vec2(154.0, 4.0), egui::Sense::hover());
+                                ui.painter().rect_filled(bar_r, 2.0, BG_INSET);
+                                let frac = if playing || submitted { 1.0 } else { (remain / deadline).clamp(0.0, 1.0) };
+                                let bar_col = if playing { JADE_HI } else if urgent { PVP_HI } else { GOLD_HI };
+                                ui.painter().rect_filled(
+                                    egui::Rect::from_min_size(bar_r.min, egui::vec2(bar_r.width() * frac, bar_r.height())),
+                                    2.0,
+                                    bar_col,
+                                );
+                            });
+                            paint_v_rule(ui);
+
+                            // Right Wing: Enemy squad status & PvP/PvE mode seal
+                            ui.vertical(|ui| {
+                                ui.spacing_mut().item_spacing.y = 1.0;
+                                ui.label(rich_numeric_in(ui.ctx(), format!("敌方 {enemy_alive}/{enemy_total}"), 11.5, PVP_HI));
+                                let mode_lbl = if snap.context.is_pvp() { "PVP · 耗充能" } else { "PVE · 免充能" };
+                                ui.label(egui::RichText::new(mode_lbl).size(9.5).color(if snap.context.is_pvp() { EMBER_HI } else { JADE_HI }));
+                            });
                         });
                     });
 
                 if let Some(act) = pending_action {
-                    ui.add_space(6.0);
+                    ui.add_space(5.0);
                     egui::Frame::new()
                         .fill(egui::Color32::from_rgba_unmultiplied(24, 18, 12, 232))
                         .stroke(egui::Stroke::new(1.3, GOLD_HI))
                         .corner_radius(egui::CornerRadius::same(7))
-                        .inner_margin(egui::Margin::symmetric(12, 5))
+                        .inner_margin(egui::Margin::symmetric(12, 4))
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
                                 ui.label(
                                     egui::RichText::new(format!(
                                         "请选择释放目标：【{}】 → 点击{}（右键/Esc 取消）",
                                         act.display_name(), act.target_kind().zh_prompt()
-                                    )).size(12.0).strong().color(GOLD_HI),
+                                    )).size(11.5).strong().color(GOLD_HI),
                                 );
                                 if ui.small_button("取消").clicked() {
                                     cancel_clicked = true;
@@ -222,6 +281,8 @@ pub fn render_top_center_countdown(
             });
         });
 
+    let bottom_y = (area_resp.response.rect.max.y + 4.0).max(58.0);
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new(BATTLE_TOP_BANNER_BOTTOM_KEY), bottom_y));
     cancel_clicked
 }
 
@@ -255,8 +316,6 @@ fn render_unit_hover_tooltip(ui: &mut egui::Ui, battle: &BattleClientState, u: &
     }
 }
 
-/// Project battlefield units to screen space for clean HP/Name overhead plates & clickable target picking.
-/// Returns `Some(UnitRef)` when a valid target is clicked while `pending_action` is active.
 pub fn render_battlefield_units_and_targeting(
     ctx: &egui::Context,
     battle: &mut BattleClientState,

@@ -151,18 +151,21 @@ fn fs_main(in: VertexOut) -> @location(0) vec4<f32> {
             let strand_shift = sin(az * 10.0) * 0.036
                              + sin(az * 21.0 + 1.2) * 0.018
                              + cos(az * 37.0 - 0.6) * 0.008;
-            let micro_grain = 0.968 + 0.032 * sin(az * 28.0 + n.y * 7.5);
+            let uv_strand = sin(in.uv.x * 42.0 + in.uv.y * 4.5) * 0.022
+                          + cos(in.uv.x * 84.0 - in.uv.y * 3.0) * 0.012;
+            let micro_grain = 0.955 + 0.032 * sin(az * 28.0 + n.y * 7.5) + uv_strand;
+            let tip_feather = smoothstep_f(0.58, 1.0, clamp(in.uv.y, 0.0, 1.0));
 
-            let ny_p = (n.y - (0.36 + strand_shift)) / 0.135;
-            let ring_p = exp(-(ny_p * ny_p)) * (0.34 + 0.66 * max(ndotl, 0.0)) * pow(ndotv, 0.35);
-            let ring_p_col = mix(alb * 1.15 + vec3<f32>(0.10), vec3<f32>(0.95, 0.97, 1.0), 0.62) * (ring_p * 0.40 * hl_damp);
+            let ny_p = (n.y - (0.38 + strand_shift + uv_strand * 0.55)) / 0.125;
+            let ring_p = exp(-(ny_p * ny_p)) * (0.34 + 0.66 * max(ndotl, 0.0)) * pow(ndotv, 0.32);
+            let ring_p_col = mix(alb * 1.15 + vec3<f32>(0.10), vec3<f32>(0.96, 0.98, 1.0), 0.66) * (ring_p * 0.44 * hl_damp);
 
-            let ny_s = (n.y - (0.14 + strand_shift * 0.65)) / 0.21;
-            let ring_s = exp(-(ny_s * ny_s)) * (0.28 + 0.72 * max(ndotl + 0.15, 0.0)) * pow(ndotv, 0.45);
-            let ring_s_col = clamp(alb * 1.38 + vec3<f32>(0.06, 0.05, 0.08), vec3<f32>(0.0), vec3<f32>(1.0)) * (ring_s * 0.22 * hl_damp);
+            let ny_s = (n.y - (0.13 + strand_shift * 0.68 - uv_strand * 0.4)) / 0.20;
+            let ring_s = exp(-(ny_s * ny_s)) * (0.28 + 0.72 * max(ndotl + 0.18, 0.0)) * pow(ndotv, 0.42);
+            let ring_s_col = clamp(alb * 1.42 + vec3<f32>(0.08, 0.06, 0.09), vec3<f32>(0.0), vec3<f32>(1.0)) * (ring_s * 0.24 * hl_damp);
 
-            let rim_tint = mix(alb * 1.15 + vec3<f32>(0.10), vec3<f32>(0.80, 0.90, 1.0), 0.56);
-            let rim_c = rim_tint * (rim * 0.24 * mix(1.0, 0.45, bright_hair));
+            let rim_tint = mix(alb * 1.18 + vec3<f32>(0.10), vec3<f32>(0.84, 0.92, 1.0), 0.54);
+            let rim_c = rim_tint * (rim * (0.24 + 0.14 * tip_feather) * mix(1.0, 0.45, bright_hair));
             col = alb * shadow_tint * micro_grain + ring_p_col + ring_s_col + rim_c;
         } else if shader_id == 3u {
             let refl_y = clamp(2.0 * ndotv * n.y, -1.0, 1.0);

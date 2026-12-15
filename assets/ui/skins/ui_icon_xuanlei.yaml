@@ -1,0 +1,7 @@
+id: ui_icon_xuanlei
+category: ui
+name: "门派徽纹·玄雷殿"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: circle, inset: 2.5, radius: 22.0, fill_top: "#291B4C", fill_bot: "#120B24", stroke: "#B67CFF", stroke_width: 1.8 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 4.0, d: "M 27 7 L 14 25 L 23 25 L 19 41 L 34 21 L 25 21 Z", fill_top: "#F4E2FF", fill_bot: "#9B52F6", stroke: "#2F1258", stroke_width: 1.2, glow: "#C68EFF", glow_radius: 3.0 }

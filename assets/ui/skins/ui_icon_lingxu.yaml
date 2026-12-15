@@ -1,0 +1,8 @@
+id: ui_icon_lingxu
+category: ui
+name: "门派徽纹·灵虚宫"
+ui: { kind: emblem_icon, width: 48, height: 48 }
+layers:
+  - { type: sdf_shape, shape: circle, inset: 2.5, radius: 22.0, fill_top: "#1A333C", fill_bot: "#0D1A22", stroke: "$colors.border_gold", stroke_width: 1.8 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 4.0, d: "M 24 9 Q 36 9 36 24 Q 36 39 24 39 Q 18 39 18 31 Q 18 24 24 24 Q 30 24 30 16 Q 30 9 24 9 Z", fill_top: "$colors.gold_hi", fill_bot: "$colors.border_gold", stroke: "#38280E", stroke_width: 1.2, glow: "$colors.gold_hi", glow_radius: 2.4 }
+  - { type: svg_path, view_box: [0, 0, 48, 48], pad: 4.0, d: "M 24 14 L 26 16 L 24 18 L 22 16 Z M 24 30 L 26 32 L 24 34 L 22 32 Z", fill_top: "$colors.jade_hi", fill_bot: "$colors.jade_hi" }

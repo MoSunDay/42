@@ -13,9 +13,10 @@ use shared_proto::{CharSnapshot, ItemContainer};
 
 use crate::catalog::AssetCatalog;
 use crate::ui::item_icon_cache::{paint_item_icon, ItemIconCache};
+use crate::ui::typography::{rich_calligraphy_in, rich_caption, rich_heading_in, rich_numeric_in};
 use crate::ui::ui_theme::{
-    grade_color, render_tiangan_seal, BORDER_GOLD, EMBER_HI, GOLD_HI, JADE_HI, SAFE_HI,
-    TEXT_SECONDARY,
+    grade_color, render_tiangan_seal, BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
+    GOLD_HI, JADE_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 /// Cross-platform UI interaction intent emitted from an Item Tooltip or Pinned Detail Modal.
@@ -218,7 +219,7 @@ fn describe_domain_ref(domain_ref: &ItemDomainRef, data: &GameData) -> Vec<Strin
     }
 }
 
-/// Render unified item tooltip body (usable inside both hover popups and interactive inspect modals).
+/// Render unified Ancient Codex Scroll Card tooltip body (hover popup & interactive inspect modal).
 #[allow(clippy::too_many_arguments)]
 pub fn render_item_tooltip_body(
     ui: &mut egui::Ui,
@@ -230,84 +231,123 @@ pub fn render_item_tooltip_body(
     show_canonical_id: &mut bool,
     intents: &mut Vec<ItemTooltipIntent>,
 ) {
-    ui.horizontal(|ui| {
-        paint_item_icon(ui, icon_cache, catalog, Some(def), model.grade, Some(model.bound), 44.0);
-        ui.vertical(|ui| {
+    let g_col = grade_color(model.grade);
+    // 1. Top Codex Lacquer-Gold Banner Plaque
+    egui::Frame::new()
+        .fill(egui::Color32::from_rgba_unmultiplied(24, 21, 18, 224))
+        .stroke(egui::Stroke::new(1.0, g_col.linear_multiply(0.85)))
+        .corner_radius(egui::CornerRadius::same(6))
+        .inner_margin(egui::Margin::symmetric(10, 8))
+        .show(ui, |ui| {
             ui.horizontal(|ui| {
-                render_tiangan_seal(ui, model.grade);
-                ui.colored_label(grade_color(model.grade), egui::RichText::new(&model.name).strong().size(15.0));
-            });
-            ui.horizontal(|ui| {
-                ui.colored_label(JADE_HI, format!("{} · {}", model.category_zh, model.sub_category_zh));
-                ui.separator();
-                let badge_col = if model.bound { EMBER_HI } else { SAFE_HI };
-                ui.colored_label(badge_col, &model.trade_badge);
+                paint_item_icon(ui, icon_cache, catalog, Some(def), model.grade, Some(model.bound), 48.0);
+                ui.add_space(6.0);
+                ui.vertical(|ui| {
+                    ui.horizontal(|ui| {
+                        render_tiangan_seal(ui, model.grade);
+                        ui.label(rich_heading_in(ui.ctx(), &model.name, 14.5, g_col));
+                    });
+                    ui.add_space(2.0);
+                    ui.horizontal(|ui| {
+                        ui.colored_label(JADE_HI, egui::RichText::new(format!("{} · {}", model.category_zh, model.sub_category_zh)).size(10.5));
+                        let badge_col = if model.bound { EMBER_HI } else { SAFE_HI };
+                        egui::Frame::new()
+                            .fill(egui::Color32::from_rgba_unmultiplied(badge_col.r(), badge_col.g(), badge_col.b(), 28))
+                            .stroke(egui::Stroke::new(0.8, badge_col.linear_multiply(0.75)))
+                            .corner_radius(egui::CornerRadius::same(4))
+                            .inner_margin(egui::Margin::symmetric(5, 1))
+                            .show(ui, |ui| {
+                                ui.colored_label(badge_col, egui::RichText::new(&model.trade_badge).size(10.0).strong());
+                            });
+                    });
+                });
             });
         });
-    });
-    ui.separator();
 
-    if !model.description.is_empty() {
-        ui.label(&model.description);
-    }
-    for line in &model.domain_lines {
-        ui.colored_label(GOLD_HI, format!("• {line}"));
-    }
-    if !model.lore.is_empty() {
-        ui.colored_label(TEXT_SECONDARY, egui::RichText::new(&model.lore).italics());
-    }
     if let Some(ins) = &model.crafter_inscription {
-        ui.add_space(3.0);
-        ui.colored_label(EMBER_HI, egui::RichText::new(ins).strong().size(13.5));
+        ui.add_space(4.0);
+        ui.label(rich_calligraphy_in(ui.ctx(), ins, 13.5, EMBER_HI));
     }
+
+    // 2. Middle Structured Codex Parameter Tablet
+    ui.add_space(6.0);
+    egui::Frame::new()
+        .fill(BG_INSET)
+        .stroke(egui::Stroke::new(0.85, BORDER_SUBTLE))
+        .corner_radius(egui::CornerRadius::same(6))
+        .inner_margin(egui::Margin::symmetric(10, 8))
+        .show(ui, |ui| {
+            if !model.description.is_empty() {
+                ui.label(egui::RichText::new(&model.description).size(11.5).color(TEXT_PRIMARY));
+            }
+            if !model.domain_lines.is_empty() {
+                ui.add_space(4.0);
+                for line in &model.domain_lines {
+                    ui.colored_label(GOLD_HI, egui::RichText::new(format!("◆ {line}")).size(11.0));
+                }
+            }
+            if !model.lore.is_empty() {
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new(format!("「{}」", model.lore)).italics().size(10.5).color(TEXT_SECONDARY));
+            }
+        });
 
     if model.owned_bag > 0 || model.owned_warehouse > 0 {
-        ui.separator();
-        ui.colored_label(
-            SAFE_HI,
-            format!("当前拥有：背包 {} | 仙府仓库 {}", model.owned_bag, model.owned_warehouse),
-        );
-    }
-
-    if !model.source_maps.is_empty() {
-        ui.separator();
-        ui.horizontal_wrapped(|ui| {
-            ui.colored_label(TEXT_SECONDARY, "产出地图:");
-            for (mid, mname) in &model.source_maps {
-                if interactive {
-                    if ui.small_button(format!("[图] {mname}")).clicked() {
-                        intents.push(ItemTooltipIntent::TeleportToMap {
-                            map_id: mid.clone(),
-                            map_name: mname.clone(),
-                        });
-                    }
-                } else {
-                    ui.colored_label(JADE_HI, format!("[{mname}]"));
-                }
-            }
+        ui.add_space(5.0);
+        ui.horizontal(|ui| {
+            ui.label(rich_caption("行囊藏量").size(10.5));
+            ui.label(rich_numeric_in(ui.ctx(), format!("背包 {} · 仙府仓库 {}", model.owned_bag, model.owned_warehouse), 11.0, SAFE_HI));
         });
     }
 
-    if !model.source_activities.is_empty() {
-        ui.horizontal_wrapped(|ui| {
-            ui.colored_label(TEXT_SECONDARY, "产出玩法:");
-            for (aid, aname) in &model.source_activities {
-                if interactive {
-                    if ui.small_button(format!("[玩] {aname}")).clicked() {
-                        intents.push(ItemTooltipIntent::OpenActivity {
-                            activity_id: aid.clone(),
-                            activity_name: aname.clone(),
-                        });
-                    }
-                } else {
-                    ui.colored_label(GOLD_HI, format!("[{aname}]"));
+    // 3. Bottom Origin Map & Activity Seal Chips
+    if !model.source_maps.is_empty() || !model.source_activities.is_empty() {
+        ui.add_space(5.0);
+        egui::Frame::new()
+            .fill(BG_CARD)
+            .stroke(egui::Stroke::new(0.8, BORDER_GOLD.linear_multiply(0.45)))
+            .corner_radius(egui::CornerRadius::same(6))
+            .inner_margin(egui::Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                if !model.source_maps.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(rich_caption("产出疆域:").size(10.5));
+                        for (mid, mname) in &model.source_maps {
+                            if interactive {
+                                if ui.small_button(format!("[图] {mname}")).clicked() {
+                                    intents.push(ItemTooltipIntent::TeleportToMap {
+                                        map_id: mid.clone(),
+                                        map_name: mname.clone(),
+                                    });
+                                }
+                            } else {
+                                ui.colored_label(JADE_HI, egui::RichText::new(format!("[{mname}]")).size(10.5));
+                            }
+                        }
+                    });
                 }
-            }
-        });
+                if !model.source_activities.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(rich_caption("产出玩法:").size(10.5));
+                        for (aid, aname) in &model.source_activities {
+                            if interactive {
+                                if ui.small_button(format!("[玩] {aname}")).clicked() {
+                                    intents.push(ItemTooltipIntent::OpenActivity {
+                                        activity_id: aid.clone(),
+                                        activity_name: aname.clone(),
+                                    });
+                                }
+                            } else {
+                                ui.colored_label(GOLD_HI, egui::RichText::new(format!("[{aname}]")).size(10.5));
+                            }
+                        }
+                    });
+                }
+            });
     }
 
     if interactive {
-        ui.separator();
+        ui.add_space(6.0);
         ui.horizontal(|ui| {
             if ui.small_button("发送物品链接至聊天").clicked() {
                 let token = crate::ui::ui_chat_links::format_chat_item_link(
@@ -329,7 +369,7 @@ pub fn render_item_tooltip_body(
     }
 }
 
-/// Show a floating interactive read-only item detail modal (e.g. clicked from Bag or Chat Link).
+/// Show a floating interactive read-only item detail modal (clicked from Bag, Equipped or Chat Link).
 #[allow(clippy::too_many_arguments)]
 pub fn show_pinned_item_modal(
     ctx: &egui::Context,
@@ -354,13 +394,18 @@ pub fn show_pinned_item_modal(
         active.item_uid,
     );
     let mut keep_open = true;
-    egui::Window::new(format!("物品典籍 · {}", model.name))
+    egui::Window::new(format!("古籍典籍 · {}", model.name))
         .open(&mut keep_open)
         .order(egui::Order::Tooltip)
         .collapsible(false)
         .resizable(false)
-        .default_width(370.0)
-        .frame(egui::Frame::window(ctx.style_of(egui::Theme::Dark).as_ref()).stroke(egui::Stroke::new(1.4, BORDER_GOLD)))
+        .default_width(384.0)
+        .frame(
+            egui::Frame::window(ctx.style_of(egui::Theme::Dark).as_ref())
+                .fill(egui::Color32::from_rgba_unmultiplied(15, 20, 32, 244))
+                .stroke(egui::Stroke::new(1.5, BORDER_GOLD))
+                .inner_margin(egui::Margin::symmetric(12, 10)),
+        )
         .show(ctx, |ui| {
             render_item_tooltip_body(ui, &model, def, catalog, icon_cache, true, &mut active.show_canonical_id, intents);
         });

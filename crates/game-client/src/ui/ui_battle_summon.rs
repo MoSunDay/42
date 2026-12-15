@@ -8,7 +8,9 @@ use shared_proto::CharSnapshot;
 
 use crate::assets::catalog::AssetCatalog;
 use crate::battle_scene::{BattleClientState, PetSummonButtonView};
+use crate::rendering::portrait_studio::PortraitTheme;
 use crate::ui::item_icon_cache::ItemIconCache;
+use crate::ui::ui_portrait_frame::{paint_guofeng_portrait_frame, PortraitFrameShape, PortraitFrameSpec};
 use crate::ui::ui_pet_subtabs::{role_cn, skill_tier_color};
 use crate::ui::ui_theme::{
     grade_color, render_stat_bar, BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI,
@@ -216,7 +218,7 @@ pub fn render_top_left_battle_hero_card(
     battle: &BattleClientState,
     hint: &str,
     catalog: Option<&AssetCatalog>,
-    icon_cache: Option<&mut ItemIconCache>,
+    mut icon_cache: Option<&mut ItemIconCache>,
     char_snap: Option<&CharSnapshot>,
 ) {
     let Some(self_u) = battle.self_unit() else {
@@ -237,21 +239,29 @@ pub fn render_top_left_battle_hero_card(
                 .show(ui, |ui| {
                     ui.vertical(|ui| {
             ui.horizontal_top(|ui| {
-                // Hero Bust Portrait (Top-Left consistent with World HUD)
-                let av_sz = egui::vec2(50.0, 50.0);
-                let (rect, _) = ui.allocate_exact_size(av_sz, egui::Sense::hover());
-                let tid = match (icon_cache, catalog, char_snap) {
-                    (Some(c), Some(cat), Some(sn)) => c.ensure_hero_portrait(ui.ctx(), cat, sn, 100),
+                // Hero 3/4 Cinema Bust Portrait inside Carved Octagonal Jade Frame
+                let hero_theme = char_snap
+                    .map(|sn| PortraitTheme::from_class_id(sn.class_id, sn.sect_chosen))
+                    .unwrap_or(PortraitTheme::SanXiu);
+                let hero_burn = char_snap.is_some_and(|sn| sn.equipment.iter().any(|e| e.burn_active));
+                let tid = match (icon_cache.as_deref_mut(), catalog, char_snap) {
+                    (Some(c), Some(cat), Some(sn)) => c.ensure_hero_portrait(ui.ctx(), cat, sn, 128),
                     _ => None,
                 };
-                ui.painter().rect_filled(rect, 6.0, BG_INSET);
-                if let Some(id) = tid {
-                    let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-                    ui.painter().image(id, rect.shrink(1.0), uv, egui::Color32::WHITE);
-                } else {
-                    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "主", egui::FontId::proportional(18.0), GOLD_HI);
-                }
-                ui.painter().rect_stroke(rect, 6.0, egui::Stroke::new(1.3, BORDER_GOLD), egui::StrokeKind::Inside);
+                paint_guofeng_portrait_frame(
+                    ui,
+                    tid,
+                    PortraitFrameSpec {
+                        size: 54.0,
+                        shape: PortraitFrameShape::OctagonJade,
+                        theme: hero_theme,
+                        grade: None,
+                        badge: Some("主"),
+                        fallback_glyph: "主",
+                        burn_active: hero_burn,
+                        clickable: false,
+                    },
+                );
 
                 ui.add_space(4.0);
                 ui.vertical(|ui| {
@@ -265,10 +275,35 @@ pub fn render_top_left_battle_hero_card(
                 });
                 if let Some(pet) = active_pet {
                     ui.add_space(6.0);
+                    let pet_grade = battle
+                        .pet_roster
+                        .iter()
+                        .find(|r| r.name == pet.name)
+                        .map(|r| r.grade)
+                        .unwrap_or(game_data::Grade::Bing);
+                    let pet_tid = match (icon_cache.as_deref_mut(), catalog) {
+                        (Some(c), Some(cat)) => c.ensure_pet_portrait(ui.ctx(), cat, &pet.asset_id, pet_grade, 96),
+                        _ => None,
+                    };
+                    paint_guofeng_portrait_frame(
+                        ui,
+                        pet_tid,
+                        PortraitFrameSpec {
+                            size: 44.0,
+                            shape: PortraitFrameShape::CircularMedallion,
+                            theme: PortraitTheme::SpiritPet(pet_grade),
+                            grade: Some(pet_grade),
+                            badge: Some(pet_grade.zh_name()),
+                            fallback_glyph: "宠",
+                            burn_active: false,
+                            clickable: false,
+                        },
+                    );
+                    ui.add_space(3.0);
                     ui.vertical(|ui| {
                         ui.colored_label(JADE_HI, format!("[宠] {}", pet.name));
-                        render_stat_bar(ui, "血", pet.hp, pet.max_hp, SAFE_HI, 116.0);
-                        render_stat_bar(ui, "蓝", pet.mp, pet.max_mp, JADE_HI, 116.0);
+                        render_stat_bar(ui, "血", pet.hp, pet.max_hp, SAFE_HI, 108.0);
+                        render_stat_bar(ui, "蓝", pet.mp, pet.max_mp, JADE_HI, 108.0);
                     });
                 }
             });

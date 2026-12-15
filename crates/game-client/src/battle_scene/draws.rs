@@ -5,7 +5,7 @@ use shared_proto::{BattleContext, BattleUnitSnapshot, UnitRef};
 
 use crate::anim_blend::resolve_unit_base_anim;
 use crate::render_core::{Camera25D, SceneDrawRequest};
-use crate::vfx_choreo::{append_persistent_status_auras_for_unit, append_pre_aim_3d_draws};
+use crate::vfx_choreo::{append_persistent_status_auras_with_focus, append_pre_aim_3d_draws};
 
 use super::{
     diagonal_formation_pos, formation_world_pos, party_effect_visual, ActiveBattleVfx,
@@ -224,14 +224,17 @@ impl BattleClientState {
                     };
                     append_unit_foot_ring(pos, mesh, pcol, scol, 0.98, -time_sec * 56.0, 0.78, &mut draws);
                 } else if u.alive && any_burn_active {
+                    let is_focus = Some(u.unit_ref) == acting_play_unit
+                        || Some(u.unit_ref) == self.active_command_unit
+                        || Some(u.unit_ref) == self.selected_target;
                     append_unit_foot_ring(
                         pos,
                         "__vfx_fx__:circle:lotus",
-                        [1.0, 0.34, 0.12],
-                        [1.0, 0.84, 0.32],
-                        0.82,
-                        time_sec * 44.0,
-                        0.72,
+                        [0.92, 0.34, 0.14],
+                        [0.96, 0.76, 0.32],
+                        0.74,
+                        time_sec * 34.0,
+                        if is_focus { 0.48 } else { 0.24 },
                         &mut draws,
                     );
                 } else if u.alive && !u.is_pet {
@@ -241,15 +244,18 @@ impl BattleClientState {
                             "__vfx_fx__:circle:bagua",
                             pcol,
                             scol,
-                            0.74,
-                            time_sec * 22.0,
-                            0.46,
+                            0.68,
+                            time_sec * 18.0,
+                            0.20,
                             &mut draws,
                         );
                     }
                 }
-                // Emit 3-tier spatially separated persistent 3D Buff/Debuff auras on alive units!
-                append_persistent_status_auras_for_unit(u, pos, time_sec, &mut draws);
+                // Subject-first governed 3D status auras: quiet at idle, luminous focus lift on caster/target!
+                let is_focus_unit = Some(u.unit_ref) == acting_play_unit
+                    || Some(u.unit_ref) == self.active_command_unit
+                    || Some(u.unit_ref) == self.selected_target;
+                append_persistent_status_auras_with_focus(u, pos, time_sec, is_focus_unit, &mut draws);
             }
         }
 
@@ -322,7 +328,7 @@ fn append_formation_floor_arrays(time_sec: f32, out: &mut Vec<SceneDrawRequest>)
         [0.24, 0.20, 0.09],
         2.05,
         time_sec * 4.0,
-        0.04,
+        0.18,
         out,
     );
     // Enemy top-left 45-degree formation rune array (ultra-subtle crimson + bronze)
@@ -333,7 +339,7 @@ fn append_formation_floor_arrays(time_sec: f32, out: &mut Vec<SceneDrawRequest>)
         [0.24, 0.17, 0.07],
         2.05,
         -time_sec * 4.0,
-        0.04,
+        0.18,
         out,
     );
 }

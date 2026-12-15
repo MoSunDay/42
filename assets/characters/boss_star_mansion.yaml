@@ -21,4 +21,14 @@ proportions:
   head_scale: 0.98
   torso_width: 1.12
 outfit:
+  style: warrior
+  pauldrons: true
+  wide_sleeves: false
   back_accessory: halo
+weapon:
+  type: spear
+  stance: spear
+  tier: s
+  scale: 1.08
+  tassel_color: '#F5C242'
+  glow: 0.65

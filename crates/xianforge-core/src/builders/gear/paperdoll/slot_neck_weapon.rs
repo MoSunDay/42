@@ -178,8 +178,8 @@ pub fn build_equipped_weapon_parts(
     let c_pri = hex_to_rgb(&spec.primary_color);
     let c_acc = hex_to_rgb(&spec.accent_color);
     if spec.visual_preset == "gourd_staff" {
-        let gourd_prof = [(0.008, 0.0), (0.068, 0.04), (0.064, 0.095), (0.032, 0.135), (0.048, 0.180), (0.018, 0.215)];
-        let (v, f) = make_lathe(&gourd_prof, 16, 1.0, true, true, [0.095, 0.44, 0.0], (0.0, TAU));
+        let gourd_prof = [(0.006, 0.0), (0.046, 0.03), (0.043, 0.070), (0.022, 0.100), (0.034, 0.132), (0.012, 0.158)];
+        let (v, f) = make_lathe(&gourd_prof, 16, 1.0, true, true, [0.066, 0.48, 0.0], (0.0, TAU));
         parts.push(make_mesh_part("eq_wpn_jade_gourd", "weapon_r", v, f, c_pri, MaterialSpec::jade("eq_gourd_jade", 0.24), 0.16, Some(c_acc), false));
         let (v, f) = make_torus(0.034, 0.007, 14, 6, [0.095, 0.575, 0.0], false);
         parts.push(make_mesh_part("eq_wpn_gourd_cord", "weapon_r", v, f, c_acc, MaterialSpec::gold("eq_gourd_gold"), 0.0, None, false));

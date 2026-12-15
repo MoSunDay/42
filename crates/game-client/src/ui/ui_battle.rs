@@ -199,7 +199,7 @@ pub fn render_battle_egui_frame(
                         );
                         let mut tip = String::new();
                         if let Some(reason) = &sk.disabled_reason {
-                            tip.push_str(&format!("⚠ {reason}\n"));
+                            tip.push_str(&format!("[警] {reason}\n"));
                         }
                         tip.push_str(&sk.description);
                         if sk.power_pct > 0 {
@@ -267,7 +267,7 @@ pub fn render_battle_egui_frame(
                 CommandTab::Medicines => {
                     for med in &medicines {
                         let res_warn = if med.next_resistance_pct > 0 {
-                            format!(" [⚠药抗 -{}%]", med.next_resistance_pct)
+                            format!(" [警·药抗 -{}%]", med.next_resistance_pct)
                         } else {
                             String::new()
                         };

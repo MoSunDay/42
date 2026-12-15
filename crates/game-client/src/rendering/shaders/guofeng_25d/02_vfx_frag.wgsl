@@ -50,13 +50,14 @@ fn fs_shader_14_burst(in: VertexOut, opacity: f32) -> vec4<f32> {
     return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(4.5)), clamp(alpha, 0.0, 1.0));
 }
 
-// Shader 13: Procedural Ground Magic Circle Decal
+// Shader 13: Procedural Ground Magic Circle Decal (Fine-Line Antique Bronze / Jade, Zero White Fog)
 fn fs_shader_13_magic_circle(in: VertexOut, opacity: f32) -> vec4<f32> {
     let uv = in.mat_params.xy;
     let pat = in.mat_params.z;
     let life = clamp(in.inst_shadow_phase.z, 0.0, 1.0);
     let t = in.inst_shadow_phase.w;
-    let boost = max(in.inst_shadow_phase.y, 0.5);
+    // Honor low idle intensities (0.04..0.32) instead of clamping up to 0.5!
+    let boost = clamp(in.inst_shadow_phase.y, 0.03, 1.55);
 
     let r = length(uv);
     if r > 1.0 {
@@ -65,132 +66,150 @@ fn fs_shader_13_magic_circle(in: VertexOut, opacity: f32) -> vec4<f32> {
     let ang = atan2(uv.y, uv.x);
     var pri = in.albedo;
     if in.inst_dye_tint.w > 0.001 {
-        pri = mix(pri, in.inst_dye_tint.rgb, in.inst_dye_tint.w);
+        pri = mix(pri, in.inst_dye_tint.rgb, clamp(in.inst_dye_tint.w, 0.0, 1.0));
     }
-    var sec = mix(pri, vec3<f32>(1.0, 0.95, 0.78), 0.55);
+    var sec = mix(pri, vec3<f32>(0.92, 0.80, 0.48), 0.48);
     if in.inst_grade_rim.w > 0.001 {
         sec = in.inst_grade_rim.rgb;
     }
 
-    // Crisp concentric rings + expanding shockwave pulse
-    let outer_ring = exp(-pow((r - 0.86) * 26.0, 2.0));
-    let mid_ring = exp(-pow((r - 0.56) * 28.0, 2.0));
-    let shock_r = clamp(life * 1.15, 0.05, 0.96);
-    let shock_ring = exp(-pow((r - shock_r) * 18.0, 2.0)) * (1.0 - life * 0.6);
+    // Crisp fine-line concentric filigree rings + subtle outer radial vignette fade
+    let edge_fade = 1.0 - smoothstep_f(0.84, 1.0, r);
+    let outer_ring = exp(-pow((r - 0.86) * 36.0, 2.0));
+    let mid_ring = exp(-pow((r - 0.58) * 38.0, 2.0)) * 0.72;
+    let shock_r = clamp(life * 1.12, 0.06, 0.94);
+    let shock_ring = select(0.0, exp(-pow((r - shock_r) * 24.0, 2.0)) * (1.0 - life * 0.65), life > 0.005);
 
     var glyph = 0.0;
     if pat < 0.5 {
-        // Pattern 0: Bagua / Star Seal Array (8 trigrams + rotating octagonal rune band)
-        let rot_a = ang + t * 1.45;
+        // Pattern 0: Bagua / Star Seal Array (fine octagonal rune band + crisp trigram dashes)
+        let rot_a = ang + t * 0.95;
         let oct_r = 0.74 / max(cos(fract((rot_a / 0.785398) + 0.5) * 0.785398 - 0.392699), 0.70);
-        let oct_line = exp(-pow((r - oct_r) * 24.0, 2.0));
-        let spokes = pow(abs(cos(rot_a * 4.0)), 18.0) * smoothstep_f(0.18, 0.35, r) * (1.0 - smoothstep_f(0.78, 0.92, r));
-        let trigram = smoothstep_f(0.25, 0.75, sin(rot_a * 8.0)) * exp(-pow((r - 0.71) * 15.0, 2.0));
-        glyph = max(max(oct_line, spokes * 0.85), trigram * 0.75);
+        let oct_line = exp(-pow((r - oct_r) * 34.0, 2.0));
+        let spokes = pow(abs(cos(rot_a * 4.0)), 26.0) * smoothstep_f(0.22, 0.36, r) * (1.0 - smoothstep_f(0.76, 0.90, r));
+        let trigram = smoothstep_f(0.32, 0.78, sin(rot_a * 8.0)) * exp(-pow((r - 0.70) * 24.0, 2.0));
+        glyph = max(max(oct_line * 0.92, spokes * 0.65), trigram * 0.68);
     } else if pat < 1.5 {
-        // Pattern 1: Lotus Array (8-petal blooming spirit lotus)
-        let rot_a = ang - t * 1.15;
+        // Pattern 1: Lotus Array (fine 8-petal outline — zero opaque white core fog!)
+        let rot_a = ang - t * 0.85;
         let petal_r = 0.44 + 0.34 * abs(cos(rot_a * 4.0));
-        let petal_edge = exp(-pow((r - petal_r) * 20.0, 2.0));
-        let inner_bloom = exp(-pow((r - (0.22 + 0.16 * abs(sin(rot_a * 4.0)))) * 22.0, 2.0));
-        let soft_glow = (1.0 - smoothstep_f(0.0, 0.78, r)) * 0.28;
-        glyph = max(max(petal_edge, inner_bloom * 0.9), soft_glow);
+        let petal_edge = exp(-pow((r - petal_r) * 30.0, 2.0));
+        let inner_bloom = exp(-pow((r - (0.22 + 0.14 * abs(sin(rot_a * 4.0)))) * 32.0, 2.0));
+        glyph = max(petal_edge * 0.90, inner_bloom * 0.72);
     } else if pat < 2.5 {
-        // Pattern 2: Thunder Array (jagged electric cracks + high-frequency ring)
-        let rot_a = ang + t * 2.2;
-        let zig = fbm2(vec2<f32>(rot_a * 2.8, r * 7.0 - t * 3.5));
-        let bolt_rays = pow(abs(sin(rot_a * 6.0 + zig * 2.4)), 14.0) * (1.0 - smoothstep_f(0.82, 0.98, r));
-        let crack_ring = exp(-pow((r - (0.64 + (zig - 0.5) * 0.14)) * 22.0, 2.0));
-        glyph = max(bolt_rays * 0.95, crack_ring);
-    } else if pat < 3.5 {
-        // Pattern 3: Sword Intent Array (4-blade compass star + sharp radial slashes)
+        // Pattern 2: Thunder Array (fine electric cracks + crisp outer spark ring)
         let rot_a = ang + t * 1.8;
-        let star_r = 0.30 + 0.56 * pow(abs(cos(rot_a * 2.0)), 3.0);
-        let star_line = exp(-pow((r - star_r) * 24.0, 2.0));
-        let cross_beams = pow(abs(cos(rot_a * 2.0)), 28.0) * (1.0 - smoothstep_f(0.85, 0.98, r));
-        glyph = max(star_line, cross_beams * 0.95);
+        let zig = fbm2(vec2<f32>(rot_a * 2.8, r * 7.0 - t * 3.0));
+        let bolt_rays = pow(abs(sin(rot_a * 6.0 + zig * 2.4)), 20.0) * (1.0 - smoothstep_f(0.80, 0.96, r));
+        let crack_ring = exp(-pow((r - (0.64 + (zig - 0.5) * 0.12)) * 30.0, 2.0));
+        glyph = max(bolt_rays * 0.85, crack_ring * 0.88);
+    } else if pat < 3.5 {
+        // Pattern 3: Sword Intent Array (crisp 4-blade star contour)
+        let rot_a = ang + t * 1.1;
+        let star_r = 0.34 + 0.44 * pow(abs(cos(rot_a * 2.0)), 1.6);
+        let star_line = exp(-pow((r - star_r) * 30.0, 2.0));
+        let cross_beams = pow(abs(cos(rot_a * 2.0)), 34.0) * (1.0 - smoothstep_f(0.82, 0.96, r));
+        glyph = max(star_line * 0.90, cross_beams * 0.72);
     } else if pat < 4.5 {
-        // Pattern 4: Afterglow Ground Residue (scorch cracks / frost filigree / blossom ring)
-        let n = fbm2(uv * 3.6 + vec2<f32>(t * 0.15, -t * 0.12));
-        let cracks = (1.0 - smoothstep_f(0.03, 0.14, abs(n - 0.5))) * (1.0 - smoothstep_f(0.45, 0.95, r));
-        let ember_pool = (1.0 - smoothstep_f(0.0, 0.82, r)) * n * 0.55;
-        glyph = max(cracks * 0.95, ember_pool);
+        // Pattern 4: Afterglow Ground Residue (subtle scorch/frost hairline cracks)
+        let n = fbm2(uv * 3.6 + vec2<f32>(t * 0.12, -t * 0.10));
+        let cracks = (1.0 - smoothstep_f(0.02, 0.11, abs(n - 0.5))) * (1.0 - smoothstep_f(0.42, 0.92, r));
+        let ember_pool = (1.0 - smoothstep_f(0.0, 0.78, r)) * n * 0.24;
+        glyph = max(cracks * 0.82, ember_pool);
     } else if pat < 5.5 {
         // Pattern 5: Physical Radial Ground Impact Cracks + Shock Dust Ring
         let warp = (fbm2(uv * 5.2 + vec2<f32>(2.1, 4.7)) - 0.5) * 0.52;
         let spoke_a = abs(sin((ang + warp) * 5.0));
         let spoke_b = abs(sin((ang * 1.5 - warp * 1.3) * 6.0));
-        let main_crack = (1.0 - smoothstep_f(0.02, 0.14, spoke_a)) * (1.0 - smoothstep_f(0.52, 0.96, r));
-        let sub_crack = (1.0 - smoothstep_f(0.02, 0.11, spoke_b)) * smoothstep_f(0.14, 0.34, r) * (1.0 - smoothstep_f(0.62, 0.92, r));
-        let dust_ring = exp(-pow((r - clamp(0.28 + life * 0.68, 0.25, 0.95)) * 12.0, 2.0)) * (0.65 + 0.35 * fbm2(uv * 6.0));
-        glyph = max(max(main_crack * 1.15, sub_crack * 0.85), dust_ring * 0.78);
+        let main_crack = (1.0 - smoothstep_f(0.02, 0.12, spoke_a)) * (1.0 - smoothstep_f(0.52, 0.94, r));
+        let sub_crack = (1.0 - smoothstep_f(0.02, 0.10, spoke_b)) * smoothstep_f(0.14, 0.34, r) * (1.0 - smoothstep_f(0.62, 0.90, r));
+        let dust_ring = exp(-pow((r - clamp(0.28 + life * 0.68, 0.25, 0.95)) * 16.0, 2.0)) * (0.55 + 0.35 * fbm2(uv * 6.0));
+        glyph = max(max(main_crack * 0.95, sub_crack * 0.72), dust_ring * 0.65);
     } else if pat < 6.5 {
-        // Pattern 6: Scorched Thunder Crater + Crackling Surface Electric Veins
-        let j = fbm2(vec2<f32>(ang * 3.4, r * 8.5 - t * 6.5));
-        let arcs = (1.0 - smoothstep_f(0.03, 0.15, abs(sin(ang * 4.5 + (j - 0.5) * 3.6)))) * (1.0 - smoothstep_f(0.48, 0.96, r));
-        let flicker = 0.65 + 0.55 * step(0.32, fract(t * 14.0 + j * 3.0));
-        let scorch_core = (1.0 - smoothstep_f(0.0, 0.62, r)) * (0.45 + 0.55 * j);
-        glyph = max(arcs * flicker * 1.20, scorch_core * 0.60);
+        // Pattern 6: Scorched Thunder Crater + Surface Electric Veins
+        let j = fbm2(vec2<f32>(ang * 3.4, r * 8.5 - t * 6.0));
+        let arcs = (1.0 - smoothstep_f(0.03, 0.13, abs(sin(ang * 4.5 + (j - 0.5) * 3.6)))) * (1.0 - smoothstep_f(0.48, 0.94, r));
+        let flicker = 0.62 + 0.42 * step(0.32, fract(t * 14.0 + j * 3.0));
+        let scorch_core = (1.0 - smoothstep_f(0.0, 0.58, r)) * (0.30 + 0.35 * j);
+        glyph = max(arcs * flicker * 0.95, scorch_core * 0.42);
     } else {
         // Pattern 7: Xuan-Ice Hexagonal Frost Filigree Cracks
         let hex_ang = ang + 0.5236;
-        let crystal_arms = pow(abs(cos(hex_ang * 3.0)), 14.0) * (1.0 - smoothstep_f(0.55, 0.96, r));
-        let ice_web = exp(-pow((r - (0.36 + 0.16 * abs(cos(hex_ang * 3.0)))) * 22.0, 2.0));
-        let frost_glint = fbm2(uv * 7.5 + vec2<f32>(t * 0.3, -t * 0.2)) * (1.0 - smoothstep_f(0.2, 0.90, r));
-        glyph = max(max(crystal_arms * 1.10, ice_web * 0.95), frost_glint * 0.58);
+        let crystal_arms = pow(abs(cos(hex_ang * 3.0)), 18.0) * (1.0 - smoothstep_f(0.55, 0.94, r));
+        let ice_web = exp(-pow((r - (0.36 + 0.16 * abs(cos(hex_ang * 3.0)))) * 28.0, 2.0));
+        let frost_glint = fbm2(uv * 7.5 + vec2<f32>(t * 0.25, -t * 0.2)) * (1.0 - smoothstep_f(0.2, 0.88, r));
+        glyph = max(max(crystal_arms * 0.90, ice_web * 0.82), frost_glint * 0.36);
     }
 
-    let pattern_mask = clamp(outer_ring * 0.92 + mid_ring * 0.55 + shock_ring * 0.85 + glyph, 0.0, 1.35);
+    let pattern_mask = clamp((outer_ring * 0.88 + mid_ring * 0.45 + shock_ring * 0.80 + glyph) * edge_fade, 0.0, 1.0);
     let fade_in = smoothstep_f(0.0, 0.14, life);
     let fade_out = 1.0 - smoothstep_f(0.62, 1.0, life);
     let env = select(1.0, fade_in * fade_out, life > 0.001);
 
-    let hot_glyph = clamp(outer_ring * 0.85 + shock_ring * 1.25 + glyph * 0.65, 0.0, 1.8);
-    let col = mix(pri, sec, clamp(shock_ring + glyph * 0.45, 0.0, 1.0))
-        * ((1.15 + hot_glyph * 0.95) * boost);
-    let alpha = clamp(pattern_mask * opacity * env, 0.0, 1.0);
-    if alpha < 0.01 {
+    // Governed HDR ceiling: subtle antique bronze/jade at idle, crisp luminous peak only on active skill cast!
+    let is_active_cast = select(0.0, 1.0, life > 0.001);
+    let hdr_cap = mix(1.05, 1.75, is_active_cast);
+    let line_gain = (0.58 + (outer_ring * 0.35 + shock_ring * 0.65 + glyph * 0.28)) * boost;
+    let col = mix(pri, sec, clamp(shock_ring + glyph * 0.42, 0.0, 1.0)) * line_gain;
+    let alpha_scale = clamp(0.32 + boost * 0.65, 0.14, 0.88);
+    let alpha = clamp(pattern_mask * opacity * env * alpha_scale, 0.0, 0.82);
+    if alpha < 0.015 {
         return vec4<f32>(0.0, 0.0, 0.0, -1.0);
     }
-    return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(4.2)), alpha);
+    return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(hdr_cap)), alpha);
 }
 
-// Shader 12: Fresnel Spirit Barrier & Seal Dome
+// Procedural delicate hexagonal jade lattice edge factor (pure functional, WebGL2-safe)
+fn hex_jade_edge(p: vec2<f32>) -> f32 {
+    let q = vec2<f32>(p.x * 1.1547, p.y + p.x * 0.57735);
+    let f = fract(q) - vec2<f32>(0.5, 0.5);
+    let d = max(abs(f.x), abs(f.y * 0.866025 + abs(f.x) * 0.5));
+    return smoothstep_f(0.41, 0.49, d);
+}
+
+// Shader 12: Center-Zero-Occlusion Thin Hexagonal-Jade Fresnel Spirit Barrier
+// Guarantees center facing camera has alpha <= 0.03 so 100% of hero clothes/face/weapon stay razor sharp!
 fn fs_shader_12_barrier(in: VertexOut, opacity: f32) -> vec4<f32> {
     let n = normalize(in.view_normal);
     let ndotv = clamp(abs(dot(n, vec3<f32>(0.0, 0.0, 1.0))), 0.0, 1.0);
-    let fresnel = pow(1.0 - ndotv, 2.15);
+    // Strict outer-14% silhouette Fresnel concentration (`pow(1 - |N·V|, 3.6)`)
+    let fresnel = pow(1.0 - ndotv, 3.6);
     let t = cam.params.x;
     let pulse_hit = clamp(in.inst_shadow_phase.x, 0.0, 1.0);
     let life = clamp(in.inst_shadow_phase.z, 0.0, 1.0);
-    let boost = max(in.inst_shadow_phase.y, 0.6);
+    let boost = clamp(in.inst_shadow_phase.y, 0.10, 1.35);
 
     var pri = in.albedo;
     if in.inst_dye_tint.w > 0.001 {
-        pri = mix(pri, in.inst_dye_tint.rgb, in.inst_dye_tint.w);
+        pri = mix(pri, in.inst_dye_tint.rgb, clamp(in.inst_dye_tint.w, 0.0, 1.0));
     }
-    var sec = mix(pri, vec3<f32>(1.0, 0.98, 0.88), 0.6);
+    var sec = mix(pri, vec3<f32>(0.96, 0.90, 0.66), 0.50);
     if in.inst_grade_rim.w > 0.001 {
         sec = in.inst_grade_rim.rgb;
     }
 
-    // Procedural runic lattice shimmer + rising energy scan band
-    let grid_x = abs(sin((in.world_pos.x + in.world_pos.z) * 14.0 + t * 1.4));
-    let grid_y = abs(sin(in.world_pos.y * 14.0 - t * 2.2));
-    let lattice = smoothstep_f(0.86, 0.98, max(grid_x, grid_y)) * 0.45;
-    let scan_band = exp(-pow(fract(in.world_pos.y * 0.85 - t * 0.75) - 0.5, 2.0) * 32.0) * 0.55;
-    let hit_wave = sin(in.world_pos.y * 18.0 - t * 16.0) * 0.5 + 0.5;
+    // Delicate hexagonal jade pattern strictly confined to the outer Fresnel silhouette rim!
+    let rim_gate = smoothstep_f(0.16, 0.78, fresnel);
+    let hex_uv = vec2<f32>((in.world_pos.x + in.world_pos.z) * 5.2 + t * 0.22, in.world_pos.y * 5.2 - t * 0.30);
+    let hex_filigree = hex_jade_edge(hex_uv) * rim_gate * 0.42;
+    let scan_band = exp(-pow(fract(in.world_pos.y * 0.72 - t * 0.55) - 0.5, 2.0) * 42.0) * (0.04 + rim_gate * 0.48);
+    let hit_ripple = (sin(in.world_pos.y * 18.0 - t * 14.0) * 0.5 + 0.5) * pulse_hit * (0.12 + rim_gate * 0.65);
 
-    let energy = clamp(0.14 + fresnel * 1.15 + lattice + scan_band + pulse_hit * hit_wave * 0.75, 0.0, 1.4);
+    // Center transparency guarantee: at ndotv == 1.0, fresnel == 0 => energy <= 0.025!
+    let rim_energy = clamp(fresnel * 0.95 + hex_filigree + scan_band * 0.45 + hit_ripple * 0.65, 0.0, 1.0);
     let fade_in = smoothstep_f(0.0, 0.12, life);
     let fade_out = 1.0 - smoothstep_f(0.78, 1.0, life);
     let env = select(1.0, fade_in * fade_out, life > 0.001);
 
-    let rim_hdr = 1.10 + fresnel * 1.25 + scan_band * 1.05 + pulse_hit * 1.15;
-    let col = mix(pri, sec, clamp(fresnel * 0.72 + scan_band * 0.5 + pulse_hit * 0.4, 0.0, 1.0))
-        * (rim_hdr * boost);
-    let alpha = clamp(energy * opacity * env, 0.0, 0.95);
-    return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(4.2)), alpha);
+    let alpha = clamp(rim_energy * opacity * env * clamp(0.45 + boost * 0.55, 0.25, 0.95), 0.0, 0.76);
+    if alpha < 0.008 {
+        return vec4<f32>(0.0, 0.0, 0.0, -1.0);
+    }
+
+    // Governed color ceiling prevents 10v10 bloom white-out while keeping jade/gold rim crisp
+    let rim_gain = (0.72 + fresnel * 0.62 + hex_filigree * 0.45 + hit_ripple * 0.75) * boost;
+    let col = mix(pri, sec, clamp(fresnel * 0.65 + hex_filigree * 0.6 + pulse_hit * 0.35, 0.0, 1.0)) * rim_gain;
+    return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(1.55)), alpha);
 }
 
 // Shader 9: Guofeng Dry-Brush ("飞白") Ink-Wash Sword Slash & Live Weapon Ribbon Trail

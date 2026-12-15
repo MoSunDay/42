@@ -39,6 +39,12 @@ pub enum RememberStoreAction {
     ForgetAccount { username: String },
 }
 
+#[derive(Clone, Default)]
+pub struct FacePreviewTex(pub Option<egui::TextureHandle>);
+impl std::fmt::Debug for FacePreviewTex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("FacePreviewTex") }
+}
+
 #[derive(Debug, Clone)]
 pub struct AuthCreatorUiState {
     pub stage: AuthStage,
@@ -53,6 +59,9 @@ pub struct AuthCreatorUiState {
     pub pending_store_actions: Vec<RememberStoreAction>,
     pub char_name: String,
     pub appearance: HeroAppearance,
+    pub huadian_style: u8,
+    pub face_preview_sig: u64,
+    pub face_preview_tex: FacePreviewTex,
     pub closeup: bool,
     pub creator_zoom: f32,
     pub pending: Option<&'static str>,
@@ -92,6 +101,9 @@ impl AuthCreatorUiState {
             pending_store_actions: Vec::new(),
             char_name: String::new(),
             appearance: default_appearance_for_gender(HeroGender::Male),
+            huadian_style: 0,
+            face_preview_sig: 0,
+            face_preview_tex: FacePreviewTex(None),
             closeup: false,
             creator_zoom: 0.0,
             pending: None,

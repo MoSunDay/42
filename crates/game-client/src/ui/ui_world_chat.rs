@@ -14,9 +14,9 @@ use crate::assets::catalog::AssetCatalog;
 use crate::ui::ui_chat_links::{
     format_chat_item_link, render_chat_line_with_links, ParsedChatItemLink,
 };
-use crate::ui::ui_skin::{show_skinned_panel, skinned_button, skinned_text_edit, UiSkinCache};
+use crate::ui::ui_skin::{skinned_button, skinned_text_edit, UiSkinCache};
 use crate::ui::ui_theme::{
-    BG_CARD, BG_INSET, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI,
+    BG_CARD, BORDER_GOLD, BORDER_SUBTLE, EMBER_HI, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI,
     TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
@@ -297,15 +297,28 @@ pub fn show_world_chat_panel_with_catalog(
     outbound: &mut Vec<ClientMsg>,
 ) -> Option<ParsedChatItemLink> {
     let mut clicked_link = None;
-    let panel_w = if state.expanded { 424.0 } else { 356.0 };
-    let list_h = if state.expanded { 210.0 } else { 118.0 };
+    let screen_w = ctx.content_rect().width().max(640.0);
+    let panel_w = if state.expanded {
+        (screen_w * 0.34).clamp(360.0, 430.0)
+    } else {
+        (screen_w * 0.27).clamp(306.0, 344.0)
+    };
+    let list_h = if state.expanded { 200.0 } else { 112.0 };
+    let focused_or_typing = !state.input_text.is_empty() || state.expanded || state.link_picker_open;
+    let chat_focus_alpha: u8 = if focused_or_typing { 222 } else { 166 };
 
     egui::Area::new(egui::Id::new("xm_rust_world_chat_box"))
         .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(12.0, -12.0))
         .show(ctx, |ui| {
-            show_skinned_panel(
-                ui, skin, catalog, "ui_creator_rail_frame", egui::Margin::symmetric(12, 9),
-                |ui, skin| {
+            egui::Frame::new()
+                .fill(egui::Color32::from_rgba_unmultiplied(10, 15, 26, chat_focus_alpha))
+                .stroke(egui::Stroke::new(
+                    0.85,
+                    if focused_or_typing { BORDER_GOLD.linear_multiply(0.75) } else { BORDER_SUBTLE.linear_multiply(0.55) },
+                ))
+                .corner_radius(egui::CornerRadius::same(8))
+                .inner_margin(egui::Margin::symmetric(10, 8))
+                .show(ui, |ui| {
                     ui.set_width(panel_w);
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 4.0;
@@ -342,7 +355,7 @@ pub fn show_world_chat_panel_with_catalog(
 
                     ui.add_space(4.0);
                     egui::Frame::new()
-                        .fill(BG_INSET.gamma_multiply(0.88))
+                        .fill(egui::Color32::from_rgba_unmultiplied(8, 12, 22, 132))
                         .stroke(egui::Stroke::new(0.8, BORDER_SUBTLE))
                         .corner_radius(egui::CornerRadius::same(5))
                         .inner_margin(egui::Margin::symmetric(7, 5))

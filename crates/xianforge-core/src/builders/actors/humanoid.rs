@@ -18,7 +18,7 @@ use crate::core::math3d::{Mat4, Vec3};
 use crate::core::palette::{adjust_rgb, default_character_palette, hex_to_rgb, mix_rgb};
 use crate::core::primitives::{
     make_box, make_capsule, make_cylinder, make_human_head, make_lathe, make_ribbon, make_sphere,
-    make_torus, make_tube, xform_verts,
+    make_crystal, make_torus, make_tube, xform_verts,
 };
 
 use crate::builders::animations::build_humanoid_animations;
@@ -28,7 +28,7 @@ use super::cloth_ribbons::{
     assign_humanoid_smooth_skin_weights, build_guofeng_cloth_ribbons, make_sculpted_hand,
     XIANXIA_HEAD_SCALE_RATIO, XIANXIA_LEG_LIFT,
 };
-use super::face::build_human_face;
+use super::face::{apply_smoothed_anime_face_normals_and_uv, build_human_face};
 use super::plain_body::{build_plain_natural_hair, build_plain_underrobe_body_for_gender};
 use crate::builders::poses::humanoid_stance_for_weapon;
 use crate::builders::weapons::{build_combat_vfx_parts, build_weapon_parts};
@@ -161,13 +161,11 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
 
     // 1. Sleek 3.3-3.5 Head Articulated Heroic Skeleton (18 bones with elbows & knees, feet at y = 0.0)
     let wtype = weapon_cfg.get_str("type", "none").to_lowercase();
-    let stance_key = {
+    let stance_key = if wtype == "none" {
+        "none".to_string()
+    } else {
         let explicit = weapon_cfg.get_str("stance", "").to_lowercase();
-        if !explicit.is_empty() {
-            explicit
-        } else {
-            wtype.clone()
-        }
+        if !explicit.is_empty() { explicit } else { wtype.clone() }
     };
     let stance = humanoid_stance_for_weapon(&stance_key);
 
@@ -185,10 +183,10 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
     model.add_bone("spine", Some("pelvis"), [0.0, 0.04, 0.0], [0.0; 3]);
     model.add_bone("torso", Some("spine"), [0.0, 0.04, 0.0], stance.torso_rot);
     model.add_bone("chest", Some("torso"), [0.0, 0.265, 0.0], [0.0; 3]);
-    model.add_bone("arm_l", Some("chest"), [0.146 * torso_width, 0.06, 0.0], stance.arm_l_rot);
+    model.add_bone("arm_l", Some("chest"), [0.136 * torso_width, 0.050, 0.0], stance.arm_l_rot);
     model.add_bone("forearm_l", Some("arm_l"), [0.0, -0.17, 0.0], stance.forearm_l_rot);
     model.add_bone("weapon_l", Some("forearm_l"), [0.008, -0.172, 0.016], [0.0; 3]);
-    model.add_bone("arm_r", Some("chest"), [-0.146 * torso_width, 0.06, 0.0], stance.arm_r_rot);
+    model.add_bone("arm_r", Some("chest"), [-0.136 * torso_width, 0.050, 0.0], stance.arm_r_rot);
     model.add_bone("forearm_r", Some("arm_r"), [0.0, -0.17, 0.0], stance.forearm_r_rot);
     model.add_bone("weapon_r", Some("forearm_r"), stance.weapon_pivot, stance.weapon_rot);
     model.add_bone("head", Some("chest"), [0.0, 0.172, 0.0], [0.0; 3]);
@@ -325,7 +323,9 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
     let head_r = compute_sculpted_head_radii(head_scale, &appearance);
     let head_c = [0.0, 0.175 * head_scale, 0.0];
     let (v, f) = make_human_head(head_r[0], head_r[1], head_r[2], head_c);
-    model.add_part(make_mesh_part("head_base", "head", v, f, c_skin, mat_skin.clone(), 0.05, None, false));
+    let mut head_part = make_mesh_part("head_base", "head", v, f, c_skin, mat_skin.clone(), 0.05, None, false);
+    apply_smoothed_anime_face_normals_and_uv(&mut head_part, head_c, head_r);
+    model.add_part(head_part);
 
     for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
         let (v, f) = make_sphere(0.025 * head_scale, 0.038 * head_scale, 0.020 * head_scale, 8, 10, [side * head_r[0] * 0.96, head_c[1] - 0.012, -0.008]);
@@ -352,8 +352,20 @@ pub fn build_humanoid(bp: &Value) -> AssetModel {
             model.add_part(make_mesh_part("hero_cape", "torso", v, f, c_ribbon, mat_silk.clone(), 0.22, None, false));
         }
         "halo" => {
-            let (v, f) = make_torus(0.30, 0.012, 32, 8, [0.0, 0.44, -0.15], true);
-            model.add_part(make_mesh_part("immortal_halo", "torso", v, f, c_accent, MaterialSpec::glow("halo", 0.78, 1.0, false), 0.0, None, false));
+            // Celestial 28-Mansion Star Astrolabe Halo (二十八宿星官浑天仪光环 + 星辉披帛)
+            let mat_halo_gilt = MaterialSpec::gold("star_mansion_astrolabe").with_texture_slot(5, [2.4, 2.4]);
+            let mat_halo_glow = MaterialSpec::glow("halo", 0.62, 0.94, false);
+            let mat_halo_jade = MaterialSpec::jade("star_mansion_jade", 0.28).with_texture_slot(15, [2.2, 2.2]);
+            let (v, f) = make_torus(0.34, 0.011, 32, 8, [0.0, 0.44, -0.15], true);
+            model.add_part(make_mesh_part("immortal_halo", "torso", v, f, c_accent, mat_halo_gilt.clone(), 0.0, None, false));
+            let (v, f) = make_torus(0.25, 0.006, 28, 6, [0.0, 0.44, -0.145], true);
+            model.add_part(make_mesh_part("star_mansion_inner_ring", "torso", v, f, c_ribbon, mat_halo_glow.clone(), 0.0, None, false));
+            for i in 0..4 {
+                let a = (i as f32) * (std::f32::consts::TAU * 0.25) + std::f32::consts::FRAC_PI_4;
+                let (v, f) = make_crystal(0.020, 0.072, 6, [a.cos() * 0.37, 0.44 + a.sin() * 0.37, -0.15]);
+                model.add_part(make_mesh_part(format!("star_mansion_star_{i}"), "torso", v, f, c_accent, mat_halo_jade.clone(), 0.0, None, false));
+            }
+            build_guofeng_cloth_ribbons(&mut model, is_female, torso_width, c_primary, c_ribbon, c_accent, false, true);
         }
         "sword_sheath" => {
             let (v, f) = make_box(0.048, 0.72, 0.024, [0.0, 0.10, -0.12], 0.006);

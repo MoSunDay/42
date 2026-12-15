@@ -4,4 +4,95 @@ category: vfx
 description: 玄雷殿群体天雷特效 · 暗紫雷云与多分支苍紫锯齿神雷轰击
 palette: { primary: "#818CF8", secondary: "#38BDF8", core: "#F0F9FF", accent: "#A855F7" }
 vfx: { type: lightning_strike, frames: 18, fps: 20 }
+vfx_graph:
+  duration_sec: 0.96
+  fps: 20
+  frames: 18
+  tracks:
+    - name: thunder_seal
+      phase: anticipation
+      anchor: target
+      start_sec: 0.0
+      duration_sec: 0.32
+      blend: additive
+      bloom_weight: 0.78
+      emitter: ground_decal
+      motif: thunder
+      radius_curve: [[0.0, 0.50], [0.8, 1.40], [1.0, 1.50]]
+      rotation_speed_deg: -140.0
+      color_ramp:
+        - { t: 0.0, color: accent, alpha: 0.85 }
+        - { t: 1.0, color: primary, alpha: 0.0 }
+    - name: sky_branch_bolt
+      phase: release
+      anchor: target
+      start_sec: 0.24
+      duration_sec: 0.32
+      blend: additive
+      bloom_weight: 1.15
+      emitter: branch_lightning
+      branches: 5
+      segments: 9
+      jitter: 0.32
+      width: 0.09
+      height: 4.2
+      color_ramp:
+        - { t: 0.0, color: core, alpha: 1.0 }
+        - { t: 0.45, color: primary, alpha: 0.92 }
+        - { t: 1.0, color: accent, alpha: 0.0 }
+    - name: thunder_light
+      phase: impact
+      anchor: target
+      start_sec: 0.26
+      duration_sec: 0.38
+      blend: additive
+      bloom_weight: 1.0
+      emitter: point_light
+      color: primary
+      intensity_curve: [[0.0, 2.8], [0.35, 1.6], [1.0, 0.0]]
+      radius: 5.2
+      flicker: 0.45
+    - name: thunder_sparks
+      phase: impact
+      anchor: target
+      start_sec: 0.28
+      duration_sec: 0.48
+      blend: additive
+      bloom_weight: 0.90
+      emitter: particles
+      count: 32
+      shape: cone
+      speed: 3.6
+      spread_deg: 68.0
+      size_curve: [[0.0, 0.16], [1.0, 0.03]]
+      gravity: -4.2
+      color_ramp:
+        - { t: 0.0, color: core, alpha: 1.0 }
+        - { t: 1.0, color: secondary, alpha: 0.0 }
+    - name: thunder_feel
+      phase: impact
+      anchor: target
+      start_sec: 0.28
+      duration_sec: 0.08
+      blend: alpha
+      bloom_weight: 0.0
+      emitter: camera_feel
+      shake_amp: 0.22
+      roll_deg: -1.1
+      hitstop_ms: 56
+      sfx_id: sfx_lightning_strike
+    - name: scorch_afterglow
+      phase: afterglow
+      anchor: world_ground
+      start_sec: 0.36
+      duration_sec: 0.58
+      blend: premul_ink
+      bloom_weight: 0.15
+      emitter: ground_decal
+      motif: scorch
+      radius_curve: [[0.0, 1.25], [1.0, 1.38]]
+      rotation_speed_deg: 0.0
+      color_ramp:
+        - { t: 0.0, color: "#1B1226", alpha: 0.78 }
+        - { t: 1.0, color: accent, alpha: 0.0 }
 render: { frame_size: 160, directions: 1, ssaa: 2, shadow: false }

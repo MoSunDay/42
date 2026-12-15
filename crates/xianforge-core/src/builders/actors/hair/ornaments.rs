@@ -243,3 +243,72 @@ pub fn make_cloth_hair_tie(
     out
 }
 
+
+/// Pure-functional Guofeng metal & jade hair ornaments (青玉发簪 / 鎏金束发冠 / 流苏步摇)
+/// using procedural `material_graph` slots (5 Brushed Gilt Gold, 7 Mutton-Fat Jade).
+pub fn build_guofeng_hair_jewels(
+    ctx: &super::HairCtx,
+    style: &str,
+    palette: &std::collections::BTreeMap<String, String>,
+    plain_mode: bool,
+) -> Vec<crate::core::ir::MeshPart> {
+    use crate::core::ir::{make_mesh_part, MaterialSpec};
+    use crate::core::palette::hex_to_rgb;
+    use crate::core::primitives::{make_cylinder, make_sphere, make_torus, xform_verts};
+
+    if style == "merchant_cap" {
+        return Vec::new();
+    }
+    let mut parts = Vec::new();
+    let [cx, cy, cz] = ctx.head_c;
+    let [_, ry, rz] = ctx.head_r;
+    let hs = ctx.head_scale;
+
+    let c_gold = hex_to_rgb(palette.get("accent").map(|s| s.as_str()).unwrap_or("#DFB24E"));
+    let c_jade = hex_to_rgb(palette.get("ribbon").map(|s| s.as_str()).unwrap_or("#7BD8C2"));
+    let mat_gold = MaterialSpec::gold("hair_orn_gilt").with_texture_slot(5, [2.0, 2.0]);
+    let mat_jade = MaterialSpec::jade("hair_orn_jade", 0.14).with_texture_slot(7, [2.0, 2.0]);
+
+    // 1. Sculpted Jade Hairpin (青玉雕簪) piercing the chignon/topknot cleanly
+    let pin_y = cy + ry * 0.96;
+    let pin_z = cz - rz * if matches!(style, "high_ponytail" | "flowing_long") { 0.44 } else { 0.20 };
+    let (v, f) = make_cylinder(0.0055 * hs, 0.0032 * hs, 0.25 * hs, 8, 1.0, -0.125 * hs, true, true);
+    let v = xform_verts(v, [cx, pin_y, pin_z], [8.0, 10.0, 78.0], [1.0; 3]);
+    parts.push(make_mesh_part("hair_orn_jade_pin", "head", v, f, c_jade, mat_jade.clone(), 0.0, None, false));
+
+    let (v, f) = make_sphere(0.013 * hs, 0.013 * hs, 0.013 * hs, 8, 10, [cx + 0.122 * hs, pin_y + 0.025 * hs, pin_z + 0.010 * hs]);
+    parts.push(make_mesh_part("hair_orn_pin_pearl", "head", v, f, c_gold, mat_gold.clone(), 0.0, None, false));
+
+    if plain_mode {
+        return parts;
+    }
+
+    // 2. Sculpted Openwork Gilt Hair-Crown (鎏金束发冠) for noble/heroic topknot styles
+    if matches!(style, "high_ponytail" | "noble_knot" | "warrior_knot" | "dragon_crown" | "taoist_bun") {
+        let crown_y = cy + ry * 1.03;
+        let crown_z = cz - rz * if style == "high_ponytail" { 0.48 } else { 0.22 };
+        let (v, f) = make_torus(0.056 * hs, 0.009 * hs, 20, 8, [0.0; 3], false);
+        let v = xform_verts(v, [cx, crown_y, crown_z], [14.0, 0.0, 0.0], [1.0; 3]);
+        parts.push(make_mesh_part("hair_orn_gilt_crown", "head", v, f, c_gold, mat_gold.clone(), 0.0, None, false));
+
+        // Central jade cabochon inlay at front of gilt crown
+        let (v, f) = make_sphere(0.014 * hs, 0.018 * hs, 0.010 * hs, 8, 10, [cx, crown_y + 0.010 * hs, crown_z + 0.056 * hs]);
+        parts.push(make_mesh_part("hair_orn_crown_jade", "head", v, f, c_jade, mat_jade.clone(), 0.0, None, false));
+    }
+
+    // 3. Delicate Swaying Buyao Tassel Pins (流苏步摇) for feminine/immortal styles
+    if ctx.is_female || matches!(style, "flowing_long" | "twin_buns" | "side_braid") {
+        for &(s, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
+            let bx = cx + s * 0.105 * hs;
+            let by = cy + ry * 0.62;
+            let bz = cz + rz * 0.08;
+            let (v, f) = make_cylinder(0.003 * hs, 0.002 * hs, 0.068 * hs, 6, 1.0, -0.034 * hs, true, true);
+            let v = xform_verts(v, [bx, by - 0.032 * hs, bz], [0.0; 3], [1.0; 3]);
+            parts.push(make_mesh_part(format!("hair_orn_buyao_chain_{tag}"), "head", v, f, c_gold, mat_gold.clone(), 0.0, None, false));
+            let (v, f) = make_sphere(0.009 * hs, 0.014 * hs, 0.008 * hs, 8, 10, [bx, by - 0.072 * hs, bz]);
+            parts.push(make_mesh_part(format!("hair_orn_buyao_drop_{tag}"), "head", v, f, c_jade, mat_jade.clone(), 0.0, None, false));
+        }
+    }
+
+    parts
+}

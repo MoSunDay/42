@@ -14,7 +14,7 @@ use crate::core::ir::{make_mesh_part, AssetModel, MaterialSpec};
 use crate::core::math3d::Vec3;
 use crate::core::palette::{adjust_rgb, hex_to_rgb};
 use crate::core::primitives::{
-    make_capsule, make_cylinder, make_lathe, make_ribbon, make_sphere, make_torus, make_tube,
+    make_cylinder, make_lathe, make_ribbon, make_sphere, make_torus, make_tube,
 };
 
 use super::cloth_ribbons::make_sculpted_hand;
@@ -55,26 +55,20 @@ pub fn build_plain_underrobe_body_for_gender(
     let mat_linen = MaterialSpec::cloth("plain_linen");
     let mat_trim = MaterialSpec::silk("plain_trim");
 
-    // 1. Articulated Slender 4.35-Head Inner Trousers + Smooth Knees + Cloth Slippers
-    let thigh_r_bot = if is_female { 0.039 } else { 0.042 };
-    let thigh_r_top = if is_female { 0.046 } else { 0.048 };
+    // 1. Seamless Tapered 4.35-Head Inner Trousers + Flush Knee Joint + Smooth Calves (zero step-breaks!)
+    let thigh_r_bot = if is_female { 0.035 } else { 0.037 };
+    let thigh_r_top = if is_female { 0.044 } else { 0.047 };
     for (leg_b, shin_b) in [("leg_l", "shin_l"), ("leg_r", "shin_r")] {
-        let (v, f) = make_capsule(thigh_r_bot, 0.270, 16, -0.270, Some(thigh_r_top));
+        let thigh_prof = [
+            (thigh_r_bot, -0.270),
+            (thigh_r_bot + 0.004, -0.170),
+            (thigh_r_top - 0.002, -0.070),
+            (thigh_r_top, 0.020),
+        ];
+        let (v, f) = make_lathe(&thigh_prof, 16, 0.96, true, true, [0.0; 3], (0.0, TAU));
         model.add_part(make_mesh_part(
             format!("{leg_b}_plain_trouser"),
             leg_b,
-            v,
-            f,
-            c_under_shade,
-            mat_linen.clone(),
-            0.16,
-            Some(c_under_white),
-            false,
-        ));
-        let (v, f) = make_sphere(thigh_r_bot, thigh_r_bot, thigh_r_bot, 10, 12, [0.0, 0.0, 0.0]);
-        model.add_part(make_mesh_part(
-            format!("{leg_b}_plain_knee"),
-            shin_b,
             v,
             f,
             c_under_shade,
@@ -83,7 +77,26 @@ pub fn build_plain_underrobe_body_for_gender(
             Some(c_under_white),
             false,
         ));
-        let (v, f) = make_cylinder(0.039, 0.032, 0.262, 16, 1.0, -0.252, true, true);
+        let knee_r = thigh_r_bot * 0.97;
+        let (v, f) = make_sphere(knee_r, knee_r, knee_r * 0.96, 10, 12, [0.0, 0.0, 0.0]);
+        model.add_part(make_mesh_part(
+            format!("{leg_b}_plain_knee"),
+            shin_b,
+            v,
+            f,
+            c_under_shade,
+            mat_linen.clone(),
+            0.08,
+            Some(c_under_white),
+            false,
+        ));
+        let calf_prof = [
+            (0.030, -0.252),
+            (0.033, -0.175),
+            (thigh_r_bot, -0.070),
+            (thigh_r_bot * 0.98, 0.004),
+        ];
+        let (v, f) = make_lathe(&calf_prof, 16, 0.96, true, true, [0.0; 3], (0.0, TAU));
         model.add_part(make_mesh_part(
             format!("{leg_b}_plain_calf"),
             shin_b,
@@ -91,7 +104,7 @@ pub fn build_plain_underrobe_body_for_gender(
             f,
             c_under_shade,
             mat_linen.clone(),
-            0.14,
+            0.12,
             Some(c_under_white),
             false,
         ));
@@ -137,21 +150,21 @@ pub fn build_plain_underrobe_body_for_gender(
     // 2. Clean Tucked Plain Under-Robe Tunic Hem / Female Inner Skirt & Soft Tie
     let hem_prof: [(f32, f32); 4] = if is_female {
         [
-            (0.150 * torso_width, -0.300),
-            (0.132 * torso_width, -0.155),
-            (0.100 * torso_width, 0.015),
-            (0.086 * torso_width, 0.078),
+            (0.168 * torso_width, -0.315),
+            (0.144 * torso_width, -0.165),
+            (0.106 * torso_width, 0.015),
+            (0.086 * torso_width, 0.082),
         ]
     } else {
         [
-            (0.124 * torso_width, -0.205),
-            (0.116 * torso_width, -0.100),
-            (0.098 * torso_width, 0.025),
-            (0.090 * torso_width, 0.078),
+            (0.142 * torso_width, -0.235),
+            (0.128 * torso_width, -0.110),
+            (0.104 * torso_width, 0.025),
+            (0.090 * torso_width, 0.082),
         ]
     };
     let tie_col = if is_female { hex_to_rgb("#C9D6DE") } else { c_hemp_tie };
-    let (v, f) = make_lathe(&hem_prof, 24, 0.74, true, true, [0.0; 3], (0.0, TAU));
+    let (v, f) = make_lathe(&hem_prof, 24, 0.80, true, true, [0.0; 3], (0.0, TAU));
     model.add_part(make_mesh_part(
         "plain_under_hem",
         "pelvis",
@@ -205,22 +218,22 @@ pub fn build_plain_underrobe_body_for_gender(
     // 3. Graceful 4.35-Head V-Tapered Plain White Under-Robe Torso (`交领右衽素白中衣`) + Trapezius Slope
     let t_prof: [(f32, f32); 5] = if is_female {
         [
-            (0.080 * torso_width, 0.0),
+            (0.080 * torso_width, -0.008),
             (0.094 * torso_width, 0.115),
-            (0.118 * torso_width, 0.225),
-            (0.122 * torso_width, 0.310),
-            (0.072 * torso_width, 0.376),
+            (0.116 * torso_width, 0.225),
+            (0.120 * torso_width, 0.312),
+            (0.060 * torso_width, 0.364),
         ]
     } else {
         [
-            (0.090 * torso_width, 0.0),
+            (0.090 * torso_width, -0.008),
             (0.106 * torso_width, 0.125),
-            (0.128 * torso_width, 0.235),
-            (0.142 * torso_width, 0.315),
-            (0.082 * torso_width, 0.378),
+            (0.124 * torso_width, 0.235),
+            (0.132 * torso_width, 0.316),
+            (0.066 * torso_width, 0.366),
         ]
     };
-    let (v, f) = make_lathe(&t_prof, 24, 0.72, true, true, [0.0; 3], (0.0, TAU));
+    let (v, f) = make_lathe(&t_prof, 24, 0.74, true, true, [0.0; 3], (0.0, TAU));
     model.add_part(make_mesh_part(
         "plain_underrobe_torso",
         "torso",
@@ -228,20 +241,20 @@ pub fn build_plain_underrobe_body_for_gender(
         f,
         c_under_white,
         mat_linen.clone(),
-        0.16,
+        0.14,
         Some(c_under_shade),
         false,
     ));
 
-    // Seamless tailored shoulder slopes bridging torso into sleeves (zero doll ball-joint gap!)
+    // Tailored shoulder caps centered directly at the exact arm socket (`y=0.320`, flush with upper sleeve!)
     for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
         let (v, f) = make_sphere(
-            0.052 * torso_width,
-            0.050,
-            0.054,
+            0.041 * torso_width,
+            0.039,
+            0.041,
             12,
             16,
-            [side * 0.124 * torso_width, 0.292, 0.0],
+            [side * 0.124 * torso_width, 0.314, 0.0],
         );
         model.add_part(make_mesh_part(
             format!("plain_shoulder_{tag}"),
@@ -250,24 +263,24 @@ pub fn build_plain_underrobe_body_for_gender(
             f,
             c_under_white,
             mat_linen.clone(),
-            0.12,
+            0.10,
             Some(c_under_shade),
             false,
         ));
     }
 
-    // Crisp continuous crossed silk lapel piping (`交领右衽`, clean offset outside chest curve!)
+    // Subtle flush crossed-collar piping (`交领右衽`, slim 5.5mm silk trim hugging chest curve!)
     for &(side, tag) in &[(-1.0f32, "r"), (1.0f32, "l")] {
         let (v, f) = make_tube(
             &[
-                Vec3::new(side * 0.064 * torso_width, 0.340, 0.068),
-                Vec3::new(side * 0.022 * torso_width, 0.215, 0.099),
-                Vec3::new(-side * 0.026 * torso_width, 0.065, 0.086),
+                Vec3::new(side * 0.052 * torso_width, 0.350, 0.054),
+                Vec3::new(side * 0.014 * torso_width, 0.268, 0.088),
+                Vec3::new(-side * 0.016 * torso_width, 0.185, 0.086),
             ],
-            &[0.011, 0.011, 0.009],
-            10,
+            &[0.0055, 0.0055, 0.0045],
+            8,
             5,
-            0.85,
+            0.55,
             true,
         );
         model.add_part(make_mesh_part(
@@ -297,9 +310,10 @@ pub fn build_plain_underrobe_body_for_gender(
         false,
     ));
 
-    // 4. Slim Fitted White Linen Inner Sleeves & Sculpted Palm+Thumb Hands
+    // 4. Slim Continuous White Linen Inner Sleeves & Sculpted Palm+Thumb Hands (zero elbow seam step!)
     for (arm_b, fore_b, side) in [("arm_l", "forearm_l", 1.0f32), ("arm_r", "forearm_r", -1.0f32)] {
-        let (v, f) = make_capsule(0.034, 0.17, 14, -0.17, Some(0.039));
+        let up_prof = [(0.033, -0.170), (0.035, -0.090), (0.038, 0.008)];
+        let (v, f) = make_lathe(&up_prof, 14, 0.96, true, true, [0.0; 3], (0.0, TAU));
         model.add_part(make_mesh_part(
             format!("{arm_b}_plain_sleeve_upper"),
             arm_b,
@@ -307,11 +321,11 @@ pub fn build_plain_underrobe_body_for_gender(
             f,
             c_under_white,
             mat_linen.clone(),
-            0.14,
+            0.12,
             Some(c_under_shade),
             false,
         ));
-        let (v, f) = make_sphere(0.036, 0.036, 0.036, 10, 12, [0.0, 0.0, 0.0]);
+        let (v, f) = make_sphere(0.0325, 0.0325, 0.0325, 10, 12, [0.0, 0.0, 0.0]);
         model.add_part(make_mesh_part(
             format!("{arm_b}_plain_elbow"),
             fore_b,
@@ -319,11 +333,12 @@ pub fn build_plain_underrobe_body_for_gender(
             f,
             c_under_white,
             mat_linen.clone(),
-            0.10,
+            0.08,
             None,
             false,
         ));
-        let (v, f) = make_cylinder(0.034, 0.031, 0.142, 14, 1.0, -0.138, true, true);
+        let fore_prof = [(0.028, -0.138), (0.031, -0.070), (0.0325, 0.004)];
+        let (v, f) = make_lathe(&fore_prof, 14, 0.96, true, true, [0.0; 3], (0.0, TAU));
         model.add_part(make_mesh_part(
             format!("{arm_b}_plain_sleeve_fore"),
             fore_b,

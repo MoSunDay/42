@@ -16,9 +16,9 @@ use super::{HeroBodyMetrics, PaperDollPieceSpec};
 pub fn build_helmet_parts(spec: &PaperDollPieceSpec, m: &HeroBodyMetrics) -> Vec<MeshPart> {
     let mut parts = Vec::new();
     let hs = m.head_scale;
-    let rx = 0.175 * hs;
-    let ry = 0.180 * hs;
-    let rz = 0.168 * hs;
+    let rx = 0.158 * hs;
+    let ry = 0.182 * hs;
+    let rz = 0.158 * hs;
     let cy = 0.175 * hs;
 
     let c_pri = hex_to_rgb(&spec.primary_color);

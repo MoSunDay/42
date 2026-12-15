@@ -53,6 +53,18 @@ pub(crate) const EYE_COLORS: &[(&str, &str)] = &[
     ("#B8353B", "赤霞朱瞳"),
 ];
 
+pub(crate) const HUADIAN_STYLES: &[(u8, &str)] = &[
+    (0, "素额"),
+    (1, "朱砂"),
+    (2, "寒梅"),
+    (3, "赤莲"),
+    (4, "黛月"),
+    (5, "丹凤"),
+    (6, "剑印"),
+    (7, "雷纹"),
+    (8, "祥云"),
+];
+
 pub(crate) const BROW_STYLES: &[(&str, &str)] = &[
     ("heroic", "剑眉"),
     ("gentle", "柳叶眉"),

@@ -447,6 +447,7 @@ pub fn compile_model_to_gpu_mesh(model: &AssetModel) -> CompiledMeshData {
         bone_index_map.insert("root".to_string(), 0);
     }
 
+    let rest_mats = model.evaluate_bone_matrices(None);
     let mut opaque_vertices = Vec::new();
     let mut opaque_indices = Vec::new();
     let mut translucent_vertices = Vec::new();
@@ -484,13 +485,17 @@ pub fn compile_model_to_gpu_mesh(model: &AssetModel) -> CompiledMeshData {
             (&mut opaque_vertices, &mut opaque_indices)
         };
 
+        let bind_mat = rest_mats.get(&part.bone).copied().unwrap_or_else(Mat4::identity);
+        let bind_nm = bind_mat.normal_matrix();
         let base_v = verts_out.len() as u32;
         for i in 0..part.vertices.len() {
-            let v = part.vertices[i];
-            let n = part.normals.get(i).copied().unwrap_or(Vec3::UP);
+            let v = bind_mat.transform_point(part.vertices[i]);
+            let n = xianforge_core::core::math3d::transform_normal_mat3(part.normals.get(i).copied().unwrap_or(Vec3::UP), &bind_nm);
             let c = part.colors.get(i).copied().unwrap_or(Vec3::ONE);
             let raw_uv = part_uvs.get(i).copied().unwrap_or([0.0, 0.0]);
-            let mut tangent = part_tangents.get(i).copied().unwrap_or([1.0, 0.0, 0.0, 1.0]);
+            let rt = part_tangents.get(i).copied().unwrap_or([1.0, 0.0, 0.0, 1.0]);
+            let tv = xianforge_core::core::math3d::transform_normal_mat3(Vec3::new(rt[0], rt[1], rt[2]), &bind_nm);
+            let mut tangent = [tv.x, tv.y, tv.z, rt[3]];
             if let Some(&iw) = part.ink_weights.get(i) {
                 if iw > 0.01 {
                     tangent[3] = if tangent[3] < 0.0 { -iw.clamp(0.25, 2.0) } else { iw.clamp(0.25, 2.0) };
@@ -700,6 +705,15 @@ impl ProceduralMeshCache {
     }
 
     /// Insert a pre-composed procedural `AssetModel` (such as a 6-slot paper-doll assembly) directly into cache.
+    /// Evict a single compiled procedural mesh (or entire cache) on hot-reload.
+    pub fn invalidate(&mut self, id: Option<&str>) {
+        if let Some(key) = id {
+            self.entries.remove(key);
+        } else {
+            self.entries.clear();
+        }
+    }
+
     pub fn insert_composed_model(&mut self, key: impl Into<String>, mut model: AssetModel) {
         let key = key.into();
         model.asset_id = key.clone();

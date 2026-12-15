@@ -123,13 +123,29 @@ pub fn finalize_hair_part(
 ) -> MeshPart {
     let (vertices, colors, faces) = mesh;
     let normals = compute_vertex_normals(&vertices, &faces);
+    // Generate directional strand UVs: u = azimuth around skull, v = root (0) -> tip (1)
+    let mut min_y = f32::INFINITY;
+    let mut max_y = f32::NEG_INFINITY;
+    for v in &vertices {
+        min_y = min_y.min(v.y);
+        max_y = max_y.max(v.y);
+    }
+    let y_span = (max_y - min_y).max(1e-4);
+    let uvs: Vec<[f32; 2]> = vertices
+        .iter()
+        .map(|v| {
+            let az = v.x.atan2(v.z) / std::f32::consts::TAU + 0.5;
+            let v_tip = ((max_y - v.y) / y_span).clamp(0.0, 1.0);
+            [az * 3.0, v_tip]
+        })
+        .collect();
     MeshPart {
         name: name.into(),
         bone: bone.into(),
         vertices,
         normals,
         colors,
-        uvs: Vec::new(),
+        uvs,
         tangents: Vec::new(),
         skin_joints: Vec::new(),
         skin_weights: Vec::new(),
@@ -183,4 +199,8 @@ pub fn build_styled_hair_core(
         &mat_cord,
         with_plain_ties,
     );
+
+    for orn in ornaments::build_guofeng_hair_jewels(ctx, style, palette, with_plain_ties) {
+        model.add_part(orn);
+    }
 }
