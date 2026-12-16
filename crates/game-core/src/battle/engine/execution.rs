@@ -13,7 +13,7 @@ use crate::battle::status::{
 use crate::battle::unit::BattleUnit;
 
 use super::turn_tick::command_speed_factor;
-use super::{opposite_side, unit_key, BattleEngine, OrderedAction};
+use super::{can_unit_queue_command, opposite_side, unit_key, BattleEngine, OrderedAction};
 
 impl BattleEngine {
     pub(super) fn compute_action_order(&mut self, data: &GameData) -> Vec<OrderedAction> {
@@ -28,7 +28,7 @@ impl BattleEngine {
             let Some(unit) = self.units.get(&key) else {
                 continue;
             };
-            if !unit.alive {
+            if !can_unit_queue_command(unit) {
                 continue;
             }
             let base_spd = unit.effective_speed();

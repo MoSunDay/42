@@ -5,7 +5,7 @@ use shared_proto::{BattleEvent, UnitRef};
 
 use crate::battle::engine::{unit_key, BattleEngine};
 use crate::battle::pet_skills::is_undying_wraith;
-use crate::battle::status::{apply_or_refresh_status, is_anti_heal, venom_anti_heal_pct};
+use crate::battle::status::{anti_heal_multiplier, apply_or_refresh_status, apply_revive_anti_heal, venom_anti_heal_pct, REVIVE_ANTI_HEAL_TURNS};
 
 impl BattleEngine {
     pub(super) fn exec_heal_skill(
@@ -100,7 +100,7 @@ impl BattleEngine {
             return;
         }
         let heal_mult = 1.0 + actor_heal_pct as f32 / 100.0;
-        let anti_heal_mult = if is_anti_heal(&u.statuses) { 0.25 } else { 1.00 };
+        let anti_heal_mult = anti_heal_multiplier(&u.statuses);
         let venom_mult = (1.0 - venom_anti_heal_pct(&u.statuses) / 100.0).max(0.50);
         let raw_heal = ((actor_matk * power_scale + base_flat)
             * heal_mult
@@ -180,18 +180,25 @@ impl BattleEngine {
 
         if let Some(u) = self.units.get_mut(&unit_key(target)) {
             let heal_mult = (1.0 + heal_pct as f32 / 100.0) * (1.0 + 0.12 * single_heal_rank as f32);
-            let anti_heal_mult = if is_anti_heal(&u.statuses) { 0.50 } else { 1.00 };
+            let anti_heal_mult = anti_heal_multiplier(&u.statuses);
             let revive_hp =
                 ((matk * (skill.power_pct / 100.0) + 400.0) * heal_mult * anti_heal_mult)
                     .round()
                     .max(1.0) as u32;
             u.alive = true;
             u.hp = revive_hp.min(u.stats.hp).max(1);
-            u.statuses.retain(|s| s.key != "anti_heal");
+            apply_revive_anti_heal(&mut u.statuses);
             events.push(BattleEvent::Revived {
                 actor,
                 target,
                 hp_restored: u.hp,
+            });
+            events.push(BattleEvent::StatusApplied {
+                actor,
+                target,
+                status_key: "anti_heal".into(),
+                turns: REVIVE_ANTI_HEAL_TURNS,
+                resisted: false,
             });
         }
     }

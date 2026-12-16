@@ -604,11 +604,11 @@ pub fn validate_game_data(data: &GameData) -> Result<(), Vec<DataValidationError
     }
 }
 
-/// Computes reference A-grade + 6-level safe gem geared human baseline for pet ceiling assertions.
+/// Computes reference fully-built human baseline (Jia 6-slot equipment + Lv10 potential gems +
+/// Jia 6-piece enlightenment & resonance) for summon pet ceiling assertions.
 fn compute_reference_geared_human(data: &GameData) -> (f32, f32, f32) {
     let bc = &data.classes.base_stat_constants;
     let apt = data.classes.character_base_aptitude as f32;
-    // Reference baseline from highest-HP class (Jishi), highest-offense class (Tianjian/Xuanlei), highest-def class
     let base_hp = data
         .classes
         .classes
@@ -634,44 +634,89 @@ fn compute_reference_geared_human(data: &GameData) -> (f32, f32, f32) {
         })
         .fold(0.0f32, f32::max);
 
-    // Add A-grade midpoints across relevant 6 slots + 6-level safe gem contribution
+    let max_gem_lvl = data.gems.max_potential_level;
+    let pot_bonus_pct = data
+        .gems
+        .potential_bonus_pct_by_level
+        .iter()
+        .find(|p| p.gem_level == max_gem_lvl)
+        .map(|p| p.extra_main_stat_pct)
+        .unwrap_or(0.0);
+    let eq_mult = 1.0 + pot_bonus_pct / 100.0;
+
     let mut eq_hp = 0.0f32;
-    let mut eq_off = 0.0f32;
-    let mut eq_def = 0.0f32;
+    let mut eq_patk = 0.0f32;
+    let mut eq_matk = 0.0f32;
+    let mut eq_pdef = 0.0f32;
+    let mut eq_mdef = 0.0f32;
     for s in &data.equipment.slots {
-        let p_mid = (s.primary_ranges.yi.min + s.primary_ranges.yi.max) as f32 * 0.5;
-        let s_mid = (s.secondary_ranges.yi.min + s.secondary_ranges.yi.max) as f32 * 0.5;
-        for (stat, val) in [(s.primary_stat, p_mid), (s.secondary_stat, s_mid)] {
+        let p_val = s.primary_ranges.jia.max as f32 * eq_mult;
+        let s_val = s.secondary_ranges.jia.max as f32 * eq_mult;
+        for (stat, val) in [(s.primary_stat, p_val), (s.secondary_stat, s_val)] {
             match stat {
                 StatKind::Hp => eq_hp += val,
-                StatKind::Patk | StatKind::Matk => eq_off = eq_off.max(val) + val * 0.25,
-                StatKind::Pdef | StatKind::Mdef => eq_def += val * 0.5,
+                StatKind::Patk => eq_patk += val,
+                StatKind::Matk => eq_matk += val,
+                StatKind::Pdef => eq_pdef += val,
+                StatKind::Mdef => eq_mdef += val,
                 _ => {}
             }
         }
     }
-    let safe_lvl = data.gems.max_safe_level as f32;
+    let eq_off = eq_patk.max(eq_matk);
+    let eq_def = eq_pdef.max(eq_mdef);
+
+    let gem_lvl = max_gem_lvl as f32;
     let gem_hp = data
         .gems
         .gems
         .iter()
         .find(|g| g.stat == StatKind::Hp)
-        .map(|g| g.value_per_level as f32 * safe_lvl * 2.0)
+        .map(|g| g.value_per_level as f32 * gem_lvl * g.allowed_slots.len() as f32)
         .unwrap_or(0.0);
     let gem_off = data
         .gems
         .gems
         .iter()
-        .find(|g| g.stat == StatKind::Patk)
-        .map(|g| g.value_per_level as f32 * safe_lvl * 2.0)
-        .unwrap_or(0.0);
+        .filter(|g| matches!(g.stat, StatKind::Patk | StatKind::Matk))
+        .map(|g| g.value_per_level as f32 * gem_lvl * g.allowed_slots.len() as f32)
+        .fold(0.0f32, f32::max);
     let gem_def = data
         .gems
         .gems
         .iter()
-        .find(|g| g.stat == StatKind::Pdef)
-        .map(|g| g.value_per_level as f32 * safe_lvl * 2.0)
-        .unwrap_or(0.0);
+        .filter(|g| matches!(g.stat, StatKind::Pdef | StatKind::Mdef))
+        .map(|g| g.value_per_level as f32 * gem_lvl * g.allowed_slots.len().min(2) as f32)
+        .fold(0.0f32, f32::max);
 
-    (base_hp + eq_hp + gem_hp, base_off + eq_off + gem_off, base_def + eq_def + gem_def)
+    let slot_count = data.equipment.slots.len() as f32;
+    let enl_bonus_for = |target_stat: StatKind| -> f32 {
+        data.enlightenment
+            .schools
+            .iter()
+            .map(|sch| {
+                let piece_total = if sch.primary_stat == target_stat {
+                    sch.ranges.jia.max as f32 * slot_count
+                } else {
+                    0.0
+                };
+                let res_total: f32 = sch
+                    .resonances
+                    .iter()
+                    .filter(|r| r.stat == target_stat)
+                    .map(|r| r.bonus_value as f32)
+                    .sum();
+                piece_total + res_total
+            })
+            .fold(0.0f32, f32::max)
+    };
+    let enl_hp = enl_bonus_for(StatKind::Hp);
+    let enl_off = enl_bonus_for(StatKind::Patk).max(enl_bonus_for(StatKind::Matk));
+    let enl_def = enl_bonus_for(StatKind::Pdef).max(enl_bonus_for(StatKind::Mdef));
+
+    (
+        base_hp + eq_hp + gem_hp + enl_hp,
+        base_off + eq_off + gem_off + enl_off,
+        base_def + eq_def + gem_def + enl_def,
+    )
 }

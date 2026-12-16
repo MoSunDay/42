@@ -2,7 +2,7 @@
 //!
 //! Guarantees:
 //! - `roll_wild_random_pet`: samples across all 32 archetypes with completely random continuous
-//!   aptitude `[58, 130]` and completely random skill count / Low-High / Special combinations,
+//!   aptitude `[100, 220]` and completely random skill count / Low-High / Special combinations,
 //!   rated strictly via `evaluate_pet_rating`.
 //! - `roll_guaranteed_bing_plus_pet`: constructs diverse hourly visible-encounter summons while
 //!   mathematically guaranteeing `grade >= Grade::Bing` (`rating_score >= 120`, tradable `丙/乙/甲`)
@@ -141,7 +141,7 @@ fn pick_unused_index(total: usize, used: &[usize], rng: &mut DeterministicRng) -
 
 /// Generate a completely randomized hidden-encounter wild summon (`暗雷`):
 /// - Uniformly picks any of the 32 archetypes
-/// - Completely random continuous aptitude in `[58, 130]`
+/// - Completely random continuous aptitude in `[100, 220]`
 /// - Completely random skill count (`1..=6`), general Low/High, and rare Special skills
 /// - Evaluated dynamically by `evaluate_pet_rating` (`戊/丁/丙/乙/甲`)
 pub fn roll_wild_random_pet(
@@ -249,22 +249,24 @@ fn sample_candidate_for_grade(
     let amax = u32::from(rf.aptitude_max);
     let style = rng.gen_index(3); // 0=balanced, 1=high-aptitude, 2=multi-skill embryo
 
+    let span = amax.saturating_sub(amin).max(1);
+    let lerp = |pct: u32| amin + (span * pct) / 100;
     let (apt_lo, apt_hi, sc_lo, sc_hi, low_w, high_w, spec_w) = match target {
         Grade::Bing => match style {
-            1 => (108, amax, 2, 4, 7200, 2400, 400),
-            2 => (70, 108, 4, 6, 6500, 2700, 800),
-            _ => (84, 120, 3, 5, 6200, 3100, 700),
+            1 => (lerp(70), amax, 2, 4, 7200, 2400, 400),
+            2 => (lerp(17), lerp(70), 4, 6, 6500, 2700, 800),
+            _ => (lerp(36), lerp(86), 3, 5, 6200, 3100, 700),
         },
         Grade::Yi => match style {
-            1 => (112, amax, 4, 6, 3600, 5200, 1200),
-            2 => (82, 118, 6, 8, 4800, 3900, 1300),
-            _ => (96, 126, 5, 7, 3800, 4800, 1400),
+            1 => (lerp(75), amax, 4, 6, 3600, 5200, 1200),
+            2 => (lerp(33), lerp(83), 6, 8, 4800, 3900, 1300),
+            _ => (lerp(53), lerp(95), 5, 7, 3800, 4800, 1400),
         },
         _ => match style {
             // Grade::Jia (235..=300)
-            1 => (120, amax, 7, 8, 800, 6800, 2400),
-            2 => (106, amax, 8, 9, 1200, 6200, 2600),
-            _ => (114, amax, 7, 9, 900, 6500, 2600),
+            1 => (lerp(86), amax, 7, 8, 800, 6800, 2400),
+            2 => (lerp(67), amax, 8, 9, 1200, 6200, 2600),
+            _ => (lerp(78), amax, 7, 9, 900, 6500, 2600),
         },
     };
 

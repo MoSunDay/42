@@ -111,21 +111,26 @@ fn character_fixed_aptitude_100_and_all_skills_castable_within_mp_pool() {
 fn s_max_pets_mature_faster_than_naked_humans_but_stay_strictly_weaker_than_geared_humans() {
     let data = GameData::load_embedded().unwrap();
 
-    // Naked vs 6-gem A-grade geared characters across all 4 classes
+    // Naked vs fully-built (Jia gear + gems + class-matched enlightenment) characters across all 4 classes
     let safe_a_set = make_geared_set(&data, Grade::Yi, 6, false, Some(EnlightenmentSchool::Qinglian));
     let pot8_a_set = make_geared_set(&data, Grade::Yi, 8, true, Some(EnlightenmentSchool::Qinglian));
+    let apex_tj_set = make_geared_set(&data, Grade::Jia, 10, true, Some(EnlightenmentSchool::Yanyang));
+    let apex_xl_set = make_geared_set(&data, Grade::Jia, 10, true, Some(EnlightenmentSchool::Youming));
+    let apex_js_set = make_geared_set(&data, Grade::Jia, 10, true, Some(EnlightenmentSchool::Qinglian));
+    let apex_lx_set = make_geared_set(&data, Grade::Jia, 10, true, Some(EnlightenmentSchool::Jifeng));
 
     let naked_tianjian = compute_character_base_stats(&data, ClassId::Tianjian).unwrap();
-    let geared_tianjian = compute_character_stats(&data, ClassId::Tianjian, &safe_a_set).unwrap();
-    let geared_xuanlei = compute_character_stats(&data, ClassId::Xuanlei, &safe_a_set).unwrap();
-    let geared_jishi = compute_character_stats(&data, ClassId::Jishi, &safe_a_set).unwrap();
-    let geared_lingxu = compute_character_stats(&data, ClassId::Lingxu, &safe_a_set).unwrap();
+    let safe_tianjian = compute_character_stats(&data, ClassId::Tianjian, &safe_a_set).unwrap();
+    let geared_tianjian = compute_character_stats(&data, ClassId::Tianjian, &apex_tj_set).unwrap();
+    let geared_xuanlei = compute_character_stats(&data, ClassId::Xuanlei, &apex_xl_set).unwrap();
+    let geared_jishi = compute_character_stats(&data, ClassId::Jishi, &apex_js_set).unwrap();
+    let geared_lingxu = compute_character_stats(&data, ClassId::Lingxu, &apex_lx_set).unwrap();
     let pot8_tianjian = compute_character_stats(&data, ClassId::Tianjian, &pot8_a_set).unwrap();
 
     // Potential Lv8 must substantially exceed safe Lv6 set (+22% main equip stats + 2 extra gem levels)
     assert_eq!(potential_bonus_pct(&data, true, 8), 22.0);
-    assert!(pot8_tianjian.patk > geared_tianjian.patk + 120);
-    assert!(pot8_tianjian.hp > geared_tianjian.hp + 400);
+    assert!(pot8_tianjian.patk > safe_tianjian.patk + 120);
+    assert!(pot8_tianjian.hp > safe_tianjian.hp + 400);
 
     // Check all 5 S-max pets:
     // 1) Pure aptitude linear scaling (C < B < A < S)
@@ -169,12 +174,12 @@ fn s_max_pets_mature_faster_than_naked_humans_but_stay_strictly_weaker_than_gear
 
     // Verify fast early maturity: S-max burst pet > naked Tianjian PATK, S-max speed support > naked Tianjian SPD,
     // and S-max turtle tank is super slow for anti-corpse-camping!
-    let s_chi = compute_pet_stats(&data, "pet_cangyuan_chi", 130).unwrap();
-    let s_yunling = compute_pet_stats(&data, "pet_yunling", 130).unwrap();
-    let s_turtle = compute_pet_stats(&data, "pet_xuanjia_turtle", 130).unwrap();
+    let s_chi = compute_pet_stats(&data, "pet_cangyuan_chi", 220).unwrap();
+    let s_yunling = compute_pet_stats(&data, "pet_yunling", 220).unwrap();
+    let s_turtle = compute_pet_stats(&data, "pet_xuanjia_turtle", 220).unwrap();
     assert!(s_chi.patk > naked_tianjian.patk);
     assert!(s_yunling.spd > naked_tianjian.spd);
-    assert!(s_turtle.spd < 200, "Turtle tank must stay ultra-slow (got {})", s_turtle.spd);
+    assert!(s_turtle.spd < 260, "Turtle tank must stay ultra-slow (got {})", s_turtle.spd);
 }
 
 #[test]

@@ -116,11 +116,13 @@ pub fn render_battle_egui_frame(
                                         shield_tag,
                                         statuses.join(" ")
                                     ));
-                                    ui.horizontal(|ui| {
-                                        render_stat_bar(ui, "HP", u.hp, u.max_hp, bar_color, 118.0);
-                                        render_stat_bar(ui, "MP", u.mp, u.max_mp, JADE_HI, 84.0);
-                                        render_stat_bar(ui, "怒", u.rage as u32, u.max_rage as u32, BORDER_GOLD, 64.0);
-                                    });
+                                    if side == state.self_unit_ref.side {
+                                        ui.horizontal(|ui| {
+                                            render_stat_bar(ui, "HP", u.hp, u.max_hp, bar_color, 118.0);
+                                            render_stat_bar(ui, "MP", u.mp, u.max_mp, JADE_HI, 84.0);
+                                            render_stat_bar(ui, "怒", u.rage as u32, u.max_rage as u32, BORDER_GOLD, 64.0);
+                                        });
+                                    }
                                 });
                         }
                     });
@@ -138,6 +140,11 @@ pub fn render_battle_egui_frame(
         let self_meds = state.self_unit().map(|u| u.medicines_used).unwrap_or(0);
         let self_summons = state.self_unit().map(|u| u.summons_used).unwrap_or(0);
 
+        let cmd_locked = state.is_playing_events()
+            || state.has_pending_turn_transition()
+            || state.settlement.is_some()
+            || state.snapshot.as_ref().is_some_and(|s| state.submitted_turn == Some(s.turn));
+        if !cmd_locked {
         egui::Window::new("战斗指令面板 · 技能 / 十槽法器 / 药品 / 召唤兽")
             .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(-80.0, -10.0))
             .collapsible(false)
@@ -246,11 +253,11 @@ pub fn render_battle_egui_frame(
                             art.max_charges,
                             anim_badge
                         );
-                        let tip = art.disabled_reason.as_deref().unwrap_or(if art.is_pvp_cost {
-                            "PVP 释放消耗 1 充能"
-                        } else {
-                            "PVE 释放免扣充能"
-                        });
+                        let tip = crate::ui::ui_battle_tooltip::format_artifact_plain_tooltip(
+                            art,
+                            state.data.artifact(&art.artifact_id),
+                            state.self_unit().is_some_and(|u| !u.alive),
+                        );
                         let resp = ui
                             .add_enabled(art.enabled, egui::Button::new(label))
                             .on_hover_text(tip);
@@ -346,6 +353,7 @@ pub fn render_battle_egui_frame(
                 }
             }
         });
+        }
 
         // 4. Bottom-Right Anchored Combat Log + Centered Settlement Modal
         egui::Window::new("战斗播报与特效演出流")

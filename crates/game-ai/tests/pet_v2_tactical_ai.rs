@@ -197,3 +197,90 @@ fn ai_casts_pet_v2_special_gale_purify_on_sealed_ally_and_dragon_rend_on_enemy()
         "offensive pet with sp_dragon_rend should cast it against high-pdef enemy, got {dps_cmd:?}"
     );
 }
+
+#[test]
+fn ai_cleanses_revive_anti_heal_before_blind_healing() {
+    let data = GameData::load_embedded().unwrap();
+    let a0 = UnitRef { side: BattleSide::TeamA, slot: 0 };
+    let a1 = UnitRef { side: BattleSide::TeamA, slot: 1 };
+    let a5 = UnitRef { side: BattleSide::TeamA, slot: 5 };
+    let b0 = UnitRef { side: BattleSide::TeamB, slot: 0 };
+
+    let mut js = BattleUnitInit::hero(
+        a0,
+        "济世医者",
+        ClassId::Jishi,
+        "hero_xuancaie",
+        game_core::compute_character_base_stats(&data, ClassId::Jishi).unwrap(),
+    );
+    js.stats.hp = 8000;
+    js.stats.mp = 4000;
+    js.stats.spd = 650;
+
+    // Freshly revived DPS at 30% HP carrying 3-turn revive anti_heal (-70% heal!)
+    let mut revived_dps = BattleUnitInit::hero(
+        a1,
+        "刚起剑客",
+        ClassId::Tianjian,
+        "hero_jianxiake",
+        game_core::compute_character_base_stats(&data, ClassId::Tianjian).unwrap(),
+    );
+    revived_dps.stats.hp = 6000;
+    revived_dps.initial_hp = Some(1800);
+    revived_dps.initial_statuses.push(game_core::StatusEffect::new("anti_heal", 3, 70));
+
+    // Speed-support pet capable of feeding CleanseDebuff vs HealHp medicine
+    let pet_stats = game_core::compute_pet_stats(&data, "pet_yunling", 220).unwrap();
+    let speed_pet = BattleUnitInit::pet(a5, "云灵团", "pet_yunling", pet_stats);
+
+    let enemy = BattleUnitInit::hero(
+        b0,
+        "敌方剑客",
+        ClassId::Tianjian,
+        "hero_jianxiake",
+        game_core::compute_character_base_stats(&data, ClassId::Tianjian).unwrap(),
+    );
+
+    let engine = BattleEngine::new(
+        BattleInitState::new(
+            707,
+            BattleContext::PvpWild { map_id: "M08".into() },
+            2026_1216,
+            vec![js, revived_dps, speed_pet, enemy],
+        ),
+        &data,
+    )
+    .unwrap();
+
+    let plan = game_ai::TeamDecisionPlanner::decide_team_turn(
+        &engine,
+        &data,
+        BattleSide::TeamA,
+        game_ai::CombatProfile::GuildWarAllIn,
+    );
+
+    // Either the speed pet or Jishi must cleanse anti_heal (or shield) rather than blindly feeding a HealHp pill into -70% anti_heal!
+    let pet_decision = plan.decisions.iter().find(|(u, _)| *u == a5).expect("pet decision");
+    let pet_wasted_hp_med = matches!(
+        &pet_decision.1.command,
+        TurnCommand::UseMedicine { medicine_id, target }
+            if *target == a1 && data.medicine(medicine_id).is_some_and(|m| m.category == game_data::MedicineCategory::HealHp)
+    );
+    assert!(
+        !pet_wasted_hp_med,
+        "speed pet must NOT blindly waste HealHp medicine into -70% revive anti_heal; chose {:?}",
+        pet_decision.1
+    );
+    let team_cleansed = plan.decisions.iter().any(|(_, d)| match &d.command {
+        TurnCommand::UseSkill { skill_id, .. } => skill_id.contains("cleanse"),
+        TurnCommand::UseMedicine { medicine_id, .. } => {
+            data.medicine(medicine_id).is_some_and(|m| m.category == game_data::MedicineCategory::CleanseDebuff)
+        }
+        _ => false,
+    });
+    assert!(
+        team_cleansed,
+        "team AI should prioritize cleansing 3T revive anti_heal on low-HP revived ally: {:?}",
+        plan.decisions
+    );
+}

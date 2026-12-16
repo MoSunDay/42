@@ -31,6 +31,7 @@ pub mod ui_battle_summon;
 pub mod ui_battle_target;
 pub mod ui_battle_float_text;
 pub mod ui_battle_tier_hud;
+pub mod ui_battle_tooltip;
 pub mod ui_challenge_dialogue;
 pub mod ui_char_stats;
 pub mod ui_chat_links;

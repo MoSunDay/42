@@ -617,7 +617,7 @@ pub fn source_tag_to_zh(tag: &str) -> String {
     } else if tag.contains("rage_snipe") || tag.contains("suohun") {
         "锁魂铃极速控怒 + 打断敌方大法器".into()
     } else if tag.contains("turtle_revive") || tag.contains("revive") {
-        "龟速/治疗精准拉人 + 稳血防守尸".into()
+        "龟速/治疗精准拉人 + 护盾/净重伤防守尸".into()
     } else if tag.contains("kill") || tag.contains("focus") || tag.contains("burst") {
         "人宠双核集火点杀残血".into()
     } else if tag.contains("protect") || tag.contains("guard") || tag.contains("ward") {
@@ -704,7 +704,7 @@ pub fn classify_plan_theme_zh(
     } else if has_revive && has_major_artifact {
         "绝境拉人 + 核心大法器翻盘".into()
     } else if has_revive {
-        "精准复活拉人 + 稳血防敌守尸".into()
+        "精准复活拉人（注意拉起自带 3 回合重伤医疗 -70%，优先护盾或净化再抬血）".into()
     } else if has_major_artifact {
         "核心高怒大法器爆发/群净节奏".into()
     } else if has_resummon {
@@ -860,7 +860,7 @@ pub fn explain_single_command(
             let role = if medicine_id.contains("cleanse") {
                 "配速喂药解封，解锁同回合爆发"
             } else if medicine_id.contains("revive") {
-                "龟速/精准复活拉起倒地主力"
+                "龟速/精准复活拉起倒地主力（拉起自带 3 回合重伤，医疗 -70%）"
             } else {
                 "紧急抬血/补蓝稳住血线"
             };

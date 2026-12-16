@@ -134,9 +134,9 @@ pub fn render_pet_capture_showcase_modal(
                                     ui.add_space(3.0);
                                     render_stat_bar(
                                         ui,
-                                        &format!("连续天资 {} / 130", pet.aptitude),
-                                        u32::from(pet.aptitude.saturating_sub(58)),
-                                        72,
+                                        &format!("连续天资 {} / 220", pet.aptitude),
+                                        u32::from(pet.aptitude.saturating_sub(100)),
+                                        120,
                                         g_col,
                                         230.0,
                                     );

@@ -11,6 +11,33 @@ pub fn emit_pet_and_capture_samples(
     fp: &str,
     out: &mut Vec<GuideReasoningSample>,
 ) {
+    let rf = &data.pets.rating_formula;
+    out.push(make_sample(
+        "sft:pet:aptitude_vs_geared_human".into(),
+        fp,
+        "ch4_pets",
+        "ch4_02_pet_wash_aptitude",
+        format!(
+            "召唤兽高天资定位 · 天资{}..{} vs 人物固定基础天资{}",
+            rf.aptitude_min, rf.aptitude_max, data.classes.character_base_aptitude
+        ),
+        "召唤兽无法穿戴装备、宝石与点化，为什么它的天资上限远高于人物固定基础天资 100？完全体灵兽综合属性处于人物的什么比例？".into(),
+        "若人物穿齐甲品装备+高级宝石+6件点化共鸣，完全体甲品满天资灵兽能否反超成型人物？".into(),
+        format!(
+            "读取 pets.toml 与 classes.toml：人物基础天资={}但拥有6部位装备+宝石+点化加成；灵兽无装备因此天资区间为 {}..{}，完全体综合属性约在成型人物 0.70 左右，严格低于硬上限 {:.0}%。",
+            data.classes.character_base_aptitude,
+            rf.aptitude_min,
+            rf.aptitude_max,
+            data.pets.max_ratio_vs_geared_human * 100.0
+        ),
+        format!(
+            "天资 {}..{} 补偿无装备，完全体约人物 0.70 倍且不超 {:.0}% 上限",
+            rf.aptitude_min,
+            rf.aptitude_max,
+            data.pets.max_ratio_vs_geared_human * 100.0
+        ),
+        Some(r#"{"tool":"xianmeng-cli","cmd":["pet","list"]}"#.into()),
+    ));
     for pet in &data.pets.archetypes {
         out.push(make_sample(
             format!("sft:pet:arch:{}:profile", pet.id),
@@ -108,6 +135,30 @@ pub fn emit_artifact_and_medicine_samples(
     fp: &str,
     out: &mut Vec<GuideReasoningSample>,
 ) {
+    out.push(make_sample(
+        "sft:combat:revive_anti_heal_3t_70pct".into(),
+        fp,
+        "ch5_artifacts",
+        "ch5_03_med_and_artifact_drill",
+        "倒地拉起自带重伤 3 回合 · 重伤降低 70% 医疗效果".into(),
+        "队友死亡倒地被复活技能、还魂丹或复活法器拉起后会附加什么状态？此时直接喂大血药或群疗会怎样？".into(),
+        "若刚拉起的队友带有重伤，是先直接喂赤芝续脉膏好，还是先净化异常/套护盾再治疗好？".into(),
+        "依据战斗核心规则：任意方式拉起倒地单位均自动附加 3 回合重伤(anti_heal)，重伤使技能治疗、法器回血、回血丹药及带重伤尸体二次拉起血量统一降低 70%(仅生效 30%)；护盾不受重伤削弱，因此应优先清异常或护盾保命后再抬血。".into(),
+        "拉起自带 3 回合重伤，所有医疗效果降低 70%，宜先净重伤或加护盾再回血".into(),
+        Some(r#"{"tool":"xianmeng-cli","cmd":["battle","state"]}"#.into()),
+    ));
+    out.push(make_sample(
+        "sft:combat:revive_anti_heal_non_stacking_reset".into(),
+        fp,
+        "ch5_artifacts",
+        "ch5_03_med_and_artifact_drill",
+        "重伤不叠加但可重置规则".into(),
+        "处于重伤状态(剩余 1 回合)的单位若再次倒地被拉起，重伤会叠成 -140% 或 4 回合吗？".into(),
+        "若重伤剩余 1 回合时被复活，二次拉起血量与重伤持续回合分别如何结算？".into(),
+        "依据重伤不叠加可重置规则：重伤仅保留单一状态，医疗削弱恒定 70% 绝不叠加；带重伤倒地被二次拉起时复活血量同样降低 70%，随后重伤持续回合重置为 3 回合。".into(),
+        "重伤不叠加(恒定-70%医疗)，二次拉起复活血量-70%且重伤回合重置为 3 回合".into(),
+        Some(r#"{"tool":"xianmeng-cli","cmd":["battle","state"]}"#.into()),
+    ));
     let ac = &data.artifacts;
     let recharges = [
         ("wu", "戊", ac.recharge_by_grade.wu),

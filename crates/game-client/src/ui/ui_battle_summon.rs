@@ -164,7 +164,10 @@ where
                     ui.horizontal_wrapped(|ui| {
                         for sid in &cur.skills {
                             let (name, tier) = resolve_pet_skill_badge(battle, sid);
-                            ui.colored_label(skill_tier_color(tier), format!("[{name}]"));
+                            let lbl = ui.colored_label(skill_tier_color(tier), format!("[{name}]"));
+                            if let Some(entry) = battle.data.pet_skills.find_skill(sid) {
+                                lbl.on_hover_text(format!("【{}】{}", entry.name, entry.description));
+                            }
                         }
                     });
                     ui.add_space(8.0);

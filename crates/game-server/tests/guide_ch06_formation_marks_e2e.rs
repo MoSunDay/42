@@ -309,6 +309,6 @@ fn solo_wanderer_completes_ch6_party_formation_quiz_and_marks_drill_unlocking_ch
     assert_eq!(final_snap.completed_count, 22);
     assert_eq!(
         final_snap.current_step_id.as_deref(),
-        Some("ch7_01_nine_heavens_tower")
+        Some("ch6_03_npc_bond_and_event")
     );
 }

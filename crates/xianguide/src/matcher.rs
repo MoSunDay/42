@@ -95,6 +95,16 @@ pub fn event_matches_predicate(pred: &CompletionPredicate, event: &GuideDomainEv
             GuideDomainEvent::PartyFormationAdjusted { .. },
         ) => true,
         (CompletionPredicate::BattleMarkSet, GuideDomainEvent::BattleMarkSet { .. }) => true,
+        (CompletionPredicate::NpcTalked, GuideDomainEvent::NpcTalked { .. }) => true,
+        (
+            CompletionPredicate::NpcDialogueEventResolved,
+            GuideDomainEvent::NpcDialogueEventResolved { .. },
+        ) => true,
+        (CompletionPredicate::NpcGifted, GuideDomainEvent::NpcGifted { .. }) => true,
+        (
+            CompletionPredicate::NpcPartyInvited { require_accepted },
+            GuideDomainEvent::NpcPartyInvited { accepted, .. },
+        ) => !require_accepted || *accepted,
         (
             CompletionPredicate::ActivityProgressed {
                 activity_id: expected_act,

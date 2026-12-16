@@ -76,6 +76,7 @@ fn minimal_spec_with_kb() -> GuideSpec {
             referenced_artifact_ids: vec![],
             referenced_enlightenment_schools: vec![],
             referenced_formation_effects: vec![],
+                referenced_npc_ids: vec![],
         }],
     }
 }
@@ -151,5 +152,5 @@ fn embedded_game_data_newbie_guide_integrates_directly_with_xianguide() {
     assert!(cards.len() >= 10, "expected >= 10 rule cards, got {}", cards.len());
 
     let samples = compile_quiz_samples_from_spec(&data.newbie_guide, "embedded-sha");
-    assert_eq!(samples.len(), 4, "expected 4 counterfactual quiz SFT samples");
+    assert_eq!(samples.len(), 5, "expected 5 counterfactual quiz SFT samples (incl. quiz_ch6_npc_bond_rules)");
 }

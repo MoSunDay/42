@@ -15,18 +15,18 @@ fn s(v: &str) -> String {
 fn three_factor_pet_rating_matches_all_canonical_boundary_cases() {
     let data = GameData::load_embedded().unwrap();
 
-    // 1. Starter rough blank: apt 62 + 2 low -> Wu
-    let (b1, g1) = evaluate_pet_rating(&data, 62, &[s("p_phys_crit_low"), s("p_might_low")]);
+    // 1. Starter rough blank: apt 107 + 2 low -> Wu
+    let (b1, g1) = evaluate_pet_rating(&data, 107, &[s("p_phys_crit_low"), s("p_might_low")]);
     assert_eq!(g1, Grade::Wu);
     assert_eq!(b1.total_score, 28);
 
-    // 2. Max aptitude 130 + only 2 low skills -> Bing (cannot cheese Yi/Jia on aptitude alone!)
-    let (b2, g2) = evaluate_pet_rating(&data, 130, &[s("p_phys_crit_low"), s("p_might_low")]);
+    // 2. Max aptitude 220 + only 2 low skills -> Bing (cannot cheese Yi/Jia on aptitude alone!)
+    let (b2, g2) = evaluate_pet_rating(&data, 220, &[s("p_phys_crit_low"), s("p_might_low")]);
     assert_eq!(b2.aptitude_score, 100);
     assert_eq!(b2.total_score, 122);
     assert_eq!(g2, Grade::Bing);
 
-    // 3. Low aptitude 65 + 9-skill full-high double-special -> Yi (cannot reach Jia without good aptitude!)
+    // 3. Low aptitude 112 + 9-skill full-high double-special -> Yi (cannot reach Jia without good aptitude!)
     let full9 = vec![
         s("sp_blade_tempest"),
         s("sp_dragon_rend"),
@@ -38,12 +38,12 @@ fn three_factor_pet_rating_matches_all_canonical_boundary_cases() {
         s("p_iron_guard_high"),
         s("p_revive_lotus_high"),
     ];
-    let (b3, g3) = evaluate_pet_rating(&data, 65, &full9);
+    let (b3, g3) = evaluate_pet_rating(&data, 112, &full9);
     assert_eq!(b3.skill_count_score, 90);
     assert_eq!(b3.skill_tier_score, 110);
     assert_eq!(g3, Grade::Yi);
 
-    // 4. Mid-apt 100 + 6 skills (5 low + 1 special) = 145 (Bing) -> upgrade 3 lows (+21) = 166 (Yi!)
+    // 4. Mid-apt 170 + 6 skills (5 low + 1 special) = 145 (Bing) -> upgrade 3 lows (+21) = 166 (Yi!)
     let pre_pill = vec![
         s("sp_blade_tempest"),
         s("p_phys_crit_low"),
@@ -52,7 +52,7 @@ fn three_factor_pet_rating_matches_all_canonical_boundary_cases() {
         s("p_might_low"),
         s("p_vitality_low"),
     ];
-    let (b4_pre, g4_pre) = evaluate_pet_rating(&data, 100, &pre_pill);
+    let (b4_pre, g4_pre) = evaluate_pet_rating(&data, 170, &pre_pill);
     assert_eq!(b4_pre.total_score, 145);
     assert_eq!(g4_pre, Grade::Bing);
 
@@ -64,12 +64,12 @@ fn three_factor_pet_rating_matches_all_canonical_boundary_cases() {
         s("p_might_low"),
         s("p_vitality_low"),
     ];
-    let (b4_post, g4_post) = evaluate_pet_rating(&data, 100, &post_pill);
+    let (b4_post, g4_post) = evaluate_pet_rating(&data, 170, &post_pill);
     assert_eq!(b4_post.total_score, 166);
     assert_eq!(g4_post, Grade::Yi);
 
-    // 5. Endgame apex: apt 130 + 9 skills (7 high + 2 special) = 300 (Jia)
-    let (b5, g5) = evaluate_pet_rating(&data, 130, &full9);
+    // 5. Endgame apex: apt 220 + 9 skills (7 high + 2 special) = 300 (Jia)
+    let (b5, g5) = evaluate_pet_rating(&data, 220, &full9);
     assert_eq!(b5.total_score, 300);
     assert_eq!(g5, Grade::Jia);
 }
@@ -126,11 +126,11 @@ fn skill_slot_validator_enforces_9_max_2_specials_and_no_same_family_overlap() {
 #[test]
 fn passive_skills_and_burn_10pct_scale_stats_cleanly_while_staying_below_potential_hero() {
     let data = GameData::load_embedded().unwrap();
-    let plain = compute_pet_stats_full(&data, "pet_cangyuan_chi", 130, &[], false).unwrap();
+    let plain = compute_pet_stats_full(&data, "pet_cangyuan_chi", 220, &[], false).unwrap();
     let with_passives = compute_pet_stats_full(
         &data,
         "pet_cangyuan_chi",
-        130,
+        220,
         &[
             s("p_vitality_high"),
             s("p_might_high"),
@@ -145,7 +145,7 @@ fn passive_skills_and_burn_10pct_scale_stats_cleanly_while_staying_below_potenti
     let burned = compute_pet_stats_full(
         &data,
         "pet_cangyuan_chi",
-        130,
+        220,
         &[
             s("p_vitality_high"),
             s("p_might_high"),
@@ -171,33 +171,46 @@ fn passive_skills_and_burn_10pct_scale_stats_cleanly_while_staying_below_potenti
     assert_eq!(burned.patk, (with_passives.patk as f32 * 1.10).round() as u32);
     assert_eq!(burned.spd, (with_passives.spd as f32 * 1.10).round() as u32);
 
-    // Even burned max-aptitude Jia pet stays weaker than a Lv8 Potential Yi-geared Tianjian hero!
+    // Even burned max-aptitude Jia pet stays weaker than a fully-built (Jia gear + Lv10 gem + Jia enlightenment) Tianjian hero!
     let mut rng = DeterministicRng::new(77);
-    let pot8_gear: Vec<_> = EquipSlot::all()
+    let yanyang_max = data
+        .enlightenment
+        .schools
+        .iter()
+        .find(|s| s.school == game_data::EnlightenmentSchool::Yanyang)
+        .map(|s| s.ranges.jia.max)
+        .unwrap_or(82);
+    let pot10_gear: Vec<_> = EquipSlot::all()
         .into_iter()
         .enumerate()
         .map(|(i, slot)| {
-            let mut eq = generate_equipment(&data, (i + 1) as u64, slot, Grade::Yi, &mut rng).unwrap();
+            let mut eq = generate_equipment(&data, (i + 1) as u64, slot, Grade::Jia, &mut rng).unwrap();
             eq.equipped = true;
-            eq.gem_level = 8;
+            eq.gem_level = 10;
             eq.gem_kind = Some(data.gems.gems.iter().find(|g| g.allowed_slots.contains(&slot)).unwrap().kind);
             eq.potential_state = game_core::PotentialState::Active {
                 activated_war_epoch: 1,
                 extension_charges: 0,
             };
-            eq.to_snapshot()
+            let mut snap = eq.to_snapshot();
+            snap.enlightenment = Some(shared_proto::EnlightenmentView {
+                school: game_data::EnlightenmentSchool::Yanyang,
+                grade: Grade::Jia,
+                value: yanyang_max,
+            });
+            snap
         })
         .collect();
-    let pot8_hero = compute_character_stats(&data, ClassId::Tianjian, &pot8_gear).unwrap();
-    assert!(burned.patk < pot8_hero.patk);
-    assert!(burned.hp < pot8_hero.hp);
+    let pot10_hero = compute_character_stats(&data, ClassId::Tianjian, &pot10_gear).unwrap();
+    assert!(burned.patk < pot10_hero.patk, "burned pet patk {} vs hero {}", burned.patk, pot10_hero.patk);
+    assert!(burned.hp < pot10_hero.hp, "burned pet hp {} vs hero {}", burned.hp, pot10_hero.hp);
 
     // build_rated_pet & burn lock check
     let mut pet = build_rated_pet(
         &data,
         9001,
         "pet_yujiao_qilin",
-        125,
+        212,
         vec![
             s("sp_blade_tempest"),
             s("sp_bastion_oath"),

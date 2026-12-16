@@ -67,9 +67,9 @@ fn sample_char_snap() -> CharSnapshot {
 }
 
 #[test]
-fn all_28_guide_steps_have_valid_cascade_chains_and_resolvable_anchors() {
+fn all_31_guide_steps_have_valid_cascade_chains_and_resolvable_anchors() {
     let data = GameData::load_embedded().unwrap();
-    assert_eq!(data.newbie_guide.steps.len(), 28);
+    assert_eq!(data.newbie_guide.steps.len(), 31);
 
     // Populate base HUD + tracker fallback anchors
     let mut base_reg = UiAnchorRegistry::default();
@@ -110,6 +110,18 @@ fn all_28_guide_steps_have_valid_cascade_chains_and_resolvable_anchors() {
             step.ui_anchor_id
         );
         assert!(!resolved.unwrap().hint_zh.is_empty());
+    }
+
+    // Verify exact & cascaded resolution for XianBond and Daily Hub anchors
+    for aid in ["npc_bond.btn_talk", "npc_bond.btn_gift", "npc_bond.btn_invite", "daily.btn_auto_nav", "guide.daily_nav_card"] {
+        let mut exact_reg = base_reg.clone();
+        exact_reg.current.insert(
+            aid.to_string(),
+            egui::Rect::from_min_size(egui::pos2(320.0, 240.0), egui::vec2(120.0, 28.0)),
+        );
+        let hit = resolve_spotlight_target(&exact_reg, aid).expect("exact anchor must resolve");
+        assert_eq!(hit.resolved_anchor_id, aid);
+        assert!(!hit.cascaded_via_parent);
     }
 }
 

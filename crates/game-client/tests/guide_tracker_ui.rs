@@ -85,7 +85,7 @@ fn active_guide_snapshot(step_id: &str, completed: Vec<&str>, claimed: Vec<&str>
         claimed_steps: claimed.into_iter().map(str::to_string).collect(),
         passed_quizzes: vec![],
         completed_count: 1,
-        total_count: 28,
+        total_count: 31,
         graduated_at_ms: None,
     }
 }
@@ -209,6 +209,19 @@ fn quick_jump_routing_and_principle_cards_cover_all_eight_chapters() {
         resolve_quick_jump_action(step_by_id("ch3_04_potential_and_jade")),
         Some(GuideUiAction::OpenQuizDrawer("ch3_04_potential_and_jade".into()))
     );
+    assert_eq!(
+        resolve_quick_jump_action(step_by_id("ch6_03_npc_bond_and_event")),
+        Some(GuideUiAction::OpenNpcRoster)
+    );
+    assert_eq!(
+        resolve_quick_jump_action(step_by_id("ch6_04_npc_gift_and_party_invite")),
+        Some(GuideUiAction::OpenNpcRoster)
+    );
+    assert_eq!(
+        resolve_quick_jump_action(step_by_id("ch7_00_daily_hub_and_auto_nav")),
+        Some(GuideUiAction::OpenDailyChecklist)
+    );
+    assert_eq!(data.newbie_guide.steps.len(), 31);
 }
 
 #[test]
@@ -234,8 +247,8 @@ fn optional_banner_skipped_and_graduated_modes_render_cleanly() {
             completed_steps: vec![],
             claimed_steps: vec![],
             passed_quizzes: vec![],
-            completed_count: if mode == WireGuideMode::Graduated { 28 } else { 5 },
-            total_count: 28,
+            completed_count: if mode == WireGuideMode::Graduated { 31 } else { 5 },
+            total_count: 31,
             graduated_at_ms: (mode == WireGuideMode::Graduated).then_some(1_700_000_000_000),
         };
         apply_guide_server_msg(&mut guide_ui, &ServerMsg::Guide(GuideServerMsg::GuideStateSync(snap)));

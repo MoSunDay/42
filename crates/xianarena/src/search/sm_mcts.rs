@@ -1005,7 +1005,7 @@ fn evaluate_side_tactical_strength(engine: &BattleEngine, side: BattleSide) -> f
             let remaining_summons = 5usize
                 .saturating_sub(u.summons_used as usize)
                 .min(alive_reserves);
-            let reserve_val = remaining_summons as f32 * 8.5;
+            let reserve_val = remaining_summons as f32 * 9.0;
             let med_rem = MAX_BATTLE_MEDICINES.saturating_sub(u.medicine_tracker.battle_used);
             let med_val = (med_rem as f32) * 1.4;
             let mp_pen = if mp_pct < 0.18 { -22.0 } else { 0.0 };
@@ -1021,7 +1021,7 @@ fn evaluate_side_tactical_strength(engine: &BattleEngine, side: BattleSide) -> f
                 status_val -= 24.0;
             }
             if is_anti_heal(&u.statuses) {
-                status_val -= 18.0;
+                status_val -= if hp_pct < 0.60 { 30.0 } else { 22.0 };
             }
             if is_phys_immune(&u.statuses) {
                 status_val += 20.0;
@@ -1049,11 +1049,12 @@ fn evaluate_side_tactical_strength(engine: &BattleEngine, side: BattleSide) -> f
 
             score += role_base + hp_value + danger_pen + rage_val + reserve_val + med_val + mp_pen + status_val;
         } else {
-            // Active front-row summon pet contribution
-            let pet_base = 56.0 + hp_pct * 42.0 + shield_pct * 24.0;
-            let stealth_val = if u.is_stealthed() { 10.0 } else { 0.0 };
-            let taunt_val = if u.is_taunting() { 14.0 } else { 0.0 };
-            score += pet_base + stealth_val + taunt_val;
+            // Active front-row summon pet contribution (calibrated to ~0.7x fully-geared hero presence)
+            let pet_base = 60.0 + hp_pct * 44.0 + shield_pct * 26.0;
+            let stealth_val = if u.is_stealthed() { 12.0 } else { 0.0 };
+            let taunt_val = if u.is_taunting() { 16.0 } else { 0.0 };
+            let anti_heal_pen = if is_anti_heal(&u.statuses) { -14.0 } else { 0.0 };
+            score += pet_base + stealth_val + taunt_val + anti_heal_pen;
         }
     }
 

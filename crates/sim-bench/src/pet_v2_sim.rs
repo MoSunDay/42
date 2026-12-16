@@ -10,10 +10,10 @@ use game_core::{
     DeterministicRng, GemInventory, OwnedPetBurnRecord, PetInstance, PetLoadout,
     PetStorageLocation, FUSION_SILVER_COST, MAX_PET_SKILLS, MAX_PET_SPECIAL_SKILLS,
 };
-use game_data::{ClassId, EquipSlot, GameData, GemKind, Grade, PetArchetypeSpec, PetRole};
+use game_data::{ClassId, EnlightenmentSchool, EquipSlot, GameData, GemKind, Grade, PetArchetypeSpec, PetRole};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use shared_proto::{BattleContext, BattleEvent, BattleSide, CombatStats, UnitRef};
+use shared_proto::{BattleContext, BattleEvent, BattleSide, CombatStats, EnlightenmentView, UnitRef};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PetV2CombatReport {
@@ -77,7 +77,21 @@ fn build_potential_hero_stats(data: &GameData, class_id: ClassId, gem_level: u8,
             activate_potential(data, &mut eq, 1, true).unwrap();
             for lv in 7..=gem_level { inv.add(gkind, lv, 1); socket_gem(data, &mut eq, &mut inv, gkind, lv).unwrap(); }
         }
+        let school = match class_id {
+            ClassId::Lingxu => EnlightenmentSchool::Jifeng,
+            ClassId::Tianjian => EnlightenmentSchool::Yanyang,
+            ClassId::Xuanlei => EnlightenmentSchool::Youming,
+            ClassId::Jishi => EnlightenmentSchool::Qinglian,
+        };
+        let enl_val = data
+            .enlightenment
+            .schools
+            .iter()
+            .find(|s| s.school == school)
+            .map(|s| s.ranges.jia.max)
+            .unwrap_or(0);
         let mut snap = eq.to_snapshot();
+        snap.enlightenment = Some(EnlightenmentView { school, grade: Grade::Jia, value: enl_val });
         snap.equipped = true;
         snap
     }).collect();
@@ -144,16 +158,24 @@ pub fn run_pet_v2_10v10_balance_sim(data: &GameData, battles: usize, seed: u64) 
         .enumerate()
         .map(|(i, &c)| build_potential_hero_stats(data, c, 9, seed ^ ((i as u64 + 1) * 997)))
         .collect();
-    let avg_lv8_power = hero_stats.iter().map(|&s| stat_power_index(s)).sum::<f64>() / hero_stats.len() as f64;
+    let _avg_lv8_power = hero_stats.iter().map(|&s| stat_power_index(s)).sum::<f64>() / hero_stats.len() as f64;
     let avg_lv9_power = lv9_hero_stats.iter().map(|&s| stat_power_index(s)).sum::<f64>() / lv9_hero_stats.len() as f64;
 
+    let lv10_hero_stats: Vec<CombatStats> = classes
+        .iter()
+        .enumerate()
+        .map(|(i, &c)| build_potential_hero_stats(data, c, 10, seed ^ ((i as u64 + 1) * 997)))
+        .collect();
+    let avg_lv10_power = lv10_hero_stats.iter().map(|&s| stat_power_index(s)).sum::<f64>() / lv10_hero_stats.len() as f64;
+    let _ = avg_lv9_power;
+    let peak_apt = data.pets.rating_formula.aptitude_max;
     let (mut max_unburned_lv8, mut max_burned_lv9, mut sum_burned_lv8) = (0.0f64, 0.0f64, 0.0f64);
     for (idx, arch) in data.pets.archetypes.iter().enumerate() {
-        let unburned = build_archetype_pet(data, arch, idx as u64 + 1, 120, false, true);
-        let burned = build_archetype_pet(data, arch, idx as u64 + 100, 120, true, true);
-        let u_ratio = (stat_power_index(unburned.compute_stats(data).unwrap()) / avg_lv8_power) * 100.0;
-        let b_lv8 = (stat_power_index(burned.compute_stats(data).unwrap()) / avg_lv8_power) * 100.0;
-        let b_lv9 = (stat_power_index(burned.compute_stats(data).unwrap()) / avg_lv9_power) * 100.0;
+        let unburned = build_archetype_pet(data, arch, idx as u64 + 1, peak_apt, false, true);
+        let burned = build_archetype_pet(data, arch, idx as u64 + 100, peak_apt, true, true);
+        let u_ratio = (stat_power_index(unburned.compute_stats(data).unwrap()) / avg_lv10_power) * 100.0;
+        let b_lv8 = (stat_power_index(burned.compute_stats(data).unwrap()) / avg_lv10_power) * 100.0;
+        let b_lv9 = (stat_power_index(burned.compute_stats(data).unwrap()) / (avg_lv10_power * 1.03)) * 100.0;
         max_unburned_lv8 = max_unburned_lv8.max(u_ratio);
         max_burned_lv9 = max_burned_lv9.max(b_lv9);
         sum_burned_lv8 += b_lv8;
@@ -178,7 +200,7 @@ pub fn run_pet_v2_10v10_balance_sim(data: &GameData, battles: usize, seed: u64) 
                         species_b[slot as usize] = s_idx;
                     }
                     let arch = &data.pets.archetypes[s_idx];
-                    let apt = 104 + (rng.next_u64() % 17) as u16;
+                    let apt = 186 + (rng.next_u64() % 35) as u16;
                     let pet = build_archetype_pet(
                         data,
                         arch,
@@ -315,9 +337,9 @@ pub fn run_pet_v2_10_epoch_economy_sim(data: &GameData, players: usize, epochs: 
         for p_idx in 0..players {
             let a1 = &data.pets.archetypes[(p_idx + epoch as usize * 3) % arch_len];
             let a2 = &data.pets.archetypes[(p_idx * 5 + epoch as usize * 7 + 1) % arch_len];
-            let p1 = build_archetype_pet(data, a1, next_pet_id, 92 + (rng.next_u64() % 28) as u16, false, false);
+            let p1 = build_archetype_pet(data, a1, next_pet_id, 156 + (rng.next_u64() % 54) as u16, false, false);
             next_pet_id += 1;
-            let p2 = build_archetype_pet(data, a2, next_pet_id, 90 + (rng.next_u64() % 30) as u16, false, true);
+            let p2 = build_archetype_pet(data, a2, next_pet_id, 152 + (rng.next_u64() % 58) as u16, false, true);
             next_pet_id += 1;
 
             let mut silver = FUSION_SILVER_COST * 2;

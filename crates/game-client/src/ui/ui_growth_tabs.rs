@@ -206,14 +206,22 @@ pub(crate) fn render_artifact_tab(
 
     for (idx, item) in slots.iter().enumerate() {
         ui.horizontal(|ui| {
-            let (label, aid, grade) = match item {
+            let (label, aid, grade, tip_spec) = match item {
                 Some((_, name, aid, grade, cur, max)) => {
-                    (format!("槽位 {} · {} [充能 {}/{}]", idx + 1, name, cur, max), aid.as_str(), *grade)
+                    let sp = state.artifact_ten_slots()[idx].and_then(|a| state.data.artifact(&a.artifact_id));
+                    (format!("槽位 {} · {} [充能 {}/{}]", idx + 1, name, cur, max), aid.as_str(), *grade, sp.map(|s| (s, *grade, *cur, *max)))
                 }
-                None => (format!("槽位 {} · (空)", idx + 1), "item_spirit_crystal", Grade::Wu),
+                None => (format!("槽位 {} · (空)", idx + 1), "item_spirit_crystal", Grade::Wu, None),
             };
             paint_asset_icon(ui, icon_cache.as_deref_mut(), catalog, aid, grade, 24.0);
-            if ui.selectable_label(state.selected_artifact_slot == idx as u8, label).clicked() {
+            let resp = ui.selectable_label(state.selected_artifact_slot == idx as u8, label);
+            if let Some((sp, gr, cur, max)) = tip_spec {
+                let m = crate::ui::ui_battle_tooltip::build_artifact_spec_tooltip_model(sp, gr, cur, max);
+                crate::ui::ui_battle_tooltip::show_instant_widget_tooltip(&resp, 296.0, |tip_ui| {
+                    crate::ui::ui_battle_tooltip::render_artifact_hover_tooltip(tip_ui, &m);
+                });
+            }
+            if resp.clicked() {
                 state.selected_artifact_slot = idx as u8;
             }
         });

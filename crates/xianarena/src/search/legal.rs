@@ -748,15 +748,15 @@ fn propose_pre_cleanse_and_cast_macros(
         let Some((cleanser, cleanse_cmd, _)) = cleansers.first() else {
             continue;
         };
-        for unlocked in space.pre_cleanse_actions.iter().take(2) {
+        for (idx, unlocked) in space.pre_cleanse_actions.iter().take(2).enumerate() {
             out.push(ComboMacroProposal {
                 kind: MacroComboKind::SpeedPetPreCleanseAndCast,
-                label: format!("precleanse_s{}_to_s{}", cleanser.slot, space.actor.slot),
+                label: format!("precleanse_s{}_to_s{}_{idx}", cleanser.slot, space.actor.slot),
                 locked_pairs: vec![
                     (*cleanser, cleanse_cmd.clone()),
                     (space.actor, unlocked.command.clone()),
                 ],
-                priority_score: unlocked.prior_score + 135.0,
+                priority_score: unlocked.prior_score + 135.0 - (idx as f32 * 4.0),
             });
         }
     }
@@ -771,7 +771,12 @@ fn propose_emergency_mass_comeback_macros(
 ) {
     let dead_count = features.my_summary.dead_heroes;
     let sealed_count = features.my_summary.sealed_heroes;
-    if dead_count < 2 && sealed_count < 2 {
+    let anti_heal_low = features
+        .alive_allies()
+        .iter()
+        .filter(|a| !a.is_pet && a.is_anti_heal && a.hp_pct < 0.70)
+        .count();
+    if dead_count < 2 && sealed_count < 2 && anti_heal_low < 2 {
         return;
     }
 
@@ -801,12 +806,14 @@ fn propose_emergency_mass_comeback_macros(
                 continue;
             };
             let triggered = (dead_count >= 3 && spec.effect_key == "mass_revive_sacrifice")
-                || (sealed_count >= 2
+                || ((sealed_count >= 2 || anti_heal_low >= 2 || (anti_heal_low >= 1 && sealed_count >= 1))
                     && matches!(
                         spec.effect_key.as_str(),
                         "cleanse_all_and_heal_pct" | "cleanse_all"
                     ))
-                || (features.my_summary.low_hp_allies >= 3 && spec.effect_key == "group_heal_pct");
+                || (features.my_summary.low_hp_allies >= 3
+                    && anti_heal_low < 2
+                    && spec.effect_key == "group_heal_pct");
             if !triggered {
                 continue;
             }
@@ -838,18 +845,65 @@ fn propose_turtle_revive_and_sustain_macros(
     unit_spaces: &[UnitActionSpace],
     out: &mut Vec<ComboMacroProposal>,
 ) {
+    // Branch A: Alive low-HP hero burdened by 3-turn revive heavy injury (-70% heal):
+    // pair shield/cleanse before blind direct healing!
+    if let Some(wounded_ah) = features
+        .alive_allies()
+        .into_iter()
+        .filter(|a| !a.is_pet && a.is_anti_heal && a.hp_pct < 0.65)
+        .min_by(|a, b| a.hp_pct.total_cmp(&b.hp_pct))
+    {
+        let mut ah_locked: Vec<(UnitRef, TurnCommand)> = Vec::new();
+        for sp in unit_spaces {
+            if let Some(cleanse_act) = sp.strict_legal_actions.iter().find(|a| {
+                matches!(&a.command, TurnCommand::UseSkill { skill_id, target }
+                    if matches!(skill_id.as_str(), "jishi_lotus_cleanse" | "sp_gale_purify") && *target == wounded_ah.unit_ref)
+                    || matches!(&a.command, TurnCommand::UseMedicine { medicine_id, target }
+                        if medicine_id.contains("cleanse") && *target == wounded_ah.unit_ref)
+            }) {
+                ah_locked.push((sp.actor, cleanse_act.command.clone()));
+                break;
+            }
+        }
+        for sp in unit_spaces {
+            if ah_locked.iter().any(|(u, _)| *u == sp.actor) {
+                continue;
+            }
+            if let Some(shield_act) = sp.strict_legal_actions.iter().find(|a| {
+                matches!(&a.command, TurnCommand::UseSkill { skill_id, target }
+                    if matches!(skill_id.as_str(), "jishi_shield_heal" | "sp_bastion_oath" | "jishi_phys_ward") && *target == wounded_ah.unit_ref)
+                    || matches!(&a.command, TurnCommand::UseSkill { skill_id, .. }
+                        if skill_id == "sp_jade_aegis")
+            }) {
+                ah_locked.push((sp.actor, shield_act.command.clone()));
+                break;
+            }
+        }
+        if !ah_locked.is_empty() {
+            out.push(ComboMacroProposal {
+                kind: MacroComboKind::TurtleReviveAndSustain,
+                label: format!("anti_heal_cleanse_shield_s{}", wounded_ah.unit_ref.slot),
+                locked_pairs: ah_locked,
+                priority_score: 222.0 + (1.0 - wounded_ah.hp_pct) * 35.0,
+            });
+        }
+    }
+
     let dead_allies = features.dead_allies();
     if dead_allies.is_empty() {
         return;
     }
 
-    // Pick highest-value fallen hero (Jishi > Lingxu > Tianjian > Xuanlei)
-    let Some(dead_hero) = dead_allies.iter().max_by_key(|d| match d.class_id {
-        Some(ClassId::Jishi) => 4,
-        Some(ClassId::Lingxu) => 3,
-        Some(ClassId::Tianjian) => 2,
-        Some(ClassId::Xuanlei) => 1,
-        None => 0,
+    // Pick highest-value fallen hero (prefer clean corpse over already-anti_heal corpse)
+    let Some(dead_hero) = dead_allies.iter().max_by_key(|d| {
+        let base = match d.class_id {
+            Some(ClassId::Jishi) => 40,
+            Some(ClassId::Lingxu) => 30,
+            Some(ClassId::Tianjian) => 20,
+            Some(ClassId::Xuanlei) => 10,
+            None => 0,
+        };
+        if d.is_anti_heal { base - 15 } else { base }
     }) else {
         return;
     };
@@ -884,28 +938,49 @@ fn propose_turtle_revive_and_sustain_macros(
         target: dead_hero.unit_ref,
     };
 
-    // Pair with alive Jishi casting group heal (`jishi_spring_rain` / `art_ganlin_chalice`) or shield
+    // Pair with alive Jishi casting shield/cleanse (bypasses -70% anti_heal!) or group heal when clean
+    let has_anti_heal_ally = features
+        .alive_allies()
+        .iter()
+        .any(|a| !a.is_pet && a.is_anti_heal && a.hp_pct < 0.70);
     let jishi_follow = features
         .alive_allies()
         .into_iter()
         .find(|a| a.class_id == Some(ClassId::Jishi) && !a.is_resting)
         .and_then(|js| {
             let sp = unit_spaces.iter().find(|s| s.actor == js.unit_ref)?;
-            let heal_act = sp
-                .strict_legal_actions
-                .iter()
-                .find(|a| {
-                    matches!(&a.command, TurnCommand::UseSkill { skill_id, .. } if skill_id == "jishi_spring_rain")
-                        || matches!(&a.command, TurnCommand::UseArtifact { artifact_slot, .. }
-                            if engine.unit(js.unit_ref).and_then(|u| u.artifacts.get(*artifact_slot as usize))
-                                .and_then(|i| data.artifact(&i.artifact_id))
-                                .is_some_and(|spec| spec.effect_key == "group_heal_pct"))
-                })
-                .or_else(|| {
-                    sp.strict_legal_actions
-                        .iter()
-                        .find(|a| a.category == ActionCategory::HealSkill)
-                })?;
+            let heal_act = if has_anti_heal_ally {
+                sp.strict_legal_actions
+                    .iter()
+                    .find(|a| {
+                        matches!(&a.command, TurnCommand::UseSkill { skill_id, .. }
+                            if matches!(skill_id.as_str(), "jishi_shield_heal" | "jishi_lotus_cleanse"))
+                            || matches!(&a.command, TurnCommand::UseArtifact { artifact_slot, .. }
+                                if engine.unit(js.unit_ref).and_then(|u| u.artifacts.get(*artifact_slot as usize))
+                                    .and_then(|i| data.artifact(&i.artifact_id))
+                                    .is_some_and(|spec| spec.effect_key == "cleanse_all_and_heal_pct"))
+                    })
+                    .or_else(|| {
+                        sp.strict_legal_actions
+                            .iter()
+                            .find(|a| a.category == ActionCategory::HealSkill)
+                    })?
+            } else {
+                sp.strict_legal_actions
+                    .iter()
+                    .find(|a| {
+                        matches!(&a.command, TurnCommand::UseSkill { skill_id, .. } if skill_id == "jishi_spring_rain" || skill_id == "jishi_shield_heal")
+                            || matches!(&a.command, TurnCommand::UseArtifact { artifact_slot, .. }
+                                if engine.unit(js.unit_ref).and_then(|u| u.artifacts.get(*artifact_slot as usize))
+                                    .and_then(|i| data.artifact(&i.artifact_id))
+                                    .is_some_and(|spec| spec.effect_key == "group_heal_pct"))
+                    })
+                    .or_else(|| {
+                        sp.strict_legal_actions
+                            .iter()
+                            .find(|a| a.category == ActionCategory::HealSkill)
+                    })?
+            };
             Some((js.unit_ref, heal_act.command.clone()))
         });
 
@@ -1033,7 +1108,13 @@ fn propose_human_pet_focus_kill_macros(
         .into_iter()
         .filter(|e| !e.is_pet && !e.is_stealthed && !e.is_phys_immune)
         .collect();
-    enemy_heroes.sort_by_key(|a| a.effective_ehp());
+    enemy_heroes.sort_by_key(|a| {
+        if a.is_anti_heal {
+            (a.effective_ehp() as f32 * 0.68) as u32
+        } else {
+            a.effective_ehp()
+        }
+    });
 
     for target in enemy_heroes.into_iter().take(2) {
         let mut locked: Vec<(UnitRef, TurnCommand)> = Vec::new();
@@ -1065,7 +1146,8 @@ fn propose_human_pet_focus_kill_macros(
 
         if has_hero && has_pet && locked.len() >= 2 {
             let urgency = (1.0 - target.hp_pct) * 85.0
-                + if target.is_corpse_camp_priority { 35.0 } else { 0.0 };
+                + if target.is_corpse_camp_priority { 35.0 } else { 0.0 }
+                + if target.is_anti_heal { 28.0 } else { 0.0 };
             out.push(ComboMacroProposal {
                 kind: MacroComboKind::HumanPetFocusExecution,
                 label: format!("focus_kill_e{}", target.unit_ref.slot),

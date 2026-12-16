@@ -78,6 +78,12 @@ fn fast_track_through_ch6(db: &Database, data: &GameData, cid: u64, now: i64) {
         GuideDomainEvent::QuizPassed { quiz_id: "quiz_ch6_formation_tradeoff".into() },
         GuideDomainEvent::BattleMarkSet { mark_id: "focus".into() },
         GuideDomainEvent::BattleCompleted { battle_kind: "dao_sparring".into(), drill_id: Some("drill_formation_marks".into()), won: true },
+        GuideDomainEvent::NpcTalked { npc_id: "npc_m01_taishang_elder".into(), talked_today_count: 1 },
+        GuideDomainEvent::NpcDialogueEventResolved { npc_id: "npc_m01_taishang_elder".into(), event_kind: "gift_exchange".into(), pk_duel: false },
+        GuideDomainEvent::NpcGifted { npc_id: "npc_m01_taishang_elder".into(), new_affinity: 57 },
+        GuideDomainEvent::NpcPartyInvited { npc_id: "npc_m01_taishang_elder".into(), accepted: true, affinity: 57 },
+        GuideDomainEvent::QuizPassed { quiz_id: "quiz_ch6_npc_bond_rules".into() },
+        GuideDomainEvent::TipAcknowledged { step_id: "ch7_00_daily_hub_and_auto_nav".into(), dwell_ms: 1500, hint_opened: true },
     ];
     for (idx, ev) in ch1_to_ch6_events.iter().enumerate() {
         let _ = record_domain_event(db, data, cid, ev, now + 2 + idx as i64).unwrap();
@@ -91,6 +97,8 @@ fn fast_track_through_ch6(db: &Database, data: &GameData, cid: u64, now: i64) {
         "ch4_01_enter_pet_realm", "ch4_02_capture_wild_pet", "ch4_03_pet_wash_and_book", "ch4_04_pet_fusion_and_loadout",
         "ch5_01_equip_artifact_dock", "ch5_02_artifact_recharge_rule", "ch5_03_medicine_resistance_drill",
         "ch6_01_party_and_formation", "ch6_02_battle_marks",
+        "ch6_03_npc_bond_and_event", "ch6_04_npc_gift_and_party_invite",
+        "ch7_00_daily_hub_and_auto_nav",
     ];
     for sid in claim_ids {
         let _ = claim_step_reward_tx(db, data, cid, sid, now + 50).unwrap();
@@ -125,13 +133,14 @@ fn ch07_08_cards_ground_all_7_dailies_5_safe_5_pvp_maps_and_7d_war_cycle() {
     assert_eq!(war_rules.len(), 4);
 
     let cards = build_ch7_ch8_principle_cards(&data);
-    assert_eq!(cards.len(), 6);
-    assert_eq!(cards[0].step_id, "ch7_01_nine_heavens_tower");
-    assert_eq!(cards[5].step_id, "ch8_02_graduation_trial");
+    assert_eq!(cards.len(), 7);
+    assert_eq!(cards[0].step_id, "ch7_00_daily_hub_and_auto_nav");
+    assert_eq!(cards[1].step_id, "ch7_01_nine_heavens_tower");
+    assert_eq!(cards[6].step_id, "ch8_02_graduation_trial");
 }
 
 #[test]
-fn new_wanderer_completes_ch7_ch8_and_full_28_step_graduation_with_ai_coach_report() {
+fn new_wanderer_completes_ch7_ch8_and_full_31_step_graduation_with_ai_coach_report() {
     let db = Database::open_in_memory().expect("in-memory Turso db");
     let data = GameData::load_embedded().expect("embedded GameData");
     let daily = DailyQuotaService::new();
@@ -318,9 +327,9 @@ fn new_wanderer_completes_ch7_ch8_and_full_28_step_graduation_with_ai_coach_repo
     let _ = claim_step_reward_tx(&db, &data, cid, "ch8_02_graduation_trial", now + 67).unwrap();
     let final_snap = query_guide_snapshot(&db, &data, cid, now + 68).unwrap();
     assert_eq!(final_snap.mode, WireGuideMode::Graduated);
-    assert_eq!(final_snap.completed_count, 28);
-    assert_eq!(final_snap.claimed_steps.len(), 28);
-    assert_eq!(final_snap.total_count, 28);
+    assert_eq!(final_snap.completed_count, 31);
+    assert_eq!(final_snap.claimed_steps.len(), 31);
+    assert_eq!(final_snap.total_count, 31);
     assert!(final_snap.graduated_at_ms.is_some());
     assert!(final_snap.current_step_id.is_none());
 }

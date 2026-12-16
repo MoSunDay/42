@@ -226,6 +226,13 @@ pub fn build_star_mansion_squad_with_star(
     seed: u64,
 ) -> Vec<BattleUnitInit> {
     let specs = formation_roster(formation);
+    let low_star_bps: u32 = match star.as_u8() {
+        1 => 500,
+        2 => 300,
+        3 => 450,
+        4 => 350,
+        _ => 0,
+    };
     specs
         .iter()
         .enumerate()
@@ -242,28 +249,28 @@ pub fn build_star_mansion_squad_with_star(
                     "主怪",
                     DeathExitPolicy::StayCorpse,
                     Some("star_triad"),
-                    10_800u32,
+                    11_000u32 + low_star_bps,
                     format!("{name}·主"),
                 ),
                 1 => (
                     "护法",
                     DeathExitPolicy::StayCorpse,
                     Some("star_triad"),
-                    10_000u32,
+                    10_200u32 + low_star_bps,
                     format!("{name}·左护法"),
                 ),
                 2 => (
                     "护法",
                     DeathExitPolicy::StayCorpse,
                     Some("star_triad"),
-                    10_000u32,
+                    10_200u32 + low_star_bps,
                     format!("{name}·右护法"),
                 ),
                 _ => (
                     "随从",
                     DeathExitPolicy::ExitOnDeath,
                     None,
-                    9_200u32,
+                    9_500u32 + low_star_bps,
                     name.to_string(),
                 ),
             };
@@ -359,12 +366,27 @@ pub fn decide_star_mansion_turn_with_star(
             }
             _ => false,
         };
+        let actor_unit = engine.unit(*actor);
+        let actor_can_attack = actor_unit.is_some_and(|u| {
+            u.alive
+                && !game_core::battle::is_resting(&u.statuses)
+                && !game_core::battle::is_sealed_all(&u.statuses)
+        });
+        let actor_has_perception = actor_unit.is_some_and(|u| u.has_perception());
         if targets_triad_revive {
-            if let Some(enemy) = engine
-                .alive_units_on_side(game_core::battle::opposite_side(side))
-                .into_iter()
-                .next()
-            {
+            let valid_enemy = if actor_can_attack {
+                engine
+                    .alive_units_on_side(game_core::battle::opposite_side(side))
+                    .into_iter()
+                    .find(|&e| {
+                        engine
+                            .unit(e)
+                            .is_some_and(|eu| eu.alive && (actor_has_perception || !eu.is_stealthed()))
+                    })
+            } else {
+                None
+            };
+            if let Some(enemy) = valid_enemy {
                 action.command = TurnCommand::BasicAttack { target: enemy };
                 action.reason = "star_triad_auto_revive_save_turn";
             } else {
@@ -376,9 +398,11 @@ pub fn decide_star_mansion_turn_with_star(
             && !guardian_protected_boss
             && !actor.slot.eq(&0)
             && (actor.slot == 1 || actor.slot == 2)
-            && engine
-                .unit(*actor)
-                .is_some_and(|u| u.alive && u.class_id != Some(ClassId::Jishi))
+            && actor_unit.is_some_and(|u| {
+                u.alive
+                    && !game_core::battle::is_resting(&u.statuses)
+                    && u.class_id != Some(ClassId::Jishi)
+            })
         {
             action.command = TurnCommand::Protect { ally: boss_ref };
             action.reason = "star_guardian_protect_boss";

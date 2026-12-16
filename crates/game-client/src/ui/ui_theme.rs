@@ -147,6 +147,11 @@ pub fn apply_guofeng_theme(ctx: &egui::Context) {
     visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
 
     ctx.set_visuals(visuals);
+    ctx.all_styles_mut(|st| {
+        st.interaction.show_tooltips_only_when_still = false;
+        st.interaction.tooltip_delay = 0.08;
+        st.interaction.tooltip_grace_time = 0.35;
+    });
 
     // Ensure semantic Guofeng font families (`display`/`calligraphy`/`numeric`) always exist
     // even on raw headless contexts or pre-stream WASM boot frames (never overwrites real subsets).

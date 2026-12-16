@@ -278,6 +278,17 @@ fn load_onboarding_facts_in_tx(
         |r| r.get(0),
     )?;
 
+    let (npc_talk_cnt, npc_gift_cnt): (i64, i64) = tx
+        .query_row(
+            "SELECT
+                COALESCE(SUM(CASE WHEN talk_count_total > 0 THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN last_gift_day > 0 THEN 1 ELSE 0 END), 0)
+             FROM npc_bonds WHERE char_id = ?1",
+            params![char_id as i64],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap_or((0, 0));
+
     Ok(Some(CharacterOnboardingFacts {
         sect_chosen: sect_chosen_i != 0,
         class_id_key,
@@ -290,6 +301,8 @@ fn load_onboarding_facts_in_tx(
         has_pet: pet_cnt > 0,
         has_pet_loadout: loadout_cnt > 0,
         has_equipped_artifact: art_cnt > 0,
+        has_npc_bond_talk: npc_talk_cnt > 0,
+        has_npc_gift: npc_gift_cnt > 0,
         guild_id: guild_id.and_then(|g| (g > 0).then_some(g as u64)),
     }))
 }

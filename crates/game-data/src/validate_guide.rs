@@ -164,6 +164,7 @@ fn validate_steps(
         .iter()
         .map(|e| serde_plain_enum(&e.id))
         .collect();
+    let npc_ids: HashSet<&str> = data.npcs.npcs.iter().map(|n| n.id.as_str()).collect();
 
     let mut rule_ids = BTreeSet::new();
     let mut quiz_ids = BTreeSet::new();
@@ -213,6 +214,7 @@ fn validate_steps(
             &artifact_ids,
             &enlighten_schools,
             &formation_effects,
+            &npc_ids,
             errors,
         );
         if let Some(quiz) = &step.quiz_card {
@@ -304,6 +306,7 @@ fn validate_step_refs(
     artifact_ids: &HashSet<&str>,
     enlighten_schools: &HashSet<String>,
     formation_effects: &HashSet<String>,
+    npc_ids: &HashSet<&str>,
     errors: &mut Vec<DataValidationError>,
 ) {
     check_refs(&step.id, "referenced_map_id", &step.referenced_map_ids, |v| all_map_ids.contains(v), errors);
@@ -312,6 +315,7 @@ fn validate_step_refs(
     check_refs(&step.id, "referenced_artifact_id", &step.referenced_artifact_ids, |v| artifact_ids.contains(v), errors);
     check_refs(&step.id, "referenced_enlightenment_school", &step.referenced_enlightenment_schools, |v| enlighten_schools.contains(v), errors);
     check_refs(&step.id, "referenced_formation_effect", &step.referenced_formation_effects, |v| formation_effects.contains(v), errors);
+    check_refs(&step.id, "referenced_npc_id", &step.referenced_npc_ids, |v| npc_ids.contains(v), errors);
 }
 
 fn check_refs(

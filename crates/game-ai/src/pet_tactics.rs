@@ -150,6 +150,7 @@ pub fn evaluate_pet_v2_active_skills(
                         feat,
                         enemy,
                         enemies,
+                        blackboard,
                     );
                     candidates.push(ScoredAction {
                         command: TurnCommand::UseSkill {
@@ -190,8 +191,10 @@ fn score_support_pet_skill(
             .filter(|a| a.alive && (a.is_any_sealed() || a.has_debuff))
             .filter(|a| !blackboard.is_cleanse_planned(a.unit_ref))
             .max_by(|a, b| {
-                let pa: f32 = if !a.is_pet { 100.0 } else { 40.0 } + if a.is_any_sealed() { 55.0 } else { 15.0 };
-                let pb: f32 = if !b.is_pet { 100.0 } else { 40.0 } + if b.is_any_sealed() { 55.0 } else { 15.0 };
+                let pa: f32 = if !a.is_pet { 100.0 } else { 40.0 }
+                    + if a.is_any_sealed() { 55.0 } else if a.is_anti_heal && a.hp_pct < 0.75 { 48.0 } else { 15.0 };
+                let pb: f32 = if !b.is_pet { 100.0 } else { 40.0 }
+                    + if b.is_any_sealed() { 55.0 } else if b.is_anti_heal && b.hp_pct < 0.75 { 48.0 } else { 15.0 };
                 pa.total_cmp(&pb)
             })?;
         return Some((best.unit_ref, 148.0, "pet_special_gale_purify"));
@@ -202,17 +205,20 @@ fn score_support_pet_skill(
             .iter()
             .filter(|a| a.alive && !a.is_pet)
             .min_by(|a, b| a.hp_pct.total_cmp(&b.hp_pct))?;
-        let urgency = if best.hp_pct < 0.65 { 132.0 } else { 88.0 };
+        // Shields bypass -70% anti_heal cut, making Bastion Oath ideal for freshly revived heroes!
+        let wound_shield_bonus = if best.is_anti_heal && best.hp_pct < 0.75 { 24.0 } else { 0.0 };
+        let urgency = (if best.hp_pct < 0.65 { 132.0 } else { 88.0 }) + wound_shield_bonus;
         return Some((best.unit_ref, urgency, "pet_special_bastion_oath"));
     }
 
     if sid == "sp_jade_aegis" {
         let wounded = allies.iter().filter(|a| a.alive && a.hp_pct < 0.85).count();
+        let anti_healed = allies.iter().filter(|a| a.alive && !a.is_pet && a.is_anti_heal).count();
         let best = allies
             .iter()
             .filter(|a| a.alive)
             .min_by(|a, b| a.hp_pct.total_cmp(&b.hp_pct))?;
-        let base = if wounded >= 2 { 134.0 } else { 96.0 };
+        let base = (if wounded >= 2 { 134.0 } else { 96.0 }) + if anti_healed > 0 { 18.0 } else { 0.0 };
         return Some((best.unit_ref, base, "pet_special_jade_aegis"));
     }
     None
@@ -228,6 +234,7 @@ fn score_offensive_pet_skill(
     actor: &UnitFeature,
     target: &UnitFeature,
     enemies: &[&UnitFeature],
+    blackboard: &TeamBlackboard,
 ) -> f32 {
     let alive_enemies = enemies.iter().filter(|e| e.alive).count().max(1);
     let eff_targets = (max_targets as usize).min(alive_enemies) as f32;
@@ -236,10 +243,25 @@ fn score_offensive_pet_skill(
     } else {
         actor.effective_matk
     };
+    let focus_bonus = if blackboard.focus_kill_target == Some(target.unit_ref) {
+        26.0
+    } else {
+        0.0
+    };
+    let execute_bonus = if target.is_corpse_camp_priority {
+        32.0
+    } else if !target.is_pet && target.hp_pct < 0.45 {
+        16.0
+    } else {
+        0.0
+    };
     let mut score = 58.0
         + (power_pct * 0.32 * eff_targets.min(3.0))
         + (atk / 22.0)
-        + if !target.is_pet { 16.0 } else { 4.0 }
+        + if !target.is_pet { 16.0 } else { 8.0 }
+        + if target.is_anti_heal && target.hp_pct < 0.65 { 18.0 } else { 0.0 }
+        + focus_bonus
+        + execute_bonus
         + pet_counter_targeting_bonus(actor, target);
 
     match sid {

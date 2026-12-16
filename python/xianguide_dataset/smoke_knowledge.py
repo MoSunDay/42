@@ -171,6 +171,12 @@ def run_knowledge_rule_benchmark(
         in str(kb_by_id.get("kb:formation:grid_and_pet_exemption", {}).get("object", "")),
         "pet_summons_cap": f"max_battle_summons={tomls['pets']['max_battle_summons']}"
         in str(kb_by_id.get("kb:pet:roster_and_capture_curve", {}).get("numeric_bound", "")),
+        "pet_aptitude_bounds": f"aptitude={tomls['pets']['rating_formula']['aptitude_min']}..{tomls['pets']['rating_formula']['aptitude_max']}"
+        in str(kb_by_id.get("kb:pet:aptitude_and_human_ratio_rule", {}).get("object", "")),
+        "revive_anti_heal_70pct": "revive_anti_heal_turns=3"
+        in str(kb_by_id.get("kb:combat:revive_anti_heal_rule", {}).get("object", ""))
+        and "heal_reduction_pct=70"
+        in str(kb_by_id.get("kb:combat:revive_anti_heal_rule", {}).get("object", "")),
         "equip_burn_bonus": f"+{int(tomls['equipment']['burn_rules']['burn_stat_bonus_pct'])}%"
         in str(kb_by_id.get("kb:equip:burn_soul_rule", {}).get("object", "")),
         "gem_lv7_potential": "+12%"

@@ -4,7 +4,7 @@ use game_data::{ArtifactSpec, GameData, SkillKind, SkillSpec};
 use shared_proto::{BattleEvent, BattleSide, UnitRef};
 
 use crate::battle::engine::{opposite_side, unit_key, BattleEngine};
-use crate::battle::status::{apply_or_refresh_status, is_anti_heal};
+use crate::battle::status::{anti_heal_multiplier, apply_or_refresh_status, apply_revive_anti_heal, REVIVE_ANTI_HEAL_TURNS};
 use crate::medicines::{is_debuff_status, is_seal_status};
 
 impl BattleEngine {
@@ -430,7 +430,7 @@ impl BattleEngine {
             if !u.alive {
                 return;
             }
-            let anti_heal = if is_anti_heal(&u.statuses) { 0.25 } else { 1.00 };
+            let anti_heal = anti_heal_multiplier(&u.statuses);
             let raw = (u.stats.hp as f32 * (pct / 100.0) * anti_heal)
                 .round()
                 .max(1.0) as u32;
@@ -456,17 +456,24 @@ impl BattleEngine {
             if u.alive {
                 return;
             }
-            let anti_heal = if is_anti_heal(&u.statuses) { 0.50 } else { 1.00 };
+            let anti_heal = anti_heal_multiplier(&u.statuses);
             let revive_hp = (u.stats.hp as f32 * (pct / 100.0) * anti_heal)
                 .round()
                 .max(1.0) as u32;
             u.alive = true;
             u.hp = revive_hp.min(u.stats.hp).max(1);
-            u.statuses.retain(|s| s.key != "anti_heal");
+            apply_revive_anti_heal(&mut u.statuses);
             events.push(BattleEvent::Revived {
                 actor,
                 target,
                 hp_restored: u.hp,
+            });
+            events.push(BattleEvent::StatusApplied {
+                actor,
+                target,
+                status_key: "anti_heal".into(),
+                turns: REVIVE_ANTI_HEAL_TURNS,
+                resisted: false,
             });
         }
     }

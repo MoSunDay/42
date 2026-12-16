@@ -125,8 +125,12 @@ pub fn apply_end_of_turn_pet_survival(unit: &mut BattleUnit, events: &mut Vec<Ba
 
     // 2. 吐纳 HP & MP regeneration
     if let Some((hp_pct, mp_pct)) = pet_regen_pcts(unit) {
-        if !is_undying_wraith(unit) && !crate::battle::status::is_anti_heal(&unit.statuses) {
-            let heal = ((unit.stats.hp as f32) * (hp_pct / 100.0)).round().max(1.0) as u32;
+        if !is_undying_wraith(unit) {
+            let heal = ((unit.stats.hp as f32)
+                * (hp_pct / 100.0)
+                * crate::battle::status::anti_heal_multiplier(&unit.statuses))
+                .round()
+                .max(1.0) as u32;
             let before = unit.hp;
             unit.hp = unit.hp.saturating_add(heal).min(unit.stats.hp);
             let actual = unit.hp.saturating_sub(before);

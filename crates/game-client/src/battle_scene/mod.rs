@@ -125,7 +125,7 @@ pub struct BattleClientState {
     pub(super) active_dash: Option<(UnitRef, [f32; 3])>,
     pub(super) active_protector_step: Option<(UnitRef, [f32; 3])>,
     pub(super) active_cast_visual: Option<ActiveCastVisualContext>,
-    pending_snapshot_after_playback: Option<BattleSnapshot>,
+    pub(crate) pending_snapshot_after_playback: Option<BattleSnapshot>,
     pub active_vfx: Vec<ActiveBattleVfx>,
     /// Modern 4-stage battle VFX choreographer (`Anticipation -> Travel -> Impact -> Afterglow`).
     pub choreographer: SkillVfxChoreographer,
@@ -310,6 +310,10 @@ impl BattleClientState {
         self.director.as_ref().is_some_and(|d| !d.finished)
     }
 
+    pub fn has_pending_turn_transition(&self) -> bool {
+        self.pending_snapshot_after_playback.is_some()
+    }
+
     pub fn set_playback_speed(&mut self, preset: PlaybackSpeedPreset) {
         self.playback_speed = preset;
         if let Some(d) = self.director.take() {
@@ -376,7 +380,11 @@ impl BattleClientState {
             slot: self.self_unit_ref.slot + 5,
         };
         let mut order = Vec::new();
-        if snap.units.iter().any(|u| u.unit_ref == self.self_unit_ref && u.alive) {
+        if snap
+            .units
+            .iter()
+            .any(|u| u.unit_ref == self.self_unit_ref && commands::can_unit_queue_action(u))
+        {
             order.push(self.self_unit_ref);
         }
         if snap.units.iter().any(|u| u.unit_ref == own_pet && u.alive) {
@@ -389,7 +397,7 @@ impl BattleClientState {
                 .filter(|u| {
                     u.unit_ref.side == side
                         && !u.is_pet
-                        && u.alive
+                        && commands::can_unit_queue_action(u)
                         && u.unit_ref != self.self_unit_ref
                 })
                 .map(|u| u.unit_ref.slot)

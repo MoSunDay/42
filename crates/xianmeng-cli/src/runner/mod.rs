@@ -8,6 +8,7 @@ mod growth;
 mod guide;
 mod items;
 mod life;
+mod npc_bond;
 mod party;
 pub(crate) mod pet_realm;
 mod pet_realm_ops;
@@ -246,6 +247,7 @@ pub async fn execute_cli(args: CliArgs) -> CliOutput {
         CliCommand::Daily { action } => daily_squad::handle_daily(&args, &data, action).await,
         CliCommand::Party { action } => party::handle_party(&args, action).await,
         CliCommand::Guide { action } => guide::handle_guide(&args, &data, action).await,
+        CliCommand::Npc { action } => npc_bond::handle_npc_bond(&args, action).await,
         CliCommand::War { .. }
         | CliCommand::Pvp { .. }
         | CliCommand::AutoCombat { .. }

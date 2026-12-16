@@ -94,7 +94,7 @@ fn monte_carlo_10000_fusions_enforce_9_cap_2_specials_3factor_grade_and_double_j
         &data,
         100,
         "pet_yujiao_qilin",
-        126,
+        214,
         vec![
             s("sp_blade_tempest"),
             s("sp_dragon_rend"),
@@ -112,7 +112,7 @@ fn monte_carlo_10000_fusions_enforce_9_cap_2_specials_3factor_grade_and_double_j
         &data,
         101,
         "pet_baize_deer",
-        124,
+        210,
         vec![
             s("sp_bastion_oath"),
             s("p_fortitude_high"),
@@ -143,7 +143,7 @@ fn monte_carlo_10000_fusions_enforce_9_cap_2_specials_3factor_grade_and_double_j
 
         let pet = &out.offspring;
         assert!(pet.aptitude >= FUSION_DOUBLE_JIA_MIN_APTITUDE);
-        assert!(pet.aptitude <= 130);
+        assert!(pet.aptitude <= data.pets.rating_formula.aptitude_max);
         assert!(pet.skills.len() >= FUSION_MIN_SKILLS && pet.skills.len() <= MAX_PET_SKILLS);
         count_hist[pet.skills.len()] += 1;
 

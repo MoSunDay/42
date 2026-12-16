@@ -72,10 +72,13 @@ fn every_daily_activity_has_guide_metadata_and_auto_navigation_target() {
         assert!(matches!(act, DailyUiAction::AutoNavigateDaily { .. }));
     }
 
-    // Newbie step & any of the 63 NPCs also resolve clean auto-nav targets
-    let step_nav = resolve_newbie_step_auto_nav_target(&data, "ch7_01_nine_heavens_tower")
-        .expect("newbie step nav");
-    assert_eq!(step_nav.map_id, "M01");
+    // Newbie steps (incl. XianBond ch6_03/ch6_04 & ch7_00) & any of the 63 NPCs resolve clean auto-nav targets
+    for sid in ["ch6_03_npc_bond_and_event", "ch6_04_npc_gift_and_party_invite", "ch7_00_daily_hub_and_auto_nav", "ch7_01_nine_heavens_tower"] {
+        let step_nav = resolve_newbie_step_auto_nav_target(&data, sid)
+            .unwrap_or_else(|| panic!("newbie step nav missing for {sid}"));
+        assert_eq!(step_nav.map_id, "M01");
+        assert!(step_nav.npc_id.is_some());
+    }
 
     let npc_nav = resolve_npc_auto_nav_target(&data, "npc_m05_tide_knight").expect("npc nav");
     assert_eq!(npc_nav.map_id, "M05");

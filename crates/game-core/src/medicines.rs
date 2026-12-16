@@ -8,6 +8,7 @@ use game_data::{GameData, MedicineCategory, MedicineSpec, MedicinesConfig};
 use serde::{Deserialize, Serialize};
 use shared_proto::{BattleEvent, GameErrorCode, MedicineStack, StatusEffectView, UnitRef};
 
+use crate::battle::status::{ANTI_HEAL_HEAL_MULT, ANTI_HEAL_REDUCTION_PCT, REVIVE_ANTI_HEAL_TURNS};
 use crate::{CoreError, DeterministicRng};
 
 /// Returns whether a medicine template satisfies the global A+ tradability redline.
@@ -351,7 +352,13 @@ pub fn apply_medicine(
 
     match spec.category {
         MedicineCategory::HealHp => {
-            effective_value = effective_scaled_value(spec.base_value, reduction_pct);
+            let scaled = effective_scaled_value(spec.base_value, reduction_pct);
+            let has_anti_heal = has_anti_heal_view(&target.statuses);
+            effective_value = if has_anti_heal && scaled > 0 {
+                ((scaled as f32) * ANTI_HEAL_HEAL_MULT).round().max(1.0) as u32
+            } else {
+                scaled
+            };
             if !target.alive {
                 if effective_value > 0 {
                     target.alive = true;
@@ -359,10 +366,18 @@ pub fn apply_medicine(
                     actual_delta = target.hp;
                     revived = true;
                     succeeded = true;
+                    apply_revive_anti_heal_view(&mut target.statuses);
                     events.push(BattleEvent::Revived {
                         actor,
                         target: target.unit_ref,
                         hp_restored: actual_delta,
+                    });
+                    events.push(BattleEvent::StatusApplied {
+                        actor,
+                        target: target.unit_ref,
+                        status_key: "anti_heal".into(),
+                        turns: REVIVE_ANTI_HEAL_TURNS,
+                        resisted: false,
                     });
                 } else {
                     succeeded = false;
@@ -416,7 +431,12 @@ pub fn apply_medicine(
                         removed_keys: removed_statuses.clone(),
                     });
                 }
-                effective_value = effective_scaled_value(spec.base_value, reduction_pct);
+                let scaled = effective_scaled_value(spec.base_value, reduction_pct);
+                effective_value = if scaled > 0 && has_anti_heal_view(&target.statuses) {
+                    ((scaled as f32) * ANTI_HEAL_HEAL_MULT).round().max(1.0) as u32
+                } else {
+                    scaled
+                };
                 if effective_value > 0 {
                     let before = target.hp;
                     target.hp = target.hp.saturating_add(effective_value).min(target.max_hp);
@@ -451,7 +471,12 @@ pub fn apply_medicine(
                         removed_keys: removed_statuses.clone(),
                     });
                 }
-                effective_value = effective_scaled_value(spec.base_value, reduction_pct);
+                let scaled = effective_scaled_value(spec.base_value, reduction_pct);
+                effective_value = if scaled > 0 && has_anti_heal_view(&target.statuses) {
+                    ((scaled as f32) * ANTI_HEAL_HEAL_MULT).round().max(1.0) as u32
+                } else {
+                    scaled
+                };
                 if effective_value > 0 {
                     let before = target.hp;
                     target.hp = target.hp.saturating_add(effective_value).min(target.max_hp);
@@ -516,5 +541,22 @@ fn roll_cleanse_success(reduction_pct: u8, multiplier: f32, rng: &mut Determinis
         false
     } else {
         rng.gen_f32() < multiplier
+    }
+}
+
+fn has_anti_heal_view(statuses: &[StatusEffectView]) -> bool {
+    statuses.iter().any(|s| s.key == "anti_heal" && s.remaining_turns > 0)
+}
+
+fn apply_revive_anti_heal_view(statuses: &mut Vec<StatusEffectView>) {
+    if let Some(existing) = statuses.iter_mut().find(|s| s.key == "anti_heal") {
+        existing.remaining_turns = existing.remaining_turns.max(REVIVE_ANTI_HEAL_TURNS);
+        existing.value = ANTI_HEAL_REDUCTION_PCT;
+    } else {
+        statuses.push(StatusEffectView {
+            key: "anti_heal".into(),
+            remaining_turns: REVIVE_ANTI_HEAL_TURNS,
+            value: ANTI_HEAL_REDUCTION_PCT,
+        });
     }
 }

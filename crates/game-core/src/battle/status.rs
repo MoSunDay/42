@@ -118,8 +118,35 @@ pub fn is_resting(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "rest")
 }
 
+/// Duration in turns of Heavy Injury (`重伤` / `anti_heal`) automatically applied whenever a downed unit is revived.
+pub const REVIVE_ANTI_HEAL_TURNS: u8 = 3;
+/// Percentage by which Heavy Injury (`重伤` / `anti_heal`) reduces all incoming medical / healing / revive HP effects.
+pub const ANTI_HEAL_REDUCTION_PCT: u32 = 70;
+/// Residual healing multiplier under Heavy Injury (`1.0 - 0.70 = 0.30`).
+pub const ANTI_HEAL_HEAL_MULT: f32 = 0.30;
+
 pub fn is_anti_heal(statuses: &[StatusEffect]) -> bool {
     has_status(statuses, "anti_heal")
+}
+
+/// Pure multiplier (`0.30` if `anti_heal` is active, else `1.00`) applied uniformly to all healing & revive HP restoration.
+pub fn anti_heal_multiplier(statuses: &[StatusEffect]) -> f32 {
+    if is_anti_heal(statuses) {
+        ANTI_HEAL_HEAL_MULT
+    } else {
+        1.0
+    }
+}
+
+/// Apply or reset 3-turn Heavy Injury (`重伤` / `anti_heal`) on a freshly revived unit.
+/// Non-stacking (keeps single entry with `-70%` potency) and resettable (`remaining_turns = max(existing, 3)`).
+pub fn apply_revive_anti_heal(statuses: &mut Vec<StatusEffect>) {
+    apply_or_refresh_status(
+        statuses,
+        "anti_heal",
+        REVIVE_ANTI_HEAL_TURNS,
+        ANTI_HEAL_REDUCTION_PCT,
+    );
 }
 
 pub fn is_seal_immune(statuses: &[StatusEffect]) -> bool {

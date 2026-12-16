@@ -45,7 +45,7 @@ fn sync_active_step(state: &mut GuideClientState, step_id: &str) {
             claimed_steps: vec![],
             passed_quizzes: vec![],
             completed_count: 10,
-            total_count: 28,
+            total_count: 31,
             graduated_at_ms: None,
         })),
     );
@@ -61,6 +61,10 @@ fn world_beacon_resolves_targets_samples_chain_fades_on_arrival_and_stays_under_
     assert_eq!(m01_tgt.map_id, "M01");
     let l01_tgt = resolve_step_world_target("ch4_02_capture_wild_pet", "L01", None).unwrap();
     assert_eq!((l01_tgt.tile_x, l01_tgt.tile_y), (28, 21));
+    let bond_tgt = resolve_step_world_target("ch6_03_npc_bond_and_event", "M01", None).unwrap();
+    assert_eq!((bond_tgt.tile_x, bond_tgt.tile_y), (20, 12));
+    let nav_tgt = resolve_step_world_target("ch7_00_daily_hub_and_auto_nav", "M01", None).unwrap();
+    assert_eq!((nav_tgt.tile_x, nav_tgt.tile_y), (16, 19));
     let g01_tgt = resolve_step_world_target("ch8_01_guild_and_war_cycle", "G01", None).unwrap();
     assert_eq!(g01_tgt.map_id, "G01");
     assert!(resolve_step_world_target("ch1_03_allocate_talents", "S02", None).is_some());
@@ -126,6 +130,7 @@ fn quiz_drawer_renders_all_four_counterfactual_quizzes_with_latency_and_feedback
         ("ch3_04_potential_and_jade", "quiz_ch3_potential_jade"),
         ("ch5_02_artifact_recharge_rule", "quiz_ch5_artifact_charge"),
         ("ch6_01_party_and_formation", "quiz_ch6_formation_tradeoff"),
+        ("ch6_04_npc_gift_and_party_invite", "quiz_ch6_npc_bond_rules"),
         ("ch7_04_pvp_territory_convoy_hexagram", "quiz_ch7_pvp_territory"),
     ] {
         let mut guide_ui = GuideClientState::new();

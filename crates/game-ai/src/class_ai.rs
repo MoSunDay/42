@@ -395,11 +395,10 @@ fn tune_tianjian_candidate(
                 }
             }
             "tianjian_antiheal_blade" => {
-                if enemy_has_healer {
-                    if let Some(en) = features.unit(*target) {
-                        if !en.is_anti_heal && !en.is_pet && en.hp_pct > 0.35 && en.hp_pct < 0.85 {
-                            cand.score += 28.0; // Lock down enemy healing!
-                        }
+                if let Some(en) = features.unit(*target) {
+                    if !en.is_anti_heal && !en.is_pet && en.hp_pct > 0.30 && en.hp_pct < 0.88 {
+                        // -70% cut across skills, artifacts, AND medicines makes anti-heal blade lethal even without enemy healer
+                        cand.score += if enemy_has_healer { 34.0 } else { 18.0 };
                     }
                 }
             }
@@ -585,7 +584,7 @@ fn inject_jishi_five_tier_crisis(
         if blackboard.is_revive_planned(dead.unit_ref) {
             continue;
         }
-        let wound_penalty = if dead.is_anti_heal { 15.0 } else { 0.0 };
+        let wound_penalty = if dead.is_anti_heal { 24.0 } else { 0.0 };
         if !feat.is_sealed_all && !feat.is_sealed_magic {
             if let Some(rev) = data.skill("jishi_revive_dew") {
                 if unit.mp >= rev.mp_cost {
@@ -617,8 +616,13 @@ fn inject_jishi_five_tier_crisis(
         }
     }
 
-    // Tier 3: >= 2 allies sealed/debuffed -> 太清净露瓶 / 素雪澄心盏 / 青莲净世
-    if features.my_summary.sealed_heroes >= 2 && !blackboard.planned_cleanse_all {
+    // Tier 3: >= 2 allies sealed OR freshly revived / low-HP hero burdened by -70% anti_heal -> 净化
+    let low_anti_heal_hero = alive_allies
+        .iter()
+        .find(|a| !a.is_pet && a.is_anti_heal && a.hp_pct < 0.65);
+    if (features.my_summary.sealed_heroes >= 2 || low_anti_heal_hero.is_some())
+        && !blackboard.planned_cleanse_all
+    {
         for key in ["cleanse_all_and_heal_pct", "cleanse_all"] {
             if let Some((slot, charges, _)) = find_artifact(key) {
                 let score = 124.0 - budget.charge_penalty(charges, true);
@@ -638,7 +642,7 @@ fn inject_jishi_five_tier_crisis(
         if !feat.is_sealed_all && !feat.is_sealed_magic {
             if let Some(cleanse) = data.skill("jishi_lotus_cleanse") {
                 if unit.mp >= cleanse.mp_cost {
-                    if let Some(target) = alive_allies.iter().find(|a| !a.is_pet && a.is_any_sealed()) {
+                    if let Some(target) = alive_allies.iter().find(|a| !a.is_pet && a.is_any_sealed()).or(low_anti_heal_hero) {
                         out.push(ScoredAction {
                             command: TurnCommand::UseSkill {
                                 skill_id: cleanse.id.clone(),

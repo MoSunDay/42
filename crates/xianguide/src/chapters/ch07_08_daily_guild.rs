@@ -104,13 +104,14 @@ pub fn build_seven_day_war_cycle_rules() -> Vec<WarCycleRuleRow> {
     ]
 }
 
-/// Pure principle cards for Chapters 7 & 8 (`ch7_01..ch7_04`, `ch8_01..ch8_02`).
+/// Pure principle cards for Chapters 7 & 8 (`ch7_00..ch7_04`, `ch8_01..ch8_02`).
 pub fn build_ch7_ch8_principle_cards(data: &GameData) -> Vec<GuidePrincipleCard> {
     let safe_cnt = data.maps.maps.iter().filter(|m| !m.is_pvp).count();
     let pvp_cnt = data.maps.maps.iter().filter(|m| m.is_pvp).count();
     let total_acts = data.activities.activities.len();
 
     vec![
+        super::ch06_npc_bond::build_ch7_daily_auto_nav_principle_card(data),
         GuidePrincipleCard {
             step_id: "ch7_01_nine_heavens_tower".into(),
             headline_zh: "日常一：九重问道塔（稳定零风险爬塔）".into(),

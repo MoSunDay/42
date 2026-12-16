@@ -141,7 +141,7 @@ pub(crate) fn render_daily_detail_pane(
             ui.horizontal(|ui| {
                 // CTA 1: Auto-Navigate directly to Guide NPC (cross-map + A* walk)
                 if let Some(nav_act) = build_daily_auto_nav_action(row) {
-                    if skinned_button(
+                    let nav_btn = skinned_button(
                         ui,
                         skin,
                         catalog,
@@ -153,9 +153,9 @@ pub(crate) fn render_daily_detail_pane(
                         GOLD_HI,
                         11.5,
                         true,
-                    )
-                    .clicked()
-                    {
+                    );
+                    crate::ui::guide::register_ui_anchor(ui.ctx(), "daily.btn_auto_nav", nav_btn.rect);
+                    if nav_btn.clicked() { 
                         daily_actions.push(DailyUiAction::TrackDaily(row.activity_id.clone()));
                         daily_actions.push(nav_act);
                         *keep_open = false;

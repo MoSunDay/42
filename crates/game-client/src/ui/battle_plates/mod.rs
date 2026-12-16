@@ -2,8 +2,8 @@
 //! and underfoot single-line nameplates with deterministic collision-free 2D layout.
 //!
 //! Visual presentation:
-//! - Above every unit head: crisp vital bars (all allies — characters & pets — display BOTH HP 血条 + MP 蓝条;
-//!   enemies display HP 血条 + wild capture badges when capturable).
+//! - Above ally units (characters & pets): crisp vital bars (HP 血条 + MP 蓝条) + status micro-badges.
+//! - Above enemy units: NO HP/MP bars (only compact wild capture badges or active status chips when present).
 //! - Below every unit feet: crisp dark-ink pill displaying the full character or pet name without wrapping or overlap.
 
 pub mod layout;
@@ -27,11 +27,9 @@ use layout::{
 const ALLY_HP_COL: egui::Color32 = egui::Color32::from_rgb(46, 212, 138);
 const ALLY_MP_COL: egui::Color32 = egui::Color32::from_rgb(48, 142, 250);
 const ALLY_MP_DEAD_COL: egui::Color32 = egui::Color32::from_rgb(36, 92, 168);
-const ENEMY_HP_COL: egui::Color32 = egui::Color32::from_rgb(224, 66, 72);
 const SHIELD_SHEEN_COL: egui::Color32 = egui::Color32::from_rgb(226, 238, 255);
 const ALLY_HP_TRACK: egui::Color32 = egui::Color32::from_rgb(16, 28, 32);
 const ALLY_MP_TRACK: egui::Color32 = egui::Color32::from_rgb(14, 24, 46);
-const ENEMY_HP_TRACK: egui::Color32 = egui::Color32::from_rgb(32, 16, 20);
 fn plate_bg() -> egui::Color32 { egui::Color32::from_rgba_unmultiplied(8, 12, 22, 218) }
 
 fn paint_vital_bar_plate(
@@ -39,6 +37,9 @@ fn paint_vital_bar_plate(
     layout: &BattleUnitPlateLayout,
     m: &MeasuredUnitPlate,
 ) {
+    if !layout.has_overhead_plate {
+        return;
+    }
     let stroke_col = if layout.is_selected {
         GOLD_HI
     } else if layout.is_ally {
@@ -65,26 +66,31 @@ fn paint_vital_bar_plate(
     let inner_x = layout.bar_rect.min.x + BAR_PAD_X;
     let inner_w = (layout.bar_rect.width() - BAR_PAD_X * 2.0).max(8.0);
 
-    // 1. HP Bar (血条) — emerald green for allies, crimson red for enemies
-    let hp_rect = egui::Rect::from_min_size(egui::pos2(inner_x, y), egui::vec2(inner_w, HP_BAR_H));
-    painter.rect_filled(hp_rect, 1.8, if layout.is_ally { ALLY_HP_TRACK } else { ENEMY_HP_TRACK });
-    if layout.hp_frac > 0.0 {
-        let fill = egui::Rect::from_min_size(
-            hp_rect.min,
-            egui::vec2(hp_rect.width() * layout.hp_frac, hp_rect.height()),
-        );
-        painter.rect_filled(fill, 1.8, if layout.is_ally { ALLY_HP_COL } else { ENEMY_HP_COL });
-        if layout.has_shield {
-            let sheen = egui::Rect::from_min_size(hp_rect.min, egui::vec2(hp_rect.width(), 2.5));
-            painter.rect_filled(sheen, 1.0, SHIELD_SHEEN_COL);
+    // 1. HP Bar (血条) — allies only; enemies never display HP bars
+    if layout.show_hp_bar {
+        let hp_rect = egui::Rect::from_min_size(egui::pos2(inner_x, y), egui::vec2(inner_w, HP_BAR_H));
+        painter.rect_filled(hp_rect, 1.8, ALLY_HP_TRACK);
+        if layout.hp_frac > 0.0 {
+            let fill = egui::Rect::from_min_size(
+                hp_rect.min,
+                egui::vec2(hp_rect.width() * layout.hp_frac, hp_rect.height()),
+            );
+            painter.rect_filled(fill, 1.8, ALLY_HP_COL);
+            if layout.has_shield {
+                let sheen = egui::Rect::from_min_size(hp_rect.min, egui::vec2(hp_rect.width(), 2.5));
+                painter.rect_filled(sheen, 1.0, SHIELD_SHEEN_COL);
+            }
         }
+        y += HP_BAR_H;
     }
 
     // 2. MP Bar (蓝条) — displayed on ALL ally characters AND ALL ally pets
     if layout.show_mp_bar {
-        let mp_y = y + HP_BAR_H + BAR_GAP_Y;
+        if layout.show_hp_bar {
+            y += BAR_GAP_Y;
+        }
         let mp_rect =
-            egui::Rect::from_min_size(egui::pos2(inner_x, mp_y), egui::vec2(inner_w, MP_BAR_H));
+            egui::Rect::from_min_size(egui::pos2(inner_x, y), egui::vec2(inner_w, MP_BAR_H));
         painter.rect_filled(mp_rect, 1.8, ALLY_MP_TRACK);
         if layout.mp_frac > 0.0 {
             let mp_col = if layout.alive { ALLY_MP_COL } else { ALLY_MP_DEAD_COL };
@@ -94,14 +100,15 @@ fn paint_vital_bar_plate(
             );
             painter.rect_filled(fill, 1.8, mp_col);
         }
+        y += MP_BAR_H;
     }
 
-    // 3. Compact Status Micro-Badges (up to 4 crisp 12px color-coded seals directly below vital bars)
+    // 3. Compact Status Micro-Badges (up to 4 crisp 12px color-coded seals)
     if !m.status_chips.is_empty() {
-        let chip_y = if layout.show_mp_bar {
-            y + HP_BAR_H + BAR_GAP_Y + MP_BAR_H + 2.0
+        let chip_y = if layout.show_hp_bar || layout.show_mp_bar {
+            y + 2.0
         } else {
-            y + HP_BAR_H + 2.0
+            y
         };
         let chip_w = 14.2_f32;
         let total_w = m.status_chips.len() as f32 * (chip_w + 1.5) - 1.5;

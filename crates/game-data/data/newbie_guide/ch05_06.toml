@@ -1,4 +1,4 @@
-# XianGuide Chapters 05 & 06 (Steps 18..22): 24 Artifacts, Medicine Resistance, Party & Formation
+# XianGuide Chapters 05 & 06 (Steps 18..24): 24 Artifacts, Medicine Resistance, Party/Formation & XianBond NPCs
 
 [[steps]]
 id = "ch5_01_equip_artifact_dock"
@@ -137,3 +137,85 @@ predicates = [
   { kind = "battle_won", drill_id = "drill_formation_marks" },
 ]
 reward_silver = 6000
+
+[[steps]]
+id = "ch6_03_npc_bond_and_event"
+chapter_id = "ch6"
+order = 3
+prereq_step_ids = ["ch6_02_battle_marks"]
+title = "结交拟人道友与随机奇遇（切磋/论道）"
+objective_zh = "打开「道友名录」或点击指引自动导航寻访任意安全区拟人化 NPC，完成 1 次「闲谈结交」并响应触发的随机事件（含免损切磋 PK、论道问答、赠礼或秘闻）。"
+why_it_matters_zh = "全服 13 张安全区地图分布 63 位拟人化 NPC，每位固化四大门派、6 部位纸娃娃外观与固定召唤兽，具体天干评级（戊-至甲+）与玩家当前装备/灵兽实时对齐；每日可与 10 位不同 NPC 闲谈结交（北京时间 0 点重置，同日重复闲谈不扣次，既有商店/打造/日常职能不受限制），触发切磋 PK 全程免扣耐久、法器充能与日常额度，胜败皆涨友好度。"
+ui_anchor_id = "npc_bond.btn_talk"
+quick_jump_target = "modal:npc_roster"
+referenced_map_ids = ["M01"]
+referenced_npc_ids = ["npc_m01_taishang_elder", "npc_m01_sparring_referee", "npc_m01_teahouse_heroine"]
+predicates = [
+  { kind = "npc_talked" },
+  { kind = "npc_dialogue_event_resolved" },
+]
+reward_silver = 6000
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_npc_bond_humanized_63_and_tiangan_align"
+domain = "npc_bond"
+subject = "humanized_safe_zone_npcs"
+relation = "aligns_rating_and_preserves_identity"
+object = "63_npcs_across_13_safe_maps_fixed_sect_appearance_pet_and_player_aligned_tiangan_rating"
+numeric_bound = "total_npcs == 63, safe_maps == 13, daily_distinct_talks == 10"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_npc_bond_daily_10_talk_quota_and_pk_zero_loss"
+domain = "npc_bond"
+subject = "npc_social_talk_and_random_pk_duel"
+relation = "enforces_quota_and_zero_loss_duel"
+object = "max_10_distinct_npcs_per_day_legacy_services_unlimited_and_pk_duel_zero_durability_charge_quota_loss"
+numeric_bound = "daily_talk_limit == 10, pk_win_affinity == +35, pk_loss_affinity == +18"
+
+[[steps]]
+id = "ch6_04_npc_gift_and_party_invite"
+chapter_id = "ch6"
+order = 4
+prereq_step_ids = ["ch6_03_npc_bond_and_event"]
+title = "奉茶结缘、友好度邀队与同袍共战"
+objective_zh = "在拟人化 NPC 结交弹窗执行 1 次「奉茶赠礼」(100 灵石→+24 友好度)、尝试 1 次「邀请入队」，并答对友好度与 NPC 组队规则反事实测验。"
+why_it_matters_zh = "NPC 友好度分六阶（萍水相逢 0 / 初识道友 50 / 友善相交 150 / 熟稔同袍 300 / 知己道侣 550 / 生死莫逆 800）：低于 50 邀队为 0% 婉拒，50~299 按友好度与性格渐进提升，达 300 熟稔同袍即 100% 必接受！入队后真实占据队伍 1..5 槽支持 5×3 自由阵位与 5 种阵效，并在 PVE 日常中携固定灵兽由 AI 自动并肩作战（胜场再 +8 友好度）。"
+ui_anchor_id = "npc_bond.btn_invite"
+quick_jump_target = "modal:npc_roster"
+referenced_map_ids = ["M01"]
+referenced_npc_ids = ["npc_m01_taishang_elder", "npc_m01_forge_master"]
+predicates = [
+  { kind = "npc_gifted" },
+  { kind = "npc_party_invited", require_accepted = false },
+  { kind = "quiz_passed", quiz_id = "quiz_ch6_npc_bond_rules" },
+]
+reward_silver = 7000
+
+[steps.quiz_card]
+quiz_id = "quiz_ch6_npc_bond_rules"
+question_zh = "与安全区拟人化 NPC 结交组队时，以下哪项规则完全正确？"
+counterfactual_prompt_zh = "若今日已与 10 位不同 NPC 闲谈结交耗尽额度，还能否找铁匠打造或向凌霄试塔客开启九重问道塔？"
+options_zh = [
+  "耗尽每日 10 人结交额度后，所有 NPC 的打造/商店/日常功能也会被锁定，且切磋 PK 败北会扣装备耐久",
+  "每日 10 人限额仅约束首次闲谈结交（既有打造/商店/日常不受限）；切磋 PK 免损且胜败皆涨友好度；友好度 <50 邀队 0%，>=300（熟稔同袍）100% 入队携固定灵兽助战",
+  "任意友好度都能 100% 邀请 NPC 入队，但 NPC 入队后不携带召唤兽也不能调整 5×3 阵位",
+]
+correct_option_idx = 1
+explanation_zh = "每日 10 人仅限首次结交闲谈（同日重复闲谈不扣次、专属职能永不受限）；切磋 PK 零消耗；友好度 <50 为 0% 婉拒、>=300 达熟稔同袍 100% 必接并携固定灵兽在 PVE 中并肩作战。"
+canonical_cli_action = "xianmeng-cli npc invite --npc-id npc_m01_taishang_elder"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_npc_bond_affinity_stages_and_invite_curve"
+domain = "npc_bond"
+subject = "npc_party_invite_decision"
+relation = "scales_with_affinity_stage"
+object = "below_50_zero_pct_50_to_299_progressive_and_ge_300_guaranteed_100_pct"
+numeric_bound = "min_invite_affinity == 50, guaranteed_affinity == 300, gift_affinity == +24"
+
+[[steps.ai_knowledge_triples]]
+rule_id = "rule_npc_companion_pve_formation_combat"
+domain = "npc_bond"
+subject = "recruited_npc_party_companion"
+relation = "fights_in_pve_with_fixed_pet_and_formation"
+object = "occupies_party_slots_1_to_5_supports_5x3_formation_and_gains_8_affinity_per_pve_win"
+numeric_bound = "pve_win_affinity_gain == +8, max_party_size == 5"

@@ -19,10 +19,11 @@ use xianguide::telemetry::{
 
 use crate::guide_personas::{deterministic_step_latency_ms, GuidePersonaProfile};
 
-const QUIZ_STEP_IDS: [&str; 4] = [
+const QUIZ_STEP_IDS: [&str; 5] = [
     "ch3_04_potential_and_jade",
     "ch5_02_artifact_recharge_rule",
     "ch6_01_party_and_formation",
+    "ch6_04_npc_gift_and_party_invite",
     "ch7_04_pvp_territory_convoy_hexagram",
 ];
 

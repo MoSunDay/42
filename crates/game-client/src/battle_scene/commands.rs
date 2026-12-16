@@ -12,6 +12,12 @@ use super::{
     BattleClientState, MedicineButtonView, PetSummonButtonView, SkillButtonView,
 };
 
+/// Pure rule: alive units and downed revivable characters (`StayCorpse`) may queue turn actions
+/// so their chosen skill/artifact/summon/command executes if revived earlier in the same turn.
+pub(crate) fn can_unit_queue_action(u: &BattleUnitSnapshot) -> bool {
+    u.alive || (!u.is_pet && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse)
+}
+
 impl BattleClientState {
     /// Build the 「门派技能」 buttons for the player's main hero.
     pub fn skill_buttons(&self) -> Vec<SkillButtonView> {
@@ -177,7 +183,7 @@ impl BattleClientState {
         };
         let is_self = uref == self.self_unit_ref;
         let cur_mp = unit_opt.map(|u| u.mp).unwrap_or(0);
-        let alive = unit_opt.is_some_and(|u| u.alive);
+        let can_queue = unit_opt.is_some_and(can_unit_queue_action);
         let sealed_magic = unit_opt.is_some_and(|u| {
             u.statuses
                 .iter()
@@ -198,8 +204,8 @@ impl BattleClientState {
                     || (is_self && self.unlocked_skills.iter().any(|uid| uid == &s.id))
             })
             .map(|sk| {
-                let (enabled, disabled_reason, disabled_kind) = if !alive {
-                    (false, Some("已倒地，等待复活".into()), Some("dead".into()))
+                let (enabled, disabled_reason, disabled_kind) = if !can_queue {
+                    (false, Some("已退场，无法行动".into()), Some("dead".into()))
                 } else if resting {
                     (false, Some("调息中，本回合休息".into()), Some("resting".into()))
                 } else if sealed_magic {
@@ -248,7 +254,7 @@ impl BattleClientState {
         let is_pvp = self.is_pvp_battle();
         let self_u = self.self_unit();
         let cur_rage = self_u.map(|u| u.rage).unwrap_or(0);
-        let alive = self_u.is_some_and(|u| u.alive);
+        let can_queue = self_u.is_some_and(can_unit_queue_action);
         let sealed_art = self_u.is_some_and(|u| u.statuses.iter().any(|s| s.key == "seal_artifact"));
 
         self.equipped_artifacts
@@ -264,8 +270,8 @@ impl BattleClientState {
                     .unwrap_or_else(|| "item_qingxu_vase".to_string());
                 let rage_cost = spec.map(|s| s.rage_cost).unwrap_or(50);
 
-                let (enabled, disabled_reason) = if !alive {
-                    (false, Some("已倒地".into()))
+                let (enabled, disabled_reason) = if !can_queue {
+                    (false, Some("已退场".into()))
                 } else if sealed_art {
                     (false, Some("被【禁器玄篆】封禁法器".into()))
                 } else if is_pvp && inst.charges == 0 {
@@ -348,7 +354,7 @@ impl BattleClientState {
         let self_u = self.self_unit();
         let summons_used = self_u.map(|u| u.summons_used).unwrap_or(0);
         let max_summons = self.data.pets.max_battle_summons;
-        let alive = self_u.is_some_and(|u| u.alive);
+        let can_queue = self_u.is_some_and(can_unit_queue_action);
         let active_front_pet = self.snapshot.as_ref().and_then(|snap| {
             if self.self_unit_ref.slot >= 5 {
                 return None;
@@ -383,8 +389,8 @@ impl BattleClientState {
                 } else {
                     false
                 };
-                let (enabled, disabled_reason) = if !alive {
-                    (false, Some("角色已倒地，无法召唤".into()))
+                let (enabled, disabled_reason) = if !can_queue {
+                    (false, Some("角色已退场，无法召唤".into()))
                 } else if is_active {
                     (false, Some("当前已在场出战".into()))
                 } else if summons_used >= max_summons {

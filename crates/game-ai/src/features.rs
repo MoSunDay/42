@@ -139,14 +139,16 @@ impl BattleFeatures {
                     .any(|s| game_core::is_debuff_status(&s.key));
                 let predicted_major_artifact_ready =
                     u.alive && !u.is_pet && u.rage >= 115 && u.artifacts.equipped_count() > 0;
-                let is_corpse_camp_priority = u.alive && !u.is_pet && hp_pct <= 0.35;
+                // Freshly revived or wounded heroes with heavy injury (-70% heal) are prime corpse-camp targets
+                let is_corpse_camp_priority =
+                    u.alive && !u.is_pet && (hp_pct <= 0.35 || (anti_heal && hp_pct <= 0.55));
 
                 let base_role_threat = match u.class_id {
                     Some(ClassId::Lingxu) => 92.0,
                     Some(ClassId::Jishi) => 88.0,
                     Some(ClassId::Tianjian) => 85.0,
                     Some(ClassId::Xuanlei) => 84.0,
-                    None => 50.0,
+                    None => 64.0,
                 };
                 let threat_score = if !u.alive {
                     0.0

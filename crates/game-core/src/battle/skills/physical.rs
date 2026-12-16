@@ -84,7 +84,7 @@ impl BattleEngine {
         };
 
         let bonus_status = match skill.status_effect.as_deref() {
-            Some("anti_heal") => Some(("anti_heal", skill.status_turns, 0u32)),
+            Some("anti_heal") => Some(("anti_heal", skill.status_turns, crate::battle::status::ANTI_HEAL_REDUCTION_PCT)),
             Some("pdef_down") => Some(("pdef_down", skill.status_turns, 15u32)),
             Some("enemy_dmg_down") => Some(("enemy_dmg_down", skill.status_turns, 12u32)),
             _ => None,
@@ -376,7 +376,9 @@ impl BattleEngine {
         if lifesteal_pct > 0 && dealt_hp > 0 {
             if let Some(a) = self.units.get_mut(&unit_key(actor)) {
                 if a.alive && !is_undying_wraith(a) {
-                    let heal = ((dealt_hp as f32) * (lifesteal_pct as f32 / 100.0))
+                    let heal = ((dealt_hp as f32)
+                        * (lifesteal_pct as f32 / 100.0)
+                        * crate::battle::status::anti_heal_multiplier(&a.statuses))
                         .round()
                         .max(1.0) as u32;
                     let before = a.hp;

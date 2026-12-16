@@ -171,6 +171,7 @@ pub fn show_right_daily_guide_card(
                                 npc_talks_today.1.max(10)
                             ))
                             .on_hover_text("每日可结交 10 名安全区 NPC（触发奇遇/PK/邀请入队）");
+                        super::register_ui_anchor(ui.ctx(), "hud.btn_npc_roster", talk_resp.rect);
                         if talk_resp.clicked() {
                             actions.push(GuideUiAction::OpenNpcRoster);
                         }

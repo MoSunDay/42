@@ -129,7 +129,14 @@ pub fn resolve_newbie_step_auto_nav_target(
             Some("npc_l01_pet_realm_envoy"),
             "万灵栖境 · 御灵仙使",
         ),
-        "ch7_01_nine_heavens_tower" => (
+        "ch6_03_npc_bond_and_event" | "ch6_04_npc_gift_and_party_invite" => (
+            "M01",
+            20,
+            12,
+            Some("npc_m01_taishang_elder"),
+            "天京仙城 · 太上师尊（道友结交）",
+        ),
+        "ch7_00_daily_hub_and_auto_nav" | "ch7_01_nine_heavens_tower" => (
             "M01",
             16,
             19,

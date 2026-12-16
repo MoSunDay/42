@@ -48,6 +48,13 @@ pub fn resolve_step_world_target(
         "ch4_01_enter_pet_realm" | "ch4_02_capture_wild_pet" => {
             ("L01", 28, 21, "万灵古坛 · 暗雷捕捉区")
         }
+        "ch6_03_npc_bond_and_event" | "ch6_04_npc_gift_and_party_invite" => (
+            "M01",
+            20,
+            12,
+            "天京仙城 · 拟人道友结交",
+        ),
+        "ch7_00_daily_hub_and_auto_nav" => ("M01", 16, 19, "天京仙城 · 日常指引导航"),
         "ch7_01_nine_heavens_tower" => ("M01", 26, 12, "九重问道塔入口"),
         "ch7_02_taixu_labyrinth" => ("M01", 12, 22, "太虚秘境接引阵"),
         "ch8_01_guild_and_war_cycle" => ("G01", 18, 16, "仙盟聚义山庄大殿"),

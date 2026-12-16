@@ -18,7 +18,8 @@ use game_client::ui::battle_plates::compute_battle_plate_layouts;
 use game_client::ui::challenge_tier_state::{apply_challenge_tier_server_msg, ChallengeDialogueUiState};
 use game_client::ui::egui_host::EguiHostState;
 use game_client::ui::ui_battle_float_text::{
-    eval_crit_shake_x, eval_float_text_alpha, eval_float_text_scale, render_battle_floating_texts,
+    eval_crit_shake_x, eval_float_text_alpha, eval_float_text_scale, eval_float_text_style,
+    render_battle_floating_texts,
 };
 use game_client::ui::ui_battle_rail::{show_battle_rust_hud_with_assets, BattleRailUiState};
 use game_client::ui::ui_battle_tier_hud::show_battle_tier_hud_badge_with_assets;
@@ -96,6 +97,19 @@ fn calligraphy_float_text_curves_and_10v10_hud_zero_overlap_at_three_resolutions
     assert!(crit_peak >= 1.42, "crit pop scale must reach >= 1.42x, got {crit_peak}");
     assert!(crit_peak > normal_peak + 0.25, "crit must dwarf normal hit ({crit_peak} vs {normal_peak})");
     assert!(eval_float_text_alpha(0.5) > 0.99 && eval_float_text_alpha(1.0) < 0.01);
+    let crit_style = eval_float_text_style(FloatingTextKind::CritDamage);
+    let dmg_style = eval_float_text_style(FloatingTextKind::Damage);
+    assert!(crit_style.bold, "crit damage text must be bold (深红加粗)");
+    assert!(
+        crit_style.fg.r() >= 180 && crit_style.fg.g() <= 45 && crit_style.fg.b() <= 55,
+        "crit damage color must be deep crimson red, got {:?}",
+        crit_style.fg
+    );
+    assert!(
+        dmg_style.fg.r() >= 230 && (75..=140).contains(&dmg_style.fg.g()) && dmg_style.fg.b() <= 70,
+        "normal damage color must be orange-red, got {:?}",
+        dmg_style.fg
+    );
     assert!(eval_crit_shake_x(FloatingTextKind::CritDamage, 0.08, 1).abs() > 0.1);
     assert_eq!(eval_crit_shake_x(FloatingTextKind::Damage, 0.08, 1), 0.0);
 
@@ -192,7 +206,10 @@ fn calligraphy_float_text_curves_and_10v10_hud_zero_overlap_at_three_resolutions
         assert_eq!(layouts.len(), 20, "[{w}x{h}] all 20 units must produce plates");
         let mut plate_rects = Vec::with_capacity(40);
         for l in &layouts {
-            plate_rects.push(l.bar_rect);
+            assert_eq!(l.show_hp_bar, l.is_ally, "[{w}x{h}] enemy units must never display HP bars");
+            if l.has_overhead_plate {
+                plate_rects.push(l.bar_rect);
+            }
             plate_rects.push(l.name_rect);
         }
         for i in 0..plate_rects.len() {

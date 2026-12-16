@@ -16,11 +16,14 @@ use game_server::guide_adapter::{
     submit_quiz_answer_tx,
 };
 use game_server::guild::GuildManager;
+use game_server::npc_bond::NpcBondManager;
+use game_server::party::PartyManager;
+use game_server::pvp::PvpBattleManager;
 use game_server::net::session::SessionManager;
 use game_server::tower_convoy::NineHeavensTowerManager;
 use game_server::world::WorldManager;
 use serde::{Deserialize, Serialize};
-use shared_proto::{HeroAppearance, TalentAllocation, WireGuideMode};
+use shared_proto::{HeroAppearance, NpcBondServerMsg, TalentAllocation, WireGuideMode};
 use xianguide::telemetry::{
     anon_player_id, compute_game_data_sha256, CombatTutorialRecord, MacroDecisionStep,
 };
@@ -74,7 +77,7 @@ pub fn run_six_persona_cold_start_batch(
 ) -> Result<ColdStartBatchSummary, String> {
     let data = GameData::load_embedded().map_err(|e| format!("load GameData: {e}"))?;
     let fp = compute_game_data_sha256(&data);
-    let mut macro_out = Vec::with_capacity(6 * agents_per_persona * 28);
+    let mut macro_out = Vec::with_capacity(6 * agents_per_persona * 31);
     let mut combat_out = Vec::with_capacity(6 * agents_per_persona * 8);
     let mut per_persona: BTreeMap<String, usize> = BTreeMap::new();
     let mut sects = BTreeSet::new();
@@ -89,6 +92,9 @@ pub fn run_six_persona_cold_start_batch(
         let guilds = GuildManager::new();
         let daily = DailyQuotaService::new();
         let tower = NineHeavensTowerManager::new();
+        let npc_bond = NpcBondManager::new();
+        let parties = PartyManager::new();
+        let pvp = PvpBattleManager::new();
         let base_ts = now_unix_ms() + (p_idx as i64) * 100_000;
 
         for a_idx in 0..agents_per_persona {
@@ -101,6 +107,9 @@ pub fn run_six_persona_cold_start_batch(
                 &guilds,
                 &daily,
                 &tower,
+                &npc_bond,
+                &parties,
+                &pvp,
                 &fp,
                 &profile,
                 p_idx * 1_000 + a_idx,
@@ -108,7 +117,7 @@ pub fn run_six_persona_cold_start_batch(
                 &mut macro_out,
                 &mut combat_out,
             )?;
-            if receipt.completed_count == 28 && receipt.claimed_count == 28 {
+            if receipt.completed_count == 31 && receipt.claimed_count == 31 {
                 graduated += 1;
                 *per_persona.entry(receipt.persona_tag.clone()).or_insert(0) += 1;
             }
@@ -152,6 +161,9 @@ fn run_single_agent_graduation(
     guilds: &GuildManager,
     daily: &DailyQuotaService,
     tower: &NineHeavensTowerManager,
+    npc_bond: &NpcBondManager,
+    parties: &PartyManager,
+    pvp: &PvpBattleManager,
     fp: &str,
     profile: &GuidePersonaProfile,
     global_idx: usize,
@@ -262,6 +274,55 @@ fn run_single_agent_graduation(
     ];
     emit_events(db, data, cid, &ch6_2, base_ts + 62)?;
 
+    // Ch6.3 & Ch6.4: Real XianBond talk + dialogue event + spirit tea gift + party invite + counterfactual quiz
+    let today = daily.current_day();
+    let bond_npc = "npc_m01_taishang_elder";
+    let talk_msg = npc_bond
+        .talk_npc(db, data, cid, bond_npc, today, Some(90_000 + global_idx as u64))
+        .map_err(|e| format!("npc_bond talk: {e:?}"))?;
+    let (talked_cnt, ev_id, is_pk) = match talk_msg {
+        NpcBondServerMsg::TalkOutcome {
+            talked_today_count,
+            event: Some(ev),
+            ..
+        } => (talked_today_count, ev.event_id, ev.event_kind == "pk_challenge"),
+        other => return Err(format!("unexpected TalkOutcome: {other:?}")),
+    };
+    let _ = npc_bond
+        .respond_dialogue_event(db, data, world, sessions, pvp, cid, ev_id, if is_pk { 0 } else { 1 })
+        .map_err(|e| format!("npc_bond respond: {e:?}"))?;
+    let gift_msg = npc_bond
+        .gift_npc(db, data, cid, bond_npc, today)
+        .map_err(|e| format!("npc_bond gift: {e:?}"))?;
+    let new_aff = match gift_msg {
+        NpcBondServerMsg::EventResolved { new_affinity, .. } => new_affinity,
+        _ => 39,
+    };
+    let (inv_msg, _) = npc_bond
+        .invite_npc_to_party(db, data, world, parties, cid, bond_npc, Some(50))
+        .map_err(|e| format!("npc_bond invite: {e:?}"))?;
+    let accepted = matches!(inv_msg, NpcBondServerMsg::InviteOutcome { accepted: true, .. });
+    emit_events(
+        db,
+        data,
+        cid,
+        &[
+            GuideDomainEvent::NpcTalked { npc_id: bond_npc.into(), talked_today_count: talked_cnt },
+            GuideDomainEvent::NpcDialogueEventResolved { npc_id: bond_npc.into(), event_kind: "dialogue_event".into(), pk_duel: false },
+            GuideDomainEvent::NpcGifted { npc_id: bond_npc.into(), new_affinity: new_aff },
+            GuideDomainEvent::NpcPartyInvited { npc_id: bond_npc.into(), accepted, affinity: new_aff },
+        ],
+        base_ts + 64,
+    )?;
+    quiz_retries += submit_one_quiz(
+        db, data, cid, profile, global_idx, 3,
+        "ch6_04_npc_gift_and_party_invite", "quiz_ch6_npc_bond_rules", base_ts + 68,
+    )?;
+
+    // Ch7.0: Redesigned Daily Hub + Right-Side Auto-Nav acknowledgment
+    ack_tutorial_tip(db, data, cid, "ch7_00_daily_hub_and_auto_nav", 1500, profile.opens_hints, base_ts + 70)
+        .map_err(|e| format!("ch7_00 ack: {e}"))?;
+
     // Chapters 7 & 8: Real Nine Heavens Tower, Taixu Labyrinth, 10-map atlas, Ch7 Quiz, Guild creation & 5v5 Graduation Trial
     let _ = tower
         .challenge_floor(db, data, daily, cid, "M01", 1, Some(true), 70_000 + global_idx as u64)
@@ -278,7 +339,7 @@ fn run_single_agent_graduation(
     )?;
     ack_tutorial_tip(db, data, cid, "ch7_03_star_mansions_and_five_peaks", 1600, profile.opens_hints, base_ts + 72)
         .map_err(|e| format!("ch7_03 ack: {e}"))?;
-    quiz_retries += submit_one_quiz(db, data, cid, profile, global_idx, 3, "ch7_04_pvp_territory_convoy_hexagram", "quiz_ch7_pvp_territory", base_ts + 73)?;
+    quiz_retries += submit_one_quiz(db, data, cid, profile, global_idx, 4, "ch7_04_pvp_territory_convoy_hexagram", "quiz_ch7_pvp_territory", base_ts + 73)?;
 
     let guild = guilds
         .create_guild(db, world, sessions, cid, &format!("仙盟{}号", global_idx))
@@ -302,8 +363,8 @@ fn run_single_agent_graduation(
         claim_all_steps_and_emit_macro(db, data, cid, &anon_id, fp, profile, global_idx, base_ts, macro_out)?;
     let snap = query_guide_snapshot(db, data, cid, base_ts + 200)
         .map_err(|e| format!("final snapshot: {e}"))?;
-    if snap.mode != WireGuideMode::Graduated || snap.completed_count != 28 {
-        return Err(format!("agent {global_idx} did not reach 28/28 Graduated: {snap:?}"));
+    if snap.mode != WireGuideMode::Graduated || snap.completed_count != 31 {
+        return Err(format!("agent {global_idx} did not reach 31/31 Graduated: {snap:?}"));
     }
 
     let combat_pairs = extract_persisted_combat_pairs_for_char(db, fp, cid, &anon_id)?;

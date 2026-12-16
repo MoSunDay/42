@@ -164,7 +164,13 @@ fn count_owned(def: &ItemDef, snap: Option<&CharSnapshot>) -> (u32, u32) {
 fn describe_domain_ref(domain_ref: &ItemDomainRef, data: &GameData) -> Vec<String> {
     match domain_ref {
         ItemDomainRef::Equipment { slot, appearance_id } => crate::ui::equip_icon_ui::format_equipment_domain_lines(*slot, appearance_id, data),
-        ItemDomainRef::Artifact { artifact_id } => vec![data.artifact(artifact_id).map(|a| format!("法器：{:?} · 定位 {:?} · 怒气消耗 {}", a.category, a.tactic_role, a.rage_cost)).unwrap_or_else(|| "仙门战术法器".into())],
+        ItemDomainRef::Artifact { artifact_id } => match data.artifact(artifact_id) {
+            Some(a) => vec![
+                format!("法器：{} · 定位 {} · 战意消耗 {}", crate::ui::ui_battle_tooltip::artifact_category_zh(a.category), a.tactic_role, a.rage_cost),
+                crate::ui::ui_battle_tooltip::describe_artifact_effect(a),
+            ],
+            None => vec!["仙门战术法器".into()],
+        },
         ItemDomainRef::Gem { gem_kind, level } => vec![format!("宝石种类：{gem_kind:?} · 等级 L{level}（5级起自由交易，7~10级激活潜能）")],
         ItemDomainRef::EnlightenmentStone { grade, school } => vec![format!("点化品阶：{} · 流派 {:?}（附加额外天干词条）", grade.zh_title(), school)],
         ItemDomainRef::Medicine { medicine_id, category } => vec![format!("战斗灵药：{}（{category:?}，按抗药递减生效）", data.medicine(medicine_id).map(|m| m.name.as_str()).unwrap_or(medicine_id))],

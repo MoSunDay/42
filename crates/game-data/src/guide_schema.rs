@@ -78,6 +78,8 @@ pub struct GuideStepSpec {
     pub referenced_enlightenment_schools: Vec<String>,
     #[serde(default)]
     pub referenced_formation_effects: Vec<String>,
+    #[serde(default)]
+    pub referenced_npc_ids: Vec<String>,
 }
 
 /// Declarative predicate matching authoritative gameplay events.
@@ -113,6 +115,10 @@ pub enum CompletionPredicate {
     BattleMedicineUsed { min_same_turn: u8 },
     PartyFormationAdjusted,
     BattleMarkSet,
+    NpcTalked,
+    NpcDialogueEventResolved,
+    NpcGifted,
+    NpcPartyInvited { #[serde(default)] require_accepted: bool },
     ActivityProgressed { activity_id: String, min_steps: u32, require_win: bool },
     GuildJoinedOrCreated,
     GraduationBattleWon,

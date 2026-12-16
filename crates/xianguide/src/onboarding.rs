@@ -25,6 +25,10 @@ pub struct CharacterOnboardingFacts {
     pub has_pet: bool,
     pub has_pet_loadout: bool,
     pub has_equipped_artifact: bool,
+    #[serde(default)]
+    pub has_npc_bond_talk: bool,
+    #[serde(default)]
+    pub has_npc_gift: bool,
     pub guild_id: Option<u64>,
 }
 
@@ -76,6 +80,8 @@ pub fn extract_character_facts(
             .artifacts
             .iter()
             .any(|a| a.equipped_slot.is_some()),
+        has_npc_bond_talk: false,
+        has_npc_gift: false,
         guild_id: snapshot.guild_id,
     }
 }
@@ -230,6 +236,18 @@ fn derive_legacy_backfill_events(facts: &CharacterOnboardingFacts) -> Vec<GuideD
         events.push(GuideDomainEvent::ArtifactEquipped {
             artifact_id: "art_cangqiong_drum".into(),
             slot_idx: 0,
+        });
+    }
+    if facts.has_npc_bond_talk {
+        events.push(GuideDomainEvent::NpcTalked {
+            npc_id: "npc_m01_taishang_elder".into(),
+            talked_today_count: 1,
+        });
+    }
+    if facts.has_npc_gift {
+        events.push(GuideDomainEvent::NpcGifted {
+            npc_id: "npc_m01_taishang_elder".into(),
+            new_affinity: 24,
         });
     }
     if let Some(guild_id) = facts.guild_id {

@@ -273,7 +273,7 @@ impl BattleEngine {
         if !self.units.get(&unit_key(target)).is_some_and(|u| u.alive) {
             if let Some(a) = self.units.get_mut(&unit_key(actor)) {
                 if a.alive && !is_undying_wraith(a) {
-                    let heal = ((a.stats.hp as f32) * 0.20).round().max(1.0) as u32;
+                    let heal = ((a.stats.hp as f32) * 0.20 * crate::battle::status::anti_heal_multiplier(&a.statuses)).round().max(1.0) as u32;
                     let before = a.hp;
                     a.hp = a.hp.saturating_add(heal).min(a.stats.hp);
                     let actual = a.hp.saturating_sub(before);

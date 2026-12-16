@@ -122,11 +122,18 @@ pub fn build_hexagram_sovereign_squad_with_star(
                     rank: *r,
                 })
                 .collect();
+            let low_star_bps: u32 = match star.as_u8() {
+                1 => 500,
+                2 => 300,
+                3 => 450,
+                4 => 350,
+                        _ => 0,
+            };
             let (role_tag, role_bps, display_name) = match slot {
-                0 => ("卦主", 10_800u32, format!("{name}·卦主")),
-                1 => ("阳阵眼", 9_400u32, format!("{name}·阳阵眼")),
-                2 => ("阴阵眼", 9_400u32, format!("{name}·阴阵眼")),
-                _ => ("卦卫", 9_600u32, name.to_string()),
+                0 => ("卦主", 11_000u32 + low_star_bps, format!("{name}·卦主")),
+                1 => ("阳阵眼", 9_700u32 + low_star_bps, format!("{name}·阳阵眼")),
+                2 => ("阴阵眼", 9_700u32 + low_star_bps, format!("{name}·阴阵眼")),
+                _ => ("卦卫", 9_850u32 + low_star_bps, name.to_string()),
             };
             let unit_seed = seed ^ 0x6464_1902 ^ ((slot as u64 + 1).wrapping_mul(0xB35C_BF09));
             let mut unit = assemble_tiered_npc_unit(

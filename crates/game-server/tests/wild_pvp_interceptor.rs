@@ -419,22 +419,20 @@ async fn e2e_ws_wild_pvp_interceptor_conqueror_privilege_and_live_pvp_charge_ded
             })
             .await
             .unwrap();
-        if b_hero_alive {
-            rival_b
-                .send_msg(&ClientMsg::SubmitTurnCommand {
-                    battle_id,
-                    turn: current_turn,
-                    char_cmd: TurnCommand::BasicAttack {
-                        target: UnitRef {
-                            side: BattleSide::TeamA,
-                            slot: 5,
-                        },
+        rival_b
+            .send_msg(&ClientMsg::SubmitTurnCommand {
+                battle_id,
+                turn: current_turn,
+                char_cmd: TurnCommand::BasicAttack {
+                    target: UnitRef {
+                        side: BattleSide::TeamA,
+                        slot: 5,
                     },
-                    pet_cmd: Some(TurnCommand::Defend),
-                })
-                .await
-                .unwrap();
-        }
+                },
+                pet_cmd: Some(TurnCommand::Defend),
+            })
+            .await
+            .unwrap();
 
         // Read TurnResolution on both clients; check if BattleEnd follows
         let mut a_turn_done = false;

@@ -43,7 +43,8 @@ use shared_proto::{
 use xianguide::chapters::{
     build_ch1_principle_cards, build_ch2_principle_cards, build_ch3_first_half_principle_cards,
     build_ch3_second_half_principle_cards, build_ch4_principle_cards, build_ch5_principle_cards,
-    build_ch6_principle_cards, build_ch7_ch8_principle_cards, GuidePrincipleCard,
+    build_ch6_npc_bond_principle_cards, build_ch6_principle_cards, build_ch7_ch8_principle_cards,
+    GuidePrincipleCard,
 };
 
 /// Semantic client-side navigation intent triggered when the player clicks a guide quick-jump CTA.
@@ -274,6 +275,10 @@ pub fn resolve_quick_jump_action(step: &GuideStepSpec) -> Option<GuideUiAction> 
         Some(GuideUiAction::StartDrill(drill_id.to_string()))
     } else if target == "modal:guide_quiz" {
         Some(GuideUiAction::OpenQuizDrawer(step.id.clone()))
+    } else if target == "modal:npc_roster" {
+        Some(GuideUiAction::OpenNpcRoster)
+    } else if target == "modal:daily_checklist" {
+        Some(GuideUiAction::OpenDailyChecklist)
     } else if let Some(panel_path) = target.strip_prefix("panel:") {
         Some(GuideUiAction::OpenPanel(panel_path.to_string()))
     } else {
@@ -293,6 +298,7 @@ pub fn resolve_principle_card(data: &GameData, step_id: &str) -> Option<GuidePri
         build_ch4_principle_cards(data),
         build_ch5_principle_cards(data),
         build_ch6_principle_cards(data),
+        build_ch6_npc_bond_principle_cards(data),
         build_ch7_ch8_principle_cards(data),
     ];
     all_cards

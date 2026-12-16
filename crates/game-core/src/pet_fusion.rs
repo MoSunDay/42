@@ -4,7 +4,7 @@
 //! - Hard cap `MAX_PET_SKILLS = 9`, `MAX_PET_SPECIAL_SKILLS = 2`, minimum 2-skill guarantee
 //! - Same-family Low/High deduplication preferring High over Low (enabling classic pre-fusion padding)
 //! - Archetype inheritance 65% main / 35% sub
-//! - Aptitude triangular roll `[-8%, +12%]` around parent mean (double-Jia floor `>= 102`)
+//! - Aptitude triangular roll `[-8%, +12%]` around parent mean (double-Jia floor `>= 168`)
 //! - 3-factor composite re-grading (`天资 + 技能个数 + 技能等级 = 甲/乙/丙/丁/戊`)
 //! - Strict anti-evasion rejection of burned (`burn_active == true`) pets as fusion materials
 
@@ -25,7 +25,7 @@ pub const FUSION_SILVER_COST: u64 = 25_000;
 pub const FUSION_MIN_SKILLS: usize = 2;
 pub const FUSION_MAIN_ARCHETYPE_CHANCE_PCT: u32 = 65;
 pub const FUSION_SPECIAL_INHERIT_PCT: u32 = 30;
-pub const FUSION_DOUBLE_JIA_MIN_APTITUDE: u16 = 102;
+pub const FUSION_DOUBLE_JIA_MIN_APTITUDE: u16 = 168;
 
 /// Immutable audit lineage record attached to every fused pet.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -92,6 +92,25 @@ fn compiled_rule_kb_and_sft_numerics_match_gamedata_tomls_with_zero_drift() {
         assert!(gc.object.contains(&data.gems.spirit_anchor_jade.name));
     }
 
+    // 4b. Pet high-aptitude endgame positioning & revive 3-turn anti_heal (-70% heal) rules
+    let pet_ratio_card = kb
+        .iter()
+        .find(|c| c.rule_id == "kb:pet:aptitude_and_human_ratio_rule")
+        .expect("pet aptitude ratio card");
+    assert!(pet_ratio_card.object.contains(&format!(
+        "aptitude={}..{}",
+        data.pets.rating_formula.aptitude_min, data.pets.rating_formula.aptitude_max
+    )));
+    let revive_ah_card = kb
+        .iter()
+        .find(|c| c.rule_id == "kb:combat:revive_anti_heal_rule")
+        .expect("revive anti_heal card");
+    assert!(revive_ah_card.object.contains("revive_anti_heal_turns=3"));
+    assert!(revive_ah_card.object.contains("heal_reduction_pct=70"));
+    assert!(sft.iter().any(|s| s.sample_id == "sft:pet:aptitude_vs_geared_human"));
+    assert!(sft.iter().any(|s| s.sample_id == "sft:combat:revive_anti_heal_3t_70pct"));
+    assert!(sft.iter().any(|s| s.sample_id == "sft:combat:revive_anti_heal_non_stacking_reset"));
+
     // 5. Formation applies_to_pets == false & Pet max summons/loadout
     let fm_card = kb.iter().find(|c| c.rule_id == "kb:formation:grid_and_pet_exemption").unwrap();
     assert!(fm_card.object.contains(&format!("applies_to_pets={}", data.party_formation.applies_to_pets)));
@@ -109,6 +128,19 @@ fn compiled_rule_kb_and_sft_numerics_match_gamedata_tomls_with_zero_drift() {
     }));
     assert!(data.pets.archetypes.iter().all(|p| {
         sft.iter().any(|s| s.sample_id == format!("sft:pet:arch:{}:profile", p.id))
+    }));
+
+    // 7. XianBond (63 humanized NPCs + daily 10-talk/PK/affinity rules) & 7 Daily Guides auto-nav
+    assert!(kb.iter().any(|c| c.rule_id == "kb:npc_bond:daily_10_talk_and_zero_loss_pk"));
+    assert!(kb.iter().any(|c| c.rule_id == "kb:npc_bond:affinity_6_stages_and_invite_curve"));
+    assert!(kb.iter().any(|c| c.rule_id == "kb:daily_guide:auto_nav_7_activities"));
+    assert!(data.npcs.npcs.iter().all(|n| {
+        kb.iter().any(|c| c.rule_id == format!("kb:npc_bond:npc:{}", n.id))
+            && sft.iter().any(|s| s.sample_id == format!("sft:npc_bond:npc:{}:profile", n.id))
+    }));
+    assert!(data.daily_guides.guides.iter().all(|g| {
+        kb.iter().any(|c| c.rule_id == format!("kb:daily_guide:{}", g.activity_id))
+            && sft.iter().any(|s| s.sample_id == format!("sft:daily_guide:{}:auto_nav", g.activity_id))
     }));
 }
 

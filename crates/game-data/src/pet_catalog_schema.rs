@@ -29,8 +29,8 @@ pub struct PetRatingFormulaConfig {
 impl Default for PetRatingFormulaConfig {
     fn default() -> Self {
         Self {
-            aptitude_min: 58,
-            aptitude_max: 130,
+            aptitude_min: 100,
+            aptitude_max: 220,
             aptitude_max_score: 100,
             skill_count_scores: vec![0, 8, 16, 24, 32, 42, 52, 64, 76, 90],
             low_skill_score: 3,

@@ -9,7 +9,7 @@ use clap::Subcommand;
 pub enum GuideAction {
     /// Query current authoritative guide mode, active step, and completion counters
     State,
-    /// Return full 8-chapter x 28-step handbook matrix merged with live progress
+    /// Return full 8-chapter x 31-step handbook matrix merged with live progress
     Handbook,
     /// Inspect counterfactual quiz card for `--step` (or the current active step)
     #[command(name = "quiz-card", alias = "quiz_card")]

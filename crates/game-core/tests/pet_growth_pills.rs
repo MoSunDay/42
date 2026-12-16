@@ -14,13 +14,13 @@ fn s(v: &str) -> String {
 #[test]
 fn upgrade_pill_promotes_random_low_to_high_preserves_specials_and_upgrades_grade() {
     let data = GameData::load_embedded().unwrap();
-    // Apt 100 + 6 skills (1 special + 5 low) = 145 score (Bing).
+    // Apt 170 + 6 skills (1 special + 5 low) = 145 score (Bing).
     // Feeding 3 pills adds +21 score -> 166 score (Yi!).
     let mut pet = build_rated_pet(
         &data,
         501,
         "pet_jianzhong_spirit",
-        100,
+        170,
         vec![
             s("sp_blade_tempest"),
             s("p_phys_crit_low"),

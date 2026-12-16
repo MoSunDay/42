@@ -73,8 +73,9 @@ impl BattleEngine {
             let heal = (((patk * 1.15 - pdef * 0.55).max(patk * 0.18)) * 0.45).round().max(1.0) as u32;
             if let Some(t) = self.units.get_mut(&unit_key(target)) {
                 if t.alive && !is_undying_wraith(t) {
+                    let eff_heal = ((heal as f32) * crate::battle::status::anti_heal_multiplier(&t.statuses)).round().max(1.0) as u32;
                     let before = t.hp;
-                    t.hp = t.hp.saturating_add(heal).min(t.stats.hp);
+                    t.hp = t.hp.saturating_add(eff_heal).min(t.stats.hp);
                     let actual = t.hp.saturating_sub(before);
                     events.push(BattleEvent::Healed { actor, target, amount: actual });
                 }
@@ -225,7 +226,7 @@ impl BattleEngine {
         if let Some(hero_ref) = ally_target {
             if let Some(h) = self.units.get_mut(&unit_key(hero_ref)) {
                 if !is_undying_wraith(h) {
-                    let heal = ((h.stats.hp as f32) * 0.12).round().max(1.0) as u32;
+                    let heal = ((h.stats.hp as f32) * 0.12 * crate::battle::status::anti_heal_multiplier(&h.statuses)).round().max(1.0) as u32;
                     let before = h.hp;
                     h.hp = h.hp.saturating_add(heal).min(h.stats.hp);
                     let actual = h.hp.saturating_sub(before);

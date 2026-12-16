@@ -167,12 +167,13 @@ impl PvpBattleManager {
                     return Err(GameErrorCode::InvalidTarget);
                 }
                 let alive = battle.engine.unit(uref).is_some_and(|u| u.alive);
-                if alive {
-                    battle
-                        .engine
-                        .submit_command(uref, cmd)
-                        .map_err(|e| e.error_code())?;
-                } else if matches!(cmd, TurnCommand::Retreat) && is_pve {
+                let can_queue = battle.engine.unit(uref).is_some_and(|u| {
+                    !u.departed
+                        && (u.alive
+                            || (!u.is_pet
+                                && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse))
+                });
+                if !alive && matches!(cmd, TurnCommand::Retreat) && is_pve {
                     if let Some(first_ally) = battle
                         .engine
                         .alive_units_on_side(hero_ref.side)
@@ -181,15 +182,28 @@ impl PvpBattleManager {
                     {
                         let _ = battle.engine.submit_command(first_ally, TurnCommand::Retreat);
                     }
+                } else if can_queue {
+                    battle
+                        .engine
+                        .submit_command(uref, cmd)
+                        .map_err(|e| e.error_code())?;
                 }
             }
             battle.submitted_this_turn.insert(char_id);
 
-            // Check whether every human participant (alive, or acting for surviving team in PVE) has submitted
+            // Check whether every human participant (alive, revivable while side survives, or PVE) has submitted
             let all_humans_ready = battle.participants.iter().all(|(&cid, &uref)| {
-                let alive = battle.engine.unit(uref).is_some_and(|u| u.alive);
-                let is_pve = battle.pve_encounter.is_some() || matches!(battle.engine.context(), shared_proto::BattleContext::PetRealm { .. });
-                (!alive && !is_pve) || battle.submitted_this_turn.contains(&cid)
+                let can_queue = battle.engine.unit(uref).is_some_and(|u| {
+                    !u.departed
+                        && (u.alive
+                            || (!u.is_pet
+                                && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse))
+                });
+                let is_pve = battle.pve_encounter.is_some()
+                    || matches!(battle.engine.context(), shared_proto::BattleContext::PetRealm { .. });
+                let side_has_alive = !battle.engine.alive_units_on_side(uref.side).is_empty();
+                let must_submit = is_pve || (can_queue && side_has_alive);
+                !must_submit || battle.submitted_this_turn.contains(&cid)
             });
 
             if all_humans_ready {
@@ -651,6 +665,17 @@ impl PvpBattleManager {
                     battle_started: false,
                 }),
             ));
+            let _ = crate::guide_adapter::emit_and_notify(
+                db,
+                data,
+                sessions,
+                meta.char_id,
+                xianguide::GuideDomainEvent::NpcDialogueEventResolved {
+                    npc_id: meta.npc_id.clone(),
+                    event_kind: "pk_challenge".into(),
+                    pk_duel: true,
+                },
+            );
             updated_snap_for_sessions.push((meta.char_id, None));
             if let Ok(refreshed) = AuthCharService::build_char_snapshot(db, data, meta.char_id) {
                 broadcast_msgs.push((meta.char_id, ServerMsg::CharSnapshot(Box::new(refreshed))));

@@ -25,7 +25,7 @@ fn six_newbie_personas_ten_agents_each_achieve_100_pct_graduation_and_clean_data
     }
     assert_eq!(summary.sects_covered.len(), 4, "must cover all 4 sects");
     assert_eq!(summary.life_professions_covered.len(), 4, "must cover all 4 life skills");
-    assert_eq!(summary.total_macro_records, 60 * 28);
+    assert_eq!(summary.total_macro_records, 60 * 31);
     assert!(summary.total_combat_records >= 120, "must capture real XianArena v1 drill turns");
     assert!(summary.total_quiz_retries >= 1, "curious_newbie should produce realistic quiz retries");
 
@@ -61,10 +61,10 @@ fn six_newbie_personas_ten_agents_each_achieve_100_pct_graduation_and_clean_data
     assert_eq!(manifest["leakage_checks"]["combat"]["leakage_free"], true);
     assert_eq!(manifest["leakage_checks"]["cross_modality"]["aligned"], true);
     assert_eq!(manifest["cleaning_reports"]["macro"]["blind_skip_dropped"], 0);
-    assert_eq!(manifest["cleaning_reports"]["macro"]["kept_count"], 60 * 28);
+    assert_eq!(manifest["cleaning_reports"]["macro"]["kept_count"], 60 * 31);
     assert_eq!(
         manifest["health_metrics"]["macro_source_distribution"]["agent_fleet_persona"],
-        60 * 28
+        60 * 31
     );
 
     if let Ok(keep_dir) = std::env::var("XIANGUIDE_COLD_START_OUT") {

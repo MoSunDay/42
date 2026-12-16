@@ -203,6 +203,8 @@ pub enum CliCommand {
     Battle { #[command(subcommand)] action: crate::cli_pet_realm::BattleAction },
     /// XianGuide newbie guide perception, quizzes, starter kits, drills & skip/replay
     Guide { #[command(subcommand)] action: crate::cli_guide::GuideAction },
+    /// XianBond humanized safe-zone NPC roster, daily 10-talk events (incl. PK), tea gifts & party recruitment
+    Npc { #[command(subcommand)] action: crate::cli_npc_bond::NpcAction },
 
     /// Configure engineered auto-combat preset (`manual|conservative|balanced|guild_war_all_in`)
     AutoCombat {

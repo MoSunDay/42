@@ -12,6 +12,7 @@ pub mod cli_item;
 pub mod cli_challenge;
 pub mod cli_daily_squad;
 pub mod cli_guide;
+pub mod cli_npc_bond;
 pub mod cli_life;
 pub mod cli_pet_realm;
 pub mod output;
@@ -30,6 +31,7 @@ pub use agent_loop::{
 };
 pub use cli::{AgentAction, AutoAction, ChatAction, CliArgs, CliCommand, DailyAction, PartyAction};
 pub use cli_guide::GuideAction;
+pub use cli_npc_bond::NpcAction;
 pub use cli_item::ItemAction;
 pub use cli_challenge::{parse_challenge_kind, parse_challenge_star, ChallengeAction};
 pub use cli_life::{LifeAction, LifeCommissionAction, LifeTalismanAction};

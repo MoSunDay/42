@@ -73,6 +73,7 @@ fn sample_spec() -> GuideSpec {
                 referenced_artifact_ids: vec![],
                 referenced_enlightenment_schools: vec![],
                 referenced_formation_effects: vec![],
+                referenced_npc_ids: vec![],
             },
             GuideStepSpec {
                 id: "ch1_02_talents".into(),
@@ -96,6 +97,7 @@ fn sample_spec() -> GuideSpec {
                 referenced_artifact_ids: vec![],
                 referenced_enlightenment_schools: vec![],
                 referenced_formation_effects: vec![],
+                referenced_npc_ids: vec![],
             },
             GuideStepSpec {
                 id: "ch3_01_potential_quiz".into(),
@@ -145,6 +147,7 @@ fn sample_spec() -> GuideSpec {
                 referenced_artifact_ids: vec![],
                 referenced_enlightenment_schools: vec![],
                 referenced_formation_effects: vec![],
+                referenced_npc_ids: vec![],
             },
         ],
     }

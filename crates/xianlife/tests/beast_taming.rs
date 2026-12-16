@@ -206,7 +206,7 @@ fn beast_taming_fusion_guardrails_lineage_and_10k_anti_monopoly_lift() {
         &data,
         3001,
         0,
-        126,
+        214,
         vec![
             sp0.clone(),
             fams[0].high.id.clone(),
@@ -221,7 +221,7 @@ fn beast_taming_fusion_guardrails_lineage_and_10k_anti_monopoly_lift() {
         &data,
         3002,
         1,
-        124,
+        210,
         vec![
             sp1.clone(),
             fams[6].high.id.clone(),
@@ -273,7 +273,7 @@ fn beast_taming_fusion_guardrails_lineage_and_10k_anti_monopoly_lift() {
                 .filter(|s| data.pet_skills.tier_of(s) == Some(PetSkillTier::Special))
                 .count();
             assert!(sp_cnt <= MAX_PET_SPECIAL_SKILLS);
-            assert!(out.offspring.aptitude >= 102, "double-Jia floor violated");
+            assert!(out.offspring.aptitude >= 168, "double-Jia floor violated");
             assert_eq!(out.lineage.main_pet_id, main_pet.pet_id);
             assert_eq!(out.lineage.sub_pet_id, sub_pet.pet_id);
             if out.offspring.skills.len() >= 7 {

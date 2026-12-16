@@ -96,8 +96,10 @@ impl BattleEngine {
                     med_state.hp = before_hp.saturating_add(adj_gain).min(med_state.max_hp);
                     let actual = med_state.hp.saturating_sub(before_hp);
                     for ev in &mut outcome.events {
-                        if let BattleEvent::Healed { amount, .. } = ev {
-                            *amount = actual;
+                        match ev {
+                            BattleEvent::Healed { amount, .. } => *amount = actual,
+                            BattleEvent::Revived { hp_restored, .. } => *hp_restored = actual,
+                            _ => {}
                         }
                     }
                 }

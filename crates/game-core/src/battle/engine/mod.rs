@@ -51,6 +51,16 @@ pub struct BattleEngine {
     pub(in crate::battle) encounter_state: EncounterRuntimeState,
 }
 
+/// Pure rule: alive non-departed units AND downed revivable characters (`StayCorpse`)
+/// may pre-queue a turn command so that if an ally revives them before their speed slot,
+/// they immediately execute the queued action.
+pub(super) fn can_unit_queue_command(unit: &BattleUnit) -> bool {
+    !unit.departed
+        && (unit.alive
+            || (!unit.is_pet
+                && unit.death_policy == shared_proto::DeathExitPolicy::StayCorpse))
+}
+
 impl BattleEngine {
     pub fn new(init: BattleInitState, data: &GameData) -> Result<Self, CoreError> {
         let mut units = BTreeMap::new();
@@ -213,7 +223,7 @@ impl BattleEngine {
                 format!("unit {:?} not found in battle", unit_ref),
             )
         })?;
-        if !unit.alive {
+        if !can_unit_queue_command(unit) {
             return Err(CoreError::rejected(
                 GameErrorCode::InvalidTarget,
                 format!("defeated unit {:?} cannot submit a command", unit_ref),

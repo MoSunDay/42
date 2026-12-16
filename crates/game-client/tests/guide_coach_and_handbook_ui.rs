@@ -140,7 +140,7 @@ fn graduation_coach_modal_renders_curve_all_four_grades_and_infers_review_chapte
 }
 
 #[test]
-fn handbook_modal_covers_all_8_chapters_28_steps_replay_and_two_step_veteran_skip() {
+fn handbook_modal_covers_all_8_chapters_31_steps_replay_and_two_step_veteran_skip() {
     let mut host = load_cjk_host();
     let data = GameData::load_embedded().unwrap();
     let catalog = AssetCatalog::load_embedded().unwrap();
@@ -168,13 +168,13 @@ fn handbook_modal_covers_all_8_chapters_28_steps_replay_and_two_step_veteran_ski
         ],
         passed_quizzes: vec![],
         completed_count: 5,
-        total_count: 28,
+        total_count: 31,
         graduated_at_ms: None,
     };
 
     let chapters = compute_handbook_chapter_summaries(&data, &snap);
     assert_eq!(chapters.len(), 8);
-    assert_eq!(chapters.iter().map(|c| c.total_steps).sum::<usize>(), 28);
+    assert_eq!(chapters.iter().map(|c| c.total_steps).sum::<usize>(), 31);
     assert!(chapters[0].is_completed);
     assert_eq!((chapters[1].completed_steps, chapters[1].total_steps), (1, 4));
 

@@ -200,6 +200,13 @@ pub fn show_guide_tracker_card(
                                 recovery_if_claimed: true,
                             }));
                         }
+                        if step.quiz_card.is_some()
+                            && !is_completed_unclaimed
+                            && ui.small_button("答题小测").clicked()
+                        {
+                            state.quiz_modal_open = true;
+                            actions.push(GuideUiAction::OpenQuizDrawer(step.id.clone()));
+                        }
                     });
                     if state.principle_drawer_open {
                         egui::Frame::NONE

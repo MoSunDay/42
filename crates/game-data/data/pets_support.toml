@@ -15,7 +15,7 @@ traits = ["swift_feed", "stealth_opening"]
 innate_special_skill = "sp_gale_purify"
 innate_general_pool = ["p_swift", "p_agile_evade", "p_swift_feed", "p_stealth"]
 lore = "青丘风灵所化千速青鸾，全服顶级速度专为卡一速封系解封"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 0.96, mp = 0.88, patk = 0.50, pdef = 0.82, matk = 0.52, mdef = 0.92, spd = 1.27 }
 
 [[archetypes]]
@@ -30,7 +30,7 @@ source_activities = ["spirit_convoy"]
 traits = ["swift_feed", "seal_resist"]
 innate_general_pool = ["p_swift", "p_agile_evade", "p_swift_feed", "p_clear_mind"]
 lore = "昆仑高洁仙鹤，高敏高闪且抗封稳定辅助团队"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.00, mp = 0.90, patk = 0.48, pdef = 0.84, matk = 0.54, mdef = 1.00, spd = 1.22 }
 
 [[archetypes]]
@@ -45,7 +45,7 @@ source_activities = ["spirit_convoy"]
 traits = ["stealth_opening", "perception"]
 innate_general_pool = ["p_stealth", "p_perception", "p_swift", "p_mana_drain"]
 lore = "剑冢幽影灵猫，兼具隐身与洞虚反隐，擅打断敌方配速链"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 0.92, mp = 0.82, patk = 0.78, pdef = 0.80, matk = 0.50, mdef = 0.86, spd = 1.20 }
 
 [[archetypes]]
@@ -61,7 +61,7 @@ traits = ["swift_feed", "blessed_revive_low"]
 innate_special_skill = "sp_elixir_echo"
 innate_general_pool = ["p_swift_feed", "p_swift", "p_last_stand", "p_stealth"]
 lore = "雪域灵貂，天生青囊济灵可高速跳抗喂药逆转战局"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.02, mp = 0.86, patk = 0.50, pdef = 0.86, matk = 0.50, mdef = 0.94, spd = 1.24 }
 
 [[archetypes]]
@@ -77,7 +77,7 @@ traits = ["swift_feed", "seal_resist"]
 innate_special_skill = "sp_elixir_echo"
 innate_general_pool = ["p_swift_feed", "p_regen", "p_clear_mind", "p_vitality"]
 lore = "百草灵谷丹炉药灵，专精炼药减抗与持续灵力补给"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.08, mp = 1.02, patk = 0.44, pdef = 0.92, matk = 0.58, mdef = 0.98, spd = 1.10 }
 
 # ==================== D. 龟速拉人与末速防守尸系 (+4, 共 5) ====================
@@ -94,7 +94,7 @@ source_activities = ["nine_heavens_tower"]
 traits = ["iron_shell", "blessed_revive_med"]
 innate_general_pool = ["p_vitality", "p_magic_ward", "p_revive_lotus", "p_swift_feed"]
 lore = "沧澜深海千年珊瑚巨鼋，全服最慢尾速专破敌方法系守尸"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.18, mp = 0.72, patk = 0.42, pdef = 1.08, matk = 0.40, mdef = 1.14, spd = 0.26 }
 
 [[archetypes]]
@@ -110,7 +110,7 @@ traits = ["iron_shell", "thorns_counter"]
 innate_special_skill = "sp_nirvana_ember"
 innate_general_pool = ["p_vitality", "p_iron_guard", "p_thorns", "p_fortitude"]
 lore = "熔岩铸甲的龟速巨鳌，阵亡引爆烬火同归反哺全队战意"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.18, mp = 0.68, patk = 0.48, pdef = 1.15, matk = 0.40, mdef = 1.06, spd = 0.32 }
 
 [[archetypes]]
@@ -126,7 +126,7 @@ traits = ["seal_resist", "blessed_revive_low"]
 innate_special_skill = "sp_elixir_echo"
 innate_general_pool = ["p_vitality", "p_clear_mind", "p_last_stand", "p_regen"]
 lore = "桃花晨露凝成的温润慢速药团，末速跳抗拉起倒地主力"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.14, mp = 0.88, patk = 0.42, pdef = 1.02, matk = 0.46, mdef = 1.08, spd = 0.36 }
 
 [[archetypes]]
@@ -141,7 +141,7 @@ source_activities = ["five_peaks_purge"]
 traits = ["anti_crit", "seal_resist"]
 innate_general_pool = ["p_vitality", "p_clear_mind", "p_regen", "p_fortitude"]
 lore = "百草青莲灵魄所化花仙，极耐法伤且续航抗封能力卓越"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.12, mp = 0.96, patk = 0.40, pdef = 1.00, matk = 0.56, mdef = 1.12, spd = 0.44 }
 
 # ==================== E. 护盾保护、反震肉盾与克制干扰系 (+5, 共 6) ====================
@@ -159,7 +159,7 @@ traits = ["guardian_shield", "thorns_counter", "iron_shell"]
 innate_special_skill = "sp_jade_aegis"
 innate_general_pool = ["p_thorns", "p_iron_guard", "p_daze", "p_opening_barrier"]
 lore = "雷泽青铜古傀，高防反震专克物理叠刃连击流"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.14, mp = 0.72, patk = 0.68, pdef = 1.15, matk = 0.40, mdef = 0.98, spd = 0.68 }
 
 [[archetypes]]
@@ -175,7 +175,7 @@ traits = ["guardian_shield", "anti_crit"]
 innate_special_skill = "sp_nirvana_ember"
 innate_general_pool = ["p_opening_barrier", "p_fortitude", "p_iron_guard", "p_vitality"]
 lore = "赤焰岩心雕琢的镇岳重偶，护盾承伤后以烬火同归反制集火"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.16, mp = 0.70, patk = 0.62, pdef = 1.12, matk = 0.42, mdef = 1.04, spd = 0.64 }
 
 [[archetypes]]
@@ -191,7 +191,7 @@ traits = ["anti_crit", "seal_resist"]
 innate_special_skill = "sp_bastion_oath"
 innate_general_pool = ["p_fortitude", "p_clear_mind", "p_magic_ward", "p_opening_barrier"]
 lore = "祥瑞神兽白泽灵鹿，中速先手誓守挡刀并稳健抗暴"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.12, mp = 0.86, patk = 0.56, pdef = 1.04, matk = 0.52, mdef = 1.10, spd = 0.94 }
 
 [[archetypes]]
@@ -207,7 +207,7 @@ traits = ["guardian_shield", "anti_crit", "phys_crit"]
 innate_special_skill = "sp_blade_tempest"
 innate_general_pool = ["p_opening_barrier", "p_fortitude", "p_phys_crit", "p_vitality"]
 lore = "六十四卦与帮战拍卖稀世瑞兽，兼具高血耐双防与剑雨面伤"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.12, mp = 0.80, patk = 1.08, pdef = 1.08, matk = 0.45, mdef = 1.04, spd = 0.86 }
 
 [[archetypes]]
@@ -222,5 +222,5 @@ source_activities = ["spirit_convoy"]
 traits = ["seal_resist", "thorns_counter"]
 innate_general_pool = ["p_undying_wraith", "p_venom", "p_exorcism", "p_judgment"]
 lore = "幽冥裂谷毒雾玄蛇，集齐幽冥/瘴毒/镇邪/断生四大克制流技能"
-aptitude_ranges = { wu = { min = 58, max = 68 }, ding = { min = 70, max = 82 }, bing = { min = 86, max = 98 }, yi = { min = 102, max = 114 }, jia = { min = 118, max = 130 } }
+aptitude_ranges = { wu = { min = 100, max = 118 }, ding = { min = 122, max = 140 }, bing = { min = 144, max = 164 }, yi = { min = 168, max = 190 }, jia = { min = 194, max = 220 } }
 role_multipliers = { hp = 1.06, mp = 0.84, patk = 0.96, pdef = 0.98, matk = 0.54, mdef = 1.00, spd = 0.88 }

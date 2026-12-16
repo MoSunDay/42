@@ -27,7 +27,8 @@ pub mod stats;
 
 pub use artifacts::{ArtifactInstance, ArtifactLoadout, MAX_ARTIFACT_SLOTS};
 pub use battle::{
-    build_pet_battle_unit, build_wild_pet_unit_init, compute_capture_rate_bps,
+    anti_heal_multiplier, apply_revive_anti_heal, build_pet_battle_unit,
+    ANTI_HEAL_HEAL_MULT, ANTI_HEAL_REDUCTION_PCT, REVIVE_ANTI_HEAL_TURNS, build_wild_pet_unit_init, compute_capture_rate_bps,
     resolve_effective_captures, CaptureToolConsumption, CapturedBattlePet, compute_seal_hit_chance, owner_for_pet, pet_slot_for_owner,
     replay_and_verify, sha256, unlocked_class_skills, unlocked_skills_for_build, BattleEngine,
     BattleInitState, EncounterRule, EncounterRuntimeState, BattlePetEntry, BattlePhase, BattleRecorder, BattleReplay, BattleSummary,

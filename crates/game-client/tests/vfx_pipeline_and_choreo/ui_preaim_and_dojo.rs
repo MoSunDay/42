@@ -88,7 +88,14 @@ fn skill_button_views_reflect_live_6pt_talent_upgrades_and_disable_states() {
     client.apply_server_msg(ServerMsg::BattleStart(make_snap(ClassId::Tianjian, 20, true, vec![])));
     assert_eq!(client.skill_buttons()[0].disabled_kind.as_deref(), Some("no_mp"));
 
+    // Downed revivable hero (StayCorpse) MUST remain able to pre-select spells in case revived!
     client.apply_server_msg(ServerMsg::BattleStart(make_snap(ClassId::Tianjian, 500, false, vec![])));
+    assert!(client.skill_buttons()[0].enabled, "downed StayCorpse hero must be able to select spells");
+    assert_eq!(client.skill_buttons()[0].disabled_kind, None);
+    // Non-revivable ExitOnDeath unit still reports disabled_kind == Some("dead")
+    let mut exit_snap = make_snap(ClassId::Tianjian, 500, false, vec![]);
+    exit_snap.units[0].death_policy = shared_proto::DeathExitPolicy::ExitOnDeath;
+    client.apply_server_msg(ServerMsg::BattleStart(exit_snap));
     assert_eq!(client.skill_buttons()[0].disabled_kind.as_deref(), Some("dead"));
 
     // 3. Jishi unlocked talent skills & target upgrades

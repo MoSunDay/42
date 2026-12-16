@@ -517,7 +517,7 @@ fn jishi_all_six_skills_passive_antiheal_and_revive_interaction() {
     )
     .unwrap();
 
-    // 1. 春风化雨: heals allies; anti_heal target receives strictly ~25% of healthy target's heal!
+    // 1. 春风化雨: heals allies; anti_heal target receives strictly ~30% (-70%) of healthy target's heal!
     eng.submit_command(a0, TurnCommand::UseSkill { skill_id: "jishi_spring_rain".into(), target: a1 }).unwrap();
     eng.submit_command(a1, TurnCommand::Defend).unwrap();
     eng.submit_command(a2, TurnCommand::Defend).unwrap();
@@ -533,11 +533,11 @@ fn jishi_all_six_skills_passive_antiheal_and_revive_interaction() {
     }).unwrap();
     assert!(h1 > 700, "jishi +10% passive spring rain heal should be substantial: {h1}");
     assert!(
-        (h2 as f32 / h1 as f32 - 0.25).abs() < 0.03,
-        "anti_heal must cut direct heal by 75%: h1={h1}, h2={h2}"
+        (h2 as f32 / h1 as f32 - 0.30).abs() < 0.03,
+        "anti_heal must cut direct heal by 70%: h1={h1}, h2={h2}"
     );
 
-    // 2. 玄元甘露: revives fallen ally3 (with anti_heal halving revive HP and clearing anti_heal!)
+    // 2. 玄元甘露: revives fallen ally3 (with anti_heal cutting revive HP by 70% and resetting 3-turn anti_heal!)
     eng.submit_command(a0, TurnCommand::UseSkill { skill_id: "jishi_revive_dew".into(), target: a3 }).unwrap();
     eng.submit_command(a1, TurnCommand::Defend).unwrap();
     eng.submit_command(a2, TurnCommand::Defend).unwrap();
@@ -548,10 +548,14 @@ fn jishi_all_six_skills_passive_antiheal_and_revive_interaction() {
         _ => None,
     }).unwrap();
     assert!(eng.unit(a3).unwrap().alive);
-    assert!(!eng.unit(a3).unwrap().statuses.iter().any(|s| s.key == "anti_heal"));
-    // Compare against clean revive (should be ~2x wounded revive HP)
+    // Revive applies/resets 3-turn anti_heal (ticks 3 -> 2 at EOT of revive turn), non-stacking!
+    let ah_entries: Vec<_> = eng.unit(a3).unwrap().statuses.iter().filter(|s| s.key == "anti_heal").collect();
+    assert_eq!(ah_entries.len(), 1, "revive anti_heal must not stack");
+    assert_eq!(ah_entries[0].remaining_turns, 2, "3-turn revive anti_heal ticks to 2 at EOT");
+    // Compare against clean revive (wounded corpse gets 30% of clean revive HP)
     eng.unit_mut(a3).unwrap().alive = false;
     eng.unit_mut(a3).unwrap().hp = 0;
+    eng.unit_mut(a3).unwrap().statuses.clear();
     eng.submit_command(a0, TurnCommand::UseSkill { skill_id: "jishi_revive_dew".into(), target: a3 }).unwrap();
     eng.submit_command(a1, TurnCommand::Defend).unwrap();
     eng.submit_command(a2, TurnCommand::Defend).unwrap();
@@ -562,8 +566,12 @@ fn jishi_all_six_skills_passive_antiheal_and_revive_interaction() {
         _ => None,
     }).unwrap();
     assert!(
-        (rev_hp_wounded as f32 / rev_hp_clean as f32 - 0.50).abs() < 0.03,
-        "anti_heal corpse penalty must halve revive HP: wounded={rev_hp_wounded}, clean={rev_hp_clean}"
+        (rev_hp_wounded as f32 / rev_hp_clean as f32 - 0.30).abs() < 0.03,
+        "anti_heal corpse penalty must cut revive HP by 70%: wounded={rev_hp_wounded}, clean={rev_hp_clean}"
+    );
+    assert!(
+        eng.unit(a3).unwrap().statuses.iter().any(|s| s.key == "anti_heal" && s.remaining_turns == 2),
+        "clean revive must also apply 3-turn anti_heal"
     );
 
     // 3. 圣手护心: big heal + absorbing shield

@@ -2,7 +2,7 @@
 //! NPC Equipment Hover Inspection & Interactive Battlefield Target Selection (`法术 / 普攻 / 保护`).
 
 use game_data::EquipSlot;
-use shared_proto::{BattleUnitSnapshot, TurnCommand, UnitRef};
+use shared_proto::{AutoCombatPreset, BattleUnitSnapshot, TurnCommand, UnitRef};
 use xianforge_core::core::math3d::Vec3;
 
 use crate::battle_scene::BattleClientState;
@@ -108,7 +108,13 @@ pub fn is_valid_target(battle: &BattleClientState, kind: PendingTargetKind, uref
     match kind {
         PendingTargetKind::EnemyAlive => !is_ally && u.alive,
         PendingTargetKind::EnemyCapturable => is_unit_capturable_enemy(battle, u),
-        PendingTargetKind::AllyAlive => is_ally && u.alive,
+        PendingTargetKind::AllyAlive => {
+            is_ally
+                && (u.alive
+                    || (uref == battle.self_unit_ref
+                        && !u.is_pet
+                        && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse))
+        }
         PendingTargetKind::AllyDead => is_ally && !u.alive && !u.is_pet && u.death_policy == shared_proto::DeathExitPolicy::StayCorpse,
     }
 }
@@ -161,6 +167,13 @@ pub fn battle_top_banner_bottom_y(ctx: &egui::Context) -> f32 {
     ctx.data(|d| d.get_temp::<f32>(egui::Id::new(BATTLE_TOP_BANNER_BOTTOM_KEY)).unwrap_or(62.0))
 }
 
+/// Pure interaction intents returned by the top-center battle countdown medallion.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TopCountdownAction {
+    pub cancel_targeting: bool,
+    pub cancel_auto_combat: bool,
+}
+
 /// Symmetrical 3-Wing Integrated Guofeng Top Battle Plaque:
 /// - Left Wing: Friendly alive count & remaining summons (`我方 10/10 · 召余 5`)
 /// - Center Core: Carved round title + tabular countdown (`99s`) + golden hourglass bar
@@ -172,13 +185,16 @@ pub fn render_top_center_countdown(
     pet_phase: bool,
     playing: bool,
     submitted: bool,
-) -> bool {
-    let Some(snap) = battle.snapshot.as_ref() else { return false };
+) -> TopCountdownAction {
+    let Some(snap) = battle.snapshot.as_ref() else {
+        return TopCountdownAction::default();
+    };
     let deadline = snap.turn_deadline_secs.max(1) as f32;
     let remain = battle.turn_countdown_secs.clamp(0.0, deadline);
     let secs_disp = remain.ceil() as u32;
     let urgent = !playing && !submitted && secs_disp <= 15;
-    let mut cancel_clicked = false;
+    let self_downed = battle.self_unit().is_some_and(|u| !u.alive);
+    let mut action = TopCountdownAction::default();
 
     let ally_side = battle.self_unit_ref.side;
     let ally_alive = snap.units.iter().filter(|u| u.unit_ref.side == ally_side && u.alive).count();
@@ -224,8 +240,9 @@ pub fn render_top_center_countdown(
                             ui.vertical(|ui| {
                                 ui.spacing_mut().item_spacing.y = 2.0;
                                 let phase_tag = if playing { "回合演出中" }
-                                    else if submitted { "已提交" }
+                                    else if submitted { "等待回合结束" }
                                     else if pet_phase { "灵兽操作" }
+                                    else if self_downed { "倒地预选" }
                                     else { "人物决策" };
                                 ui.horizontal(|ui| {
                                     ui.label(rich_heading_in(ui.ctx(), format!("第 {} 回合", snap.turn), 11.5, GOLD_HI));
@@ -290,7 +307,27 @@ pub fn render_top_center_countdown(
                                     )).size(11.5).strong().color(GOLD_HI),
                                 );
                                 if ui.small_button("取消").clicked() {
-                                    cancel_clicked = true;
+                                    action.cancel_targeting = true;
+                                }
+                            });
+                        });
+                }
+
+                if (playing || submitted)
+                    && battle.settlement.is_none()
+                    && battle.auto_preset != AutoCombatPreset::Manual
+                {
+                    ui.add_space(4.0);
+                    egui::Frame::new()
+                        .fill(egui::Color32::from_rgba_unmultiplied(18, 24, 38, 224))
+                        .stroke(egui::Stroke::new(1.0, BORDER_GOLD))
+                        .corner_radius(egui::CornerRadius::same(6))
+                        .inner_margin(egui::Margin::symmetric(10, 3))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.colored_label(GOLD_HI, egui::RichText::new("自动战斗托管中").size(10.5));
+                                if ui.small_button("取消自动").clicked() {
+                                    action.cancel_auto_combat = true;
                                 }
                             });
                         });
@@ -300,7 +337,7 @@ pub fn render_top_center_countdown(
 
     let bottom_y = (area_resp.response.rect.max.y + 4.0).max(58.0);
     ctx.data_mut(|d| d.insert_temp(egui::Id::new(BATTLE_TOP_BANNER_BOTTOM_KEY), bottom_y));
-    cancel_clicked
+    action
 }
 
 fn slot_short_zh(slot: EquipSlot) -> &'static str {
@@ -315,10 +352,15 @@ fn slot_short_zh(slot: EquipSlot) -> &'static str {
 }
 
 fn render_unit_hover_tooltip(ui: &mut egui::Ui, battle: &BattleClientState, u: &BattleUnitSnapshot) {
-    let side_tag = if u.unit_ref.side == battle.self_unit_ref.side { "己方" } else { "敌方" };
+    let is_ally = u.unit_ref.side == battle.self_unit_ref.side;
+    let side_tag = if is_ally { "己方" } else { "敌方" };
     let role_tag = if u.is_pet { "灵兽" } else { "人物" };
     ui.label(egui::RichText::new(format!("[{side_tag}·{role_tag}] {}", u.name)).size(12.0).strong().color(GOLD_HI));
-    ui.label(format!("气血 {}/{} · 法力 {}/{}", u.hp, u.max_hp, u.mp, u.max_mp));
+    if is_ally {
+        ui.label(format!("气血 {}/{} · 法力 {}/{}", u.hp, u.max_hp, u.mp, u.max_mp));
+    } else {
+        ui.colored_label(TEXT_SECONDARY, if u.alive { "状态：作战中" } else { "状态：已倒地" });
+    }
     let death_txt = if u.is_pet || u.death_policy == shared_proto::DeathExitPolicy::ExitOnDeath {
         "死亡规则：立即退场（不可拉起）"
     } else {

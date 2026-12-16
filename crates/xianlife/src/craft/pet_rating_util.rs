@@ -17,8 +17,8 @@ pub const MAX_PET_SPECIAL_SKILLS: usize = 2;
 pub const FUSION_MIN_SKILLS: usize = 2;
 /// Main parent archetype inheritance chance (`65.0% = 6500 bps`).
 pub const FUSION_MAIN_ARCHETYPE_CHANCE_BPS: u32 = 6_500;
-/// Guaranteed aptitude floor when fusing two Jia-grade parents (`>= 102`).
-pub const FUSION_DOUBLE_JIA_MIN_APTITUDE: u16 = 102;
+/// Guaranteed aptitude floor when fusing two Jia-grade parents (`>= 168`).
+pub const FUSION_DOUBLE_JIA_MIN_APTITUDE: u16 = 168;
 
 /// Immutable pet DTO passed from host adapter (`game-server` / `sim-bench`) into `beast_taming`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

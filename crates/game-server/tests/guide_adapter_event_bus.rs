@@ -37,7 +37,7 @@ fn authoritative_event_bus_blocks_bypass_and_advances_on_real_domain_events() {
     let snap0 = query_guide_snapshot(&db, &data, cid, now).expect("query initial snapshot");
     assert_eq!(snap0.mode, WireGuideMode::Active);
     assert_eq!(snap0.current_step_id.as_deref(), Some("ch1_01_world_hud"));
-    assert_eq!(snap0.total_count, 28);
+    assert_eq!(snap0.total_count, 31);
 
     // 1. Cannot claim reward without completing the real gameplay predicate
     let bypass_err = claim_step_reward_tx(&db, &data, cid, "ch1_01_world_hud", now + 10)

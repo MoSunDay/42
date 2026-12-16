@@ -9,6 +9,34 @@ use crate::telemetry::rule_kb_export::TypedRuleCard;
 pub fn emit_pet_and_realm_rules(data: &GameData, fp: &str, out: &mut Vec<TypedRuleCard>) {
     let pr = &data.pet_realm;
     let cr = &pr.capture_rules;
+    let rf = &data.pets.rating_formula;
+    let jia_band = data
+        .pets
+        .archetypes
+        .first()
+        .map(|a| (a.aptitude_ranges.jia.min, a.aptitude_ranges.jia.max))
+        .unwrap_or((u32::from(rf.aptitude_min), u32::from(rf.aptitude_max)));
+    out.push(make_card(
+        "kb:pet:aptitude_and_human_ratio_rule".into(),
+        fp,
+        "ch4_pets",
+        "ch4_02_pet_wash_aptitude",
+        "pet_balance",
+        "召唤兽无装备高天资与完全体属性定位".into(),
+        "aptitude_range_and_endgame_ratio",
+        format!(
+            "aptitude={}..{},human_base={},target_ratio_vs_geared_human=~0.70,hard_cap={:.2}",
+            rf.aptitude_min,
+            rf.aptitude_max,
+            data.classes.character_base_aptitude,
+            data.pets.max_ratio_vs_geared_human
+        ),
+        Some("pet_has_no_equipment_gems_enlightenment == true".into()),
+        Some(format!(
+            "jia={}..{},burn=+{:.0}%",
+            jia_band.0, jia_band.1, data.pets.burn_stat_bonus_pct
+        )),
+    ));
     out.push(make_card(
         "kb:pet:roster_and_capture_curve".into(),
         fp,
@@ -148,6 +176,18 @@ pub fn emit_artifact_and_medicine_rules(data: &GameData, fp: &str, out: &mut Vec
         format!("{:?}%", m.same_turn_reduction_pct),
         Some(format!("same_turn_free_uses == {}", m.same_turn_free_uses)),
         Some(format!("max_per_battle={}", m.max_per_battle)),
+    ));
+    out.push(make_card(
+        "kb:combat:revive_anti_heal_rule".into(),
+        fp,
+        "ch5_artifacts",
+        "ch5_03_med_and_artifact_drill",
+        "combat_status_rule",
+        "倒地复活重伤与医疗衰减".into(),
+        "revive_applies_non_stacking_resettable_anti_heal",
+        "revive_anti_heal_turns=3,stacking=false,resettable=true,heal_reduction_pct=70".into(),
+        Some("unit_revived_from_downed == true || status == 'anti_heal'".into()),
+        Some("turns=3,heal_mult=0.30,applies_to=skill+artifact+medicine+revive_hp".into()),
     ));
 }
 

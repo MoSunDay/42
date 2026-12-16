@@ -224,36 +224,44 @@ pub fn show_npc_bond_modal(
                         } else {
                             format!("闲谈结交 (今日 {}/{})", state.talked_today_count, state.daily_talk_limit.max(10))
                         };
-                        if skinned_button(
+                        let talk_btn = skinned_button(
                             ui, skin, catalog, "ui_btn_cta_gold_9slice", Some("ui_btn_cta_gold_hover_9slice"),
                             None, &talk_lbl, egui::vec2(158.0, 28.0), GOLD_HI, 11.2, true,
-                        ).clicked() {
+                        );
+                        crate::ui::guide::register_ui_anchor(ui.ctx(), "npc_bond.btn_talk", talk_btn.rect);
+                        if talk_btn.clicked() {
                             outbound.push(ClientMsg::NpcBond(NpcBondClientMsg::TalkNpc { npc_id: npc.id.clone() }));
                         }
 
                         let gift_lbl = if gifted_today { "今日已奉茶" } else { "奉茶赠礼(100灵石)" };
-                        if ui.add_enabled(
+                        let gift_btn = ui.add_enabled(
                             !gifted_today,
                             egui::Button::new(egui::RichText::new(gift_lbl).size(11.0).color(JADE_HI)),
-                        ).clicked() {
+                        );
+                        crate::ui::guide::register_ui_anchor(ui.ctx(), "npc_bond.btn_gift", gift_btn.rect);
+                        if gift_btn.clicked() {
                             outbound.push(ClientMsg::NpcBond(NpcBondClientMsg::GiftNpc { npc_id: npc.id.clone() }));
                         }
 
                         if in_party {
-                            if skinned_button(
+                            let dis_btn = skinned_button(
                                 ui, skin, catalog, "ui_btn_jade_9slice", None, None, "请离队伍",
                                 egui::vec2(96.0, 28.0), EMBER_HI, 11.0, true,
-                            ).clicked() {
+                            );
+                            crate::ui::guide::register_ui_anchor(ui.ctx(), "npc_bond.btn_invite", dis_btn.rect);
+                            if dis_btn.clicked() {
                                 outbound.push(ClientMsg::NpcBond(NpcBondClientMsg::DismissNpcFromParty { npc_id: npc.id.clone() }));
                             }
                         } else {
                             let inv_lbl = format!("邀请入队 ({invite_pct}%)");
-                            if skinned_button(
+                            let inv_btn = skinned_button(
                                 ui, skin, catalog, "ui_btn_jade_9slice", None, None, &inv_lbl,
                                 egui::vec2(128.0, 28.0),
                                 if invite_pct >= 100 { SAFE_HI } else if invite_pct > 0 { GOLD_HI } else { TEXT_SECONDARY },
                                 11.0, true,
-                            ).clicked() {
+                            );
+                            crate::ui::guide::register_ui_anchor(ui.ctx(), "npc_bond.btn_invite", inv_btn.rect);
+                            if inv_btn.clicked() {
                                 outbound.push(ClientMsg::NpcBond(NpcBondClientMsg::InviteNpcToParty { npc_id: npc.id.clone() }));
                             }
                         }

@@ -495,6 +495,10 @@ fn score_damage_action(
     if enemy.is_corpse_camp_priority && effective_dmg > 0 {
         score += 22.0 * weights.lethal_kill_scale;
     }
+    if enemy.is_anti_heal && effective_dmg > 0 {
+        let bonus = if enemy.hp_pct < 0.65 { 18.0 } else { 10.0 };
+        score += bonus * weights.focus_fire_scale;
+    }
     if blackboard.focus_kill_target == Some(enemy.unit_ref) {
         let already_planned = blackboard.planned_damage_on(enemy.unit_ref);
         let needed = ((enemy.effective_ehp() as f32) * 1.12) as u32;
@@ -655,16 +659,26 @@ fn evaluate_skill_candidates(
                 let missing_ratio: f32 = allies
                     .iter()
                     .take(skill.max_targets as usize)
-                    .map(|a| (1.0 - a.hp_pct).max(0.0))
+                    .map(|a| {
+                        let eff = if a.is_anti_heal {
+                            game_core::ANTI_HEAL_HEAL_MULT
+                        } else {
+                            1.0
+                        };
+                        (1.0 - a.hp_pct).max(0.0) * eff
+                    })
                     .sum();
-                if missing_ratio > 0.35 {
+                let clean_critical = allies
+                    .iter()
+                    .filter(|a| !a.is_pet && a.hp_pct < 0.35 && !a.is_anti_heal)
+                    .count();
+                if missing_ratio > 0.30 {
                     let target = allies
                         .iter()
                         .min_by(|a, b| a.hp_pct.total_cmp(&b.hp_pct))
                         .map(|a| a.unit_ref)
                         .unwrap_or(actor);
-                    let score = (missing_ratio * 78.0
-                        + (features.my_summary.critical_hp_allies as f32 * 18.0))
+                    let score = (missing_ratio * 78.0 + (clean_critical as f32 * 18.0))
                         * weights.heal_urgency_scale;
                     out.push(ScoredAction {
                         command: TurnCommand::UseSkill {
@@ -677,6 +691,7 @@ fn evaluate_skill_candidates(
                     });
                 }
             } else {
+                let grants_shield = skill.status_effect.as_deref() == Some("shield");
                 for ally in allies {
                     if ally.is_pet || ally.hp_pct > 0.72 {
                         continue;
@@ -687,8 +702,21 @@ fn evaluate_skill_candidates(
                     if effective_hp_pct >= 0.85 {
                         continue; // Blackboard prevents redundant double single heal!
                     }
-                    let est_heal = (feat.effective_matk * (skill.power_pct / 100.0) + 320.0) as u32;
-                    let urgency = (1.0 - effective_hp_pct) * 115.0 * weights.heal_urgency_scale;
+                    let ah_mult = if ally.is_anti_heal {
+                        game_core::ANTI_HEAL_HEAL_MULT
+                    } else {
+                        1.0
+                    };
+                    let est_heal = ((feat.effective_matk * (skill.power_pct / 100.0) + 320.0)
+                        * ah_mult) as u32;
+                    // Shield-heal retains partial value on anti_heal allies because shields bypass -70% heal cut
+                    let score_mult = if ally.is_anti_heal {
+                        if grants_shield { 0.64 } else { 0.32 }
+                    } else {
+                        1.0
+                    };
+                    let urgency =
+                        (1.0 - effective_hp_pct) * 115.0 * score_mult * weights.heal_urgency_scale;
                     out.push(ScoredAction {
                         command: TurnCommand::UseSkill {
                             skill_id: skill.id.clone(),
@@ -710,20 +738,24 @@ fn evaluate_skill_candidates(
                 if blackboard.is_revive_planned(dead.unit_ref) {
                     continue;
                 }
+                // Prefer reviving a clean corpse first (wounded corpse gets -70% revive HP)
+                let wound_pen = if dead.is_anti_heal { 22.0 } else { 0.0 };
                 out.push(ScoredAction {
                     command: TurnCommand::UseSkill {
                         skill_id: skill.id.clone(),
                         target: dead.unit_ref,
                     },
-                    score: 108.0 * weights.revive_priority_scale,
+                    score: (108.0 - wound_pen) * weights.revive_priority_scale,
                     reason: "skill_revive",
                     intent: ActionIntent::Revive(dead.unit_ref),
                 });
             }
         }
         SkillKind::Cleanse => {
+            let cleanses_debuffs = skill.status_effect.as_deref() == Some("cleanse_all");
             for ally in allies {
-                if ally.is_pet || !ally.is_any_sealed() {
+                let needs_wound_cleanse = cleanses_debuffs && ally.is_anti_heal && ally.hp_pct < 0.72;
+                if ally.is_pet || (!ally.is_any_sealed() && !needs_wound_cleanse) {
                     continue;
                 }
                 if blackboard.is_cleanse_planned(ally.unit_ref) {
@@ -731,12 +763,17 @@ fn evaluate_skill_candidates(
                 }
                 // Speed-support pet active cleanse saves a medicine charge and preserves stealth!
                 let pet_free_bonus = if feat.is_pet { 26.0 } else { 0.0 };
+                let base_urg = if ally.is_any_sealed() {
+                    76.0
+                } else {
+                    68.0 + (1.0 - ally.hp_pct) * 34.0
+                };
                 out.push(ScoredAction {
                     command: TurnCommand::UseSkill {
                         skill_id: skill.id.clone(),
                         target: ally.unit_ref,
                     },
-                    score: (76.0
+                    score: (base_urg
                         + pet_free_bonus
                         + if feat.is_pet && feat.effective_speed >= ally.effective_speed {
                             weights.speed_pet_combo_bonus
@@ -995,9 +1032,18 @@ fn evaluate_artifact_candidates(
             if blackboard.planned_cleanse_all {
                 return;
             }
+            let wounded_low = allies
+                .iter()
+                .filter(|a| !a.is_pet && a.is_anti_heal && a.hp_pct < 0.70)
+                .count();
             let afflicted = features.my_summary.sealed_heroes + features.my_summary.debuffed_heroes;
-            if afflicted >= 2 {
-                let raw = 75.0 + (afflicted as f32 * 18.0);
+            if afflicted >= 2 || (spec.effect_key == "cleanse_all_and_heal_pct" && wounded_low >= 1 && features.my_summary.low_hp_allies >= 2) {
+                let wound_bonus = if spec.effect_key == "cleanse_all_and_heal_pct" {
+                    wounded_low as f32 * 22.0
+                } else {
+                    wounded_low as f32 * 12.0
+                };
+                let raw = 75.0 + (afflicted as f32 * 18.0) + wound_bonus;
                 let score = raw - budget.charge_penalty(charges, afflicted >= 3);
                 if score >= budget.min_utility_threshold() {
                     out.push(ScoredAction {
@@ -1132,8 +1178,13 @@ fn evaluate_artifact_candidates(
             if blackboard.planned_group_heal {
                 return;
             }
-            if features.my_summary.low_hp_allies >= 3 {
-                let raw = 85.0 + (features.my_summary.critical_hp_allies as f32 * 16.0);
+            let effective_low: f32 = allies
+                .iter()
+                .filter(|a| !a.is_pet && a.hp_pct < 0.65)
+                .map(|a| if a.is_anti_heal { game_core::ANTI_HEAL_HEAL_MULT } else { 1.0 })
+                .sum();
+            if features.my_summary.low_hp_allies >= 3 && effective_low >= 1.6 {
+                let raw = 65.0 + (effective_low * 14.0) + (features.my_summary.critical_hp_allies as f32 * 12.0);
                 let score = raw - budget.charge_penalty(charges, features.my_summary.critical_hp_allies >= 2);
                 if score >= budget.min_utility_threshold() {
                     out.push(ScoredAction {
@@ -1150,10 +1201,15 @@ fn evaluate_artifact_candidates(
         }
         "single_cleanse_seal_immune" | "single_cleanse_and_heal_pct" => {
             for ally in allies {
-                if ally.is_pet || !ally.is_any_sealed() || blackboard.is_cleanse_planned(ally.unit_ref) {
+                let urgent_wound = ally.is_anti_heal && ally.hp_pct < 0.62;
+                if ally.is_pet
+                    || (!ally.is_any_sealed() && !urgent_wound)
+                    || blackboard.is_cleanse_planned(ally.unit_ref)
+                {
                     continue;
                 }
-                let raw = 78.0 * weights.cleanse_priority_scale;
+                let base_raw = if ally.is_any_sealed() { 78.0 } else { 74.0 + (1.0 - ally.hp_pct) * 26.0 };
+                let raw = base_raw * weights.cleanse_priority_scale;
                 let score = raw - budget.charge_penalty(charges, false);
                 if score >= budget.min_utility_threshold() {
                     out.push(ScoredAction {
@@ -1178,8 +1234,9 @@ fn evaluate_artifact_candidates(
                 let eff_pct = (low_ally.hp.saturating_add(planned) as f32)
                     / low_ally.max_hp.max(1) as f32;
                 if eff_pct < 0.60 {
-                    let score = weights.emergency_artifact_score * (1.2 - eff_pct)
-                        - budget.charge_penalty(charges, eff_pct < 0.30);
+                    let ah_mult = if low_ally.is_anti_heal { game_core::ANTI_HEAL_HEAL_MULT } else { 1.0 };
+                    let score = weights.emergency_artifact_score * (1.2 - eff_pct) * ah_mult
+                        - budget.charge_penalty(charges, eff_pct < 0.30 && !low_ally.is_anti_heal);
                     if score >= budget.min_utility_threshold() {
                         out.push(ScoredAction {
                             command: TurnCommand::UseArtifact {
@@ -1202,7 +1259,8 @@ fn evaluate_artifact_candidates(
                 if blackboard.is_revive_planned(dead.unit_ref) {
                     continue;
                 }
-                let score = weights.emergency_artifact_score * weights.revive_priority_scale
+                let wound_pen = if dead.is_anti_heal { 20.0 } else { 0.0 };
+                let score = (weights.emergency_artifact_score - wound_pen) * weights.revive_priority_scale
                     - budget.charge_penalty(charges, true);
                 if score >= budget.min_utility_threshold() {
                     out.push(ScoredAction {
@@ -1535,11 +1593,11 @@ fn choose_situational_pet_summon(
             }
         };
         let base = if features.my_summary.critical_hp_allies == 0 {
-            42.0
+            48.0
         } else {
-            28.0
+            32.0
         };
-        let total = base + role_bonus + weights.pet_resummon_bonus + (entry.pet.aptitude as f32 * 0.04);
+        let total = base + role_bonus + weights.pet_resummon_bonus + (entry.pet.aptitude as f32 * 0.03);
         if best.is_none_or(|(_, bs, _)| total > bs) {
             best = Some((entry.loadout_slot, total, reason));
         }
@@ -1565,7 +1623,7 @@ fn infer_pet_role(engine: &BattleEngine, actor: UnitRef) -> Option<game_data::Pe
     let u = engine.unit(actor)?;
     if u.asset_id.contains("yunling") || u.asset_id.contains("paopao") {
         Some(game_data::PetRole::SpeedSupport)
-    } else if u.asset_id.contains("turtle") || u.asset_id.contains("dahaigui") || u.stats.spd <= 260 {
+    } else if u.asset_id.contains("turtle") || u.asset_id.contains("dahaigui") || u.stats.spd <= 300 {
         Some(game_data::PetRole::TurtleTank)
     } else {
         None
@@ -1632,12 +1690,13 @@ fn evaluate_medicine_candidates(
         };
         let turtle_bonus = if is_slow_turtle { 28.0 } else { 0.0 };
         let master_bonus = if master_ref == Some(dead.unit_ref) { 10.0 } else { 0.0 };
+        let wound_pen = if dead.is_anti_heal { 20.0 } else { 0.0 };
         out.push(ScoredAction {
             command: TurnCommand::UseMedicine {
                 medicine_id: revive_med_id,
                 target: dead.unit_ref,
             },
-            score: (94.0 + feed_bonus + turtle_bonus + master_bonus)
+            score: (94.0 - wound_pen + feed_bonus + turtle_bonus + master_bonus)
                 * mult
                 * weights.revive_priority_scale
                 * weights.medicine_feed_scale,
@@ -1712,7 +1771,7 @@ fn evaluate_medicine_candidates(
             }
         }
 
-        // 2b. Cleanse anti-heal / heavy debuff (via ItemSubCategory::CleanseDebuff)
+        // 2b. Cleanse anti-heal (-70% heal!) / heavy debuff (via ItemSubCategory::CleanseDebuff)
         if (ally.is_anti_heal || (ally.has_debuff && ally.hp_pct < 0.65))
             && !blackboard.is_cleanse_planned(ally.unit_ref)
             && actor_feat.is_pet
@@ -1722,12 +1781,17 @@ fn evaluate_medicine_candidates(
                 game_data::ItemSubCategory::CleanseDebuff,
                 false,
             ) {
+                let wound_urg = if ally.is_anti_heal {
+                    18.0 + (1.0 - ally.hp_pct) * 28.0
+                } else {
+                    0.0
+                };
                 out.push(ScoredAction {
                     command: TurnCommand::UseMedicine {
                         medicine_id: cleanse_debuff_id,
                         target: ally.unit_ref,
                     },
-                    score: (78.0 + feed_bonus + master_bonus) * mult,
+                    score: (78.0 + wound_urg + feed_bonus + master_bonus) * mult,
                     reason: "medicine_cleanse_debuff",
                     intent: ActionIntent::MedicineCleanse {
                         target: ally.unit_ref,
@@ -1763,13 +1827,18 @@ fn evaluate_medicine_candidates(
             }
         }
 
-        // 2d. Emergency HP heal (via ItemSubCategory::HealHp)
+        // 2d. Emergency HP heal (via ItemSubCategory::HealHp; discounted by -70% under anti_heal!)
         if ally.hp_pct < 0.42 && !blackboard.planned_group_heal {
             if let Some(heal_med_id) = crate::item_selector::select_battle_medicine_id(
                 data,
                 game_data::ItemSubCategory::HealHp,
                 false,
             ) {
+                let ah_mult = if ally.is_anti_heal {
+                    game_core::ANTI_HEAL_HEAL_MULT
+                } else {
+                    1.0
+                };
                 out.push(ScoredAction {
                     command: TurnCommand::UseMedicine {
                         medicine_id: heal_med_id,
@@ -1777,6 +1846,7 @@ fn evaluate_medicine_candidates(
                     },
                     score: ((1.0 - ally.hp_pct) * 96.0 + feed_bonus + master_bonus)
                         * mult
+                        * ah_mult
                         * weights.heal_urgency_scale
                         * weights.medicine_feed_scale,
                     reason: "medicine_emergency_heal",

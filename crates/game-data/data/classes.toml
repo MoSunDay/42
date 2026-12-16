@@ -279,7 +279,7 @@ ignore_def_pct = 0.0
 status_effect = "anti_heal"
 status_turns = 2
 vfx_asset_id = "vfx_tianjian_antiheal"
-description = "单体物理点杀并附加 2 回合重伤禁疗"
+description = "单体物理点杀并附加 2 回合重伤（医疗效果降低 70%）"
 
 [[classes.skills]]
 id = "tianjian_counter_guard"
@@ -553,7 +553,7 @@ rest_after_use = false
 ignore_def_pct = 0.0
 status_turns = 0
 vfx_asset_id = "vfx_revive_lotus"
-description = "复活倒地队友并恢复中等气血"
+description = "复活倒地队友并恢复中等气血（拉起自带 3 回合重伤，医疗效果降低 70%）"
 
 [[classes.skills]]
 id = "jishi_shield_heal"

@@ -61,6 +61,24 @@ pub(super) async fn handle(
                 .talk_npc(&state.db, &state.data, cid, &npc_id, today, None)
             {
                 Ok(ev) => {
+                    if let shared_proto::NpcBondServerMsg::TalkOutcome {
+                        npc_id: ref talked_id,
+                        talked_today_count,
+                        limit_reached: false,
+                        ..
+                    } = ev
+                    {
+                        let _ = crate::guide_adapter::emit_and_notify(
+                            &state.db,
+                            &state.data,
+                            &state.sessions,
+                            cid,
+                            xianguide::GuideDomainEvent::NpcTalked {
+                                npc_id: talked_id.clone(),
+                                talked_today_count,
+                            },
+                        );
+                    }
                     let _ = out_tx.send(OutboundCommand::Send(ServerMsg::NpcBond(ev))).await;
                     push_roster_sync(state, cid, today, out_tx).await;
                 }
@@ -82,6 +100,24 @@ pub(super) async fn handle(
                 choice_idx,
             ) {
                 Ok((ev, battle_snap)) => {
+                    if let shared_proto::NpcBondServerMsg::EventResolved {
+                        npc_id: ref resolved_npc_id,
+                        battle_started: false,
+                        ..
+                    } = ev
+                    {
+                        let _ = crate::guide_adapter::emit_and_notify(
+                            &state.db,
+                            &state.data,
+                            &state.sessions,
+                            cid,
+                            xianguide::GuideDomainEvent::NpcDialogueEventResolved {
+                                npc_id: resolved_npc_id.clone(),
+                                event_kind: "dialogue_event".into(),
+                                pk_duel: false,
+                            },
+                        );
+                    }
                     let _ = out_tx.send(OutboundCommand::Send(ServerMsg::NpcBond(ev))).await;
                     if let Some(bsnap) = battle_snap {
                         let _ = out_tx
@@ -110,6 +146,29 @@ pub(super) async fn handle(
                 None,
             ) {
                 Ok((ev, party_snap)) => {
+                    if let shared_proto::NpcBondServerMsg::InviteOutcome {
+                        npc_id: ref inv_npc_id,
+                        accepted,
+                        ..
+                    } = ev
+                    {
+                        let affinity = state
+                            .db
+                            .get_npc_bond(cid, inv_npc_id)
+                            .map(|b| b.affinity)
+                            .unwrap_or(0);
+                        let _ = crate::guide_adapter::emit_and_notify(
+                            &state.db,
+                            &state.data,
+                            &state.sessions,
+                            cid,
+                            xianguide::GuideDomainEvent::NpcPartyInvited {
+                                npc_id: inv_npc_id.clone(),
+                                accepted,
+                                affinity,
+                            },
+                        );
+                    }
                     let _ = out_tx.send(OutboundCommand::Send(ServerMsg::NpcBond(ev))).await;
                     if let Some(ps) = party_snap {
                         for member in &ps.members {
@@ -148,6 +207,23 @@ pub(super) async fn handle(
                 .gift_npc(&state.db, &state.data, cid, &npc_id, today)
             {
                 Ok(ev) => {
+                    if let shared_proto::NpcBondServerMsg::EventResolved {
+                        npc_id: ref gifted_npc_id,
+                        new_affinity,
+                        ..
+                    } = ev
+                    {
+                        let _ = crate::guide_adapter::emit_and_notify(
+                            &state.db,
+                            &state.data,
+                            &state.sessions,
+                            cid,
+                            xianguide::GuideDomainEvent::NpcGifted {
+                                npc_id: gifted_npc_id.clone(),
+                                new_affinity,
+                            },
+                        );
+                    }
                     let _ = out_tx.send(OutboundCommand::Send(ServerMsg::NpcBond(ev))).await;
                     if let Ok(cs) =
                         AuthCharService::build_char_snapshot_at_day(&state.db, &state.data, cid, today)

@@ -161,7 +161,11 @@ fn assert_zero_overlap_and_in_bounds(
     let blocked = battle_hud_exclusion_rects(screen, has_active_pet);
     let mut all_rects = Vec::with_capacity(layouts.len() * 2);
     for l in layouts {
-        for r in [l.bar_rect, l.name_rect] {
+        let mut rects = vec![l.name_rect];
+        if l.has_overhead_plate {
+            rects.push(l.bar_rect);
+        }
+        for r in rects {
             assert!(
                 r.min.x >= screen.min.x && r.min.y >= screen.min.y
                     && r.max.x <= screen.max.x && r.max.y <= screen.max.y,
@@ -214,11 +218,16 @@ fn ten_v_ten_all_unit_names_and_ally_hp_mp_bars_zero_overlap() {
         for l in &layouts {
             assert!(!l.display_name.is_empty(), "every unit must have a visible name");
             if l.is_ally {
+                assert!(l.show_hp_bar, "ally {:?} ({}) MUST display HP bar", l.unit_ref, l.display_name);
                 assert!(l.show_mp_bar, "ally {:?} ({}) MUST display MP bar (蓝条)", l.unit_ref, l.display_name);
+                assert!(l.has_overhead_plate);
                 assert!(l.mp_frac > 0.0 && l.mp_frac <= 1.0);
                 assert!(l.bar_rect.height() >= 15.0, "ally dual HP+MP bar height too small: {}", l.bar_rect.height());
             } else {
+                assert!(!l.show_hp_bar, "enemy {:?} MUST NOT display HP bar", l.unit_ref);
                 assert!(!l.show_mp_bar, "enemy {:?} should not display ally MP bar", l.unit_ref);
+                assert!(!l.has_overhead_plate, "plain enemy without badges/statuses should have no overhead bar plate");
+                assert_eq!(l.bar_rect, egui::Rect::NOTHING);
             }
             if !l.alive {
                 assert!(l.display_name.ends_with("[倒]"), "downed unit should show [倒] tag");
@@ -245,6 +254,7 @@ fn custom_5x3_back_row_and_pvp_teamb_ally_perspective() {
     for l in &layouts {
         let expect_ally = l.unit_ref.side == BattleSide::TeamB;
         assert_eq!(l.is_ally, expect_ally);
+        assert_eq!(l.show_hp_bar, expect_ally, "only allies (TeamB) may show HP bar");
         assert_eq!(l.show_mp_bar, expect_ally, "all TeamB allies (heroes + pets) must show MP bar");
     }
     assert_zero_overlap_and_in_bounds(&layouts, screen, true);

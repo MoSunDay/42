@@ -16,7 +16,6 @@ use crate::ui::ui_theme::{GOLD_HI, JADE_HI, TEXT_PRIMARY, TEXT_SECONDARY};
 pub(super) const BAR_PAD_X: f32 = 2.5;
 pub(super) const BAR_PAD_Y: f32 = 2.5;
 pub(super) const ALLY_BAR_INNER_W: f32 = 64.0;
-pub(super) const ENEMY_BAR_INNER_W: f32 = 60.0;
 pub(super) const HP_BAR_H: f32 = 5.5;
 pub(super) const MP_BAR_H: f32 = 4.5;
 pub(super) const BAR_GAP_Y: f32 = 2.0;
@@ -37,7 +36,9 @@ pub struct BattleUnitPlateLayout {
     pub is_self: bool,
     pub is_selected: bool,
     pub alive: bool,
+    pub show_hp_bar: bool,
     pub show_mp_bar: bool,
+    pub has_overhead_plate: bool,
     pub hp_frac: f32,
     pub mp_frac: f32,
     pub has_shield: bool,
@@ -53,6 +54,9 @@ pub(super) struct MeasuredUnitPlate {
     pub is_self: bool,
     pub is_selected: bool,
     pub alive: bool,
+    pub show_hp_bar: bool,
+    pub show_mp_bar: bool,
+    pub has_overhead_plate: bool,
     pub hp_frac: f32,
     pub mp_frac: f32,
     pub has_shield: bool,
@@ -281,8 +285,8 @@ pub(super) fn build_measured_plates(
             badge_h += bsz.y + 1.5;
         }
 
-        let bar_inner_w = (if is_ally { ALLY_BAR_INNER_W } else { ENEMY_BAR_INNER_W }).max(badge_w);
-        let bars_only_h = if is_ally { HP_BAR_H + BAR_GAP_Y + MP_BAR_H } else { HP_BAR_H };
+        let show_hp_bar = is_ally;
+        let show_mp_bar = is_ally;
         let status_chips: Vec<(String, egui::Color32)> = if u.alive {
             u.statuses
                 .iter()
@@ -301,15 +305,39 @@ pub(super) fn build_measured_plates(
         } else {
             Vec::new()
         };
-        let chips_h = if status_chips.is_empty() { 0.0 } else { 13.0 };
-        let (bar_w, bar_h) = (
-            bar_inner_w.max(status_chips.len() as f32 * 15.5) + BAR_PAD_X * 2.0,
-            bars_only_h + badge_h + chips_h + BAR_PAD_Y * 2.0,
-        );
-        let ideal_bar_rect = egui::Rect::from_min_size(
-            egui::pos2(screen.min.x + hu * screen.width() - bar_w * 0.5, screen.min.y + hv * screen.height() - bar_h - 3.0),
-            egui::vec2(bar_w, bar_h),
-        );
+        let has_overhead_plate =
+            show_hp_bar || show_mp_bar || !badge_galleys.is_empty() || !status_chips.is_empty();
+        let bars_only_h = if show_hp_bar && show_mp_bar {
+            HP_BAR_H + BAR_GAP_Y + MP_BAR_H
+        } else if show_hp_bar {
+            HP_BAR_H
+        } else {
+            0.0
+        };
+        let chips_h = if status_chips.is_empty() {
+            0.0
+        } else if bars_only_h > 0.0 {
+            13.0
+        } else {
+            11.5
+        };
+        let ideal_bar_rect = if has_overhead_plate {
+            let base_w = if show_hp_bar { ALLY_BAR_INNER_W } else { 0.0 };
+            let chips_w = if status_chips.is_empty() {
+                0.0
+            } else {
+                status_chips.len() as f32 * 15.5
+            };
+            let bar_inner_w = base_w.max(badge_w).max(chips_w).max(18.0);
+            let bar_w = bar_inner_w + BAR_PAD_X * 2.0;
+            let bar_h = bars_only_h + badge_h + chips_h + BAR_PAD_Y * 2.0;
+            egui::Rect::from_min_size(
+                egui::pos2(screen.min.x + hu * screen.width() - bar_w * 0.5, screen.min.y + hv * screen.height() - bar_h - 3.0),
+                egui::vec2(bar_w, bar_h),
+            )
+        } else {
+            egui::Rect::NOTHING
+        };
 
         let (name_w, name_h) = (name_size.x + NAME_PAD_X * 2.0, name_size.y + NAME_PAD_Y * 2.0);
         let ideal_name_rect = egui::Rect::from_min_size(
@@ -319,7 +347,8 @@ pub(super) fn build_measured_plates(
 
         out.push(MeasuredUnitPlate {
             unit_ref: u.unit_ref, is_ally, is_pet: u.is_pet, is_self, is_selected,
-            alive: u.alive, hp_frac, mp_frac, has_shield: u.alive && u.shield > 0,
+            alive: u.alive, show_hp_bar, show_mp_bar, has_overhead_plate,
+            hp_frac, mp_frac, has_shield: u.alive && u.shield > 0,
             display_name, name_color, ideal_bar_rect, ideal_name_rect, name_galley, badge_galleys, status_chips,
         });
     }
@@ -337,20 +366,33 @@ pub(super) fn solve_layouts(
     let blocked = battle_hud_exclusion_rects(screen, has_active_pet);
 
     let mut ideal_rects = Vec::with_capacity(measured.len() * 2);
+    let mut slots: Vec<(Option<usize>, usize)> = Vec::with_capacity(measured.len());
     for m in measured {
-        ideal_rects.push(m.ideal_bar_rect);
+        let bar_slot = if m.has_overhead_plate {
+            let idx = ideal_rects.len();
+            ideal_rects.push(m.ideal_bar_rect);
+            Some(idx)
+        } else {
+            None
+        };
+        let name_slot = ideal_rects.len();
         ideal_rects.push(m.ideal_name_rect);
+        slots.push((bar_slot, name_slot));
     }
     let resolved = resolve_non_overlapping_rects(&ideal_rects, screen, &blocked);
 
     measured
         .iter()
-        .enumerate()
-        .map(|(idx, m)| BattleUnitPlateLayout {
+        .zip(slots.iter())
+        .map(|(m, &(bar_slot, name_slot))| BattleUnitPlateLayout {
             unit_ref: m.unit_ref, is_ally: m.is_ally, is_pet: m.is_pet, is_self: m.is_self,
-            is_selected: m.is_selected, alive: m.alive, show_mp_bar: m.is_ally,
+            is_selected: m.is_selected, alive: m.alive,
+            show_hp_bar: m.show_hp_bar, show_mp_bar: m.show_mp_bar,
+            has_overhead_plate: m.has_overhead_plate,
             hp_frac: m.hp_frac, mp_frac: m.mp_frac, has_shield: m.has_shield,
-            display_name: m.display_name.clone(), bar_rect: resolved[idx * 2], name_rect: resolved[idx * 2 + 1],
+            display_name: m.display_name.clone(),
+            bar_rect: bar_slot.map(|i| resolved[i]).unwrap_or(egui::Rect::NOTHING),
+            name_rect: resolved[name_slot],
         })
         .collect()
 }

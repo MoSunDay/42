@@ -5,13 +5,13 @@ use std::collections::BTreeSet;
 use game_data::{validate_game_data, GameData, TomlBundle};
 
 #[test]
-fn embedded_newbie_guide_loads_all_8_chapters_28_steps_and_full_system_coverage() {
+fn embedded_newbie_guide_loads_all_8_chapters_31_steps_and_full_system_coverage() {
     let data = GameData::load_embedded().expect("embedded GameData including newbie_guide must load");
     let guide = &data.newbie_guide;
 
     assert_eq!(guide.schema_version, 1);
     assert_eq!(guide.chapters.len(), 8, "must declare all 8 onboarding chapters");
-    assert_eq!(guide.steps.len(), 28, "must declare all 28 hands-on onboarding steps");
+    assert_eq!(guide.steps.len(), 31, "must declare all 31 hands-on onboarding steps (incl. XianBond + Daily Auto-Nav)");
     assert!(!guide.starter_kits.is_empty(), "must provide anti-soft-lock starter kits");
 
     // Every starter kit item must be bound=true
@@ -57,8 +57,24 @@ fn embedded_newbie_guide_loads_all_8_chapters_28_steps_and_full_system_coverage(
         );
     }
 
+    let covered_npcs: BTreeSet<&str> = guide
+        .steps
+        .iter()
+        .flat_map(|s| s.referenced_npc_ids.iter().map(String::as_str))
+        .collect();
+    for required_npc in ["npc_m01_taishang_elder", "npc_m01_sparring_referee", "npc_m01_tower_swordsman"] {
+        assert!(
+            covered_npcs.contains(required_npc),
+            "humanized NPC {required_npc} must be referenced in newbie_guide"
+        );
+    }
+    assert!(
+        guide.steps.iter().any(|s| s.quiz_card.as_ref().is_some_and(|q| q.quiz_id == "quiz_ch6_npc_bond_rules")),
+        "newbie_guide must include XianBond counterfactual quiz quiz_ch6_npc_bond_rules"
+    );
+
     let triple_count: usize = guide.steps.iter().map(|s| s.ai_knowledge_triples.len()).sum();
-    assert!(triple_count >= 10, "must embed >= 10 DynaReason rule triples");
+    assert!(triple_count >= 15, "must embed >= 15 DynaReason rule triples (incl. XianBond & Daily Auto-Nav)");
 }
 
 #[test]
@@ -109,7 +125,19 @@ fn validator_rejects_invalid_map_item_prereq_cycle_and_unbound_kit() {
         "must reject unknown prereq step: {errs:?}"
     );
 
-    // 5. DAG cycle
+    // 5. Unknown referenced_npc_id
+    let mut bad_npc = base.clone();
+    bad_npc.newbie_guide.steps[0]
+        .referenced_npc_ids
+        .push("npc_nonexistent_ghost".into());
+    let errs = validate_game_data(&bad_npc).unwrap_err();
+    assert!(
+        errs.iter()
+            .any(|e| e.table == "newbie_guide.toml" && e.message.contains("npc_nonexistent_ghost")),
+        "must reject unknown referenced_npc_id: {errs:?}"
+    );
+
+    // 6. DAG cycle
     let mut cyclic = base;
     let last_id = cyclic.newbie_guide.steps.last().unwrap().id.clone();
     cyclic.newbie_guide.steps[0].prereq_step_ids.push(last_id);

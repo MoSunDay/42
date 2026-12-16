@@ -44,7 +44,7 @@ async fn xianmeng_cli_guide_all_subcommands_e2e_smoke() {
     // 2. Perception: `guide state`, `guide handbook`, `guide quiz-card`
     let st = run_cli(&["xianmeng-cli", "--server", &srv, "--token", &tok, "guide", "state"]).await;
     assert_eq!(st.exit_code, CliExitCode::Ok as i32, "guide state: {st:?}");
-    assert_eq!(data(&st)["snapshot"]["total_count"].as_u64(), Some(28));
+    assert_eq!(data(&st)["snapshot"]["total_count"].as_u64(), Some(31));
 
     let hb = run_cli(&["xianmeng-cli", "--server", &srv, "--token", &tok, "guide", "handbook"]).await;
     assert_eq!(hb.exit_code, CliExitCode::Ok as i32, "guide handbook: {hb:?}");
@@ -158,6 +158,43 @@ async fn xianmeng_cli_guide_all_subcommands_e2e_smoke() {
     .await;
     assert_eq!(skip_ok.exit_code, CliExitCode::Ok as i32, "guide skip --confirmed: {skip_ok:?}");
     assert_eq!(data(&skip_ok)["snapshot"]["mode"].as_str(), Some("skipped"));
+
+    // 5. Live XianBond CLI commands: roster, inspect, talk, respond, gift, invite
+    let roster = run_cli(&["xianmeng-cli", "--server", &srv, "--token", &tok, "npc", "roster"]).await;
+    assert_eq!(roster.exit_code, CliExitCode::Ok as i32, "npc roster: {roster:?}");
+    assert!(data(&roster)["RosterSync"]["bonds"].as_array().unwrap().len() >= 63);
+
+    let insp = run_cli(&[
+        "xianmeng-cli", "--server", &srv, "--token", &tok, "npc", "inspect", "--npc-id", "npc_m01_taishang_elder",
+    ])
+    .await;
+    assert_eq!(insp.exit_code, CliExitCode::Ok as i32, "npc inspect: {insp:?}");
+
+    let talk = run_cli(&[
+        "xianmeng-cli", "--server", &srv, "--token", &tok, "npc", "talk", "--npc-id", "npc_m01_taishang_elder",
+    ])
+    .await;
+    assert_eq!(talk.exit_code, CliExitCode::Ok as i32, "npc talk: {talk:?}");
+    let ev_obj = &data(&talk)["TalkOutcome"]["event"];
+    let ev_id = ev_obj["event_id"].as_u64().expect("event_id").to_string();
+    let choice_s = if ev_obj["event_kind"].as_str() == Some("pk_challenge") { "0" } else { "1" };
+    let resp = run_cli(&[
+        "xianmeng-cli", "--server", &srv, "--token", &tok, "npc", "respond", "--event-id", &ev_id, "--choice", choice_s,
+    ])
+    .await;
+    assert_eq!(resp.exit_code, CliExitCode::Ok as i32, "npc respond: {resp:?}");
+
+    let gift = run_cli(&[
+        "xianmeng-cli", "--server", &srv, "--token", &tok, "npc", "gift", "--npc-id", "npc_m01_taishang_elder",
+    ])
+    .await;
+    assert_eq!(gift.exit_code, CliExitCode::Ok as i32, "npc gift: {gift:?}");
+
+    let inv = run_cli(&[
+        "xianmeng-cli", "--server", &srv, "--token", &tok, "npc", "invite", "--npc-id", "npc_m01_taishang_elder",
+    ])
+    .await;
+    assert_eq!(inv.exit_code, CliExitCode::Ok as i32, "npc invite: {inv:?}");
 
     gw.shutdown();
 }

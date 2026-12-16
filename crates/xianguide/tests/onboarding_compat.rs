@@ -26,6 +26,8 @@ fn wanderer_facts() -> CharacterOnboardingFacts {
         has_pet: false,
         has_pet_loadout: false,
         has_equipped_artifact: false,
+        has_npc_bond_talk: false,
+        has_npc_gift: false,
         guild_id: None,
     }
 }
@@ -43,6 +45,8 @@ fn legacy_veteran_facts() -> CharacterOnboardingFacts {
         has_pet: true,
         has_pet_loadout: true,
         has_equipped_artifact: true,
+        has_npc_bond_talk: true,
+        has_npc_gift: true,
         guild_id: Some(77),
     }
 }
@@ -153,7 +157,7 @@ fn veteran_skip_emits_signal_supports_replay_and_resume_without_duplicate_reward
     // Wire projection roundtrips cleanly over shared_proto binary frames
     let wire = to_wire_snapshot(spec, &resumed);
     assert_eq!(wire.mode, WireGuideMode::Active);
-    assert_eq!(wire.total_count, 28);
+    assert_eq!(wire.total_count, 31);
     assert_eq!(wire.completed_count, 1);
     let frame = encode_frame(7, &ServerMsg::Guide(GuideServerMsg::GuideStateSync(wire.clone())))
         .expect("encode wire snapshot");
@@ -161,5 +165,99 @@ fn veteran_skip_emits_signal_supports_replay_and_resume_without_duplicate_reward
     assert_eq!(
         decoded,
         ServerMsg::Guide(GuideServerMsg::GuideStateSync(wire))
+    );
+}
+
+#[test]
+fn xianbond_events_satisfy_ch6_03_ch6_04_and_principle_cards_are_grounded() {
+    let data = GameData::load_embedded().expect("load embedded GameData");
+    let spec = &data.newbie_guide;
+
+    let cards = xianguide::chapters::build_ch6_npc_bond_principle_cards(&data);
+    assert_eq!(cards.len(), 2);
+    assert_eq!(cards[0].step_id, "ch6_03_npc_bond_and_event");
+    assert_eq!(cards[1].step_id, "ch6_04_npc_gift_and_party_invite");
+    assert_eq!(xianguide::chapters::build_npc_bond_stages_guide().len(), 6);
+    assert_eq!(xianguide::chapters::build_npc_dialogue_events_guide().len(), 5);
+
+    let auto_nav_card = xianguide::chapters::build_ch7_daily_auto_nav_principle_card(&data);
+    assert_eq!(auto_nav_card.step_id, "ch7_00_daily_hub_and_auto_nav");
+
+    // Pre-satisfy ch6_03 and ch6_04 out of order from fresh Active state
+    let mut state = xianguide::init_guide_state(spec, GuideMode::Active, 1_000).unwrap();
+    for ev in [
+        GuideDomainEvent::NpcTalked {
+            npc_id: "npc_m01_taishang_elder".into(),
+            talked_today_count: 1,
+        },
+        GuideDomainEvent::NpcDialogueEventResolved {
+            npc_id: "npc_m01_taishang_elder".into(),
+            event_kind: "pk_challenge".into(),
+            pk_duel: true,
+        },
+        GuideDomainEvent::NpcGifted {
+            npc_id: "npc_m01_taishang_elder".into(),
+            new_affinity: 39,
+        },
+        GuideDomainEvent::NpcPartyInvited {
+            npc_id: "npc_m01_taishang_elder".into(),
+            accepted: false,
+            affinity: 39,
+        },
+    ] {
+        state = evaluate_domain_event(spec, &state, &ev, 1_100).unwrap().next_state;
+    }
+    assert!(
+        state.pre_satisfied_steps.contains("ch6_03_npc_bond_and_event"),
+        "ch6_03 must pre-satisfy once talk + dialogue/PK event resolved"
+    );
+    assert!(
+        !state.pre_satisfied_steps.contains("ch6_04_npc_gift_and_party_invite"),
+        "ch6_04 must still require quiz_ch6_npc_bond_rules"
+    );
+    // Quiz cannot be submitted while ch6_04 is still locked
+    assert!(matches!(
+        xianguide::submit_quiz_answer(
+            spec,
+            &state,
+            "ch6_04_npc_gift_and_party_invite",
+            "quiz_ch6_npc_bond_rules",
+            1,
+            1_150,
+        ),
+        Err(GuideError::StepLocked(_))
+    ));
+    // Once prerequisite ch6_02 is completed, pre-satisfied ch6_03 auto-completes and unlocks ch6_04!
+    state.completed_steps.insert("ch6_02_battle_marks".into());
+    let unlock_out = evaluate_domain_event(
+        spec,
+        &state,
+        &GuideDomainEvent::NpcTalked {
+            npc_id: "npc_m01_sparring_referee".into(),
+            talked_today_count: 2,
+        },
+        1_180,
+    )
+    .unwrap();
+    assert!(
+        unlock_out.newly_completed_steps.contains(&"ch6_03_npc_bond_and_event".to_string()),
+        "pre-satisfied ch6_03 must auto-complete when ch6_02 completes"
+    );
+    let q_out = xianguide::submit_quiz_answer(
+        spec,
+        &unlock_out.next_state,
+        "ch6_04_npc_gift_and_party_invite",
+        "quiz_ch6_npc_bond_rules",
+        1,
+        1_200,
+    )
+    .unwrap();
+    assert!(q_out.correct);
+    assert!(
+        q_out
+            .next_state
+            .completed_steps
+            .contains("ch6_04_npc_gift_and_party_invite"),
+        "ch6_04 must complete immediately once unlocked and quiz passed (gift+invite pre-satisfied)"
     );
 }

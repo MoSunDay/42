@@ -1,5 +1,5 @@
 # XianGuide Declarative Newbie Guide Root Manifest (Single Source of Truth)
-# Covers all 8 onboarding chapters, 28 hands-on steps (split across newbie_guide/*.toml),
+# Covers all 8 onboarding chapters, 31 hands-on steps (split across newbie_guide/*.toml),
 # bound anti-soft-lock starter kits, counterfactual quizzes, and DynaReason rule triples.
 
 schema_version = 1
@@ -37,14 +37,14 @@ summary_zh = "驾驭 24 件原创战术法器与 10 槽法器带、同本体/灵
 [[chapters]]
 id = "ch6"
 order = 6
-title = "第六章 · 阵法合纵"
-summary_zh = "体验五人组队、队长轨迹跟随、5×3 自由拖拽阵势与 5 种无纯正面无代价双向制衡效果（宠不吃阵法），掌握集火/封印战斗指令标记。"
+title = "第六章 · 仙途结缘与阵法合纵"
+summary_zh = "体验五人组队、5×3 双向制衡自由阵法与指挥标记，并结交全服 63 位拟人化安全区道友（天干评级实时对齐、每日 10 人结交与免损随机切磋 PK、奉茶增好感与友好度邀队携固定灵兽并肩作战）。"
 
 [[chapters]]
 id = "ch7"
 order = 7
-title = "第七章 · 问道日常"
-summary_zh = "逐一贯通全部 7 大日常玩法（问道塔/太虚秘境/二十八宿/五岳诛邪/灵舟护航/六十四卦/论道演武）与 5 安全图 vs 5 开放 PVP 领地图生态。"
+title = "第七章 · 问道日常与自动导航"
+summary_zh = "熟练驾驭重塑版日常总览指引与右侧常驻人物指引点击自动导航（跨图传送 + 翡翠光链八卦信标），逐一贯通全部 7 大日常与 5 安全图 vs 5 开放 PVP 领地图生态。"
 
 [[chapters]]
 id = "ch8"

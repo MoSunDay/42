@@ -4,6 +4,7 @@
 pub mod hard_mining;
 pub mod kb_combat_world;
 pub mod kb_core;
+pub mod kb_sft_npc_bond;
 pub mod sft_combat_world;
 pub mod sft_counterfactuals;
 pub mod sft_growth;
@@ -112,6 +113,7 @@ pub fn compile_full_rule_kb(
     kb_combat_world::emit_pet_and_realm_rules(data, game_data_sha256, &mut cards);
     kb_combat_world::emit_artifact_and_medicine_rules(data, game_data_sha256, &mut cards);
     kb_combat_world::emit_formation_daily_map_rules(data, game_data_sha256, &mut cards);
+    kb_sft_npc_bond::emit_npc_bond_and_daily_nav_rules(data, game_data_sha256, &mut cards);
     cards.sort_by(|a, b| a.rule_id.cmp(&b.rule_id));
     cards.dedup_by(|a, b| a.rule_id == b.rule_id);
     cards
@@ -133,6 +135,7 @@ pub fn compile_full_sft_corpus(
     sft_combat_world::emit_artifact_and_medicine_samples(data, game_data_sha256, &mut out);
     sft_combat_world::emit_formation_daily_map_samples(data, game_data_sha256, &mut out);
     sft_counterfactuals::emit_cross_system_counterfactuals(data, game_data_sha256, &mut out);
+    kb_sft_npc_bond::emit_npc_bond_and_daily_nav_sft(data, game_data_sha256, &mut out);
     out.sort_by(|a, b| a.sample_id.cmp(&b.sample_id));
     out.dedup_by(|a, b| a.sample_id == b.sample_id);
     out

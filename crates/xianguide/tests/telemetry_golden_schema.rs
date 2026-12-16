@@ -90,7 +90,7 @@ fn golden_schemas_and_all_three_modalities_validate_cleanly() {
     }
 
     let samples = compile_quiz_samples_from_spec(&data.newbie_guide, &fp1);
-    assert_eq!(samples.len(), 4);
+    assert_eq!(samples.len(), 5);
     for s in &samples {
         validate_reasoning_sample(s).expect("valid GuideReasoningSample");
         validate_reasoning_sample_json_contract(&serde_json::to_value(s).unwrap())

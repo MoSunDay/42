@@ -13,7 +13,7 @@ headless Firefox via `geckodriver` at `1440x900` to verify & capture screenshots
   06. Ch 4 `L01` Pet Realm + Pure-Rust Shenwu Pet Workbench
   07. Ch 6 5x3 Bidirectional Party Formation Panel + Guide Tracker
   08. Ch 8 Real 5v5 Graduation Trial (`drill_graduation_5v5`) -> Chinese AI Coach Curve Modal
-  09. 8-Chapter x 28-Step "问道手册" Handbook Panorama Modal
+  09. 8-Chapter x 31-Step "问道手册" Handbook Panorama Modal
   10. 2nd Fresh Wanderer: Veteran 2-Step Skip (`mode == Skipped`) -> Single-Chapter Replay (`ch01_sect`)
 
 Zero classes by project invariant.
@@ -212,7 +212,7 @@ def run_primary_wanderer_journey(gecko_url: str, srv_port: int) -> dict[str, Any
         st0 = register_and_land_wanderer(gecko_url, sid, "素衣问道")
         assert st0["guide"]["mode"] == "Active", f"Expected Active guide mode: {st0['guide']}"
         assert st0["guide"]["current_step_id"] == "ch1_01_world_hud", st0["guide"]
-        assert st0["guide"]["total_count"] == 28, st0["guide"]
+        assert st0["guide"]["total_count"] == 31, st0["guide"]
         shots.append(save_shot(gecko_url, sid, "01_ch1_wanderer_landing_tracker.png"))
 
         # 2. Four-Sect Hall + XianGuide Principle Drawer
@@ -295,10 +295,10 @@ def run_primary_wanderer_journey(gecko_url: str, srv_port: int) -> dict[str, Any
         shots.append(save_shot(gecko_url, sid, "08_ch8_graduation_5v5_coach_curve.png"))
         js(gecko_url, sid, "window.__xianmengClient.open_guide_coach_modal(false);")
 
-        # 9. Full 8-Chapter x 28-Step "问道手册" Panorama Modal
+        # 9. Full 8-Chapter x 31-Step "问道手册" Panorama Modal
         js(gecko_url, sid, "window.__xianmengClient.open_guide_handbook(true);")
         st_hb = wait_until(gecko_url, sid, lambda s: s["guide"]["handbook_open"], "Handbook modal open")
-        shots.append(save_shot(gecko_url, sid, "09_handbook_8ch_28steps_panorama.png"))
+        shots.append(save_shot(gecko_url, sid, "09_handbook_8ch_31steps_panorama.png"))
 
         assert len(st_hb["errs"]) == 0, f"Browser console errors detected: {st_hb['errs']}"
         return {

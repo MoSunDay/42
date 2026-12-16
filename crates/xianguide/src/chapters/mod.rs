@@ -8,6 +8,7 @@ pub mod ch03_gems_enlighten;
 pub mod ch04_pets;
 pub mod ch05_artifacts;
 pub mod ch06_formation;
+pub mod ch06_npc_bond;
 pub mod ch07_08_daily_guild;
 
 pub use ch01_sect::{
@@ -41,6 +42,11 @@ pub use ch06_formation::{
     build_battle_command_marks_guide, build_ch6_principle_cards, build_formation_effects_guide,
     build_formation_presets_guide, BattleMarkGuideRow, FormationEffectGuideRow,
     FormationPresetGuideRow,
+};
+pub use ch06_npc_bond::{
+    build_ch6_npc_bond_principle_cards, build_ch7_daily_auto_nav_principle_card,
+    build_npc_bond_stages_guide, build_npc_dialogue_events_guide, NpcBondStageGuideRow,
+    NpcDialogueEventGuideRow,
 };
 pub use ch07_08_daily_guild::{
     build_ch7_ch8_principle_cards, build_seven_dailies_guide, build_seven_day_war_cycle_rules,

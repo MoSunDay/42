@@ -43,10 +43,12 @@ pub fn evaluate_pet_realm_gates(
             hidden.baseline_wild_encounter_rate_pct, hidden.lured_wild_encounter_rate_pct
         ));
     }
-    if hidden.min_aptitude_observed < 58 || hidden.max_aptitude_observed > 130 {
+    let rf = &data.pets.rating_formula;
+    if hidden.min_aptitude_observed < rf.aptitude_min || hidden.max_aptitude_observed > rf.aptitude_max {
         fails.push(format!(
-            "aptitude [{}, {}] breached [58, 130]",
-            hidden.min_aptitude_observed, hidden.max_aptitude_observed
+            "aptitude [{}, {}] breached [{}, {}]",
+            hidden.min_aptitude_observed, hidden.max_aptitude_observed,
+            rf.aptitude_min, rf.aptitude_max
         ));
     }
     if hourly.non_bing_plus_hourly_leaks > 0 {

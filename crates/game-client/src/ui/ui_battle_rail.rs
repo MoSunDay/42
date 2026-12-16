@@ -23,9 +23,13 @@ use crate::ui::ui_battle_target::{
     render_battlefield_units_and_targeting, render_top_center_countdown, target_kind_from_hint,
     target_scope_badge, PendingBattleAction, PendingTargetKind,
 };
+use crate::ui::ui_battle_tooltip::{
+    build_artifact_tooltip_model, build_skill_tooltip_model, render_artifact_hover_tooltip,
+    render_skill_hover_tooltip, show_instant_widget_tooltip,
+};
 use crate::ui::ui_theme::{
     boxed_frame, grade_color, grade_seal_bg, paint_tex_tile, BG_CARD, BG_INSET, BORDER_GOLD,
-    BORDER_SUBTLE, GOLD_HI, JADE_HI, SAFE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
+    BORDER_SUBTLE, EMBER_HI, GOLD_HI, JADE_HI, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 
 /// Classic right-inward horizontal inset (px from right edge) shifting the battle rail leftward into view.
@@ -312,10 +316,11 @@ fn show_battle_rust_hud_impl(
     };
     ui_state.sync_turn(turn);
 
-    let playing = battle.is_playing_events();
+    let playing = battle.is_playing_events() || battle.has_pending_turn_transition();
     let submitted = battle.submitted_turn == Some(turn);
     let locked = playing || submitted || battle.settlement.is_some();
     let pet_phase = ui_state.queued_hero_cmd.is_some();
+    let self_downed = battle.self_unit().is_some_and(|u| !u.alive);
     let is_pvp = battle.is_pvp_battle();
 
     // 0. Automatic Random Basic Attack when 99s decision countdown expires!
@@ -332,15 +337,19 @@ fn show_battle_rust_hud_impl(
     let mut chosen_cmd: Option<TurnCommand> = None;
 
     // 1. Top-Center 99-Second Turn Countdown Medallion & Targeting Banner
-    if render_top_center_countdown(
+    let top_action = render_top_center_countdown(
         ctx,
         battle,
         ui_state.pending_action.as_ref(),
         pet_phase,
         playing,
         submitted,
-    ) {
+    );
+    if top_action.cancel_targeting {
         ui_state.cancel_pending_action(battle);
+    }
+    if top_action.cancel_auto_combat {
+        outbound.push(battle.set_auto_combat(AutoCombatPreset::Manual));
     }
 
     // 1b. Hourly Bing+ Victory-Escrow Reminder Banner (if any wild summon is escrowed)
@@ -369,12 +378,12 @@ fn show_battle_rust_hud_impl(
         char_snap,
     );
 
-    // 4. Right-Inward Vertical Battle Command Rail (hidden automatically while aiming a pending action!)
+    // 4. Right-Inward Vertical Battle Command Rail (hidden after command submission, during playback, or while aiming!)
     let screen_w = ctx.content_rect().width().max(320.0);
     let rail_right_inset = battle_rail_right_inset(screen_w);
     let attacking_pending = matches!(ui_state.pending_action, Some(PendingBattleAction::BasicAttack));
     let protect_pending = matches!(ui_state.pending_action, Some(PendingBattleAction::ProtectAlly));
-    if ui_state.pending_action.is_none() {
+    if !locked && ui_state.pending_action.is_none() {
     egui::Window::new("mh_battle_rail")
         .id(egui::Id::new("mh_battle_rail"))
         .title_bar(false)
@@ -390,12 +399,10 @@ fn show_battle_rust_hud_impl(
         )
         .show(ctx, |ui| {
             ui.set_width(92.0);
-            let phase_lbl = if playing {
-                ("演出中", GOLD_HI)
-            } else if submitted {
-                ("已提交", SAFE_HI)
-            } else if pet_phase {
+            let phase_lbl = if pet_phase {
                 ("[灵兽]", JADE_HI)
+            } else if self_downed {
+                ("[倒地预选]", EMBER_HI)
             } else {
                 ("[人物]", GOLD_HI)
             };
@@ -517,6 +524,7 @@ fn show_battle_rust_hud_impl(
 
         let drawer_right_offset = (rail_right_inset + 102.0).min((screen_w - 504.0).max(102.0));
         egui::Window::new(title)
+            .id(egui::Id::new("mh_battle_drawer"))
             .open(&mut open_flag)
             .anchor(egui::Align2::RIGHT_CENTER, egui::vec2(-drawer_right_offset, BATTLE_RAIL_Y_OFFSET))
             .collapsible(false)
@@ -527,6 +535,11 @@ fn show_battle_rust_hud_impl(
                 ui.set_min_width(472.0);
                 match ui_state.drawer_tab {
                     CommandTab::Skills => {
+                        let actor_downed = !pet_phase && self_downed;
+                        if actor_downed {
+                            ui.colored_label(EMBER_HI, egui::RichText::new("人物已倒地，可预选法术：若本回合被拉起将自动施放").size(10.5));
+                            ui.add_space(3.0);
+                        }
                         let skills = battle.skill_buttons_for_unit(acting_ref);
                         if skills.is_empty() {
                             ui.colored_label(TEXT_SECONDARY, "当前单位无可用主动技能，可直接普攻或防御。");
@@ -540,9 +553,10 @@ fn show_battle_rust_hud_impl(
                                     let frame_stroke = if sk.enabled { grade_color(g).linear_multiply(0.85) } else { BORDER_SUBTLE };
                                     let resp = boxed_frame(if sk.enabled { BG_CARD } else { BG_INSET }, frame_stroke, 1.0, 6, 6, 5)
                                         .show(ui, |ui| {
+                                            ui.style_mut().interaction.selectable_labels = false;
                                             ui.set_min_size(egui::vec2(222.0, 42.0));
                                             ui.horizontal(|ui| {
-                                                let (ir, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::hover());
+                                                let (ir, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::empty());
                                                 let tid = match (icon_cache.as_deref_mut(), catalog) {
                                                     (Some(c), Some(cat)) => c.ensure_skill_icon(ui.ctx(), cat, &sk.vfx_asset_id, sk.kind, 72),
                                                     _ => icon_lookup(&sk.vfx_asset_id, g, 48),
@@ -560,12 +574,16 @@ fn show_battle_rust_hud_impl(
                                         })
                                         .response
                                         .interact(if sk.enabled { egui::Sense::click() } else { egui::Sense::hover() });
-                                    if resp.hovered() && sk.enabled {
-                                        hovered_any = true;
-                                        battle.set_hovered_skill(Some(sk.skill_id.clone()));
+                                    if resp.hovered() {
+                                        ui.painter().rect_stroke(resp.rect, 6.0, egui::Stroke::new(1.4, GOLD_HI), egui::StrokeKind::Inside);
+                                        let tip_model = build_skill_tooltip_model(sk, actor_downed);
+                                        show_instant_widget_tooltip(&resp, 292.0, |tip_ui| render_skill_hover_tooltip(tip_ui, &tip_model));
+                                        if sk.enabled {
+                                            hovered_any = true;
+                                            battle.set_hovered_skill(Some(sk.skill_id.clone()));
+                                        }
                                     }
-                                    let tip = sk.disabled_reason.as_deref().unwrap_or(&sk.description);
-                                    if resp.on_hover_text(tip).clicked() && sk.enabled {
+                                    if resp.clicked() && sk.enabled {
                                         if let Some(tk) = needs_target {
                                             ui_state.pending_action = Some(PendingBattleAction::UseSkill {
                                                 skill_id: sk.skill_id.clone(),
@@ -598,44 +616,59 @@ fn show_battle_rust_hud_impl(
                         }
                     }
                     CommandTab::Artifacts => {
+                        if self_downed {
+                            ui.colored_label(EMBER_HI, egui::RichText::new("人物已倒地，可预选法器：若本回合被拉起将自动祭出").size(10.5));
+                            ui.add_space(3.0);
+                        }
                         let arts = battle.artifact_dock_buttons();
-                        egui::Grid::new("mh_bart_grid").num_columns(2).spacing([6.0, 5.0]).show(ui, |ui| {
-                            for (i, art) in arts.iter().enumerate() {
-                                let hint = battle.data.artifact(&art.artifact_id).map(|s| format!("{:?}", s.target)).unwrap_or_else(|| "EnemySingle".into());
-                                let needs_t = target_kind_from_hint(&hint);
-                                let a_stroke = if art.enabled { grade_color(art.grade) } else { BORDER_SUBTLE };
-                                let resp = boxed_frame(if art.enabled { BG_CARD } else { BG_INSET }, a_stroke, 0.9, 5, 5, 4)
-                                    .show(ui, |ui| {
-                                        ui.set_min_size(egui::vec2(222.0, 34.0));
-                                        ui.horizontal(|ui| {
-                                            let (ir, _) = ui.allocate_exact_size(egui::vec2(28.0, 28.0), egui::Sense::hover());
-                                            let tid = match (icon_cache.as_deref_mut(), catalog) {
-                                                (Some(c), Some(cat)) => c.ensure_asset_icon(ui.ctx(), cat, &art.asset_id, art.grade, 56),
-                                                _ => None,
-                                            };
-                                            paint_tex_tile(ui.painter(), ir, tid, grade_seal_bg(art.grade), a_stroke, 4.0, "", 10.0, a_stroke);
-                                            ui.vertical(|ui| {
-                                                ui.label(egui::RichText::new(format!("槽{} {}", art.slot_idx + 1, art.name)).size(11.0).color(if art.enabled { grade_color(art.grade) } else { TEXT_SECONDARY }));
-                                                ui.label(egui::RichText::new(format!("怒{} · 充{}/{}", art.rage_cost, art.charges, art.max_charges)).size(9.5).color(TEXT_SECONDARY));
+                        if arts.is_empty() {
+                            ui.colored_label(TEXT_SECONDARY, "尚未装配战术法器，可在养成面板装配后使用。");
+                        } else {
+                            egui::Grid::new("mh_bart_grid").num_columns(2).spacing([6.0, 5.0]).show(ui, |ui| {
+                                for (i, art) in arts.iter().enumerate() {
+                                    let spec = battle.data.artifact(&art.artifact_id);
+                                    let hint = spec.map(|s| format!("{:?}", s.target)).unwrap_or_else(|| "EnemySingle".into());
+                                    let needs_t = target_kind_from_hint(&hint);
+                                    let a_stroke = if art.enabled { grade_color(art.grade) } else { BORDER_SUBTLE };
+                                    let resp = boxed_frame(if art.enabled { BG_CARD } else { BG_INSET }, a_stroke, 0.9, 5, 5, 4)
+                                        .show(ui, |ui| {
+                                            ui.style_mut().interaction.selectable_labels = false;
+                                            ui.set_min_size(egui::vec2(222.0, 34.0));
+                                            ui.horizontal(|ui| {
+                                                let (ir, _) = ui.allocate_exact_size(egui::vec2(28.0, 28.0), egui::Sense::empty());
+                                                let tid = match (icon_cache.as_deref_mut(), catalog) {
+                                                    (Some(c), Some(cat)) => c.ensure_asset_icon(ui.ctx(), cat, &art.asset_id, art.grade, 56),
+                                                    _ => None,
+                                                };
+                                                paint_tex_tile(ui.painter(), ir, tid, grade_seal_bg(art.grade), a_stroke, 4.0, "", 10.0, a_stroke);
+                                                ui.vertical(|ui| {
+                                                    ui.label(egui::RichText::new(format!("槽{} {}", art.slot_idx + 1, art.name)).size(11.0).color(if art.enabled { grade_color(art.grade) } else { TEXT_SECONDARY }));
+                                                    ui.label(egui::RichText::new(format!("怒{} · 充{}/{}", art.rage_cost, art.charges, art.max_charges)).size(9.5).color(TEXT_SECONDARY));
+                                                });
                                             });
-                                        });
-                                    })
-                                    .response
-                                    .interact(if art.enabled { egui::Sense::click() } else { egui::Sense::hover() });
-                                if resp.on_hover_text(art.disabled_reason.as_deref().unwrap_or("点击释放战术法器")).clicked() && art.enabled {
-                                    if let Some(tk) = needs_t {
-                                        ui_state.pending_action = Some(PendingBattleAction::UseArtifact { slot_idx: art.slot_idx, name: art.name.clone(), target_kind: tk });
-                                        ui_state.drawer_open = false;
-                                        ui_state.status_hint = format!("法器【{}】：请点击{}", art.name, tk.zh_prompt());
-                                    } else if let Some(t) = if hint.contains("Ally") || hint.contains("Self") { ally_target } else { default_enemy } {
-                                        chosen_cmd = Some(TurnCommand::UseArtifact { artifact_slot: art.slot_idx, target: t });
+                                        })
+                                        .response
+                                        .interact(if art.enabled { egui::Sense::click() } else { egui::Sense::hover() });
+                                    if resp.hovered() {
+                                        ui.painter().rect_stroke(resp.rect, 5.0, egui::Stroke::new(1.4, GOLD_HI), egui::StrokeKind::Inside);
+                                        let tip_model = build_artifact_tooltip_model(art, spec, self_downed);
+                                        show_instant_widget_tooltip(&resp, 296.0, |tip_ui| render_artifact_hover_tooltip(tip_ui, &tip_model));
+                                    }
+                                    if resp.clicked() && art.enabled {
+                                        if let Some(tk) = needs_t {
+                                            ui_state.pending_action = Some(PendingBattleAction::UseArtifact { slot_idx: art.slot_idx, name: art.name.clone(), target_kind: tk });
+                                            ui_state.drawer_open = false;
+                                            ui_state.status_hint = format!("法器【{}】：请点击{}", art.name, tk.zh_prompt());
+                                        } else if let Some(t) = if hint.contains("Ally") || hint.contains("Self") { ally_target } else { default_enemy } {
+                                            chosen_cmd = Some(TurnCommand::UseArtifact { artifact_slot: art.slot_idx, target: t });
+                                        }
+                                    }
+                                    if i % 2 == 1 {
+                                        ui.end_row();
                                     }
                                 }
-                                if i % 2 == 1 {
-                                    ui.end_row();
-                                }
-                            }
-                        });
+                            });
+                        }
                     }
                     CommandTab::Medicines => {
                         let meds = battle.medicine_buttons(ally_target);
@@ -649,9 +682,10 @@ fn show_battle_rust_hud_impl(
                                 let m_stroke = if med.enabled { grade_color(med.grade) } else { BORDER_SUBTLE };
                                 let resp = boxed_frame(if med.enabled { BG_CARD } else { BG_INSET }, m_stroke, 0.9, 5, 6, 4)
                                     .show(ui, |ui| {
+                                        ui.style_mut().interaction.selectable_labels = false;
                                         ui.set_min_width(440.0);
                                         ui.horizontal(|ui| {
-                                            let (ir, _) = ui.allocate_exact_size(egui::vec2(26.0, 26.0), egui::Sense::hover());
+                                            let (ir, _) = ui.allocate_exact_size(egui::vec2(26.0, 26.0), egui::Sense::empty());
                                             let tid = match (icon_cache.as_deref_mut(), catalog) {
                                                 (Some(c), Some(cat)) => c.ensure_asset_icon(ui.ctx(), cat, medicine_icon_asset(med.category), med.grade, 52),
                                                 _ => None,
@@ -740,5 +774,8 @@ fn show_battle_rust_hud_impl(
 
     if let Some(cmd) = chosen_cmd {
         commit_turn_action(ui_state, battle, cmd, outbound);
+        if battle.submitted_turn == Some(turn) {
+            ctx.request_repaint();
+        }
     }
 }

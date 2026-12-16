@@ -8,8 +8,8 @@ burn_stat_bonus_pct = 10.0
 burn_allow_jade_extension = false
 
 [rating_formula]
-aptitude_min = 58
-aptitude_max = 130
+aptitude_min = 100
+aptitude_max = 220
 aptitude_max_score = 100
 skill_count_scores = [0, 8, 16, 24, 32, 42, 52, 64, 76, 90]
 low_skill_score = 3
@@ -22,13 +22,13 @@ threshold_yi = 165
 threshold_jia = 235
 
 [stat_constants]
-hp_per_aptitude = 26.0
+hp_per_aptitude = 22.0
 mp_per_aptitude = 10.0
-patk_per_aptitude = 6.5
-pdef_per_aptitude = 5.0
-matk_per_aptitude = 6.5
-mdef_per_aptitude = 5.0
-spd_per_aptitude = 4.2
+patk_per_aptitude = 6.55
+pdef_per_aptitude = 4.6
+matk_per_aptitude = 6.55
+mdef_per_aptitude = 4.6
+spd_per_aptitude = 3.35
 
 # 1. 云灵团 — 配速卡速灵兽（先手喂解封/血/蓝药）
 [[archetypes]]
@@ -44,11 +44,11 @@ innate_special_skill = "sp_gale_purify"
 innate_general_pool = ["p_swift_feed", "p_stealth", "p_revive_lotus", "p_swift"]
 lore = "天京与青丘常见萌系风团灵兽，经典开场隐身配速解封药宠"
 [archetypes.aptitude_ranges]
-wu = { min = 58, max = 68 }
-ding = { min = 70, max = 82 }
-bing = { min = 86, max = 98 }
-yi = { min = 102, max = 114 }
-jia = { min = 118, max = 130 }
+wu = { min = 100, max = 118 }
+ding = { min = 122, max = 140 }
+bing = { min = 144, max = 164 }
+yi = { min = 168, max = 190 }
+jia = { min = 194, max = 220 }
 [archetypes.role_multipliers]
 hp = 1.05
 mp = 0.85
@@ -108,11 +108,11 @@ innate_special_skill = "sp_bastion_oath"
 innate_general_pool = ["p_iron_guard", "p_fortitude", "p_revive_lotus", "p_vitality"]
 lore = "沧澜翡翠玄甲老龟，超低速血耐末速拉人护主防守尸"
 [archetypes.aptitude_ranges]
-wu = { min = 58, max = 68 }
-ding = { min = 70, max = 82 }
-bing = { min = 86, max = 98 }
-yi = { min = 102, max = 114 }
-jia = { min = 118, max = 130 }
+wu = { min = 100, max = 118 }
+ding = { min = 122, max = 140 }
+bing = { min = 144, max = 164 }
+yi = { min = 168, max = 190 }
+jia = { min = 194, max = 220 }
 [archetypes.role_multipliers]
 hp = 1.18
 mp = 0.70
@@ -172,11 +172,11 @@ innate_special_skill = "sp_ninefold_flare"
 innate_general_pool = ["p_magic_amp", "p_magic_crit", "p_perception", "p_aoe_flame"]
 lore = "青丘灵林九尾妖狐，高速洞虚反隐群法守尸主力"
 [archetypes.aptitude_ranges]
-wu = { min = 58, max = 68 }
-ding = { min = 70, max = 82 }
-bing = { min = 86, max = 98 }
-yi = { min = 102, max = 114 }
-jia = { min = 118, max = 130 }
+wu = { min = 100, max = 118 }
+ding = { min = 122, max = 140 }
+bing = { min = 144, max = 164 }
+yi = { min = 168, max = 190 }
+jia = { min = 194, max = 220 }
 [archetypes.role_multipliers]
 hp = 0.82
 mp = 1.15
@@ -235,11 +235,11 @@ innate_special_skill = "sp_dragon_rend"
 innate_general_pool = ["p_phys_crit", "p_phys_combo", "p_lifesteal", "p_ambush"]
 lore = "沧澜龙脉孕育的幼螭灵龙，高破甲单点物理爆发清宠尖兵"
 [archetypes.aptitude_ranges]
-wu = { min = 58, max = 68 }
-ding = { min = 70, max = 82 }
-bing = { min = 86, max = 98 }
-yi = { min = 102, max = 114 }
-jia = { min = 118, max = 130 }
+wu = { min = 100, max = 118 }
+ding = { min = 122, max = 140 }
+bing = { min = 144, max = 164 }
+yi = { min = 168, max = 190 }
+jia = { min = 194, max = 220 }
 [archetypes.role_multipliers]
 hp = 0.86
 mp = 0.65
@@ -298,11 +298,11 @@ innate_special_skill = "sp_jade_aegis"
 innate_general_pool = ["p_opening_barrier", "p_thorns", "p_clear_mind", "p_iron_guard"]
 lore = "墨竹机关坊精铸玄傀，团队护盾吸收伤害并强力反震近战"
 [archetypes.aptitude_ranges]
-wu = { min = 58, max = 68 }
-ding = { min = 70, max = 82 }
-bing = { min = 86, max = 98 }
-yi = { min = 102, max = 114 }
-jia = { min = 118, max = 130 }
+wu = { min = 100, max = 118 }
+ding = { min = 122, max = 140 }
+bing = { min = 144, max = 164 }
+yi = { min = 168, max = 190 }
+jia = { min = 194, max = 220 }
 [archetypes.role_multipliers]
 hp = 1.15
 mp = 0.70
