@@ -5,10 +5,12 @@
 //! - One-click batch export of all 52 procedural icons + contact sheet PNG to `dist/skill_icons/`
 
 mod catalog;
+pub mod pet_icons_export;
 #[cfg(test)]
 mod tests;
 
 pub use catalog::{lookup_vfx_meta, SkillVfxMeta, SKILL_VFX_TABLE};
+pub use pet_icons_export::export_all_pet_skill_icons;
 
 use std::fs;
 use std::path::Path;
@@ -361,6 +363,9 @@ pub fn export_all_skill_and_status_icons(dist_dir: &Path) -> Result<Value, Strin
     out.insert("status_icons", Value::Int(rendered_statuses.len() as i64));
     out.insert("total_icons", Value::Int((rendered_skills.len() + rendered_statuses.len()) as i64));
     out.insert("out_dir", Value::Str(out_dir.to_string_lossy().into_owned()));
+    let pet_res = export_all_pet_skill_icons(dist_dir)?;
+    out.insert("pet_skill_icons", Value::Int(pet_res.get_i64("pet_skill_icons", 86)));
+    out.insert("pet_sheet_url", Value::Str("/dist/skill_icons/pet_skill_icons_contact_sheet.png".into()));
     out.insert("sheet_url", Value::Str("/dist/skill_icons/skill_icons_contact_sheet.png".into()));
     out.insert("files", Value::Seq(files));
     Ok(out)

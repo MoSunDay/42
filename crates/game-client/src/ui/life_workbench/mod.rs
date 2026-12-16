@@ -23,6 +23,8 @@ use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::life_state::{
     wire_badge_label, wire_profession_title, LifeClientState, LifeUiTab,
 };
+use crate::assets::catalog::AssetCatalog;
+use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::ui_theme::{
     guofeng_card_frame, BORDER_GOLD, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY,
 };
@@ -241,7 +243,7 @@ pub fn show_life_workbench_window_with_icons(
                             tab_artifact_craft::render_artifact_craft_tab(ui, state, sel, snap, data, spec, outbound);
                         }
                         WireLifeSkillKind::BeastTaming => {
-                            tab_beast_taming::render_beast_taming_tab(ui, state, sel, snap, data, spec, outbound);
+                            tab_beast_taming::render_beast_taming_tab_with_icons(ui, state, sel, snap, data, spec, catalog, icon_cache.as_deref_mut(), outbound);
                         }
                     });
                 }

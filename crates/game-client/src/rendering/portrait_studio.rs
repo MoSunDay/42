@@ -94,7 +94,7 @@ impl PortraitFraming {
     pub const PET_BUST: Self = Self { yaw_deg: 22.0, pitch_deg: 9.0, y_focus_frac: 0.56, half_h_frac: 0.52 };
 
     pub fn for_model(model: &AssetModel) -> Self {
-        if model.category.eq_ignore_ascii_case("creature") { Self::PET_BUST } else { Self::HERO_BUST }
+        if model.category.eq_ignore_ascii_case("creature") { crate::rendering::pet_portrait_framing::portrait_framing_for_creature(model) } else { Self::HERO_BUST }
     }
 }
 

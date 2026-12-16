@@ -54,7 +54,7 @@ fn mul_rgb(a: Vec3, b: Vec3) -> Vec3 {
 
 /// Evaluate three-point cinema studio PBR shading per `ShaderType`.
 #[allow(clippy::too_many_arguments)]
-fn shade_portrait_fragment(
+pub(crate) fn shade_portrait_fragment_pub(
     alb: Vec3,
     n: Vec3,
     shader: ShaderType,
@@ -140,7 +140,9 @@ pub fn render_model_portrait_studio_rgba(
     let parts = model.posed_parts(Some("idle"), 0);
     let (bmin, bmax) = model.rest_bounds();
     let span_y = (bmax.y - bmin.y).max(0.65);
-    let center = Vec3::new(0.0, bmin.y + span_y * framing.y_focus_frac, 0.0);
+    let cx = if model.category.eq_ignore_ascii_case("creature") { (bmin.x + bmax.x) * 0.5 } else { 0.0 };
+    let cz = if model.category.eq_ignore_ascii_case("creature") { (bmin.z + bmax.z) * 0.5 } else { 0.0 };
+    let center = Vec3::new(cx, bmin.y + span_y * framing.y_focus_frac, cz);
     let half_h_world = (span_y * framing.half_h_frac).max(0.24);
 
     let view = Mat4::isometric_camera(framing.yaw_deg, framing.pitch_deg, center, 10.0);
@@ -202,7 +204,7 @@ pub fn render_model_portrait_studio_rgba(
                     }
                     let n = (n0 * w0 + n1 * w1 + n2 * w2).normalized();
                     let alb = c0 * w0 + c1 * w1 + c2 * w2;
-                    let c = shade_portrait_fragment(
+                    let c = shade_portrait_fragment_pub(
                         alb, n, part.material.shader, part.material.roughness,
                         part.material.metallic, part.material.emissive, part.material.unlit, &rig,
                     );

@@ -22,7 +22,7 @@ use crate::ui::ui_chat_links::{resolve_link_to_inspect, ParsedChatItemLink};
 use crate::ui::ui_growth::show_growth_window_with_catalog;
 use crate::ui::ui_item_tooltip::ItemTooltipIntent;
 use crate::ui::ui_party_formation::show_party_formation_window_with_catalog;
-use crate::ui::ui_pet_workbench::show_pet_workbench_window;
+use crate::ui::ui_pet_workbench::show_pet_workbench_window_with_catalog;
 use crate::ui::ui_sect_hall::show_sect_hall_ui_with_catalog;
 use crate::ui::ui_social::show_social_window_with_catalog;
 use crate::ui::ui_world_chat::show_world_chat_panel_with_catalog;
@@ -267,11 +267,13 @@ impl WasmBrowserClient {
                     );
                 }
                 if pet_open && !show_battle_hud {
-                    show_pet_workbench_window(
+                    show_pet_workbench_window_with_catalog(
                         ui.ctx(),
                         &mut pet_open,
                         pet_wb,
-                        |aid, grade, sz| icon_map.get(&(aid.to_string(), grade, sz)).copied(),
+                        Some(catalog),
+                        &mut auth_ui.skin,
+                        Some(&mut item_ui.icon_cache),
                         &mut outbound,
                     );
                 }

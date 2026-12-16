@@ -9,12 +9,21 @@
 mod frame;
 mod jishi;
 mod lingxu;
+mod pet_frame;
+mod pet_motifs_defense;
+mod pet_motifs_offense;
+mod pet_motifs_special;
+mod pet_motifs_support;
+mod pet_palette;
+mod pet_skills;
 mod sdf;
 mod statuses;
 mod statuses_extra;
 mod tianjian;
 mod xuanlei;
 
+pub use pet_palette::{PetSkillIconCategory, PetSkillIconTier, PetSkillIconTrigger, PetSkillVisualMeta};
+pub use pet_skills::{is_pet_skill_icon_id, pet_skill_visual_meta, render_pet_skill_icon_rgba, ALL_PET_SKILL_ICON_IDS};
 pub use statuses::{canonical_status_key, render_status_icon_rgba};
 
 use crate::core::math3d::Vec3;
@@ -102,6 +111,9 @@ pub const ALL_STATUS_ICON_IDS: &[&str] = &[
 
 /// Render any of the 26 class active skills or 4 class passives as a crisp `size x size` Guofeng icon.
 pub fn render_skill_icon_rgba(skill_or_passive_id: &str, size: u32) -> RgbaImage {
+    if is_pet_skill_icon_id(skill_or_passive_id) {
+        return render_pet_skill_icon_rgba(skill_or_passive_id, size);
+    }
     let size = size.clamp(24, 256);
     let pal = school_palette(skill_or_passive_id);
     let is_passive = skill_or_passive_id.starts_with("passive_");

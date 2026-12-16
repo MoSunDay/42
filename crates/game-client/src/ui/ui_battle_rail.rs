@@ -16,7 +16,7 @@ use crate::ui::ui_battle_capture::{
     can_use_capture_rail, render_capture_escrow_banner, render_capture_tool_drawer,
 };
 use crate::ui::ui_battle_summon::{
-    render_shenwu_battle_summon_dialog, render_top_left_battle_hero_card, self_pet_ref,
+    render_shenwu_battle_summon_dialog_20x, render_top_left_battle_hero_card, self_pet_ref,
 };
 use crate::ui::ui_battle_target::{
     build_command_for_target, is_valid_target, pick_random_alive_enemy,
@@ -558,7 +558,7 @@ fn show_battle_rust_hud_impl(
                                             ui.horizontal(|ui| {
                                                 let (ir, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::empty());
                                                 let tid = match (icon_cache.as_deref_mut(), catalog) {
-                                                    (Some(c), Some(cat)) => c.ensure_skill_icon(ui.ctx(), cat, &sk.vfx_asset_id, sk.kind, 72),
+                                                    (Some(c), Some(cat)) => c.ensure_skill_badge_by_id(ui.ctx(), cat, &sk.skill_id, &sk.vfx_asset_id, sk.kind, 72),
                                                     _ => icon_lookup(&sk.vfx_asset_id, g, 48),
                                                 };
                                                 paint_tex_tile(ui.painter(), ir, tid, grade_seal_bg(g), frame_stroke, 5.0, skill_kind_short(sk.kind), 15.0, grade_color(g));
@@ -707,7 +707,7 @@ fn show_battle_rust_hud_impl(
                     }
                     CommandTab::SummonPets => {
                         let pets = battle.pet_summon_buttons();
-                        if let Some(slot) = render_shenwu_battle_summon_dialog(ui, battle, &mut ui_state.selected_summon_slot, &pets, icon_lookup) {
+                        if let Some(slot) = render_shenwu_battle_summon_dialog_20x(ui, battle, &mut ui_state.selected_summon_slot, &pets, catalog, icon_cache.as_deref_mut(), icon_lookup) {
                             chosen_cmd = Some(TurnCommand::SummonPet { loadout_slot: slot });
                         }
                     }

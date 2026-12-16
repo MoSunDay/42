@@ -64,8 +64,10 @@ pub use crate::maps_core::{
     MapProp, MapRegion, TerrainSpec, TERRAIN_PALETTE,
 };
 pub use crate::skill_icons::{
-    canonical_status_key, render_skill_icon_rgba, render_status_icon_rgba,
-    ALL_SKILL_AND_PASSIVE_ICON_IDS, ALL_STATUS_ICON_IDS,
+    canonical_status_key, is_pet_skill_icon_id, pet_skill_visual_meta,
+    render_pet_skill_icon_rgba, render_skill_icon_rgba, render_status_icon_rgba,
+    PetSkillIconCategory, PetSkillIconTier, PetSkillIconTrigger, PetSkillVisualMeta,
+    ALL_PET_SKILL_ICON_IDS, ALL_SKILL_AND_PASSIVE_ICON_IDS, ALL_STATUS_ICON_IDS,
 };
 pub use crate::ui_blueprint::{
     parse_ui_blueprint, parse_ui_blueprint_yaml, render_ui_blueprint, render_ui_blueprint_yaml, render_ui_blueprint_yaml_for_state,

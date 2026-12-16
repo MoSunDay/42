@@ -7,6 +7,7 @@ pub mod atlas;
 pub mod battle_camera;
 pub mod camera_kinematics;
 pub mod facial_expr;
+pub mod pet_portrait_framing;
 pub mod portrait_raster;
 pub mod portrait_studio;
 pub mod hit_flash_sfx;

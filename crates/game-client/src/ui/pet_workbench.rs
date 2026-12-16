@@ -96,6 +96,9 @@ pub struct PetWorkbenchState {
     pub last_upgrade_highlight: Option<PetSkillUpgradeHighlight>,
     pub last_fusion_pet_id: Option<u64>,
     pub feedback_banner: String,
+    pub roster_role_filter: Option<PetRole>,
+    pub stage_yaw_deg: f32,
+    pub codex_selected_archetype: Option<String>,
 }
 
 impl PetWorkbenchState {
@@ -116,6 +119,9 @@ impl PetWorkbenchState {
             last_upgrade_highlight: None,
             last_fusion_pet_id: None,
             feedback_banner: String::new(),
+            roster_role_filter: None,
+            stage_yaw_deg: 24.0,
+            codex_selected_archetype: None,
         }
     }
 

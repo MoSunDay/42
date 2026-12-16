@@ -13,6 +13,7 @@ use crate::atlas::render_procedural_icon;
 use crate::catalog::AssetCatalog;
 use crate::rendering::item_icon_overlay::{composite_item_icon_badges, derive_item_icon_badges};
 use crate::paperdoll_cache::paperdoll_asset_key_with_appearance;
+use crate::rendering::pet_portrait_framing::render_pet_stage_turntable_rgba;
 use crate::rendering::portrait_studio::{render_asset_portrait_studio_rgba, PortraitLruCache, PortraitTheme};
 use crate::ui::market_tryon::{render_hero_bust_portrait_themed, render_paperdoll_tryon_preview, MarketTryOnPreview};
 use crate::ui::ui_theme::{grade_color, grade_seal_bg};
@@ -251,6 +252,69 @@ impl ItemIconCache {
         let tid = handle.id();
         self.textures.insert(key, handle);
         tid
+    }
+
+
+    /// Rasterize (cached) any of the 86 Summoned Beast SDF Guofeng skill badges (`p_*` / `sp_*`).
+    pub fn ensure_pet_skill_icon(
+        &mut self,
+        ctx: &egui::Context,
+        skill_id: &str,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(24, 160);
+        let key = format!("pet_skill_sdf:{skill_id}:{px}");
+        if let Some(handle) = self.textures.get(&key) {
+            return Some(handle.id());
+        }
+        let rgba = xianforge_core::render_pet_skill_icon_rgba(skill_id, px);
+        Some(self.insert_rgba_texture(ctx, key, rgba))
+    }
+
+    /// Rasterize (cached) either a canonical Pet SDF badge (86 skills), a Class SDF skill badge
+    /// (30 skills), or gracefully fall back to the procedural 3D VFX icon for custom entries.
+    pub fn ensure_skill_badge_by_id(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        skill_id: &str,
+        vfx_asset_id: &str,
+        kind: SkillKind,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(24, 160);
+        if xianforge_core::is_pet_skill_icon_id(skill_id) {
+            return self.ensure_pet_skill_icon(ctx, skill_id, px);
+        }
+        if xianforge_core::ALL_SKILL_AND_PASSIVE_ICON_IDS.contains(&skill_id) {
+            let key = format!("class_skill_sdf:{skill_id}:{px}");
+            if let Some(handle) = self.textures.get(&key) {
+                return Some(handle.id());
+            }
+            let rgba = xianforge_core::render_skill_icon_rgba(skill_id, px);
+            return Some(self.insert_rgba_texture(ctx, key, rgba));
+        }
+        self.ensure_skill_icon(ctx, catalog, vfx_asset_id, kind, px)
+    }
+
+    /// Rasterize (LRU-cached, 15-degree yaw bucket) a transparent 360-degree rotatable pet figure.
+    pub fn ensure_pet_turntable(
+        &mut self,
+        ctx: &egui::Context,
+        catalog: &AssetCatalog,
+        asset_id: &str,
+        grade: Grade,
+        yaw_deg: f32,
+        size: u32,
+    ) -> Option<egui::TextureId> {
+        let px = size.clamp(96, 320);
+        let bucket = ((yaw_deg.rem_euclid(360.0) / 15.0).round() as i32).rem_euclid(24);
+        let snapped_yaw = bucket as f32 * 15.0;
+        let key = format!("pet_turntable_v1:{asset_id}:{grade:?}:y{bucket}:{px}");
+        let resolved_id = if catalog.has_visual(asset_id) { asset_id } else { "pet_paopao" };
+        self.portraits.get_or_insert_with(ctx, &key, || {
+            render_pet_stage_turntable_rgba(catalog, resolved_id, grade, snapped_yaw, px).ok()
+        })
     }
 
     /// Rasterize (once) a procedural VFX skill icon for battle spell cards.

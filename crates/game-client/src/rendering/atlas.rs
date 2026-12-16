@@ -243,6 +243,14 @@ impl ProceduralAtlas {
 
     /// Lazily synthesize a pure-Rust procedural Guofeng skill or class-passive icon (`size x size`)
     /// and cache it in the shelf atlas (zero external PNGs).
+    pub fn get_or_render_pet_skill_icon(
+        &mut self,
+        skill_id: &str,
+        size: u32,
+    ) -> Result<AtlasRegion, String> {
+        self.get_or_render_skill_icon(skill_id, size)
+    }
+
     pub fn get_or_render_skill_icon(
         &mut self,
         skill_or_passive_id: &str,

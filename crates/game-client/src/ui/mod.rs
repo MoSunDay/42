@@ -17,6 +17,8 @@ pub mod life_workbench;
 pub mod market_tryon;
 pub mod npc_bond;
 pub mod party_panel;
+pub mod pet_charts;
+pub mod pet_ui;
 pub mod pet_workbench;
 pub mod social_panel;
 pub mod ui_auth_creator;
