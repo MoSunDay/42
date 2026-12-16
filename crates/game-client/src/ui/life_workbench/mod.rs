@@ -23,8 +23,6 @@ use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::life_state::{
     wire_badge_label, wire_profession_title, LifeClientState, LifeUiTab,
 };
-use crate::assets::catalog::AssetCatalog;
-use crate::ui::item_icon_cache::ItemIconCache;
 use crate::ui::ui_theme::{
     guofeng_card_frame, BORDER_GOLD, GOLD_HI, JADE_HI, PVP_HI, SAFE_HI, TEXT_PRIMARY,
 };
